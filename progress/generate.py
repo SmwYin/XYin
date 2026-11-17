@@ -14,13 +14,21 @@ import re
 import subprocess
 import tempfile
 
+from import_resolution import collect_import_resolution
+
 
 SCHEMA_KEYS = {"schemaVersion", "categories", "projects", "approaches", "environments",
                "assignments", "overrides", "relations", "migrations"}
-OPTIONAL_SCHEMA_KEYS = {"discoveredForMathlibDirectories"}
+OPTIONAL_SCHEMA_KEYS = {"discoveredForMathlibDirectories", "targets", "structureVersion"}
 ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]*$")
 MODULE_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'.]*$")
+IMPORT_COMPONENT = r"(?:«[^»\r\n]+»|[^\W\d][\w']*)"
+IMPORT_MODULE_RE = re.compile(IMPORT_COMPONENT + r"(?:\." + IMPORT_COMPONENT + r")*")
+IMPORT_DIRECTIVE_RE = re.compile(r"\s*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?")
+FORMATHLIB_IMPORT_RE = re.compile(
+    r"^(?:(?:Mathlib|«Mathlib»)|(?:XYin|«XYin»)\.(?:ForMathlib|«ForMathlib»))(?:\.|$)")
 ROLES = {"active", "alternative", "reference", "shared"}
+GROUP_KINDS = {"approach", "implementation", "library", "support", "bridge"}
 RELATIONS = {"alternative", "complementary", "mirror", "generalizes", "specializes",
              "equivalent_scope", "partial_integration", "unknown"}
 STAGES = {"candidate", "preparing", "ready", "switching", "complete"}
@@ -59,6 +67,8 @@ def validate_config(config: object) -> list[str]:
         errors.append("Configuration has missing or unknown fields")
     if type(config.get("schemaVersion")) is not int or config["schemaVersion"] != 1:
         errors.append("schemaVersion must be 1")
+    if "structureVersion" in config and (type(config["structureVersion"]) is not int or config["structureVersion"] != 2):
+        errors.append("structureVersion must be 2 when provided")
     if "discoveredForMathlibDirectories" in config:
         directories = config["discoveredForMathlibDirectories"]
         if (not isinstance(directories, list) or len(directories) > 10000
@@ -70,6 +80,7 @@ def validate_config(config: object) -> list[str]:
     fields = {
         "categories": {"id", "label", "description"},
         "projects": {"id", "categoryId", "parentId", "label", "description"},
+        "targets": {"id", "projectId", "label", "description"},
         "approaches": {"id", "projectId", "label", "description", "environmentId", "role", "entryModules"},
         "environments": {"id", "label", "toolchain", "note"},
         "assignments": {"id", "pattern", "projectId", "approachId"},
@@ -78,7 +89,7 @@ def validate_config(config: object) -> list[str]:
                        "consumerProjectIds", "adoptedProjectIds"},
     }
     for name, required in fields.items():
-        values = config.get(name)
+        values = config.get(name, [] if name == "targets" else None)
         sets[name] = {}
         if not isinstance(values, list) or len(values) > 10000:
             errors.append(f"{name} must be an array containing at most 10000 items")
@@ -88,7 +99,8 @@ def validate_config(config: object) -> list[str]:
             if not isinstance(row, dict):
                 errors.append(f"{prefix} must be an object")
                 continue
-            if set(row) != required:
+            optional = {"kind", "targetId"} if name == "approaches" else set()
+            if not required <= set(row) or not set(row) <= required | optional:
                 errors.append(f"{prefix} has missing or unknown fields")
             ident = row.get("id")
             if not isinstance(ident, str) or not ID_RE.fullmatch(ident) or len(ident) > 100:
@@ -130,11 +142,25 @@ def validate_config(config: object) -> list[str]:
                 break
             seen.add(parent)
             parent = sets["projects"][parent].get("parentId")
+    for ident, target in sets["targets"].items():
+        ref(target.get("projectId"), "projects", ident)
     for ident, a in sets["approaches"].items():
         ref(a.get("projectId"), "projects", ident)
         ref(a.get("environmentId"), "environments", ident)
         if not isinstance(a.get("role"), str) or a["role"] not in ROLES:
             errors.append(f"{ident}.role is invalid")
+        kind = a.get("kind", "implementation")
+        if not isinstance(kind, str) or kind not in GROUP_KINDS:
+            errors.append(f"{ident}.kind must identify an approach, implementation, library, support or bridge")
+        if kind == "approach":
+            target_id = a.get("targetId")
+            if ref(target_id, "targets", ident):
+                if sets["targets"][target_id].get("projectId") != a.get("projectId"):
+                    errors.append(f"{ident}: its target must belong to the same project")
+            if a.get("role") == "shared":
+                errors.append(f"{ident}: an approach must have a current, alternative or reference role")
+        elif a.get("targetId") is not None:
+            errors.append(f"{ident}: only an explicit approach may select a target")
         modules = a.get("entryModules")
         if not isinstance(modules, list) or len(modules) > 1000 or any(not isinstance(m, str) or not MODULE_RE.fullmatch(m) for m in modules):
             errors.append(f"{ident}.entryModules must be an array of module names")
@@ -271,7 +297,7 @@ def discover_formathlib_projects(config: dict, repo_root: Path | str) -> tuple[d
 
 def _without_comments_and_strings(text: str) -> str:
     """Preserve newlines while blanking nested Lean comments and quoted strings."""
-    result, i, depth, string = [], 0, 0, False
+    result, i, depth, string, escaped_name = [], 0, 0, False, False
     while i < len(text):
         c, pair = text[i], text[i:i + 2]
         if depth:
@@ -286,6 +312,10 @@ def _without_comments_and_strings(text: str) -> str:
                 i += 2
                 continue
             result.append("\n" if c == "\n" else " ")
+        elif escaped_name:
+            result.append(c)
+            if c == '»':
+                escaped_name = False
         elif string:
             if c == "\\" and i + 1 < len(text):
                 result.extend("\n" if x == "\n" else " " for x in text[i:i + 2])
@@ -294,6 +324,9 @@ def _without_comments_and_strings(text: str) -> str:
             if c == '"':
                 string = False
             result.append("\n" if c == "\n" else " ")
+        elif c == '«':
+            escaped_name = True
+            result.append(c)
         elif pair == "/-":
             depth = 1
             result.extend("  ")
@@ -314,13 +347,38 @@ def _without_comments_and_strings(text: str) -> str:
     return "".join(result)
 
 
+def parse_import_entries(text: str) -> list[dict]:
+    """Read explicit header imports, retaining the module token's source line.
+
+    Lean's header allows public/meta imports and import all, with whitespace
+    across lines. Keep the older scanner's leniency for names on the same line.
+    Stop at the first non-header command so quoted command syntax is not read
+    as an actual dependency.
+    """
+    source = _without_comments_and_strings(text)
+    prefix = re.match(r"\s*(?:module\b\s*)?(?:prelude\b\s*)?", source)
+    position = prefix.end()
+    entries = []
+    while directive := IMPORT_DIRECTIVE_RE.match(source, position):
+        position = directive.end()
+        while module := IMPORT_MODULE_RE.match(source, position):
+            raw = module[0]
+            if raw in {"public", "meta", "import", "all", "def", "theorem", "namespace", "section"}:
+                break
+            entries.append({"module": raw, "line": source.count("\n", 0, module.start()) + 1})
+            position = module.end()
+            spacing = re.match(r"[ \t]+", source[position:])
+            if not spacing:
+                break
+            position += spacing.end()
+        # A keyword at the current position is either the next import directive
+        # or the first body command; the outer match makes that distinction.
+    return entries
+
+
 def parse_imports(text: str) -> list[str]:
-    imports = []
-    for match in re.finditer(r"^\s*(?:public\s+)?import\s+([^\n]+)", _without_comments_and_strings(text), re.MULTILINE):
-        for module in match[1].split():
-            if MODULE_RE.fullmatch(module) and module not in imports:
-                imports.append(module)
-    return imports
+    return list(dict.fromkeys(re.sub(r"«([^»]*)»", r"\1", item["module"])
+                              for item in parse_import_entries(text)))
 
 
 def _git(root: Path, *args: str) -> str:
@@ -431,23 +489,36 @@ def collect_snapshot(repo_root: Path | str) -> dict:
         if directory.is_dir() and not directory.is_symlink():
             candidates.extend(directory.rglob("*.lean"))
     files = []
+    import_check = {"checkedFiles": 0, "violations": []}
     for path in sorted(set(candidates)):
         if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(root):
             continue
         rel = path.relative_to(root).as_posix()
         raw = path.read_bytes()
         text = raw.decode("utf-8", errors="replace")
+        entries = parse_import_entries(text)
+        if rel.startswith("XYin/ForMathlib/"):
+            import_check["checkedFiles"] += 1
+            import_check["violations"].extend(
+                {"path": rel, **item} for item in entries
+                if not FORMATHLIB_IMPORT_RE.match(item["module"]))
         files.append({"path": rel, "module": rel[:-5].replace("/", "."),
-                      "imports": parse_imports(text), "lines": len(text.splitlines()),
+                      "imports": list(dict.fromkeys(re.sub(r"«([^»]*)»", r"\1", item["module"])
+                                                    for item in entries)),
+                      "importEntries": entries,
+                      "lines": len(text.splitlines()),
                       "sha256": hashlib.sha256(raw).hexdigest()})
     evidence, boards, warnings = _historical_records(root, {f["path"]: f for f in files})
     toolchain_file = root / "lean-toolchain"
+    toolchain = toolchain_file.read_text(encoding="utf-8").strip() if toolchain_file.exists() else ""
     return {"schemaVersion": 1, "generatedAt": datetime.now(timezone.utc).isoformat(),
             "repoRoot": str(root), "git": {"branch": _git(root, "branch", "--show-current"),
             "head": _git(root, "rev-parse", "HEAD"),
             "dirty": bool(_git(root, "status", "--porcelain", "--untracked-files=normal"))},
-            "toolchain": toolchain_file.read_text(encoding="utf-8").strip() if toolchain_file.exists() else "",
-            "files": files, "evidence": evidence, "boards": boards, "warnings": warnings}
+            "toolchain": toolchain,
+            "files": files, "evidence": evidence, "boards": boards, "warnings": warnings,
+            "forMathlibImportCheck": import_check,
+            "importResolution": collect_import_resolution(root, files, toolchain)}
 
 
 def _atomic_write(path: Path, content: str | bytes) -> None:
@@ -475,8 +546,9 @@ def render_html(progress: Path, state: dict) -> str:
     web = progress / "web"
     template = (web / "template.html").read_text(encoding="utf-8")
     replacements = {
-        "<!--STYLE-->": "<style>\n" + (web / "style.css").read_text(encoding="utf-8") + "\n</style>",
+        "<!--STYLE-->": "<style>\n" + "\n".join((web / name).read_text(encoding="utf-8") for name in ("style.css", "map.css")) + "\n</style>",
         "<!--MODEL-->": "<script>\n" + (web / "model.js").read_text(encoding="utf-8") + "\n</script>",
+        "<!--MAP-->": "<script>\n" + "\n".join((web / name).read_text(encoding="utf-8") for name in ("map-model.js", "fog-assets.js", "map.js")) + "\n</script>",
         "<!--APP-->": "<script>\n" + (web / "app.js").read_text(encoding="utf-8") + "\n</script>",
         "<!--DATA-->": "<script>window.XYIN_DATA = " + _json_for_script(state) + ";</script>",
     }

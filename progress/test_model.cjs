@@ -228,6 +228,118 @@ test('discovery reuses an unsaved same-label project and remaps the new rule wit
   }
 });
 
+function semanticFixture() {
+  const c = discoveryFixture();
+  c.structureVersion = 2;
+  c.environments = [{id:'local',label:'Local',toolchain:'test',note:''}];
+  c.targets = [
+    {id:'target-a',projectId:'existing',label:'Result A',description:'Exact scope A'},
+    {id:'target-b',projectId:'existing',label:'Result B',description:'Exact scope B'},
+  ];
+  const group = {projectId:'existing',description:'Keep my description',environmentId:'local',role:'active',entryModules:[]};
+  c.approaches = [
+    {...group,id:'route-a',label:'First route',kind:'approach',targetId:'target-a'},
+    {...group,id:'route-b',label:'Second route',kind:'approach',targetId:'target-a',role:'alternative'},
+    {...group,id:'support',label:'Shared lemmas',kind:'support',targetId:null,role:'shared'},
+    {...group,id:'bridge',label:'Comparison',kind:'bridge',targetId:null},
+    {...group,id:'legacy',label:'Old implementation'},
+  ];
+  c.relations = [{id:'kept-relation',fromApproachId:'route-a',toApproachId:'support',kind:'alternative',note:'Original relationship note; review later.'}];
+  return c;
+}
+
+test('legacy groups remain neutral implementations and only explicit same-target approaches are compared', () => {
+  const legacy = discoveryFixture();
+  assert.deepEqual(M.validate(legacy), []);
+  assert.equal(M.groupKind({role:'alternative'}), 'implementation');
+  assert.equal(M.isApproach({role:'alternative'}), false);
+  const c = semanticFixture(), before = structuredClone(c);
+  assert.deepEqual(M.validate(c), []);
+  assert.deepEqual(M.targetApproaches(c,'target-a').map(row=>row.id), ['route-a','route-b']);
+  assert.deepEqual(M.targetApproaches(c,'target-b'), []);
+  assert.equal(M.groupKind(c.approaches.find(row=>row.id==='legacy')), 'implementation');
+  assert.equal(M.GROUP_KINDS.bridge, 'Comparison and integration');
+  assert.deepEqual(c, before, 'validation and view helpers must not migrate or mutate records');
+});
+
+test('target schema and group semantics reject wrong ownership without rejecting mixed-group relationships', () => {
+  const c = semanticFixture();
+  assert.deepEqual(M.validate(c), [], 'an old relation may still connect an approach and a support group');
+  const mutations = [
+    next=>{next.structureVersion=1;},
+    next=>{next.structureVersion=true;},
+    next=>{next.targets=null;},
+    next=>{delete next.targets;},
+    next=>{next.targets=[];},
+    next=>{next.targets.push(structuredClone(next.targets[0]));},
+    next=>{next.targets[0].projectId='missing';},
+    next=>{next.targets[0].execute='unexpected';},
+    next=>{next.approaches[0].targetId='missing';},
+    next=>{next.approaches[0].targetId=null;},
+    next=>{next.targets[0].projectId='retired';},
+    next=>{next.approaches[0].role='shared';},
+    next=>{next.approaches[0].role=['shared'];},
+    next=>{next.approaches[0].kind='library';},
+    next=>{delete next.approaches[0].kind;},
+    next=>{next.approaches[0].kind=[];},
+    next=>{next.approaches[0].kind='unknown';},
+  ];
+  for (const mutate of mutations) {
+    const next = structuredClone(c); mutate(next);
+    assert.ok(M.validate(next).length, JSON.stringify(next));
+  }
+  const targetOnly=discoveryFixture();
+  targetOnly.targets=[{id:'future',projectId:'existing',label:'Future target',description:''}];
+  assert.deepEqual(M.validate(targetOnly), [], 'targets may precede approaches');
+  const legacyNull=semanticFixture();
+  legacyNull.approaches.find(row=>row.id==='legacy').targetId=null;
+  assert.deepEqual(M.validate(legacyNull), [], 'a neutral legacy implementation may explicitly have no target');
+});
+
+test('target and project deletion protect references while allowing unused targets', () => {
+  const c=semanticFixture();
+  assert.match(M.deletionIssue(c,'targets','target-a'), /still used/);
+  assert.equal(M.deletionIssue(c,'targets','target-b'), null);
+  c.targets.push({id:'future',projectId:'retired',label:'Future target',description:''});
+  assert.match(M.deletionIssue(c,'projects','retired'), /targets/);
+  assert.match(M.deletionIssue(c,'approaches','support'), /referenced/);
+  assert.match(M.deletionIssue(c,'approaches','support'), /implementation record/);
+  assert.match(M.deletionIssue(c,'environments','local'), /implementation record/);
+});
+
+test('discovery keeps semantic draft metadata and refuses remote semantic changes', () => {
+  const base=semanticFixture(),remote=discoveryUpdate(base),draft=structuredClone(base);
+  draft.targets[0].description='My unsaved mathematical scope';
+  draft.relations[0].note='My unsaved relationship note';
+  draft.approaches.find(row=>row.id==='support').kind='library';
+  const merged=M.mergeDiscovery(base,draft,remote);
+  for (const key of ['targets','structureVersion','approaches','relations']) assert.deepEqual(merged[key],draft[key]);
+  assert.equal(merged.projects.some(row=>row.id==='new-project'),true);
+  const original=structuredClone(draft);
+  for (const mutate of [
+    next=>{next.targets[0].description='External scope';},
+    next=>{delete next.structureVersion;},
+    next=>{next.approaches[0].description='External group change';},
+  ]) {
+    const altered=structuredClone(remote);mutate(altered);
+    assert.throws(()=>M.mergeDiscovery(base,draft,altered),/changed outside automatic discovery/);
+    assert.deepEqual(draft,original);
+  }
+});
+
+test('discovery project reuse retains targets and approach references in the unsaved project', () => {
+  const base=semanticFixture(),remote=discoveryUpdate(base),draft=structuredClone(base);
+  draft.projects.push({id:'my-new',categoryId:'formathlib',parentId:null,label:'New',description:'My notes'});
+  draft.targets.push({id:'my-new-target',projectId:'my-new',label:'New theorem',description:'My target scope'});
+  draft.approaches.push({id:'my-new-route',projectId:'my-new',label:'My route',description:'',environmentId:'local',role:'active',entryModules:[],kind:'approach',targetId:'my-new-target'});
+  const merged=M.mergeDiscovery(base,draft,remote);
+  assert.equal(merged.projects.some(row=>row.id==='new-project'),false);
+  assert.equal(merged.assignments.find(row=>row.id==='new-rule').projectId,'my-new');
+  assert.deepEqual(merged.targets,draft.targets);
+  assert.deepEqual(merged.approaches,draft.approaches);
+  assert.deepEqual(M.validate(merged),[]);
+});
+
 test('same-label discovery matching is scoped and rejects ambiguity or differing ID collisions', () => {
   const base=discoveryFixture(),remote=discoveryUpdate(base);
   const ambiguous=structuredClone(base);

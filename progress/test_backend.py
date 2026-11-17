@@ -10,7 +10,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from generate import collect_snapshot, discover_formathlib_projects, generate, parse_imports, validate_config
+from generate import collect_snapshot, discover_formathlib_projects, generate, parse_import_entries, parse_imports, validate_config
 from server import ConfigConflict, Dashboard, handler_for
 
 
@@ -40,8 +40,8 @@ def fixture(root):
     (root / "lean-toolchain").write_text("leanprover/lean4:test\n")
     web = root / "progress/web"
     web.mkdir(parents=True)
-    (web / "template.html").write_text("<!doctype html><html><head><!--STYLE--></head><body><!--DATA--><!--MODEL--><!--APP--></body></html>")
-    for name in ("style.css", "model.js", "app.js"):
+    (web / "template.html").write_text("<!doctype html><html><head><!--STYLE--></head><body><!--DATA--><!--MODEL--><!--MAP--><!--APP--></body></html>")
+    for name in ("style.css", "model.js", "map-model.js", "fog-assets.js", "map.js", "map.css", "app.js"):
         (web / name).write_text("")
     (root / "progress/config.json").write_text(json.dumps(sample_config(), ensure_ascii=False))
 
@@ -115,8 +115,78 @@ class ConfigValidationTests(unittest.TestCase):
             config["discoveredForMathlibDirectories"] = values
             self.assertTrue(validate_config(config), values)
 
+    def test_optional_targets_and_group_kinds_preserve_legacy_configs(self):
+        config = sample_config()
+        before = deepcopy(config)
+        self.assertEqual(validate_config(config), [])
+        self.assertEqual(config, before)
+        config["structureVersion"] = 2
+        config["targets"] = [{"id": "target", "projectId": "foundation", "label": "A precise result", "description": "Mathematical scope"}]
+        # Targets may be planned before approaches; legacy groups remain valid.
+        self.assertEqual(validate_config(config), [])
+        config["approaches"][0].update(kind="approach", targetId="target")
+        self.assertEqual(validate_config(config), [])
+        for kind in ("implementation", "library", "support", "bridge"):
+            config["approaches"][0].update(kind=kind, targetId=None)
+            self.assertEqual(validate_config(config), [], kind)
+
+    def test_target_ownership_and_explicit_approach_requirements(self):
+        baseline = sample_config()
+        baseline["targets"] = [{"id": "target", "projectId": "foundation", "label": "Target", "description": ""}]
+        mutations = [
+            lambda c: c.update(structureVersion=1),
+            lambda c: c.update(structureVersion=True),
+            lambda c: c.update(targets=None),
+            lambda c: c["targets"][0].update(projectId="missing"),
+            lambda c: c["targets"][0].update(extra="unknown"),
+            lambda c: c["targets"].append(deepcopy(c["targets"][0])),
+            lambda c: c["approaches"][0].update(kind="approach"),
+            lambda c: c["approaches"][0].update(kind="approach", targetId="missing"),
+            lambda c: c["approaches"][0].update(kind="approach", targetId="target", role="shared"),
+            lambda c: c["approaches"][0].update(kind="library", targetId="target"),
+            lambda c: c["approaches"][0].update(targetId="target"),
+            lambda c: c["approaches"][0].update(kind="unknown"),
+            lambda c: c["approaches"][0].update(kind=[]),
+        ]
+        for mutate in mutations:
+            config = deepcopy(baseline)
+            mutate(config)
+            self.assertTrue(validate_config(config), config)
+        config = deepcopy(baseline)
+        config["projects"].append({"id": "other", "categoryId": "phd", "parentId": None,
+                                   "label": "Other", "description": ""})
+        config["targets"][0]["projectId"] = "other"
+        config["approaches"][0].update(kind="approach", targetId="target")
+        self.assertTrue(any("same project" in e for e in validate_config(config)))
+
+    def test_relationships_keep_mixed_group_endpoints_and_notes(self):
+        config = sample_config()
+        config["targets"] = [{"id": "target", "projectId": "foundation", "label": "Target", "description": ""}]
+        config["approaches"][0].update(kind="approach", targetId="target")
+        config["approaches"].append({**config["approaches"][0], "id": "common", "kind": "support", "targetId": None, "role": "shared"})
+        config["relations"] = [{"id": "kept", "fromApproachId": "current", "toApproachId": "common",
+                                "kind": "alternative", "note": "Original user note: review the relationship later."}]
+        before = deepcopy(config)
+        self.assertEqual(validate_config(config), [])
+        self.assertEqual(config, before)
+
 
 class DiscoveryTests(unittest.TestCase):
+    def test_discovery_preserves_targets_group_semantics_and_relationship_notes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "XYin/ForMathlib/Analysis").mkdir(parents=True)
+            config = discovery_config()
+            config["structureVersion"] = 2
+            config["targets"] = [{"id": "target", "projectId": "foundation", "label": "My target", "description": "My scope"}]
+            config["approaches"][0].update(kind="approach", targetId="target")
+            config["approaches"].append({**config["approaches"][0], "id": "bridge", "kind": "bridge", "targetId": None})
+            config["relations"] = [{"id": "relation", "fromApproachId": "current", "toApproachId": "bridge", "kind": "complementary", "note": "Preserve my notes"}]
+            result, _ = discover_formathlib_projects(config, root)
+            for key in ("structureVersion", "targets", "approaches", "relations"):
+                self.assertEqual(result[key], config[key])
+            self.assertEqual(validate_config(result), [])
+
     def test_adds_empty_directory_and_preserves_all_manual_rows_and_precedence(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -251,6 +321,94 @@ class DiscoveryTests(unittest.TestCase):
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_import_modifiers_multiline_names_and_source_lines(self):
+        source = ('module\n'
+                  '/- import Hidden.One /- import Hidden.Two -/ -/\n'
+                  'public meta import\n'
+                  '  XYin.PhD.First -- import Hidden.Three\n'
+                  'meta import all /- across\n'
+                  'lines -/ XYin.Others.Second  \n'
+                  'import «Mathlib».Good\n'
+                  'import XYin.«ForMathlib».Good\n'
+                  'import «Mathlib.NotReallyMathlib»\n'
+                  'import «Other--Library».Bad\n'
+                  'def quoted := `(command|\n'
+                  'import Body.NotAnImport\n'
+                  ')\n')
+        self.assertEqual(parse_import_entries(source), [
+            {"module": "XYin.PhD.First", "line": 4},
+            {"module": "XYin.Others.Second", "line": 6},
+            {"module": "«Mathlib».Good", "line": 7},
+            {"module": "XYin.«ForMathlib».Good", "line": 8},
+            {"module": "«Mathlib.NotReallyMathlib»", "line": 9},
+            {"module": "«Other--Library».Bad", "line": 10},
+        ])
+        self.assertEqual(parse_imports(source)[:4], [
+            "XYin.PhD.First", "XYin.Others.Second", "Mathlib.Good", "XYin.ForMathlib.Good"])
+
+    def test_formathlib_boundary_is_physical_and_matches_complete_root_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture(root)
+            target = root / "XYin/ForMathlib/Analysis/Boundary.lean"
+            target.parent.mkdir(parents=True)
+            target.write_text('import Mathlib\n'
+                              'import Mathlib.Valid\n'
+                              'import XYin.ForMathlib.Valid\n'
+                              'import «Mathlib».Valid\n'
+                              'import XYin.«ForMathlib».Valid\n'
+                              'import XYin.PhD.Basic\n'
+                              'import MathlibExtra.Invalid\n'
+                              'import XYin.ForMathlibExtra.Invalid\n'
+                              'import «Mathlib.Invalid»\n'
+                              'meta import all Batteries.Tactic\n')
+            outside = root / "XYin/PhD/ForMathlib/Experiment.lean"
+            outside.parent.mkdir(parents=True)
+            outside.write_text('import Other.Package\n')
+            raw = target.read_bytes()
+            check = collect_snapshot(root)["forMathlibImportCheck"]
+            self.assertEqual(check["checkedFiles"], 1)
+            self.assertEqual(check["violations"], [
+                {"path": "XYin/ForMathlib/Analysis/Boundary.lean", "module": module, "line": line}
+                for module, line in [("XYin.PhD.Basic", 6), ("MathlibExtra.Invalid", 7),
+                                     ("XYin.ForMathlibExtra.Invalid", 8), ("«Mathlib.Invalid»", 9),
+                                     ("Batteries.Tactic", 10)]])
+            self.assertEqual(target.read_bytes(), raw)
+
+    def test_refresh_recomputes_boundary_findings_without_changing_manual_config(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture(root)
+            target = root / "XYin/ForMathlib/Analysis/Boundary.lean"
+            target.parent.mkdir(parents=True)
+            target.write_text('import Mathlib\n')
+            config = discovery_config()
+            config["discoveredForMathlibDirectories"] = ["Analysis"]
+            config["projects"][0]["label"] = "My manual project"
+            config["overrides"]["XYin/ForMathlib/Analysis/Boundary.lean"] = {
+                "projectId": "foundation", "approachId": "current"}
+            config_path = root / "progress/config.json"
+            config_path.write_text(json.dumps(config, indent=4) + '\n')
+            original_config = config_path.read_bytes()
+            dashboard = Dashboard(root)
+            self.assertEqual(dashboard.state["snapshot"]["forMathlibImportCheck"]["violations"], [])
+            target.write_text('import XYin.PhD.Basic\n')
+            bad_source = target.read_bytes()
+            state = dashboard.refresh(dashboard.state["revision"])
+            self.assertEqual(state["snapshot"]["forMathlibImportCheck"]["violations"], [
+                {"path": "XYin/ForMathlib/Analysis/Boundary.lean", "module": "XYin.PhD.Basic", "line": 1}])
+            self.assertEqual(target.read_bytes(), bad_source)
+            target.write_text('import Mathlib\n')
+            clean_source = target.read_bytes()
+            state = dashboard.refresh(state["revision"])
+            self.assertEqual(state["snapshot"]["forMathlibImportCheck"]["violations"], [])
+            self.assertEqual(target.read_bytes(), clean_source)
+            target.unlink()
+            state = dashboard.refresh(state["revision"])
+            self.assertEqual(state["snapshot"]["forMathlibImportCheck"], {"checkedFiles": 0, "violations": []})
+            self.assertEqual(config_path.read_bytes(), original_config)
+            self.assertEqual(state["config"], config)
+
     def test_imports_ignore_nested_comments_and_strings(self):
         source = '''/- import Nope\n /- public import Nope2 -/\n-/
 public import Mathlib.A XYin.B -- import Nope3
@@ -276,6 +434,7 @@ def s := "\nimport Nope4\n"
             self.assertEqual(len(state["snapshot"]["files"]), 2)
             basic = next(f for f in state["snapshot"]["files"] if f["path"] == "XYin/PhD/Basic.lean")
             self.assertEqual(basic["imports"], ["Mathlib.Algebra.Group.Basic"])
+            self.assertEqual(basic["importEntries"], [{"module": "Mathlib.Algebra.Group.Basic", "line": 1}])
             html = (root / "progress/index.html").read_text()
             self.assertNotIn("</script><img", html)
             self.assertIn("\\u003c/script>", html)

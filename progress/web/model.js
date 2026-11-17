@@ -3,6 +3,10 @@
   const STAGES = {candidate: 'Candidate', preparing: 'Preparing', ready: 'Target prepared', switching: 'Switching consumers', complete: 'Batch complete'};
   const RELATIONS = {alternative: 'Alternative', complementary: 'Complementary', mirror: 'Mirror / port', generalizes: 'Generalisation', specializes: 'Specialisation', equivalent_scope: 'Equivalent within scope', partial_integration: 'Partly integrated', unknown: 'Unconfirmed'};
   const ROLES = {active: 'Current', alternative: 'Alternative', reference: 'Reference', shared: 'Shared'};
+  const GROUP_KINDS = {approach: 'Approach', implementation: 'Project implementation', library: 'Shared library code', support: 'Common support', bridge: 'Comparison and integration'};
+  const groupKind = row => row && Object.hasOwn(row, 'kind') ? row.kind : 'implementation';
+  const isApproach = row => groupKind(row) === 'approach';
+  const targetApproaches = (config, targetId) => config.approaches.filter(row => isApproach(row) && row.targetId === targetId);
   const ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
   const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const safePath = (value, glob = false) => typeof value === 'string' && value.length > 0 && value.length <= 1000 && !value.startsWith('/') && !value.includes('\\') && !/[\u0000-\u001f]/.test(value) && !value.split('/').some(p => p === '..' || p === '.' || p === '') && (value === 'XYin.lean' || value === 'XYinTest.lean' || value.startsWith('XYin/') || value.startsWith('XYinTest/')) && (glob || !/[?*\[\]]/.test(value));
@@ -11,12 +15,14 @@
   function validate(config) {
     const errors = [];
     if (!isObject(config)) return ['The configuration must be a JSON object.'];
-    const arrays = ['categories', 'projects', 'approaches', 'environments', 'assignments', 'relations', 'migrations'];
-    const fields = {categories:['id','label','description'],projects:['id','categoryId','parentId','label','description'],approaches:['id','projectId','label','description','environmentId','role','entryModules'],environments:['id','label','toolchain','note'],assignments:['id','pattern','projectId','approachId'],relations:['id','fromApproachId','toApproachId','kind','note'],migrations:['id','title','sourcePaths','targetPaths','stage','notes','consumerProjectIds','adoptedProjectIds']};
-    const allowed = new Set(['schemaVersion', 'overrides', 'discoveredForMathlibDirectories', ...arrays]);
+    const requiredArrays = ['categories', 'projects', 'approaches', 'environments', 'assignments', 'relations', 'migrations'];
+    const arrays = [...requiredArrays, 'targets'];
+    const fields = {categories:['id','label','description'],projects:['id','categoryId','parentId','label','description'],targets:['id','projectId','label','description'],approaches:['id','projectId','label','description','environmentId','role','entryModules'],environments:['id','label','toolchain','note'],assignments:['id','pattern','projectId','approachId'],relations:['id','fromApproachId','toApproachId','kind','note'],migrations:['id','title','sourcePaths','targetPaths','stage','notes','consumerProjectIds','adoptedProjectIds']};
+    const allowed = new Set(['schemaVersion', 'overrides', 'discoveredForMathlibDirectories', 'structureVersion', ...arrays]);
     for (const key of Object.keys(config)) if (!allowed.has(key)) errors.push(`Unknown configuration field: ${key}`);
     if (config.schemaVersion !== 1) errors.push('Only schemaVersion: 1 is supported.');
-    for (const key of arrays) if (!Array.isArray(config[key]) || config[key].length > 10000) errors.push(`${key} must be an array with at most 10,000 entries.`);
+    if (Object.hasOwn(config, 'structureVersion') && config.structureVersion !== 2) errors.push('structureVersion must be 2 when provided.');
+    for (const key of arrays) if ((requiredArrays.includes(key) || Object.hasOwn(config, key)) && (!Array.isArray(config[key]) || config[key].length > 10000)) errors.push(`${key} must be an array with at most 10,000 entries.`);
     if (!isObject(config.overrides)) errors.push('overrides must be an object.');
     if (Object.hasOwn(config, 'discoveredForMathlibDirectories')) {
       const directories = config.discoveredForMathlibDirectories;
@@ -26,9 +32,10 @@
     const maps = {};
     for (const key of arrays) {
       maps[key] = new Map();
-      for (const row of config[key]) {
+      for (const row of config[key] || []) {
         if (!isObject(row) || typeof row.id !== 'string' || !ID.test(row.id) || row.id.length > 100) { errors.push(`${key} contains an invalid ID.`); continue; }
-        if (Object.keys(row).length !== fields[key].length || Object.keys(row).some(f=>!fields[key].includes(f))) errors.push(`${row.id}: required fields are missing or unknown fields are present.`);
+        const optional = key === 'approaches' ? ['kind', 'targetId'] : [];
+        if (fields[key].some(f=>!Object.hasOwn(row,f)) || Object.keys(row).some(f=>!fields[key].includes(f)&&!optional.includes(f))) errors.push(`${row.id}: required fields are missing or unknown fields are present.`);
         if (maps[key].has(row.id)) errors.push(`Duplicate ${key} ID: ${row.id}`);
         maps[key].set(row.id, row);
       }
@@ -41,8 +48,9 @@
       if (!Array.isArray(row[field]) || row[field].some(v => typeof v !== 'string')) { errors.push(`${row.id}: ${field} must be an array of strings.`); return []; }
       return row[field];
     };
-    for (const row of [...config.categories, ...config.projects, ...config.approaches, ...config.environments]) string(row, 'label', true);
-    for (const row of [...config.categories, ...config.projects, ...config.approaches]) string(row, 'description');
+    const targets = config.targets || [];
+    for (const row of [...config.categories, ...config.projects, ...targets, ...config.approaches, ...config.environments]) string(row, 'label', true);
+    for (const row of [...config.categories, ...config.projects, ...targets, ...config.approaches]) string(row, 'description');
     for (const row of config.environments) { string(row, 'toolchain'); string(row, 'note'); }
     for (const row of config.projects) {
       if (!maps.categories.has(row.categoryId)) errors.push(`${row.id}: the category does not exist.`);
@@ -56,10 +64,18 @@
         seen.add(parent.id); parent = maps.projects.get(parent.parentId);
       }
     }
+    for (const row of targets) if (!maps.projects.has(row.projectId)) errors.push(`${row.id}: the target's project does not exist.`);
     for (const row of config.approaches) {
       if (!maps.projects.has(row.projectId)) errors.push(`${row.id}: the project does not exist.`);
       if (!maps.environments.has(row.environmentId)) errors.push(`${row.id}: the environment does not exist.`);
-      if (!Object.hasOwn(ROLES, row.role)) errors.push(`${row.id}: the approach role is invalid.`);
+      if (typeof row.role !== 'string' || !Object.hasOwn(ROLES, row.role)) errors.push(`${row.id}: the approach role is invalid.`);
+      const kind = groupKind(row);
+      if (typeof kind !== 'string' || !Object.hasOwn(GROUP_KINDS, kind)) errors.push(`${row.id}: the code group kind is invalid.`);
+      if (kind === 'approach') {
+        const target = maps.targets.get(row.targetId);
+        if (!target || target.projectId !== row.projectId) errors.push(`${row.id}: an approach requires a target in the same project.`);
+        if (row.role === 'shared') errors.push(`${row.id}: an approach must have a current, alternative or reference role.`);
+      } else if (row.targetId !== undefined && row.targetId !== null) errors.push(`${row.id}: only an explicit approach may select a target.`);
       const entries = strings(row, 'entryModules');
       if(entries.length > 1000) errors.push(`${row.id}: at most 1,000 entry modules are allowed.`);
       entries.forEach(v => { if (!/^[A-Za-z_][A-Za-z0-9_'.]*$/.test(v)) errors.push(`${row.id}: an entry module is invalid.`); });
@@ -220,12 +236,13 @@
   }
   function deletionIssue(config, kind, id) {
     if (kind === 'categories' && config.projects.some(p => p.categoryId === id)) return 'Move this category\'s projects to another category first.';
-    if (kind === 'projects' && (config.projects.some(p => p.parentId === id) || config.approaches.some(a => a.projectId === id) || config.assignments.some(a => a.projectId === id) || Object.values(config.overrides).some(a => a.projectId === id) || config.migrations.some(m => m.consumerProjectIds.includes(id)))) return 'This project still has child projects, approaches, file rules or migration references. Update those assignments first.';
-    if (kind === 'approaches' && (config.assignments.some(a => a.approachId === id) || Object.values(config.overrides).some(a => a.approachId === id) || config.relations.some(r => r.fromApproachId === id || r.toApproachId === id))) return 'This approach is still referenced by file assignments or approach relationships. Update those references first.';
-    if (kind === 'environments' && config.approaches.some(a => a.environmentId === id)) return 'This environment is still used by an approach. Update the approach\'s environment first.';
+    if (kind === 'projects' && (config.projects.some(p => p.parentId === id) || (config.targets || []).some(t => t.projectId === id) || config.approaches.some(a => a.projectId === id) || config.assignments.some(a => a.projectId === id) || Object.values(config.overrides).some(a => a.projectId === id) || config.migrations.some(m => m.consumerProjectIds.includes(id)))) return 'This project still has child projects, targets, code groups, file rules or migration references. Update those assignments first.';
+    if (kind === 'targets' && config.approaches.some(a => a.targetId === id)) return 'This target is still used by an approach. Update the approach target first.';
+    if (kind === 'approaches' && (config.assignments.some(a => a.approachId === id) || Object.values(config.overrides).some(a => a.approachId === id) || config.relations.some(r => r.fromApproachId === id || r.toApproachId === id))) return 'This implementation record is still referenced by file assignments or implementation relationships. Update those references first.';
+    if (kind === 'environments' && config.approaches.some(a => a.environmentId === id)) return 'This environment is still used by an implementation record. Update that record\'s environment first.';
     return null;
   }
-  const api = {STAGES, RELATIONS, ROLES, validate, mergeDiscovery, matches, assignment, descendants, projectFiles, adoption, deletionIssue, safePath};
+  const api = {STAGES, RELATIONS, ROLES, GROUP_KINDS, groupKind, isApproach, targetApproaches, validate, mergeDiscovery, matches, assignment, descendants, projectFiles, adoption, deletionIssue, safePath};
   root.XYinModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(globalThis);
