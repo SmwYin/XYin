@@ -26,13 +26,13 @@ theorem irreducible_cyclotomic_of_rational_intersection
     (hinter : L.restrictScalars ℚ ⊓ adjoin ℚ {ξ} = ⊥) :
     Irreducible (cyclotomic m K) := by
   haveI hfinL : FiniteDimensional ℚ (L.restrictScalars ℚ) := by
-    convert ‹FiniteDimensional ℚ L›
+    exact ‹FiniteDimensional ℚ L›
   haveI := CyclotomicIntersection.finiteDimensional_adjoin_root (F := ℚ) m hm ξ hξ
   haveI := CyclotomicBaseChange.rootField_isGalois (F := ℚ) m hm ξ hξ
   have hld : (adjoin ℚ {ξ}).LinearDisjoint (L.restrictScalars ℚ) :=
     IntermediateField.LinearDisjoint.of_inf_eq_bot (by rw [inf_comm]; exact hinter)
   have hld' : (adjoin ℚ {ξ}).LinearDisjoint L := by
-    convert hld
+    exact hld
   have hdeg := CyclotomicAutomorphisms.degree_of_rational_disjoint (K := L) m hm ξ hξ hld'
   have hirr := CyclotomicAutomorphisms.irreducible_cyclotomic_of_degree (K := L) m hm ξ hξ hdeg
   apply Polynomial.Monic.irreducible_of_irreducible_map (algebraMap K L) _ (cyclotomic.monic m K)

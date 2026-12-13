@@ -193,7 +193,7 @@ theorem ray_class_principalization_count (hm : m ≠ ⊥)
       apply mul_ne_zero hA0 hJ0
       rw [hspan, h0, Ideal.span_singleton_eq_bot.mpr rfl]
       rfl
-    refine ⟨β, hβ0, Ideal.mul_le_left hβ, hspan, ?_⟩
+    refine ⟨β, hβ0, Ideal.mul_le_right hβ, hspan, ?_⟩
     refine (principal_mem_ray_iff_hasUnitResidue K m β hβ0 (uA * uJ) ?_).mp hray
     rw [Subgroup.coe_mul, Units.val_mul, huA, huJ, ← FractionalIdeal.coeIdeal_mul, hspan,
       FractionalIdeal.coeIdeal_span_singleton]
@@ -218,7 +218,7 @@ theorem ray_class_principalization_count (hm : m ≠ ⊥)
     have hAm : A ⊔ m = ⊤ := by
       refine eq_top_iff.mpr (hαm ▸ sup_le_sup_right ?_ m)
       rw [hA]
-      exact Ideal.mul_le_left
+      exact Ideal.mul_le_right
     obtain ⟨uA, huA⟩ := exists_coprimeIdealUnit K m A hA0 hAm
     refine ⟨A, ⟨hA0, hAm, uA, huA, ?_⟩, by rw [hA, mul_comm]⟩
     have hray : uA * uJ ∈ raySubgroup K m := by
@@ -357,8 +357,7 @@ theorem ray_normalized_generator_count (J : (Ideal (𝓞 K))⁰) (x : ℝ) :
           exact Ideal.dvd_span_singleton.mpr hαJ⟩
       left_inv := fun I => rfl
       right_inv := fun I => rfl }
-  rw [Nat.card_congr e1, Nat.card_congr e2, Nat.card_prod, Nat.card_congr e4, torsionOrder,
-    ← Nat.card_eq_fintype_card]
+  rw [Nat.card_congr e1, Nat.card_congr e2, Nat.card_prod, Nat.card_congr e4, torsionOrder]
 
 /-- Generator residues partition the normalized point set. -/
 theorem ray_normalized_count_eq_sum (hm : m ≠ ⊥) (J : (Ideal (𝓞 K))⁰) (x : ℝ) :
@@ -617,7 +616,7 @@ theorem rayCell_equiv_lattice_coset (hm : m ≠ ⊥) (J : (Ideal (𝓞 K))⁰)
       rw [map_add]
     refine ⟨α₀ + β, ?_, hfy⟩
     have hiff := (ideal_residue_iff_sub_mem_mul K m J hJ α₀ hα₀ (α₀ + β)).mpr
-      (by simpa using hβ)
+      (by simpa using (show β ∈ m * (J : Ideal (𝓞 K)) from hβ))
     refine ⟨hiff.1, hiff.2.trans ht, ?_, ?_⟩
     · change f (α₀ + β) ∈ fundamentalCone K
       rw [hfy]
@@ -641,7 +640,7 @@ theorem exists_ray_cell_error (hm : m ≠ ⊥) (J : (Ideal (𝓞 K))⁰)
     ⟨m, by simpa only [mem_nonZeroDivisors_iff_ne_zero, Ideal.zero_eq_bot] using hm⟩ * J
   obtain ⟨T, hT⟩ := Chebotarev.exists_latticeEquiv_image_idealLattice B
   let D : Set (index K → ℝ) := Φ '' normLeOne K
-  have hbdd : Bornology.IsBounded D := Φ.lipschitz.isBounded_image (isBounded_normLeOne K)
+  have hbdd : Bornology.IsBounded D := Φ.toContinuousLinearMap.lipschitzWith.isBounded_image (isBounded_normLeOne K)
   have hmeas : MeasurableSet D := by
     change MeasurableSet (Φ '' normLeOne K)
     rw [ContinuousLinearEquiv.image_eq_preimage_symm]

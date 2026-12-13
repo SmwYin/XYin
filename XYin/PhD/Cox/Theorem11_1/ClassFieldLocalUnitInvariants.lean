@@ -23,7 +23,7 @@ attribute [local instance] localAlgebra localFinite
 theorem fieldUnitEmbedding_mem_units_iff (x : (v.adicCompletion K)ˣ) :
     fieldUnitEmbedding (v.adicCompletion K) (w.adicCompletion L) x ∈
       localFieldUnitFiltration L w 0 ↔ x ∈ localFieldUnitFiltration K v 0 := by
-  have he : Ideal.ramificationIdx v.asIdeal w.asIdeal ≠ 0 :=
+  have he : Ideal.ramificationIdx' v.asIdeal w.asIdeal ≠ 0 :=
     Ideal.IsDedekindDomain.ramificationIdx_ne_zero_of_liesOver w.asIdeal v.ne_bot
   rw [localFieldUnitFiltration_zero_eq_ker, localFieldUnitFiltration_zero_eq_ker,
     MonoidHom.mem_ker, MonoidHom.mem_ker, localUnitValuation_fieldUnitEmbedding, pow_eq_one_iff,

@@ -81,7 +81,7 @@ theorem norm_galoisCharacterOnIdeal_le_one
     (χ : galoisCharacter K L) (𝔞 : Ideal (𝓞 K)) :
     ‖galoisCharacterOnIdeal K L χ 𝔞‖ ≤ 1 := by
   rw [galoisCharacterOnIdeal, norm_prod]
-  refine Finset.prod_le_one (fun i _ ↦ norm_nonneg _) (fun 𝔭 _ ↦ ?_)
+  refine Finset.prod_le_one₀ (fun i _ ↦ norm_nonneg _) (fun 𝔭 _ ↦ ?_)
   rw [norm_pow]
   by_cases h : UnramifiedIn K L 𝔭
   · rw [if_pos h, norm_galoisCharacter_out, one_pow]
@@ -267,7 +267,7 @@ theorem charFibre_mem_range {G : Type*} [CommGroup G] [Finite G] (χ : G →* �
       exact Subtype.ext (by simpa [Subgroup.coe_pow] using hpow g)
   have heq : MonoidHom.range χ = rootsOfUnity (orderOf χ) ℂ :=
     Subgroup.eq_of_le_of_card_ge hsub (by
-      rw [Nat.card_eq_fintype_card (α := rootsOfUnity _ ℂ), Complex.card_rootsOfUnity, hoe,
+      rw [Complex.card_rootsOfUnity, hoe,
         IsCyclic.exponent_eq_card (α := MonoidHom.range χ)])
   exact χ.mem_range.mp (heq ▸ (mem_rootsOfUnity (orderOf χ) ζ).mpr hζ)
 
@@ -735,17 +735,21 @@ theorem norm_one_sub_inv_sub_one_le {y : ℂ} (hy : ‖y‖ ≤ 1 / 2) :
   rw [mul_comm 2 ‖y‖]
   gcongr
 
+section
+
+variable {R : Type*} [CommRing R] [IsDedekindDomain R] [Module.Free ℤ R] [Module.Finite ℤ R]
+
+local instance : Infinite R := Module.Free.infinite ℤ R
+
 /-- Planning source: ZetaProduct.lean:2469; source-local planning contract. -/
-theorem two_le_absNorm {R : Type*} [CommRing R] [IsDedekindDomain R]
-    [Module.Free ℤ R] [Module.Finite ℤ R] {𝔭 : Ideal R} (hp : 𝔭.IsPrime) (hb : 𝔭 ≠ ⊥) :
+theorem two_le_absNorm {𝔭 : Ideal R} (hp : 𝔭.IsPrime) (hb : 𝔭 ≠ ⊥) :
     2 ≤ Ideal.absNorm 𝔭 := by
   have hne0 : Ideal.absNorm 𝔭 ≠ 0 := fun h ↦ hb (Ideal.absNorm_eq_zero_iff.mp h)
   have hne1 : Ideal.absNorm 𝔭 ≠ 1 := fun h ↦ hp.ne_top (Ideal.absNorm_eq_one_iff.mp h)
   omega
 
 /-- Planning source: ZetaProduct.lean:2478; source-local planning contract. -/
-theorem norm_absNorm_cpow_neg_le_half {R : Type*} [CommRing R] [IsDedekindDomain R]
-    [Module.Free ℤ R] [Module.Finite ℤ R] {s : ℂ} (hs : 1 < s.re)
+theorem norm_absNorm_cpow_neg_le_half {s : ℂ} (hs : 1 < s.re)
     (𝔭 : {𝔭 : Ideal R // 𝔭.IsPrime ∧ 𝔭 ≠ ⊥}) :
     ‖(Ideal.absNorm 𝔭.1 : ℂ) ^ (-s)‖ ≤ 1 / 2 := by
   have h2le : 2 ≤ Ideal.absNorm 𝔭.1 := two_le_absNorm 𝔭.2.1 𝔭.2.2
@@ -759,6 +763,8 @@ theorem norm_absNorm_cpow_neg_le_half {R : Type*} [CommRing R] [IsDedekindDomain
     _ = ((Ideal.absNorm 𝔭.1 : ℝ))⁻¹ := Real.rpow_neg_one _
     _ ≤ (2 : ℝ)⁻¹ := by rw [inv_le_inv₀ (by linarith) (by norm_num)]; exact hb2
     _ = 1 / 2 := by norm_num
+
+end
 
 /-- Planning source: ZetaProduct.lean:2498; source-local planning contract. -/
 theorem summable_norm_primeIdeal_factor_sub_one
@@ -865,16 +871,16 @@ theorem charEval_apply {G : Type*} [CommGroup G] [Finite G] (σ : G) (φ : G →
 /-- Planning source: ZetaProduct.lean:258; source-local planning contract. -/
 theorem charEval_ker_card {G : Type*} [CommGroup G] [Finite G] (σ : G) :
     Nat.card (charEval σ).ker = Nat.card G / orderOf σ := by
-  have h1 : (charEval σ).ker = (MonoidHom.restrictHom (Subgroup.zpowers σ) ℂˣ).ker := by
+  have h1 : (charEval σ).ker = (MonoidHom.domRestrictHom (Subgroup.zpowers σ) ℂˣ).ker := by
     ext φ
-    simp only [MonoidHom.mem_ker, MonoidHom.restrictHom_apply, MonoidHom.restrict_eq_one_iff]
+    simp only [MonoidHom.mem_ker, MonoidHom.domRestrictHom_apply, MonoidHom.domRestrict_eq_one_iff]
     refine ⟨fun hφ y hy ↦ ?_, fun hφ ↦ ?_⟩
     · rw [charEval_apply] at hφ
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       rw [map_zpow, hφ, one_zpow]
     · rw [charEval_apply]
       exact hφ σ (Subgroup.mem_zpowers σ)
-  rw [h1, CommGroup.card_restrictHom_ker]
+  rw [h1, CommGroup.card_domRestrictHom_ker]
   have hpos : 0 < orderOf σ := orderOf_pos_iff.mpr (isOfFinOrder_of_finite σ)
   have key : Nat.card G = Nat.card (G ⧸ Subgroup.zpowers σ) * orderOf σ := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.zpowers σ), Nat.card_zpowers]
@@ -991,14 +997,14 @@ theorem dedekindZeta_local_factor_eq_product_artin_local
     Finite.of_injective
       (fun 𝔓 : {𝔓 : Ideal (𝓞 L) // 𝔓.IsPrime ∧ 𝔓.LiesOver 𝔭 ∧ 𝔓 ≠ ⊥} ↦
         (⟨𝔓.1, 𝔓.2.1, 𝔓.2.2.1⟩ : 𝔭.primesOver (𝓞 L)))
-      fun _ _ hab ↦ Subtype.ext (by simpa using hab)
+      fun _ _ hab ↦ Subtype.ext (congrArg (fun 𝔓 : 𝔭.primesOver (𝓞 L) ↦ 𝔓.1) hab)
   haveI : Fintype {𝔓 : Ideal (𝓞 L) // 𝔓.IsPrime ∧ 𝔓.LiesOver 𝔭 ∧ 𝔓 ≠ ⊥} := Fintype.ofFinite _
   have hterm : ∀ 𝔓 : {𝔓 : Ideal (𝓞 L) // 𝔓.IsPrime ∧ 𝔓.LiesOver 𝔭 ∧ 𝔓 ≠ ⊥},
       (1 - (Ideal.absNorm 𝔓.1 : ℂ) ^ (-s))⁻¹ = (1 - Y ^ f)⁻¹ := by
     intro 𝔓
     haveI := 𝔓.2.1
     haveI hlo : 𝔓.1.LiesOver 𝔭 := 𝔓.2.2.1
-    have hdeg : (𝔓.1.under (𝓞 K)).inertiaDeg 𝔓.1 = f := by
+    have hdeg : (𝔓.1.under (𝓞 K)).inertiaDeg' 𝔓.1 = f := by
       rw [Ideal.inertiaDeg_algebraMap, hf]
       exact finrank_residue_eq_orderOf K L σ (frobeniusClass K L 𝔭) (Quotient.out_eq _)
         𝔭 _hunr rfl 𝔓.1 hlo
@@ -1104,7 +1110,7 @@ theorem tprod_unramified_eq_prod_artinDirichletSeries
       Finite.of_injective
         (fun 𝔓 : {𝔓 : Ideal (𝓞 L) // 𝔓.IsPrime ∧ 𝔓.LiesOver c.1 ∧ 𝔓 ≠ ⊥} ↦
           (⟨𝔓.1, 𝔓.2.1, 𝔓.2.2.1⟩ : c.1.primesOver (𝓞 L)))
-        (fun _ _ hab ↦ Subtype.ext (by simpa using hab))
+        (fun _ _ hab ↦ Subtype.ext (congrArg (fun 𝔓 : c.1.primesOver (𝓞 L) ↦ 𝔓.1) hab))
     haveI : Finite {𝔓 : {𝔓 : Ideal (𝓞 L) // 𝔓.IsPrime ∧ 𝔓 ≠ ⊥ ∧
         UnramifiedIn K L (𝔓.under (𝓞 K))} // underUP K L 𝔓 = c} :=
       Finite.of_equiv _ (fiberUnderEquiv K L c).symm

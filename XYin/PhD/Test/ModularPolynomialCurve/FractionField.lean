@@ -54,9 +54,8 @@ theorem planeFractionEmbedding_algebraMap (N : ℕ+) (a : planeRing N) :
 /-- Taking fractions of polynomial evaluations generates exactly `ℂ(j)(j_N)`. -/
 theorem planeFractionEmbedding_fieldRange (N : ℕ+) :
     (planeFractionEmbedding N).toRingHom.fieldRange = (jLevelFunctionField N).toSubfield := by
-  rw [planeFractionEmbedding, IsFractionRing.liftAlgHom_toRingHom,
-    IsFractionRing.lift_fieldRange]
-  change Subfield.closure (planeEmbedding N).range = (jLevelFunctionField N).toSubfield
+  refine (IsFractionRing.lift_fieldRange (K := PlaneFractionField N) (g := planeEmbedding N)
+    (planeEmbedding_injective N)).trans ?_
   apply le_antisymm
   · refine Subfield.closure_le.mpr ?_
     rintro _ ⟨a, rfl⟩
@@ -72,8 +71,8 @@ theorem planeFractionEmbedding_fieldRange (N : ℕ+) :
         rw [planeEmbedding_mk, evalJLevel_C]
       induction r using RatFunc.induction_on with
       | f p q _ =>
-        simpa only [map_div₀, algebraMap_ratFunc, ratFuncEvalJ_algebraMap] using
-          div_mem (hpoly p) (hpoly q)
+        simp only [map_div₀, algebraMap_ratFunc, ratFuncEvalJ_algebraMap]
+        exact div_mem (hpoly p) (hpoly q)
     · refine Set.singleton_subset_iff.mpr ?_
       refine Subfield.subset_closure ⟨Ideal.Quotient.mk (definingIdeal N) X, ?_⟩
       rw [planeEmbedding_mk, evalJLevel_X]

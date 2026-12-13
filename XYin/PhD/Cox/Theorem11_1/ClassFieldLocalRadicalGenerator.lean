@@ -27,7 +27,7 @@ theorem ramificationIdx_eq_one_of_unit_radical_generator
     (x : L) (hgen : Algebra.adjoin K {x} = ⊤)
     (n : ℕ) (hn : IsUnit (n : R)) (a : Rˣ)
     (hx : x ^ n = algebraMap R L (a : R)) :
-    Ideal.ramificationIdx (maximalIdeal R) (maximalIdeal S) = 1 := by
+    Ideal.ramificationIdx' (maximalIdeal R) (maximalIdeal S) = 1 := by
   have hn0 : n ≠ 0 := by
     intro h
     simp [h] at hn

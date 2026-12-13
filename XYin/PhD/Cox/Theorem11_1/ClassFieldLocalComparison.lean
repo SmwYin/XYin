@@ -97,11 +97,11 @@ theorem exists_common_unramified_modulus [IsGalois K E] [IsGalois K F]
   obtain ⟨rE, hrE0, hrE⟩ := exists_unramifiedAway_modulus K E
   obtain ⟨rF, hrF0, hrF⟩ := exists_unramifiedAway_modulus K F
   refine ⟨m * n * (rE * rF), mul_ne_zero (mul_ne_zero hm hn) (mul_ne_zero hrE0 hrF0),
-    Ideal.mul_le_right.trans Ideal.mul_le_right, Ideal.mul_le_right.trans Ideal.mul_le_left,
+    Ideal.mul_le_left.trans Ideal.mul_le_left, Ideal.mul_le_left.trans Ideal.mul_le_right,
     fun q hq hq0 hqr => hrE q hq hq0 (eq_top_mono
-      (sup_le_sup_left (Ideal.mul_le_left.trans Ideal.mul_le_right) q) hqr),
+      (sup_le_sup_left (Ideal.mul_le_right.trans Ideal.mul_le_left) q) hqr),
     fun q hq hq0 hqr => hrF q hq hq0 (eq_top_mono
-      (sup_le_sup_left (Ideal.mul_le_left.trans Ideal.mul_le_left) q) hqr)⟩
+      (sup_le_sup_left (Ideal.mul_le_right.trans Ideal.mul_le_right) q) hqr)⟩
 
 variable (B : Type*) [Field B] [hNF_B : NumberField B]
   [Algebra K B] [Algebra B F] [Algebra E F]
@@ -176,10 +176,10 @@ theorem exists_algHom_of_erased_norm_kernel [IsAbelianGalois K E] [IsAbelianGalo
     mul_ne_zero hn (mul_ne_zero (Ideal.map_ne_bot_of_ne_bot hm) hrF0)
   obtain ⟨d, hd0, hdm, hdr⟩ := exists_base_modulus K B m hm _ hr₀
   have hR0 : d.map (algebraMap (𝓞 K) (𝓞 B)) ≠ ⊥ := Ideal.map_ne_bot_of_ne_bot hd0
-  have hRn : d.map (algebraMap (𝓞 K) (𝓞 B)) ≤ n := hdr.trans Ideal.mul_le_right
+  have hRn : d.map (algebraMap (𝓞 K) (𝓞 B)) ≤ n := hdr.trans Ideal.mul_le_left
   have hUF : IsUnramifiedAway B (d.map (algebraMap (𝓞 K) (𝓞 B))) F := fun q hq hq0 hqR =>
     hrFU q hq hq0 (eq_top_mono (sup_le_sup_left
-      (hdr.trans (Ideal.mul_le_left.trans Ideal.mul_le_left)) q) hqR)
+      (hdr.trans (Ideal.mul_le_right.trans Ideal.mul_le_right)) q) hqR)
   obtain ⟨ψ, hψ, hψs⟩ := exists_artinMap B _ F hR0 hUF
   have hCR := hasArtinKernel_restrictModulus B _ n hR0 hRn C H
     ⟨hfinC, hgalC, hcommC, hUC, χ, hχ, hχs, hχk⟩

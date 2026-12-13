@@ -54,7 +54,7 @@ theorem globalNorm_fieldRay_image (t : ℕ) :
 /-- Janusz V.3.3(a): the global valuation quotient of the norm group has index f. -/
 theorem globalNorm_sup_units_index :
     (elementNormGroup K L ⊔ globalValuationUnitGroup K v).index =
-      Ideal.inertiaDeg v.asIdeal w.asIdeal := by
+      Ideal.inertiaDeg' v.asIdeal w.asIdeal := by
   rw [← localRayMap_zero_ker K v,
     index_sup_ker_eq_index_map_of_surjective _ _ (localRayMap_surjective K v 0),
     globalNorm_fieldRay_image K L v w 0,
@@ -81,7 +81,7 @@ theorem globalNorm_unitRay_relIndex (t : ℕ) (ht : 0 < t) :
 with residue degree times the corresponding local integral-unit norm/congruence index. -/
 theorem global_primePower_index (t : ℕ) (ht : 0 < t) :
     (elementNormGroup K L ⊔ rayElements K (v.asIdeal ^ t)).index =
-      Ideal.inertiaDeg v.asIdeal w.asIdeal *
+      Ideal.inertiaDeg' v.asIdeal w.asIdeal *
         ((unitNormGroup K L v w ⊔ localFieldUnitFiltration K v t).relIndex
           (localFieldUnitFiltration K v 0)) := by
   rw [index_sup_factorization (elementNormGroup K L) (globalValuationUnitGroup K v)

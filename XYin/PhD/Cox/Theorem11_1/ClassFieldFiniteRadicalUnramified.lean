@@ -27,10 +27,10 @@ theorem ramificationIdx_eq_one_of_finite_radical_generators
     (s : Finset L) (hgen : IntermediateField.adjoin K (s : Set L) = ⊤)
     (hs : ∀ x ∈ s, ∃ a : K, v.valuation K a = 1 ∧ x ^ n = algebraMap K L a)
     (w : HeightOneSpectrum (𝓞 L)) [w.asIdeal.LiesOver v.asIdeal] :
-    Ideal.ramificationIdx v.asIdeal w.asIdeal = 1 := by
+    Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1 := by
   let P : IntermediateField K L → Prop := fun M =>
     ∀ (u : HeightOneSpectrum (𝓞 M)), u.asIdeal.LiesOver v.asIdeal →
-      Ideal.ramificationIdx v.asIdeal u.asIdeal = 1
+      Ideal.ramificationIdx' v.asIdeal u.asIdeal = 1
   have hbase : P ⊥ := by
     intro u hu
     letI := hu
@@ -41,7 +41,7 @@ theorem ramificationIdx_eq_one_of_finite_radical_generators
     let N := IntermediateField.adjoin M {x}
     letI : NumberField N := NumberField.of_module_finite M N
     change ∀ z : HeightOneSpectrum (𝓞 N), z.asIdeal.LiesOver v.asIdeal →
-      Ideal.ramificationIdx v.asIdeal z.asIdeal = 1
+      Ideal.ramificationIdx' v.asIdeal z.asIdeal = 1
     intro z hz
     letI := hz
     let u : HeightOneSpectrum (𝓞 M) := z.under (𝓞 M)
@@ -60,14 +60,15 @@ theorem ramificationIdx_eq_one_of_finite_radical_generators
       (IntermediateField.adjoin.powerBasis hxint).adjoin_gen_eq_top
     have hypow : y ^ n = algebraMap M N (algebraMap K M a) := by
       apply N.val.injective
-      simpa only [map_pow, AlgHom.commutes, IsScalarTower.algebraMap_apply] using hxa
+      change x ^ n = algebraMap M L (algebraMap K M a)
+      rwa [← IsScalarTower.algebraMap_apply K M L]
     have hupper := ramificationIdx_eq_one_of_radical_generator M N u z n hnnew
       (algebraMap K M a) hanew y hygen hypow
     rw [Ideal.ramificationIdx_algebra_tower' v.asIdeal u.asIdeal z.asIdeal,
       hlower, hupper, one_mul]
   have htop : P ⊤ := by
     rw [← hgen]
-    exact IntermediateField.induction_on_adjoin_finset s P hbase hstep
+    exact IntermediateField.induction_on_adjoin_finset s hbase hstep
   let u : HeightOneSpectrum (𝓞 (⊤ : IntermediateField K L)) :=
     w.under (𝓞 (⊤ : IntermediateField K L))
   haveI : w.asIdeal.LiesOver u.asIdeal := ⟨rfl⟩

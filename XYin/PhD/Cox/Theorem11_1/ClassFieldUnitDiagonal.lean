@@ -71,14 +71,16 @@ theorem exists_equivariant_unit_family_unique_relation (K L : Type*) [Field K] [
 /-- Evaluate the integer exponent vector as a linear combination of actual field units. -/
 def unitExponentMap (L : Type*) [Field L] [NumberField L]
     (u : InfinitePlace L → (toPrincipalIdeal (𝓞 L) L).ker) :
-    (InfinitePlace L →₀ ℤ) →ₗ[ℤ] Additive Lˣ :=
-  Finsupp.linearCombination ℤ (fun w => Additive.ofMul (u w : Lˣ))
+    MonoidAlgebra ℤ (InfinitePlace L) →ₗ[ℤ] Additive Lˣ :=
+  Finsupp.linearCombination ℤ (fun w => Additive.ofMul (u w : Lˣ)) ∘ₗ
+    (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap
 
 /-- The linear exponent map represents the actual finite product of integer powers. -/
 theorem unitExponentMap_product (L : Type*) [Field L] [NumberField L]
-    (u : InfinitePlace L → (toPrincipalIdeal (𝓞 L) L).ker) (f : InfinitePlace L →₀ ℤ) :
-    Additive.toMul (unitExponentMap L u f) = ∏ w, (u w : Lˣ) ^ f w := by
-  rw [unitExponentMap, Finsupp.linearCombination_apply, Finsupp.sum_fintype]
+    (u : InfinitePlace L → (toPrincipalIdeal (𝓞 L) L).ker) (f : MonoidAlgebra ℤ (InfinitePlace L)) :
+    Additive.toMul (unitExponentMap L u f) = ∏ w, (u w : Lˣ) ^ f.coeff w := by
+  rw [unitExponentMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    MonoidAlgebra.coeffLinearEquiv_apply, Finsupp.linearCombination_apply, Finsupp.sum_fintype]
   · rw [toMul_sum]
     refine Finset.prod_congr rfl fun w _ => ?_
     rw [toMul_zsmul, toMul_ofMul]
@@ -86,14 +88,14 @@ theorem unitExponentMap_product (L : Type*) [Field L] [NumberField L]
     exact zero_smul ℤ _
 
 /-- The diagonal vector is the sum of every basis vector of the finite permutation module. -/
-def diagonalVector (R X : Type*) [Semiring R] [Fintype X] : X →₀ R :=
-  ∑ x, Finsupp.single x 1
+def diagonalVector (R X : Type*) [Semiring R] [Fintype X] : MonoidAlgebra R X :=
+  ∑ x, MonoidAlgebra.single x 1
 
 /-- Each coordinate of the diagonal vector is one. -/
 theorem diagonalVector_apply (R X : Type*) [Semiring R] [Fintype X] (x : X) :
-    diagonalVector R X x = 1 := by
+    (diagonalVector R X).coeff x = 1 := by
   classical
-  rw [diagonalVector, Finsupp.finsetSum_apply]
+  rw [diagonalVector, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
   simp [Finsupp.single_apply]
 
 /-- The actual unit-evaluation kernel is the integral span of the diagonal vector. -/
@@ -105,7 +107,7 @@ theorem unitExponentMap_ker_eq_diagonal (L : Type*) [Field L] [NumberField L]
       Submodule.span ℤ {diagonalVector ℤ (InfinitePlace L)} := by
   ext f
   rw [LinearMap.mem_ker, Submodule.mem_span_singleton]
-  have hiff : unitExponentMap L u f = 0 ↔ (∏ w, u w ^ f w) = 1 := by
+  have hiff : unitExponentMap L u f = 0 ↔ (∏ w, u w ^ f.coeff w) = 1 := by
     rw [← toMul_eq_one, unitExponentMap_product, ← OneMemClass.coe_eq_one]
     push_cast
     rfl
@@ -114,34 +116,36 @@ theorem unitExponentMap_ker_eq_diagonal (L : Type*) [Field L] [NumberField L]
   · rintro ⟨n, hn⟩
     refine ⟨n, ?_⟩
     ext w
-    rw [Finsupp.smul_apply, diagonalVector_apply, smul_eq_mul, mul_one, hn]
+    rw [MonoidAlgebra.coeff_smul, Finsupp.smul_apply, diagonalVector_apply,
+      smul_eq_mul, mul_one, hn]
   · rintro ⟨n, rfl⟩
-    exact ⟨n, fun w => by rw [Finsupp.smul_apply, diagonalVector_apply, smul_eq_mul, mul_one]⟩
+    refine ⟨n, fun w ↦ ?_⟩
+    rw [MonoidAlgebra.coeff_smul, Finsupp.smul_apply, diagonalVector_apply, smul_eq_mul, mul_one]
 
 /-- The actual exponent map intertwines the place permutation and field-unit actions. -/
 theorem unitExponentMap_equivariant (K L : Type*) [Field K] [Field L]
     [NumberField L] [Algebra K L]
     (u : InfinitePlace L → (toPrincipalIdeal (𝓞 L) L).ker)
     (hu : ∀ (σ : L ≃ₐ[K] L) w, σ • (u w : Lˣ) = (u (σ • w) : Lˣ))
-    (σ : L ≃ₐ[K] L) (f : InfinitePlace L →₀ ℤ) :
+    (σ : L ≃ₐ[K] L) (f : MonoidAlgebra ℤ (InfinitePlace L)) :
     unitExponentMap L u ((Representation.ofMulAction ℤ (L ≃ₐ[K] L) (InfinitePlace L)) σ f) =
       (Representation.ofMulDistribMulAction (L ≃ₐ[K] L) Lˣ) σ (unitExponentMap L u f) := by
-  have h : (unitExponentMap L u).comp
-      ((Representation.ofMulAction ℤ (L ≃ₐ[K] L) (InfinitePlace L)) σ) =
-      ((Representation.ofMulDistribMulAction (L ≃ₐ[K] L) Lˣ) σ).comp (unitExponentMap L u) := by
-    apply Finsupp.lhom_ext
-    intro w b
-    simp only [LinearMap.comp_apply, Representation.ofMulAction_single, unitExponentMap,
-      Finsupp.linearCombination_single, map_zsmul,
-      Representation.ofMulDistribMulAction_apply_apply, toMul_ofMul, hu]
-  exact LinearMap.congr_fun h f
+  induction f using MonoidAlgebra.induction_linear with
+  | zero => simp
+  | add x y hx hy => simp [map_add, hx, hy]
+  | single w b =>
+    simp only [Representation.ofMulAction_single, unitExponentMap, LinearMap.comp_apply,
+      LinearEquiv.coe_coe, MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
+      Finsupp.linearCombination_single, map_zsmul, Representation.ofMulDistribMulAction_apply_apply,
+      toMul_ofMul, hu]
 
 /-- The exponent map has the actual generated field-unit subgroup as its additive range. -/
 theorem unitExponentMap_range_eq_generated (L : Type*) [Field L] [NumberField L]
     (u : InfinitePlace L → (toPrincipalIdeal (𝓞 L) L).ker) :
     (LinearMap.range (unitExponentMap L u)).toAddSubgroup =
       (Subgroup.closure (Set.range (fun w => (u w : Lˣ)))).toAddSubgroup := by
-  rw [unitExponentMap, Finsupp.range_linearCombination, Submodule.span_int_eq_addSubgroupClosure,
+  rw [unitExponentMap, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _),
+    Finsupp.range_linearCombination, Submodule.span_int_eq_addSubgroupClosure,
     Subgroup.toAddSubgroup_closure]
   congr 1
 
@@ -158,7 +162,7 @@ theorem diagonal_span_stable (R G X : Type*) [Semiring R] [Group G] [Fintype X]
   rw [SetLike.mem_coe, Submodule.mem_comap]
   have h : (Representation.ofMulAction R G X) γ (diagonalVector R X) = diagonalVector R X := by
     ext x
-    rw [Representation.ofMulAction_apply, diagonalVector_apply, diagonalVector_apply]
+    rw [Representation.coeff_ofMulAction, diagonalVector_apply, diagonalVector_apply]
   rw [h]
   exact Submodule.subset_span rfl
 
@@ -170,7 +174,7 @@ theorem exists_unitDiagonalQuotientEquiv (K L : Type*) [Field K] [Field L]
     (hu : ∀ (σ : L ≃ₐ[K] L) w, σ • (u w : Lˣ) = (u (σ • w) : Lˣ))
     (hrel : ∀ a : InfinitePlace L → ℤ,
       (∏ w, u w ^ a w) = 1 ↔ ∃ n : ℤ, ∀ w, a w = n) :
-    ∃ E : ((InfinitePlace L →₀ ℤ) ⧸
+    ∃ E : (MonoidAlgebra ℤ (InfinitePlace L) ⧸
         Submodule.span ℤ {diagonalVector ℤ (InfinitePlace L)}) ≃ₗ[ℤ]
           LinearMap.range (unitExponentMap L u),
       (∀ f, (E (Submodule.Quotient.mk f) : Additive Lˣ) = unitExponentMap L u f) ∧

@@ -86,6 +86,6 @@ theorem linearIndependent_weightedLog_delete
     Matrix.linearIndependent_cols_of_det_ne_zero (unitLogMinor_det_ne_zero L u v₀ hu)
   apply LinearIndependent.of_comp
     (LinearMap.funLeft ℝ ℝ (Subtype.val : {v : InfinitePlace L // v ≠ v₀} → InfinitePlace L))
-  convert hcols using 1
+  exact hcols
 
 end Cox.ClassFieldTheory

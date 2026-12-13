@@ -291,7 +291,7 @@ theorem integralClosure_isDiscreteValuationRing :
   haveI : Module.Finite R (integralClosure R L) :=
     IsIntegralClosure.finite R K L (integralClosure R L)
   have hnf := finiteAlgebra_not_isField R (integralClosure R L)
-  exact ((IsDiscreteValuationRing.TFAE (integralClosure R L) hnf).out 0 2).mpr
+  exact ((IsDiscreteValuationRing.TFAE (integralClosure R L) hnf).out 1 3).mpr
     (inferInstance : IsDedekindDomain (integralClosure R L))
 end IntegralClosure
 

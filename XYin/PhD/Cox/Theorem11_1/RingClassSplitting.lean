@@ -38,7 +38,7 @@ theorem absNorm_eq_of_relative_inertiaDeg_eq_one {K L : Type*}
     [Field K] [Field L] [NumberField K] [NumberField L] [Algebra K L]
     (q : Ideal (𝓞 K)) [q.IsPrime] (hq : q ≠ ⊥)
     (P : Ideal (𝓞 L)) [P.IsPrime] [P.LiesOver q]
-    (hf : Ideal.inertiaDeg q P = 1) : P.absNorm = q.absNorm := by
+    (hf : Ideal.inertiaDeg' q P = 1) : P.absNorm = q.absNorm := by
   rw [Ideal.absNorm_eq_pow_inertiaDeg_of_liesOver P q inferInstance hq, hf, pow_one]
 
 /-- Cox 9.4: both relative indices divide the corresponding rational indices. -/
@@ -90,7 +90,7 @@ theorem degreeOne_of_relative_split_prime {K L : IntermediateField ℚ ℂ}
   haveI : P.LiesOver (Ideal.span {(p : ℤ)} : Ideal ℤ) := Ideal.LiesOver.trans P q _
   haveI : P.IsMaximal := Ideal.IsMaximal.of_liesOver_isMaximal P q
   refine ⟨hp, P, ⟨hP.1, inferInstance⟩, ?_⟩
-  have hfq : (Ideal.span {(p : ℤ)} : Ideal ℤ).inertiaDeg q = 1 := by
+  have hfq : (Ideal.span {(p : ℤ)} : Ideal ℤ).inertiaDeg' q = 1 := by
     have h := Ideal.absNorm_eq_pow_inertiaDeg' q hp.1
     rw [hqn, eq_comm] at h
     exact (Nat.pow_eq_self_iff hp.1.one_lt).mp h
@@ -272,9 +272,10 @@ theorem splits_iff_conductorIdealClassMap_eq_one
   have hsup : q ⊔ conductorIdeal O = ⊤ :=
     (OrderCoprimality.sup_span_natCast_eq_top_iff_coprime_card q (conductor O)).mpr
       (by rwa [Ideal.absNorm_apply, Submodule.cardQuot_apply] at hcop)
-  rw [ClassFieldTheory.splits_iff_artin_eq_one K (conductorIdeal O) L hU φ hφ hq hq0 hsup u hu,
-    ← MonoidHom.mem_ker, hker, ← conductorIdealClassMap_ker O]
-  exact MonoidHom.mem_ker
+  rw [ClassFieldTheory.splits_iff_artin_eq_one K (conductorIdeal O) L hU φ hφ hq hq0 hsup u hu]
+  change u ∈ φ.ker ↔ u ∈ (conductorIdealClassMap O).ker
+  rw [hker, conductorIdealClassMap_ker]
+  rfl
 
 /-- Cox 9.4: a split norm-p ideal yields representation by the order norm. -/
 theorem exists_order_norm_of_relative_split

@@ -26,7 +26,7 @@ theorem natDegree_le_inertiaDeg_of_irreducible_reduction
     (f : R[X]) (hf : f.Monic)
     (hirr : Irreducible (f.map (Ideal.Quotient.mk I)))
     (x : S) (hx : aeval x f = 0) :
-    f.natDegree ≤ Ideal.inertiaDeg I J := by
+    f.natDegree ≤ Ideal.inertiaDeg' I J := by
   have hJ : J ≠ ⊤ := by
     intro h
     have hover := J.over_def I
@@ -38,7 +38,7 @@ theorem natDegree_le_inertiaDeg_of_irreducible_reduction
       show Ideal.Quotient.mk J x = Ideal.Quotient.mkₐ R J x from rfl,
       Polynomial.aeval_algHom_apply, hx, map_zero]
   have hmin := minpoly.eq_of_irreducible_of_monic hirr hroot (hf.map _)
-  rw [Ideal.inertiaDeg_algebraMap, ← hf.natDegree_map (Ideal.Quotient.mk I), hmin]
+  rw [Ideal.inertiaDeg'_algebraMap, ← hf.natDegree_map (Ideal.Quotient.mk I), hmin]
   exact minpoly.natDegree_le _
 
 /-- The fundamental local degree identity forces ramification index one once inertia degree
@@ -51,22 +51,21 @@ theorem ramificationIdx_eq_one_of_finrank_le_inertiaDeg
     [Algebra S L] [IsFractionRing S L] [Algebra K L] [Algebra R L]
     [IsScalarTower R K L] [IsScalarTower R S L]
     (I : Ideal R) [I.IsMaximal] (hI : I ≠ ⊥)
-    (hdegree : Module.finrank K L ≤ Ideal.inertiaDeg I (maximalIdeal S)) :
-    Ideal.ramificationIdx I (maximalIdeal S) = 1 := by
+    (hdegree : Module.finrank K L ≤ Ideal.inertiaDeg' I (maximalIdeal S)) :
+    Ideal.ramificationIdx' I (maximalIdeal S) = 1 := by
   haveI := FaithfulSMul.of_field_isFractionRing R S K L
   obtain ⟨⟨Q, hQ⟩⟩ := Ideal.nonempty_primesOver (S := S) I
   haveI := hQ.1
   haveI := hQ.2
-  have hQmax : Q.IsMaximal := Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := R) Q
-    (by rw [← Ideal.under_def, ← hQ.2.over]; infer_instance)
+  have hQmax : Q.IsMaximal := Ideal.IsMaximal.of_liesOver_isMaximal Q I
   have hQeq : Q = maximalIdeal S := IsLocalRing.eq_maximalIdeal hQmax
   subst hQeq
   have hef := Ideal.ramificationIdx_mul_inertiaDeg_of_isLocalRing (S := S) (K := K) (L := L) hI
-  have hf : 0 < Ideal.inertiaDeg I (maximalIdeal S) := Ideal.inertiaDeg_pos I (maximalIdeal S)
-  have he : Ideal.ramificationIdx I (maximalIdeal S) ≠ 0 :=
-    Ideal.IsDedekindDomain.ramificationIdx_ne_zero_of_liesOver (maximalIdeal S) hI
+  have hf : 0 < Ideal.inertiaDeg' I (maximalIdeal S) := Ideal.inertiaDeg'_pos I (maximalIdeal S)
+  have he : Ideal.ramificationIdx' I (maximalIdeal S) ≠ 0 :=
+    Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver (maximalIdeal S) hI
   rw [← hef] at hdegree
-  have hle : Ideal.ramificationIdx I (maximalIdeal S) ≤ 1 :=
+  have hle : Ideal.ramificationIdx' I (maximalIdeal S) ≤ 1 :=
     Nat.le_of_mul_le_mul_right (by rw [one_mul]; exact hdegree) hf
   omega
 

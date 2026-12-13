@@ -45,7 +45,7 @@ theorem stabilizer_valuation
       (σ : L ≃ₐ[K] L).toRingEquiv).toRingHom w.asIdeal = w.asIdeal := by
     have h : (σ : L ≃ₐ[K] L) • w.asIdeal = w.asIdeal := MulAction.mem_stabilizer_iff.mp σ.2
     rw [Ideal.pointwise_smul_def] at h
-    convert h using 2
+    exact h
   exact primeTransport_valuation L (σ : L ≃ₐ[K] L).toRingEquiv w w hσ x
 
 /-- Janusz III.1.1: the stabilizer acts continuously on the valued global field. -/
@@ -76,15 +76,17 @@ theorem exists_completion_stabilizerAut
   have hc' := stabilizer_withVal_continuous (K := K) (L := L) (w := w) σ⁻¹
   let f := WithVal.congr (w.valuation L) (w.valuation L) (σ : L ≃ₐ[K] L).toRingEquiv
   let τ₀ : w.adicCompletion L ≃+* w.adicCompletion L :=
-    UniformSpace.Completion.mapRingEquiv f hc hc'
+    let e := HeightOneSpectrum.adicCompletion.equiv L w
+    e.trans ((UniformSpace.Completion.mapRingEquiv f hc hc').trans e.symm)
   have hτ₀ : ∀ x : L, τ₀ (FinitePlace.embedding w x) =
-      FinitePlace.embedding w ((σ : L ≃ₐ[K] L) x) := fun x =>
-    UniformSpace.Completion.mapRingHom_coe (f := f.toRingHom) hc _
-  have hτc : Continuous τ₀ := UniformSpace.Completion.continuous_map
+      FinitePlace.embedding w ((σ : L ≃ₐ[K] L) x) := by
+    intro x
+    apply HeightOneSpectrum.adicCompletion.ext
+    exact UniformSpace.Completion.mapRingHom_coe (f := f.toRingHom) hc _
+  have hτc : Continuous τ₀ := (HeightOneSpectrum.adicCompletion.continuous_ofCompletion L w).comp
+    (UniformSpace.Completion.continuous_map.comp (HeightOneSpectrum.adicCompletion.continuous_toCompletion L w))
   have hdense : DenseRange (FinitePlace.embedding v) :=
-    UniformSpace.Completion.denseRange_coe.comp
-      (WithVal.equiv (v.valuation K)).symm.surjective.denseRange
-      (UniformSpace.Completion.continuous_coe _)
+    v.denseRange_algebraMap K
   have hcomm : ∀ c : v.adicCompletion K,
       τ₀ (algebraMap (v.adicCompletion K) (w.adicCompletion L) c) =
         algebraMap (v.adicCompletion K) (w.adicCompletion L) c := by
@@ -105,9 +107,7 @@ theorem exists_completion_stabilizerMap :
         ι σ (FinitePlace.embedding w x) = FinitePlace.embedding w ((σ : L ≃ₐ[K] L) x) := by
   choose τ hτc hτ using exists_completion_stabilizerAut K L v w
   have hdense : DenseRange (FinitePlace.embedding w) :=
-    UniformSpace.Completion.denseRange_coe.comp
-      (WithVal.equiv (w.valuation L)).symm.surjective.denseRange
-      (UniformSpace.Completion.continuous_coe _)
+    w.denseRange_algebraMap L
   have hext : ∀ α β : w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L,
       Continuous α → Continuous β →
         (∀ x, α (FinitePlace.embedding w x) = β (FinitePlace.embedding w x)) → α = β :=

@@ -21,7 +21,8 @@ namespace Cox.ClassFieldTheory
 theorem unitExponentMap_range_le_globalUnitSubmodule (L : Type*) [Field L] [NumberField L]
     (u : InfinitePlace L → (toPrincipalIdeal (𝓞 L) L).ker) :
     LinearMap.range (unitExponentMap L u) ≤ globalUnitSubmodule L := by
-  rw [unitExponentMap, Finsupp.range_linearCombination, Submodule.span_le]
+  rw [unitExponentMap, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _),
+    Finsupp.range_linearCombination, Submodule.span_le]
   rintro _ ⟨w, rfl⟩
   exact (u w).2
 
@@ -32,7 +33,7 @@ theorem exists_unitDiagonalLatticeEquiv (K L : Type*) [Field K] [Field L]
     (hu : ∀ (σ : L ≃ₐ[K] L) w, σ • (u w : Lˣ) = (u (σ • w) : Lˣ))
     (hrel : ∀ a : InfinitePlace L → ℤ,
       (∏ w, u w ^ a w) = 1 ↔ ∃ n : ℤ, ∀ w, a w = n) :
-    ∃ E : ((InfinitePlace L →₀ ℤ) ⧸
+    ∃ E : (MonoidAlgebra ℤ (InfinitePlace L) ⧸
         Submodule.span ℤ {diagonalVector ℤ (InfinitePlace L)}) ≃ₗ[ℤ]
           unitLatticeSubmodule L u,
       (∀ f, ((E (Submodule.Quotient.mk f) : globalUnitSubmodule L) : Additive Lˣ) =

@@ -22,7 +22,7 @@ def idealUnitNormFun (I : (FractionalIdeal (𝓞 E)⁰ E)ˣ) :
     (FractionalIdeal (𝓞 K)⁰ K)ˣ :=
   (idealExponentVector E I).prod fun v n ↦
     primeIdealUnit K (v.under (𝓞 K)) ^
-      ((Ideal.inertiaDeg (v.under (𝓞 K)).asIdeal v.asIdeal : ℤ) * n)
+      ((Ideal.inertiaDeg' (v.under (𝓞 K)).asIdeal v.asIdeal : ℤ) * n)
 
 include hNF_K hNF_E in
 /-- The zero exponent vector gives norm one. -/
@@ -55,7 +55,7 @@ include hNF_K hNF_E in
 theorem idealUnitNorm_prime (v : HeightOneSpectrum (𝓞 E)) :
     idealUnitNorm K E (primeIdealUnit E v) =
       primeIdealUnit K (v.under (𝓞 K)) ^
-        Ideal.inertiaDeg (v.under (𝓞 K)).asIdeal v.asIdeal := by
+        Ideal.inertiaDeg' (v.under (𝓞 K)).asIdeal v.asIdeal := by
   classical
   have hvec : idealExponentVector E (primeIdealUnit E v) = Finsupp.single v 1 := by
     ext w
@@ -90,6 +90,8 @@ theorem idealUnitNorm_integral_prime_step [Module.Finite (𝓞 K) (𝓞 E)]
   rw [hIJ, map_mul, Units.val_mul, ih _ hJ, idealUnitNorm_prime, Units.val_pow_eq_pow_val,
     primeIdealUnit_coe, map_mul, FractionalIdeal.coeIdeal_mul,
     Ideal.relNorm_eq_pow_of_isMaximal p (p.under (𝓞 K)), FractionalIdeal.coeIdeal_pow]
+  change (_ ^ (p.under (𝓞 K)).inertiaDeg' p * _) = _
+  rw [Ideal.inertiaDeg'_eq_inertiaDeg (p.under (𝓞 K)) p]
   rfl
 
 include hNF_K hNF_E in

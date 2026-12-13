@@ -122,7 +122,8 @@ theorem cyclotomic_baseChange_ray_le_ker
   have hmapped := (Subgroup.closure_le _).mpr hg hu
   rcases hmapped with ⟨v, hv, hvu⟩
   have hvu' : v = u := Subtype.ext hvu
-  simpa only [hvu'] using hv
+  change ψ v = 1 at hv
+  exact hvu' ▸ hv
 
 /-- Janusz III.3.3, pp104–105: cyclotomic ramification support. -/
 theorem cyclotomic_isUnramifiedAway

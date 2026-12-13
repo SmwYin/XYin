@@ -305,7 +305,9 @@ theorem exists_torsion_primitiveRoot (n : ℕ) (hn : 0 < n) (ζ : K)
   let z : 𝓞 K := ⟨ζ, hint⟩
   have hz : z ^ n = 1 := by
     apply RingOfIntegers.coe_injective
-    simpa [z] using hζ.pow_eq_one
+    change algebraMap (𝓞 K) K (z ^ n) = algebraMap (𝓞 K) K 1
+    rw [map_pow, map_one]
+    exact hζ.pow_eq_one
   let u : (𝓞 K)ˣ := Units.ofPowEqOne z n hz hn.ne'
   have hu : u ∈ NumberField.Units.torsion K :=
     isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, Units.pow_ofPowEqOne hz hn.ne'⟩
@@ -314,8 +316,7 @@ theorem exists_torsion_primitiveRoot (n : ℕ) (hn : 0 < n) (ζ : K)
     ((Units.coeHom K).comp (Units.map (algebraMap (𝓞 K) K))).comp
       (NumberField.Units.torsion K).subtype
   have hg : Function.Injective g := fun a b h => Subtype.ext (NumberField.Units.coe_injective K h)
-  have hgu : g ⟨u, hu⟩ = ζ := by
-    simp [g, u, z]
+  have hgu : g ⟨u, hu⟩ = ζ := rfl
   rw [← hgu] at hζ
   exact (IsPrimitiveRoot.map_iff_of_injective hg).mp hζ
 

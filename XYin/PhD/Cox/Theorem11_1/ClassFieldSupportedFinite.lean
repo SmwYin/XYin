@@ -22,7 +22,7 @@ namespace Cox.ClassFieldTheory
 theorem moduleFinite_subgroupClosure_of_finite {G : Type*} [CommGroup G]
     (S : Set G) (hS : S.Finite) :
     Module.Finite ℤ (Subgroup.closure S).toAddSubgroup.toIntSubmodule := by
-  have hfg : (Subgroup.closure S).FG := ⟨hS.toFinset, by rw [Set.Finite.coe_toFinset]⟩
+  have hfg : (Subgroup.closure S).FG := (Subgroup.fg_iff _).mpr ⟨S, rfl, hS⟩
   rw [Module.Finite.iff_fg, Submodule.fg_iff_addSubgroup_fg,
     AddSubgroup.toIntSubmodule_toAddSubgroup]
   exact (Subgroup.fg_iff_add_fg _).mp hfg

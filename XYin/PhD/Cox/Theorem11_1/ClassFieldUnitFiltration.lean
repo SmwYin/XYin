@@ -177,9 +177,9 @@ theorem exists_unitFiltrationLogEquiv :
     congrArg (fun q : localFieldUnitFiltration L w t =>
       ((q : (w.adicCompletion L)ˣ) : w.adicCompletion L)) (M.apply_symm_apply z)
   refine ⟨A.trans (M.symm.toAdditive.trans (E.toAdditive.trans D)), fun u => ?_⟩
-  have h := hE (M.symm (Additive.toMul (A u)))
-  rw [key] at h
-  exact h
+  let z := Additive.toMul (A u)
+  exact (congrArg (fun a : w.adicCompletion L ↦ HasSum (logTerm L w (a - 1)) _)
+    (key z)).mp (hE (M.symm z))
 
 /-- Continuity and uniqueness of the source logarithmic sum prove Galois equivariance. -/
 theorem unitFiltrationLogEquiv_equivariant (t : ℕ)

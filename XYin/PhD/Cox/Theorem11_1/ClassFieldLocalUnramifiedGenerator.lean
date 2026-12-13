@@ -32,7 +32,7 @@ theorem ramificationIdx_eq_one_of_separable_reduction_generator
     (x : S) (hgen : Algebra.adjoin K {algebraMap S L x} = ⊤)
     (f : R[X]) (hf : f.Monic) (hx : aeval x f = 0)
     (hsep : (f.map (Ideal.Quotient.mk (maximalIdeal R))).Separable) :
-    Ideal.ramificationIdx (maximalIdeal R) (maximalIdeal S) = 1 := by
+    Ideal.ramificationIdx' (maximalIdeal R) (maximalIdeal S) = 1 := by
   letI := FaithfulSMul.of_field_isFractionRing R S K L
   have hxint : IsIntegral R x := ⟨f, hf, hx⟩
   have hI : maximalIdeal R ≠ ⊥ := Ring.ne_bot_of_isMaximal_of_not_isField

@@ -215,30 +215,30 @@ omit [Fintype G] in
 /-- A cyclic transitive permutation invariant has constant coordinates. -/
 theorem permutation_invariant_iff_constant (X : Type*) [MulAction G X]
     [MulAction.IsPretransitive G X] (x : X) (hg : ∀ y : G, y ∈ Subgroup.zpowers g)
-    (v : X →₀ ℤ) :
-    ((Representation.ofMulAction ℤ G X) g) v = v ↔ ∃ c : ℤ, ∀ y, v y = c := by
+    (v : MonoidAlgebra ℤ X) :
+    ((Representation.ofMulAction ℤ G X) g) v = v ↔ ∃ c : ℤ, ∀ y, v.coeff y = c := by
   constructor
   · intro hv
     have hi : v ∈ (Representation.ofMulAction ℤ G X).invariants :=
       ((Representation.ofMulAction ℤ G X).mem_invariants_iff_of_forall_mem_zpowers
         g hg v).2 hv
-    refine ⟨v x, ?_⟩
+    refine ⟨v.coeff x, ?_⟩
     intro y
     obtain ⟨γ, rfl⟩ := MulAction.exists_smul_eq G x y
-    have h := congrArg (fun w : X →₀ ℤ ↦ w x) (hi γ⁻¹)
-    simpa only [Representation.ofMulAction_apply, inv_inv] using h
+    have h := congrArg (fun w : MonoidAlgebra ℤ X ↦ w.coeff x) (hi γ⁻¹)
+    simpa only [Representation.coeff_ofMulAction, inv_inv] using h
   · rintro ⟨c, hc⟩
     ext y
-    simp only [Representation.ofMulAction_apply, hc]
+    simp only [Representation.coeff_ofMulAction, hc]
 
 /-- The norm in a transitive permutation module is stabilizer order times coefficient sum. -/
 theorem permutation_norm_apply (X : Type*) [MulAction G X]
-    [MulAction.IsPretransitive G X] (x : X) (v : X →₀ ℤ) (y : X) :
-    (Representation.ofMulAction ℤ G X).norm v y =
-      (Nat.card (MulAction.stabilizer G x) : ℤ) * coefficientSum X v := by
+    [MulAction.IsPretransitive G X] (x : X) (v : MonoidAlgebra ℤ X) (y : X) :
+    ((Representation.ofMulAction ℤ G X).norm v).coeff y =
+      (Nat.card (MulAction.stabilizer G x) : ℤ) * coefficientSum X v.coeff := by
   classical
   have hbase (a : ℤ) :
-      (Representation.ofMulAction ℤ G X).norm (Finsupp.single x a) y =
+      ((Representation.ofMulAction ℤ G X).norm (MonoidAlgebra.single x a)).coeff y =
         (Nat.card (MulAction.stabilizer G x) : ℤ) * a := by
     obtain ⟨δ, hδ⟩ := MulAction.exists_smul_eq G x y
     let e : MulAction.stabilizer G x ≃ {γ : G // γ • x = y} :=
@@ -252,10 +252,11 @@ theorem permutation_norm_apply (X : Type*) [MulAction G X]
         right_inv := fun γ ↦ Subtype.ext (by simp) }
     have hcard := Nat.card_congr e
     calc
-      (Representation.ofMulAction ℤ G X).norm (Finsupp.single x a) y =
+      ((Representation.ofMulAction ℤ G X).norm (MonoidAlgebra.single x a)).coeff y =
           ∑ γ : G, if γ • x = y then a else 0 := by
-        simp only [Representation.norm, LinearMap.sum_apply, Finsupp.finsetSum_apply,
-          Representation.ofMulAction_single, Finsupp.single_apply]
+        simp only [Representation.norm, LinearMap.sum_apply, MonoidAlgebra.coeff_sum,
+          Finsupp.finsetSum_apply, Representation.ofMulAction_single, MonoidAlgebra.coeff_single,
+          Finsupp.single_apply]
       _ = ∑ γ ∈ Finset.univ.filter (fun γ : G ↦ γ • x = y), a := by
         rw [Finset.sum_filter]
       _ = ∑ _γ : {γ : G // γ • x = y}, a :=
@@ -264,22 +265,22 @@ theorem permutation_norm_apply (X : Type*) [MulAction G X]
         simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
           ← Nat.card_eq_fintype_card, ← hcard]
   have hsingle (z : X) (a : ℤ) :
-      (Representation.ofMulAction ℤ G X).norm (Finsupp.single z a) y =
+      ((Representation.ofMulAction ℤ G X).norm (MonoidAlgebra.single z a)).coeff y =
         (Nat.card (MulAction.stabilizer G x) : ℤ) * a := by
     obtain ⟨γ, rfl⟩ := MulAction.exists_smul_eq G x z
     rw [← Representation.ofMulAction_single (k := ℤ) γ x a,
       Representation.norm_self_apply]
     exact hbase a
   calc
-    (Representation.ofMulAction ℤ G X).norm v y =
-        (Representation.ofMulAction ℤ G X).norm
-          (v.sum fun z a ↦ Finsupp.single z a) y := by rw [Finsupp.sum_single]
-    _ = v.sum (fun z a ↦
-        (Representation.ofMulAction ℤ G X).norm (Finsupp.single z a) y) := by
-      simp only [Finsupp.sum, map_sum, Finsupp.finsetSum_apply]
-    _ = v.sum (fun _ a ↦ (Nat.card (MulAction.stabilizer G x) : ℤ) * a) := by
+    ((Representation.ofMulAction ℤ G X).norm v).coeff y =
+        ((Representation.ofMulAction ℤ G X).norm
+          (v.coeff.sum MonoidAlgebra.single)).coeff y := by rw [MonoidAlgebra.sum_coeff_single]
+    _ = v.coeff.sum (fun z a ↦
+        ((Representation.ofMulAction ℤ G X).norm (MonoidAlgebra.single z a)).coeff y) := by
+      simp only [Finsupp.sum, map_sum, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
+    _ = v.coeff.sum (fun _ a ↦ (Nat.card (MulAction.stabilizer G x) : ℤ) * a) := by
       simp only [hsingle]
-    _ = (Nat.card (MulAction.stabilizer G x) : ℤ) * coefficientSum X v := by
+    _ = (Nat.card (MulAction.stabilizer G x) : ℤ) * coefficientSum X v.coeff := by
       simp only [coefficientSum, Finsupp.linearCombination_apply, smul_eq_mul,
         mul_one, Finsupp.sum, Finset.mul_sum]
 
@@ -288,16 +289,19 @@ omit [Fintype G] in
 theorem permutation_range_difference (X : Type*) [Finite X] [MulAction G X]
     [MulAction.IsPretransitive G X] (x : X) (hg : ∀ y : G, y ∈ Subgroup.zpowers g) :
     LinearMap.range ((Representation.ofMulAction ℤ G X) g - LinearMap.id) =
-      LinearMap.ker (coefficientSum X) := by
+      LinearMap.ker (coefficientSum X ∘ₗ (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap) := by
   classical
-  have hsum (w : X →₀ ℤ) :
-      coefficientSum X ((Representation.ofMulAction ℤ G X) g w) = coefficientSum X w := by
+  have hsum (w : MonoidAlgebra ℤ X) :
+      coefficientSum X ((Representation.ofMulAction ℤ G X) g w).coeff =
+        coefficientSum X w.coeff := by
     simp only [coefficientSum, Finsupp.linearCombination_apply,
-      Representation.ofMulAction_def, Finsupp.lmapDomain_apply]
+      Representation.ofMulAction_def, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeffLinearEquiv_symm_apply,
+      MonoidAlgebra.coeff_ofCoeff, Finsupp.lmapDomain_apply]
     exact Finsupp.sum_mapDomain_index (fun _ ↦ by simp)
       (fun _ _ _ ↦ by simp)
   have hsingle (y : X) (a : ℤ) :
-      Finsupp.single y a - Finsupp.single x a ∈
+      MonoidAlgebra.single y a - MonoidAlgebra.single x a ∈
         LinearMap.range ((Representation.ofMulAction ℤ G X) g - LinearMap.id) := by
     obtain ⟨γ, hγ⟩ := MulAction.exists_smul_eq G x y
     obtain ⟨k, rfl⟩ := hg γ
@@ -316,43 +320,45 @@ theorem permutation_range_difference (X : Type*) [Finite X] [MulAction G X]
     | succ n =>
       refine ⟨Fin.partialSum
         (fun j : Fin (n + 1) ↦
-          (Representation.ofMulAction ℤ G X) (g ^ (j : ℕ)) (Finsupp.single x a))
+          (Representation.ofMulAction ℤ G X) (g ^ (j : ℕ)) (MonoidAlgebra.single x a))
         (Fin.last _), ?_⟩
       simpa only [Representation.ofMulAction_single, hn] using
         (Representation.ofMulAction ℤ G X).apply_sub_id_partialSum_eq
-          n g (Finsupp.single x a)
+          n g (MonoidAlgebra.single x a)
   apply le_antisymm
   · rintro v ⟨w, rfl⟩
     change coefficientSum X
-      ((Representation.ofMulAction ℤ G X) g w - w) = 0
-    simp only [map_sub, hsum, sub_self]
+      ((Representation.ofMulAction ℤ G X) g w - w).coeff = 0
+    simp only [MonoidAlgebra.coeff_sub, map_sub, hsum, sub_self]
   · intro v hv
-    have hvsum : v.sum (fun _ a ↦ a) = 0 := by
+    have hvsum : v.coeff.sum (fun _ a ↦ a) = 0 := by
       simpa only [coefficientSum, Finsupp.linearCombination_apply, smul_eq_mul, mul_one]
-        using (show coefficientSum X v = 0 from hv)
+        using (show coefficientSum X v.coeff = 0 from hv)
     have hreconstruct :
-        v.sum (fun y a ↦ Finsupp.single y a - Finsupp.single x a) = v := by
-      rw [Finsupp.sum_sub, Finsupp.sum_single,
-        ← Finsupp.single_sum v (fun _ a ↦ a) x, hvsum, Finsupp.single_zero, sub_zero]
+        v.coeff.sum (fun y a ↦ MonoidAlgebra.single y a - MonoidAlgebra.single x a) = v := by
+      apply MonoidAlgebra.coeff_injective
+      simp only [MonoidAlgebra.coeff_finsuppSum, MonoidAlgebra.coeff_sub,
+        MonoidAlgebra.coeff_single, Finsupp.sum_sub, Finsupp.sum_single,
+        ← Finsupp.single_sum v.coeff (fun _ a ↦ a) x, hvsum, Finsupp.single_zero, sub_zero]
     rw [← hreconstruct]
     exact Submodule.finsuppSum_mem ℤ
-      (LinearMap.range ((Representation.ofMulAction ℤ G X) g - LinearMap.id)) v
-      (fun y a ↦ Finsupp.single y a - Finsupp.single x a)
-      (fun y _ ↦ hsingle y (v y))
+      (LinearMap.range ((Representation.ofMulAction ℤ G X) g - LinearMap.id)) v.coeff
+      (fun y a ↦ MonoidAlgebra.single y a - MonoidAlgebra.single x a)
+      (fun y _ ↦ hsingle y (v.coeff y))
 
 /-- The norm kernel has coefficient sum zero because stabilizer order is nonzero in ℤ. -/
 theorem permutation_ker_norm (X : Type*) [MulAction G X]
     [MulAction.IsPretransitive G X] (x : X) :
     LinearMap.ker (Representation.ofMulAction ℤ G X).norm =
-      LinearMap.ker (coefficientSum X) := by
+      LinearMap.ker (coefficientSum X ∘ₗ (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap) := by
   have hm : (Nat.card (MulAction.stabilizer G x) : ℤ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.ne_of_gt Nat.card_pos)
   ext v
-  change (Representation.ofMulAction ℤ G X).norm v = 0 ↔ coefficientSum X v = 0
+  change (Representation.ofMulAction ℤ G X).norm v = 0 ↔ coefficientSum X v.coeff = 0
   constructor
   · intro hv
-    have h := congrArg (fun w : X →₀ ℤ ↦ w x) hv
-    change (Representation.ofMulAction ℤ G X).norm v x = 0 at h
+    have h := congrArg (fun w : MonoidAlgebra ℤ X ↦ w.coeff x) hv
+    change ((Representation.ofMulAction ℤ G X).norm v).coeff x = 0 at h
     rw [permutation_norm_apply X x] at h
     exact (mul_eq_zero.mp h).resolve_left hm
   · intro hv
@@ -371,7 +377,7 @@ theorem tateOne_permutation_subsingleton (X : Type*) [MulAction G X]
   apply Submodule.Quotient.subsingleton_iff.mpr
   apply top_unique
   intro v _
-  change (v : X →₀ ℤ) ∈ LinearMap.range
+  change (v : MonoidAlgebra ℤ X) ∈ LinearMap.range
     ((Representation.ofMulAction ℤ G X) g - LinearMap.id)
   rw [h]
   exact v.property
@@ -388,13 +394,13 @@ theorem tateZero_permutation_equiv (X : Type*) [MulAction G X]
   let K := LinearMap.ker ((Representation.ofMulAction ℤ G X) g - LinearMap.id)
   let P := (LinearMap.range (Representation.ofMulAction ℤ G X).norm).comap K.subtype
   let f : K →+ ZMod m :=
-    { toFun := fun w ↦ ((w : X →₀ ℤ) x : ZMod m)
+    { toFun := fun w ↦ ((w : MonoidAlgebra ℤ X).coeff x : ZMod m)
       map_zero' := by simp
       map_add' := by intro a b; simp }
   have hf : Function.Surjective f := by
     intro z
     obtain ⟨a, ha⟩ := ZMod.intCast_surjective z
-    let w : X →₀ ℤ := Finsupp.equivFunOnFinite.symm (fun _ : X ↦ a)
+    let w : MonoidAlgebra ℤ X := .ofCoeff (Finsupp.equivFunOnFinite.symm (fun _ : X ↦ a))
     have hw : (Representation.ofMulAction ℤ G X) g w = w :=
       (permutation_invariant_iff_constant g X x hg w).2 ⟨a, fun _ ↦ rfl⟩
     have hwK : w ∈ K := by
@@ -403,23 +409,24 @@ theorem tateZero_permutation_equiv (X : Type*) [MulAction G X]
     exact ⟨⟨w, hwK⟩, ha⟩
   have hP : P.toAddSubgroup = f.ker := by
     ext w
-    change ((w : X →₀ ℤ) ∈ LinearMap.range
-      (Representation.ofMulAction ℤ G X).norm) ↔ ((w : X →₀ ℤ) x : ZMod m) = 0
+    change ((w : MonoidAlgebra ℤ X) ∈ LinearMap.range
+      (Representation.ofMulAction ℤ G X).norm) ↔ ((w : MonoidAlgebra ℤ X).coeff x : ZMod m) = 0
     constructor
     · rintro ⟨v, hv⟩
       apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).2
-      refine ⟨coefficientSum X v, ?_⟩
+      refine ⟨coefficientSum X v.coeff, ?_⟩
       rw [← hv, permutation_norm_apply X x]
     · intro hw
       obtain ⟨a, ha⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ m).1 hw
-      have hwfix : (Representation.ofMulAction ℤ G X) g (w : X →₀ ℤ) = w := by
+      have hwfix : (Representation.ofMulAction ℤ G X) g (w : MonoidAlgebra ℤ X) = w := by
         apply sub_eq_zero.mp
         exact w.property
-      obtain ⟨c, hc⟩ := (permutation_invariant_iff_constant g X x hg (w : X →₀ ℤ)).1 hwfix
-      refine ⟨Finsupp.single x a, ?_⟩
+      obtain ⟨c, hc⟩ := (permutation_invariant_iff_constant g X x hg w.val).1 hwfix
+      refine ⟨MonoidAlgebra.single x a, ?_⟩
       ext y
       rw [permutation_norm_apply X x]
-      simp only [coefficientSum, Finsupp.linearCombination_single, smul_eq_mul, mul_one]
+      simp only [coefficientSum, MonoidAlgebra.coeff_single, Finsupp.linearCombination_single,
+        smul_eq_mul, mul_one]
       exact ha.symm.trans ((hc x).trans (hc y).symm)
   change Nonempty (K ⧸ P.toAddSubgroup ≃+ ZMod m)
   exact ⟨(QuotientAddGroup.quotientAddEquivOfEq hP).trans
@@ -451,11 +458,10 @@ theorem tateZero_regular_coeff_subsingleton (R : Type*) [CommRing R]
   change x ∈ LinearMap.range (Representation.ofMulAction R G G).norm
   have hfix : (Representation.ofMulAction R G G) g x = x :=
     sub_eq_zero.mp (LinearMap.mem_ker.mp hx)
-  have hconst := Representation.apply_eq_of_leftRegular_eq_of_generator (k := R) g hg x hfix
-  refine ⟨Finsupp.single 1 (x g), ?_⟩
+  have hconst := Representation.coeff_of_leftRegular_of_generator (k := R) g hg x hfix
+  refine ⟨MonoidAlgebra.single 1 (x.coeff g), ?_⟩
   ext γ
-  simp [Representation.norm, Finsupp.finsetSum_apply, Representation.ofMulAction_single,
-    hconst γ]
+  simp [Representation.norm, hconst γ]
 
 /-- Norm-zero vectors are differences in the regular representation over an arbitrary
 commutative coefficient ring. -/
@@ -545,28 +551,40 @@ include hg in
 theorem tateZero_equiv_groupCohomology_two :
     Nonempty (tateZero ρ g ≃+ groupCohomology (Rep.of ρ) 2) := by
   let π := Rep.FiniteCyclicGroup.groupCohomologyπEven (Rep.of ρ) g hg 2 even_two
-  have hsurj : Function.Surjective π.hom :=
-    (ModuleCat.epi_iff_surjective π).1 inferInstance
-  have hker : LinearMap.ker π.hom =
+  let f : (LinearMap.ker (ρ g - LinearMap.id)) →ₗ[ℤ] groupCohomology (Rep.of ρ) 2 := π.hom
+  have hsurj : Function.Surjective f :=
+    (ModuleCat.epi_iff_surjective π).1 (by
+      unfold π Rep.FiniteCyclicGroup.groupCohomologyπEven
+      exact CategoryTheory.epi_comp'
+        (inferInstanceAs (CategoryTheory.Epi
+          (Rep.FiniteCyclicGroup.normHomCompSub (Rep.of ρ) g).moduleCatCyclesIso.inv))
+        (CategoryTheory.epi_comp' (by infer_instance) (by infer_instance)))
+  have hker : LinearMap.ker f =
       (LinearMap.range ρ.norm).comap (LinearMap.ker (ρ g - LinearMap.id)).subtype := by
     ext x
     exact Rep.FiniteCyclicGroup.groupCohomologyπEven_eq_zero_iff (Rep.of ρ) g hg 2 even_two x
   exact ⟨((Submodule.quotEquivOfEq _ _ hker.symm).trans
-    (LinearMap.quotKerEquivOfSurjective π.hom hsurj)).toAddEquiv⟩
+    (LinearMap.quotKerEquivOfSurjective f hsurj)).toAddEquiv⟩
 
 include hg in
 /-- The numerator agrees with the existing first cyclic cohomology group. -/
 theorem tateOne_equiv_groupCohomology_one :
     Nonempty (tateOne ρ g ≃+ groupCohomology (Rep.of ρ) 1) := by
   let π := Rep.FiniteCyclicGroup.groupCohomologyπOdd (Rep.of ρ) g hg 1 odd_one
-  have hsurj : Function.Surjective π.hom :=
-    (ModuleCat.epi_iff_surjective π).1 inferInstance
-  have hker : LinearMap.ker π.hom =
+  let f : (LinearMap.ker ρ.norm) →ₗ[ℤ] groupCohomology (Rep.of ρ) 1 := π.hom
+  have hsurj : Function.Surjective f :=
+    (ModuleCat.epi_iff_surjective π).1 (by
+      unfold π Rep.FiniteCyclicGroup.groupCohomologyπOdd
+      exact CategoryTheory.epi_comp'
+        (inferInstanceAs (CategoryTheory.Epi
+          (Rep.FiniteCyclicGroup.subCompNormHom (Rep.of ρ) g).moduleCatCyclesIso.inv))
+        (CategoryTheory.epi_comp' (by infer_instance) (by infer_instance)))
+  have hker : LinearMap.ker f =
       (LinearMap.range (ρ g - LinearMap.id)).comap (LinearMap.ker ρ.norm).subtype := by
     ext x
     exact Rep.FiniteCyclicGroup.groupCohomologyπOdd_eq_zero_iff (Rep.of ρ) g hg 1 odd_one x
   exact ⟨((Submodule.quotEquivOfEq _ _ hker.symm).trans
-    (LinearMap.quotKerEquivOfSurjective π.hom hsurj)).toAddEquiv⟩
+    (LinearMap.quotKerEquivOfSurjective f hsurj)).toAddEquiv⟩
 
 end LibraryComparison
 end Cox.CyclicCohomology

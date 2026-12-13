@@ -29,7 +29,7 @@ theorem splittingIdeals_eq_frobeniusClass_one [IsGalois K L] :
     have hunr : Chebotarev.UnramifiedIn K L q := by
       refine ⟨hq0, fun P hPmax hPlo => ?_⟩
       have hP0 : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hq0 P
-      refine (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hP0).mpr ?_
+      refine (Cox.Chebotarev.isUnramifiedAt_iff_ramificationIdx_eq_one hP0).mpr ?_
       rw [← hPlo.over]
       exact (hsplit P ⟨hPmax.isPrime, hPlo⟩).1
     refine ⟨hqp, hunr, ?_⟩
@@ -42,10 +42,10 @@ theorem splittingIdeals_eq_frobeniusClass_one [IsGalois K L] :
     have hpbot : P.under (𝓞 K) ≠ ⊥ := hPlo.over ▸ hq0
     haveI : (P.under (𝓞 K)).IsMaximal := (inferInstance : (P.under (𝓞 K)).IsPrime).isMaximal hpbot
     haveI : P.LiesOver (P.under (𝓞 K)) := Ideal.over_under (A := 𝓞 K) (P := P)
-    have hf : Ideal.inertiaDeg (P.under (𝓞 K)) P = 1 := by
+    have hf : Ideal.inertiaDeg' (P.under (𝓞 K)) P = 1 := by
       rw [← hPlo.over]
       exact (hsplit P ⟨hPp, hPlo⟩).2
-    rw [Ideal.inertiaDeg_algebraMap, hord] at hf
+    rw [Ideal.inertiaDeg'_algebraMap, hord] at hf
     rw [hcl, orderOf_eq_one_iff.mp hf]
   · rintro ⟨hqp, hunr, hcl⟩
     haveI := hqp
@@ -60,7 +60,7 @@ theorem splittingIdeals_eq_frobeniusClass_one [IsGalois K L] :
     have hpbot : P.under (𝓞 K) ≠ ⊥ := hP.2.over ▸ hunr.1
     haveI : (P.under (𝓞 K)).IsMaximal := (inferInstance : (P.under (𝓞 K)).IsPrime).isMaximal hpbot
     haveI : P.LiesOver (P.under (𝓞 K)) := Ideal.over_under (A := 𝓞 K) (P := P)
-    rw [hP.2.over, Ideal.inertiaDeg_algebraMap]
+    rw [hP.2.over, Ideal.inertiaDeg'_algebraMap]
     exact hord
 
 /-- Janusz IV.5.2, identity case: complete-split primes have density the inverse degree. -/
@@ -74,7 +74,7 @@ theorem density_splittingIdeals [IsGalois K L] :
     rw [ConjClasses.mem_carrier_iff_mk_eq, Set.mem_singleton_iff, ConjClasses.mk_eq_mk_iff_isConj,
       isConj_one_left]
   rw [hcar, Nat.card_coe_set_eq, Set.ncard_singleton, IsGalois.card_aut_eq_finrank] at h
-  simpa using h
+  simpa [Chebotarev.frobeniusClassPrimes] using h
 
 /-- Removing the finitely many modulus primes does not change a Dirichlet density. -/
 theorem density_diff_finite {S E : Set (Ideal (𝓞 K))} {δ : ℝ}

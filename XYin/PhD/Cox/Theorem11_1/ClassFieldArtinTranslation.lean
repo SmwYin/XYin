@@ -103,7 +103,7 @@ theorem artin_baseChange_prime
     (huP : ((uP : (FractionalIdeal (𝓞 K)⁰ K)ˣ) : FractionalIdeal (𝓞 K)⁰ K) =
       q.under (𝓞 K)) :
     AlgEquiv.restrictNormalHom L ((ψ u).restrictScalars K) =
-      φ uP ^ Ideal.inertiaDeg (q.under (𝓞 K)) q := by
+      φ uP ^ Ideal.inertiaDeg' (q.under (𝓞 K)) q := by
   haveI := hq
   obtain ⟨P, hPp, hPc⟩ :=
     Ideal.exists_ideal_over_prime_of_isIntegral_of_isDomain (S := 𝓞 F) q (by simp)
@@ -127,8 +127,8 @@ theorem artin_baseChange_prime
   haveI : CharZero (FractionRing (𝓞 K)) := charZero_of_injective_algebraMap
     (IsFractionRing.injective (𝓞 K) (FractionRing (𝓞 K)))
   have hN : Ideal.absNorm q =
-      Ideal.absNorm (q.under (𝓞 K)) ^ Ideal.inertiaDeg (q.under (𝓞 K)) q := by
-    rw [← Ideal.absNorm_relNorm (𝓞 K) (𝓞 E) q,
+      Ideal.absNorm (q.under (𝓞 K)) ^ Ideal.inertiaDeg' (q.under (𝓞 K)) q := by
+    rw [Ideal.inertiaDeg'_eq_inertiaDeg, ← Ideal.absNorm_relNorm (𝓞 K) (𝓞 E) q,
       Ideal.relNorm_eq_pow_of_isMaximal q (q.under (𝓞 K)), map_pow]
   have hbridge : ∀ (g : L ≃ₐ[K] L) (y : 𝓞 L),
       g • y = RingOfIntegers.mapRingHom g.toRingHom y := by
@@ -149,7 +149,7 @@ theorem artin_baseChange_prime
     fun y => ?_
   have h1 := hτ y
   have h2 := iterate_residue_pow_congruence ((φ uP) • ·) (P.under (𝓞 L)) _ hφP
-    (Ideal.inertiaDeg (q.under (𝓞 K)) q) y
+    (Ideal.inertiaDeg' (q.under (𝓞 K)) q) y
   rw [smul_iterate_apply, ← hN] at h2
   rw [← hbridge] at h1
   have h3 := (P.under (𝓞 L)).sub_mem h1 h2
@@ -220,8 +220,8 @@ theorem artin_baseChange_quotient_norm
       have h1 := artin_baseChange_prime K L E F m φ hφ hU ψ hψ q hq hq0 hqm v hv vP hvP
       haveI : q.IsMaximal := hq.isMaximal hq0
       haveI : (q.under (𝓞 K)).IsMaximal := hqKp.isMaximal hqK0
-      have hw' : w = vP ^ Ideal.inertiaDeg (q.under (𝓞 K)) q := Subtype.ext (Units.ext (by
-        rw [hw, Ideal.relNorm_eq_pow_of_isMaximal q (q.under (𝓞 K)),
+      have hw' : w = vP ^ Ideal.inertiaDeg' (q.under (𝓞 K)) q := Subtype.ext (Units.ext (by
+        rw [Ideal.inertiaDeg'_eq_inertiaDeg, hw, Ideal.relNorm_eq_pow_of_isMaximal q (q.under (𝓞 K)),
           FractionalIdeal.coeIdeal_pow, SubgroupClass.coe_pow, Units.val_pow_eq_pow_val, hvP]))
       rw [hw', map_pow]
       exact h1

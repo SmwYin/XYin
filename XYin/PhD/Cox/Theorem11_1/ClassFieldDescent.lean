@@ -48,16 +48,16 @@ theorem ringEquivOfRingEquiv_coeIdeal (σ : K ≃+* K') (A : Ideal (𝓞 K)) :
     rw [FractionalIdeal.val_eq_coe, FractionalIdeal.mem_coe, FractionalIdeal.mem_coeIdeal] at hy
     obtain ⟨a, ha, rfl⟩ := hy
     refine ⟨(RingOfIntegers.mapRingEquiv σ) a, Ideal.mem_map_of_mem _ ha, ?_⟩
-    rw [LinearEquiv.coe_coe, IsFractionRing.semilinearEquivOfRingEquiv_apply,
-      IsFractionRing.ringEquivOfRingEquiv_algebraMap]
+    exact (IsFractionRing.ringEquivOfRingEquiv_algebraMap
+      (K := K) (L := K') (RingOfIntegers.mapRingEquiv σ) a).symm
   · rintro ⟨b, hb, rfl⟩
     obtain ⟨a, ha, rfl⟩ :=
       (Ideal.mem_map_iff_of_surjective _ (RingOfIntegers.mapRingEquiv σ).surjective).mp hb
     refine ⟨algebraMap (𝓞 K) K a, ?_, ?_⟩
     · rw [FractionalIdeal.val_eq_coe, FractionalIdeal.mem_coe, FractionalIdeal.mem_coeIdeal]
       exact ⟨a, ha, rfl⟩
-    · rw [LinearEquiv.coe_coe, IsFractionRing.semilinearEquivOfRingEquiv_apply,
-        IsFractionRing.ringEquivOfRingEquiv_algebraMap]
+    · exact IsFractionRing.ringEquivOfRingEquiv_algebraMap
+        (K := K) (L := K') (RingOfIntegers.mapRingEquiv σ) a
 
 /-- Semilinear transport agrees with ideal image on integral ideals. -/
 theorem transportFractional_integral (σ : K ≃+* K')
@@ -109,7 +109,7 @@ theorem exists_transportCoprime (σ : K ≃+* K') (m : Ideal (𝓞 K)) :
       ∀ u, (e u : (FractionalIdeal (𝓞 K')⁰ K')ˣ) = transportFractional K σ u := by
   refine ⟨((transportFractional K σ).subgroupMap (coprimeIdeals K m)).trans
     (MulEquiv.subgroupCongr (transportFractional_coprime K σ m)), fun u => ?_⟩
-  rw [MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply, MulEquiv.coe_subgroupMap_apply]
+  rfl
 
 /-- The canonical good-ideal equivalence, specified by its ambient transport API. -/
 def transportCoprime (σ : K ≃+* K') (m : Ideal (𝓞 K)) :
@@ -244,7 +244,8 @@ theorem transportCongruence_refl_equivalent (H : CongruenceSubgroup K) :
     rw [hrefl, FractionalIdeal.ringEquivOfRingEquiv_refl, RingEquiv.refl_apply]
   have hmod : H.modulus.map (RingOfIntegers.mapRingEquiv (RingEquiv.refl K)).toRingHom =
       H.modulus := by
-    rw [hrefl, RingEquiv.toRingHom_refl, Ideal.map_id]
+    rw [hrefl]
+    exact Ideal.map_id H.modulus
   refine ⟨H.modulus, H.modulus_ne_bot, hmod.ge, le_rfl, ?_⟩
   rw [transportCongruence_ambient]
   congr 1
@@ -390,9 +391,9 @@ set_option linter.unusedSectionVars false in
 theorem ramificationIdx_semilinear (σ : K ≃+* K') (τ : L ≃+* L')
     (hτ : ∀ x, τ (algebraMap K L x) = algebraMap K' L' (σ x))
     (q : Ideal (𝓞 K)) (P : Ideal (𝓞 L)) :
-    Ideal.ramificationIdx (q.map (RingOfIntegers.mapRingEquiv σ).toRingHom)
-      (P.map (RingOfIntegers.mapRingEquiv τ).toRingHom) = Ideal.ramificationIdx q P := by
-  unfold Ideal.ramificationIdx
+    Ideal.ramificationIdx' (q.map (RingOfIntegers.mapRingEquiv σ).toRingHom)
+      (P.map (RingOfIntegers.mapRingEquiv τ).toRingHom) = Ideal.ramificationIdx' q P := by
+  unfold Ideal.ramificationIdx'
   congr 1
   ext n
   simp only [Set.mem_setOf_eq]
@@ -535,22 +536,18 @@ def restrictCongruence (H : CongruenceSubgroup K) (m : Ideal (𝓞 K))
   subgroup := H.subgroup.comap (Subgroup.inclusion (coprimeIdeals_mono K hm))
   contains_ray := raySubgroup_le_restrict K H m hm
 
+private theorem mem_comap_inclusion_iff_mem_map_subtype {G : Type*} [Group G] {A B : Subgroup G}
+    (h : A ≤ B) (H : Subgroup B) (w : A) :
+    w ∈ H.comap (Subgroup.inclusion h) ↔ (w : G) ∈ H.map B.subtype :=
+  (Subgroup.mem_map_iff_mem (f := B.subtype) (K := H)
+    (x := Subgroup.inclusion h w) Subtype.val_injective).symm
+
 /-- Membership in a restricted congruence subgroup is ambient membership. -/
 theorem mem_comap_inclusion_iff (H : CongruenceSubgroup K) (m : Ideal (𝓞 K))
     (hmH : m ≤ H.modulus) (w : coprimeIdeals K m) :
     w ∈ H.subgroup.comap (Subgroup.inclusion (coprimeIdeals_mono K hmH)) ↔
       (w : (FractionalIdeal (𝓞 K)⁰ K)ˣ) ∈ H.ambient := by
-  rw [Subgroup.mem_comap, CongruenceSubgroup.ambient, Subgroup.mem_map]
-  constructor
-  · intro hw
-    exact ⟨_, hw, Subgroup.coe_inclusion (coprimeIdeals_mono K hmH) w⟩
-  · rintro ⟨v, hv, hvw⟩
-    have hv' : Subgroup.inclusion (coprimeIdeals_mono K hmH) w = v := by
-      apply Subtype.ext
-      rw [Subgroup.coe_inclusion]
-      exact hvw.symm
-    rw [hv']
-    exact hv
+  exact mem_comap_inclusion_iff_mem_map_subtype (coprimeIdeals_mono K hmH) H.subgroup w
 
 /-- Equal ambient restrictions give equal restricted subgroups. -/
 theorem comap_inclusion_eq_of_inf_eq (H J : CongruenceSubgroup K) (m : Ideal (𝓞 K))
@@ -742,9 +739,9 @@ theorem exists_base_modulus (m : Ideal (𝓞 K)) (hm : m ≠ ⊥)
     ∃ d : Ideal (𝓞 K), d ≠ ⊥ ∧ d ≤ m ∧
       d.map (algebraMap (𝓞 K) (𝓞 E)) ≤ n := by
   refine ⟨m * Ideal.relNorm (𝓞 K) n, mul_ne_zero hm (Ideal.relNorm_eq_bot_iff.not.mpr hn),
-    Ideal.mul_le_right, ?_⟩
+    Ideal.mul_le_left, ?_⟩
   rw [Ideal.map_mul]
-  exact Ideal.mul_le_left.trans (Ideal.map_le_iff_le_comap.mpr (Ideal.relNorm_le_comap _ n))
+  exact Ideal.mul_le_right.trans (Ideal.map_le_iff_le_comap.mpr (Ideal.relNorm_le_comap _ n))
 
 /-- The norm preimage of a congruence subgroup, expressed using quotients of integral
 good ideals; no unspecified relative fractional-ideal norm is used. -/
@@ -1014,17 +1011,49 @@ theorem relNorm_cross_mul (A B C D : Ideal (𝓞 E))
   have h' : A * D = C * B := FractionalIdeal.coeIdeal_injective h
   rw [← map_mul, ← map_mul, h']
 
+private theorem transportNormWitness {A U V : Type*} [Group U] [Group V]
+    {U₁ U₂ : Subgroup U} {V₁ V₂ : Subgroup V} {H₁ : Subgroup U₁} {H₂ : Subgroup U₂}
+    (iU : U₁ ≤ U₂) (iV : V₁ ≤ V₂) (hU : H₁ ≤ H₂.comap (Subgroup.inclusion iU))
+    (nz good good' : A → Prop) (hg : ∀ a, good a → good' a)
+    (rep : V → A → A → Prop) (normRep : U → A → A → Prop) (w : V₁) :
+    (∃ a b, nz a ∧ nz b ∧ good a ∧ good b ∧ rep w a b ∧ ∃ v : U₁, v ∈ H₁ ∧ normRep v a b) →
+    (∃ a b, nz a ∧ nz b ∧ good' a ∧ good' b ∧
+      rep (Subgroup.inclusion iV w : V₂) a b ∧ ∃ v : U₂, v ∈ H₂ ∧ normRep v a b) := by
+  rintro ⟨a, b, ha, hb, hga, hgb, hw, v, hv, hvn⟩
+  exact ⟨a, b, ha, hb, hg _ hga, hg _ hgb, hw, Subgroup.inclusion iU v, hU hv, hvn⟩
+
+private theorem closure_le_comap_of_mapsTo {U V : Type*} [Group U] [Group V]
+    {s : Set U} {t : Set V} {f : U →* V} (h : Set.MapsTo f s t) :
+    Subgroup.closure s ≤ (Subgroup.closure t).comap f :=
+  (Subgroup.closure_le _).mpr fun x hx => Subgroup.subset_closure (h hx)
+
+private theorem normPreimage_le_comap (H J : CongruenceSubgroup K) (hm : H.modulus ≤ J.modulus)
+    (hsub : H.subgroup ≤ J.subgroup.comap (Subgroup.inclusion (coprimeIdeals_mono K hm))) :
+    normPreimage K E H ≤ (normPreimage K E J).comap
+        (Subgroup.inclusion (coprimeIdeals_mono E (Ideal.map_mono hm))) := by
+  apply closure_le_comap_of_mapsTo
+  intro w hw
+  exact transportNormWitness (coprimeIdeals_mono K hm)
+    (coprimeIdeals_mono E (Ideal.map_mono hm)) hsub
+    (fun A : Ideal (𝓞 E) => A ≠ ⊥)
+    (fun A => A ⊔ H.modulus.map (algebraMap (𝓞 K) (𝓞 E)) = ⊤)
+    (fun A => A ⊔ J.modulus.map (algebraMap (𝓞 K) (𝓞 E)) = ⊤)
+    (fun A ha => eq_top_mono (sup_le_sup_left (Ideal.map_mono hm) A) ha)
+    (fun u A B => (u : FractionalIdeal (𝓞 E)⁰ E) * B = A)
+    (fun v A B => (v : FractionalIdeal (𝓞 K)⁰ K) * Ideal.relNorm (𝓞 K) B = Ideal.relNorm (𝓞 K) A)
+    w hw
+
 /-- The source's norm-preimage construction commutes with restriction of modulus. -/
 theorem normPreimage_restrict (H : CongruenceSubgroup K)
     (m : Ideal (𝓞 K)) (hm0 : m ≠ ⊥) (hm : m ≤ H.modulus) :
     (normPreimage K E H).comap
         (Subgroup.inclusion (coprimeIdeals_mono E (Ideal.map_mono hm))) =
       normPreimage K E (restrictCongruence K H m hm0 hm) := by
-  ext w
-  rw [Subgroup.mem_comap, mem_normPreimage_iff]
-  refine Iff.trans ?_ (mem_normPreimage_iff K E (restrictCongruence K H m hm0 hm) w).symm
-  constructor
-  · rintro ⟨A, B, hA, hB, -, -, hwAB, v, hv, hvn⟩
+  apply le_antisymm
+  · intro w hw
+    rw [Subgroup.mem_comap, mem_normPreimage_iff] at hw
+    apply (mem_normPreimage_iff K E (restrictCongruence K H m hm0 hm) w).mpr
+    obtain ⟨A, B, hA, hB, -, -, hwAB, v, hv, hvn⟩ := hw
     rw [Subgroup.coe_inclusion] at hwAB
     obtain ⟨A', B', hA', hB', hA'm, hB'm, hw'⟩ := exists_coprime_ideal_quotient E _ w
     have hNA' : Ideal.relNorm (𝓞 K) A' ≠ ⊥ := Ideal.relNorm_eq_bot_iff.not.mpr hA'
@@ -1060,26 +1089,14 @@ theorem normPreimage_restrict (H : CongruenceSubgroup K)
     refine ⟨A', B', hA', hB', hA'm, hB'm, hw', ⟨_, div_mem ha hb⟩, ?_, ?_⟩
     · refine (Subgroup.mem_comap (K := H.subgroup)
         (f := Subgroup.inclusion (coprimeIdeals_mono K hm))).mpr ?_
-      convert hv
-      apply Subtype.ext
-      rw [Subgroup.coe_inclusion]
-      exact Units.ext key
+      have heq : Subgroup.inclusion (coprimeIdeals_mono K hm) ⟨_, div_mem ha hb⟩ = v :=
+        Subtype.ext (Units.ext key)
+      exact heq.symm ▸ hv
     · change ((Units.mk0 _ hNA'ne / Units.mk0 _ hNB'ne : (FractionalIdeal (𝓞 K)⁰ K)ˣ) :
         FractionalIdeal (𝓞 K)⁰ K) * _ = _
       rw [key]
       exact hvB'
-  · rintro ⟨A, B, hA, hB, hAm, hBm, hwAB, v, hv, hvn⟩
-    have hle : m.map (algebraMap (𝓞 K) (𝓞 E)) ≤ H.modulus.map (algebraMap (𝓞 K) (𝓞 E)) :=
-      Ideal.map_mono hm
-    refine ⟨A, B, hA, hB, eq_top_mono (sup_le_sup_left hle A) hAm,
-      eq_top_mono (sup_le_sup_left hle B) hBm, ?_,
-      Subgroup.inclusion (coprimeIdeals_mono K hm) v,
-      (Subgroup.mem_comap (K := H.subgroup)
-        (f := Subgroup.inclusion (coprimeIdeals_mono K hm))).mp hv, ?_⟩
-    · rw [Subgroup.coe_inclusion]
-      exact hwAB
-    · rw [Subgroup.coe_inclusion]
-      exact hvn
+  · exact normPreimage_le_comap K E (restrictCongruence K H m hm0 hm) H hm le_rfl
 
 /-- Choose a base modulus whose extension supports an exact upstairs Artin kernel. -/
 theorem classField_normPreimage_at_base_modulus (H : CongruenceSubgroup K)
@@ -1303,8 +1320,8 @@ theorem hasClassField_of_normImage_le [IsTotallyComplex K]
     HasClassField K H := by
   obtain ⟨m₀, hm₀, -, hK₀⟩ := artin_reciprocity K F
   have hm0 : m₀ * H.modulus ≠ ⊥ := mul_ne_zero hm₀ H.modulus_ne_bot
-  have hmH : m₀ * H.modulus ≤ H.modulus := Ideal.mul_le_left
-  obtain ⟨-, -, -, hU, φ, hφ, hsurj, hφk⟩ := hK₀ _ hm0 Ideal.mul_le_right
+  have hmH : m₀ * H.modulus ≤ H.modulus := Ideal.mul_le_right
+  obtain ⟨-, -, -, hU, φ, hφ, hsurj, hφk⟩ := hK₀ _ hm0 Ideal.mul_le_left
   have hle : φ.ker ≤ H.subgroup.comap (Subgroup.inclusion (coprimeIdeals_mono K hmH)) := by
     rw [hφk]
     refine sup_le ?_ (raySubgroup_le_restrict K H _ hmH)

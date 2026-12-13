@@ -26,7 +26,7 @@ namespace ResidueUnits
 theorem geom_sum_gt_length (X q : ℕ) (hX : 2 ≤ X) (hq : 2 ≤ q) :
     q < ∑ i ∈ range q, X ^ i := by
   have h1 : ∀ i ∈ range q, 1 ≤ X ^ i := fun i _ => Nat.one_le_pow _ _ (by omega)
-  have h2 : 1 < X ^ 1 := by simpa using hX
+  have h2 : 1 < X ^ 1 := by rw [pow_one]; omega
   calc q = ∑ _i ∈ range q, 1 := by simp
     _ < ∑ i ∈ range q, X ^ i :=
       Finset.sum_lt_sum h1 ⟨1, Finset.mem_range.mpr (by omega), h2⟩

@@ -64,40 +64,18 @@ variable (R : Type*) [CommRing R] [Algebra ℚ R]
 
 /-- The geometric derivative of log(1+X) is the inverse of 1+X. -/
 theorem derivative_log_mul_one_add_X :
-    PowerSeries.derivative R (PowerSeries.log R) * (1 + PowerSeries.X) = 1 := by
-  rw [PowerSeries.deriv_log]
-  ext n
-  rw [mul_add, mul_one, map_add]
-  cases n with
-  | zero => simp
-  | succ n =>
-    rw [PowerSeries.coeff_succ_mul_X, PowerSeries.coeff_mk, PowerSeries.coeff_mk,
-      PowerSeries.coeff_one, if_neg (Nat.succ_ne_zero n), ← map_add, pow_succ]
-    simp
+    PowerSeries.derivative (PowerSeries.log R) * (1 + PowerSeries.X) = 1 :=
+  PowerSeries.derivative_log_mul_one_add_X
 
 /-- The formal chain rule gives derivative one for log(exp X). -/
 theorem derivative_log_exp_sub_one :
-    PowerSeries.derivative R
-      ((PowerSeries.log R).subst (PowerSeries.exp R - 1)) = 1 := by
-  have hg : PowerSeries.HasSubst (PowerSeries.exp R - 1) := PowerSeries.HasSubst.exp_sub_one
-  rw [PowerSeries.derivative_subst R hg, map_sub, PowerSeries.derivative_exp,
-    Derivation.map_one_eq_zero, sub_zero]
-  have h := congrArg (PowerSeries.subst (PowerSeries.exp R - 1)) (derivative_log_mul_one_add_X R)
-  rw [PowerSeries.subst_mul hg, PowerSeries.subst_add hg, PowerSeries.subst_X hg,
-    ← PowerSeries.coe_substAlgHom hg, map_one, add_sub_cancel] at h
-  rwa [← PowerSeries.coe_substAlgHom hg]
+    PowerSeries.derivative ((PowerSeries.log R).subst (PowerSeries.exp R - 1)) = 1 := by
+  rw [PowerSeries.subst_log_exp_sub_one, PowerSeries.derivative_X]
 
 /-- Janusz's first formal identity, before any analytic evaluation. -/
 theorem log_exp_sub_one :
-    (PowerSeries.log R).subst (PowerSeries.exp R - 1) = PowerSeries.X := by
-  haveI : IsAddTorsionFree R := IsAddTorsionFree.of_module_rat R
-  apply PowerSeries.derivative.ext
-  · rw [derivative_log_exp_sub_one, PowerSeries.derivative_X]
-  · rw [PowerSeries.constantCoeff_X]
-    exact PowerSeries.constantCoeff_subst_eq_zero
-      (by rw [map_sub, map_one, ← PowerSeries.constantCoeff_eq, PowerSeries.constantCoeff_exp,
-        sub_self]) _
-      PowerSeries.constantCoeff_log
+    (PowerSeries.log R).subst (PowerSeries.exp R - 1) = PowerSeries.X :=
+  PowerSeries.subst_log_exp_sub_one R
 
 /-- The inverse formal identity for exp(X)-1 and log(1+X). -/
 theorem exp_sub_one_log :

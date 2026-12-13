@@ -19,57 +19,63 @@ variable {G X : Type*} [Group G] [MulAction G X]
 
 /-- Restrict a finite exponent vector to one actual orbit. -/
 def orbitRestriction (c : MulAction.orbitRel.Quotient G X) :
-    (X →₀ ℤ) →ₗ[ℤ] (c.orbit →₀ ℤ) :=
-  (Finsupp.subtypeDomainAddMonoidHom (p := fun x ↦ x ∈ c.orbit)).toIntLinearMap
+    MonoidAlgebra ℤ X →ₗ[ℤ] MonoidAlgebra ℤ c.orbit :=
+  (MonoidAlgebra.coeffLinearEquiv ℤ).symm.toLinearMap ∘ₗ
+    (Finsupp.subtypeDomainAddMonoidHom (p := fun x ↦ x ∈ c.orbit)).toIntLinearMap ∘ₗ
+    (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap
 
 /-- Extend a vector on one actual orbit by zero outside that orbit. -/
 def orbitInclusion (c : MulAction.orbitRel.Quotient G X) :
-    (c.orbit →₀ ℤ) →ₗ[ℤ] (X →₀ ℤ) :=
-  Finsupp.lmapDomain ℤ ℤ Subtype.val
+    MonoidAlgebra ℤ c.orbit →ₗ[ℤ] MonoidAlgebra ℤ X :=
+  (MonoidAlgebra.coeffLinearEquiv ℤ).symm.toLinearMap ∘ₗ
+    Finsupp.lmapDomain ℤ ℤ Subtype.val ∘ₗ (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap
 
 /-- Restriction to an orbit commutes with every permutation in the action. -/
 theorem orbitRestriction_equivariant (c : MulAction.orbitRel.Quotient G X)
-    (γ : G) (f : X →₀ ℤ) :
+    (γ : G) (f : MonoidAlgebra ℤ X) :
     orbitRestriction c (Representation.ofMulAction ℤ G X γ f) =
       Representation.ofMulAction ℤ G c.orbit γ (orbitRestriction c f) := by
   ext x
-  change (Representation.ofMulAction ℤ G X γ f) x =
-    (Representation.ofMulAction ℤ G c.orbit γ (f.subtypeDomain (· ∈ c.orbit))) x
-  rw [Representation.ofMulAction_apply, Representation.ofMulAction_apply]
+  change (Representation.ofMulAction ℤ G X γ f).coeff x =
+    (Representation.ofMulAction ℤ G c.orbit γ (orbitRestriction c f)).coeff x
+  rw [Representation.coeff_ofMulAction, Representation.coeff_ofMulAction]
   rfl
 
 /-- Extension by zero along an invariant orbit is equivariant. -/
 theorem orbitInclusion_equivariant (c : MulAction.orbitRel.Quotient G X)
-    (γ : G) (f : c.orbit →₀ ℤ) :
+    (γ : G) (f : MonoidAlgebra ℤ c.orbit) :
     orbitInclusion c (Representation.ofMulAction ℤ G c.orbit γ f) =
       Representation.ofMulAction ℤ G X γ (orbitInclusion c f) := by
-  simp only [orbitInclusion, Representation.ofMulAction_def, Finsupp.lmapDomain_apply,
-    ← Finsupp.mapDomain_comp]
+  apply MonoidAlgebra.coeff_injective
+  change (f.coeff.mapDomain (γ • ·)).mapDomain Subtype.val =
+    (f.coeff.mapDomain Subtype.val).mapDomain (γ • ·)
+  simp only [← Finsupp.mapDomain_comp]
   rfl
 
 open scoped Classical in
 /-- The finite set of orbits actually met by a finite exponent vector. -/
-def orbitSupport (f : X →₀ ℤ) : Finset (MulAction.orbitRel.Quotient G X) :=
-  f.support.image Quotient.mk''
+def orbitSupport (f : MonoidAlgebra ℤ X) : Finset (MulAction.orbitRel.Quotient G X) :=
+  f.coeff.support.image Quotient.mk''
 
 /-- Restricting to an orbit and extending by zero keeps exactly the coordinates in that orbit. -/
-theorem orbitInclusion_restriction_apply (c : MulAction.orbitRel.Quotient G X) (f : X →₀ ℤ)
+theorem orbitInclusion_restriction_apply (c : MulAction.orbitRel.Quotient G X)
+    (f : MonoidAlgebra ℤ X)
     (x : X) [Decidable (x ∈ c.orbit)] :
-    orbitInclusion c (orbitRestriction c f) x = if x ∈ c.orbit then f x else 0 := by
+    (orbitInclusion c (orbitRestriction c f)).coeff x = if x ∈ c.orbit then f.coeff x else 0 := by
   split_ifs with hx
-  · change Finsupp.mapDomain Subtype.val (f.subtypeDomain (· ∈ c.orbit))
-      ((⟨x, hx⟩ : c.orbit) : X) = f x
-    rw [Finsupp.mapDomain_apply Subtype.val_injective, Finsupp.subtypeDomain_apply]
-  · apply Finsupp.mapDomain_notin_range
+  · change Finsupp.mapDomain Subtype.val (f.coeff.subtypeDomain (· ∈ c.orbit))
+      ((⟨x, hx⟩ : c.orbit) : X) = f.coeff x
+    rw [Finsupp.mapDomain_apply_of_injective Subtype.val_injective, Finsupp.subtypeDomain_apply]
+  · apply Finsupp.mapDomain_of_notMem_range
     rintro ⟨y, rfl⟩
     exact hx y.2
 
 /-- A finite exponent vector is the sum of its actual orbit restrictions extended by zero. -/
-theorem orbit_reconstruction (f : X →₀ ℤ) :
+theorem orbit_reconstruction (f : MonoidAlgebra ℤ X) :
     ∑ c ∈ orbitSupport (G := G) f, orbitInclusion c (orbitRestriction c f) = f := by
   classical
   ext x
-  rw [Finsupp.finsetSum_apply]
+  rw [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
   simp_rw [orbitInclusion_restriction_apply, MulAction.orbitRel.Quotient.mem_orbit]
   rw [Finset.sum_ite_eq]
   split_ifs with h
@@ -86,7 +92,7 @@ theorem finite_orbit [Finite G] (c : MulAction.orbitRel.Quotient G X) : c.orbit.
 variable [hFinG : Fintype G]
 
 /-- The representation norm commutes with actual orbit restriction. -/
-theorem orbitRestriction_norm (c : MulAction.orbitRel.Quotient G X) (f : X →₀ ℤ) :
+theorem orbitRestriction_norm (c : MulAction.orbitRel.Quotient G X) (f : MonoidAlgebra ℤ X) :
     orbitRestriction c ((Representation.ofMulAction ℤ G X).norm f) =
       (Representation.ofMulAction ℤ G c.orbit).norm (orbitRestriction c f) := by
   rw [Representation.norm, Representation.norm, LinearMap.sum_apply, LinearMap.sum_apply, map_sum]
@@ -94,15 +100,15 @@ theorem orbitRestriction_norm (c : MulAction.orbitRel.Quotient G X) (f : X →�
 
 /-- A norm-zero vector restricts to a norm-zero vector on every orbit. -/
 theorem orbitRestriction_norm_zero (c : MulAction.orbitRel.Quotient G X)
-    (f : X →₀ ℤ) (hf : (Representation.ofMulAction ℤ G X).norm f = 0) :
+    (f : MonoidAlgebra ℤ X) (hf : (Representation.ofMulAction ℤ G X).norm f = 0) :
     (Representation.ofMulAction ℤ G c.orbit).norm (orbitRestriction c f) = 0 := by
   rw [← orbitRestriction_norm, hf, map_zero]
 
 /-- On one finite transitive orbit the existing Tate H1 calculation gives an actual difference. -/
 theorem orbit_difference_of_norm_zero (c : MulAction.orbitRel.Quotient G X)
-    (g : G) (hg : ∀ γ : G, γ ∈ Subgroup.zpowers g) (f : c.orbit →₀ ℤ)
+    (g : G) (hg : ∀ γ : G, γ ∈ Subgroup.zpowers g) (f : MonoidAlgebra ℤ c.orbit)
     (hf : (Representation.ofMulAction ℤ G c.orbit).norm f = 0) :
-    ∃ y : c.orbit →₀ ℤ, Representation.ofMulAction ℤ G c.orbit g y - y = f := by
+    ∃ y : MonoidAlgebra ℤ c.orbit, Representation.ofMulAction ℤ G c.orbit g y - y = f := by
   obtain ⟨x, hx⟩ := c.nonempty_orbit
   haveI := tateOne_permutation_subsingleton g c.orbit ⟨x, hx⟩ hg
   have h0 : (Submodule.Quotient.mk ⟨f, hf⟩ :
@@ -112,10 +118,10 @@ theorem orbit_difference_of_norm_zero (c : MulAction.orbitRel.Quotient G X)
 
 /-- Sum the orbitwise differences over the finite set of orbits met by f. -/
 theorem finsupp_difference_of_norm_zero (g : G) (hg : ∀ γ : G, γ ∈ Subgroup.zpowers g)
-    (f : X →₀ ℤ) (hf : (Representation.ofMulAction ℤ G X).norm f = 0) :
-    ∃ y : X →₀ ℤ, Representation.ofMulAction ℤ G X g y - y = f := by
+    (f : MonoidAlgebra ℤ X) (hf : (Representation.ofMulAction ℤ G X).norm f = 0) :
+    ∃ y : MonoidAlgebra ℤ X, Representation.ofMulAction ℤ G X g y - y = f := by
   classical
-  have hc (c : MulAction.orbitRel.Quotient G X) : ∃ y : c.orbit →₀ ℤ,
+  have hc (c : MulAction.orbitRel.Quotient G X) : ∃ y : MonoidAlgebra ℤ c.orbit,
       Representation.ofMulAction ℤ G c.orbit g y - y = orbitRestriction c f :=
     orbit_difference_of_norm_zero c g hg _ (orbitRestriction_norm_zero c f hf)
   choose y hy using hc

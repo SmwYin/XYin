@@ -69,9 +69,8 @@ theorem prime_norm_diagonal_root (I : (FractionalIdeal O⁰ K)ˣ)
   obtain ⟨S, hS⟩ := Order.exists_principal_cyclicSublattice O α hα0 hprim I hpos
   let S' : PeriodPair.CyclicSublattice (Order.periodPair O I) p :=
     ⟨S.carrier, S.index_eq.trans hN, S.cyclic⟩
-  have hj : S'.j = S.j := PeriodPair.j_congr (by
-    rw [PeriodPair.CyclicSublattice.toPeriodPair_lattice,
-      PeriodPair.CyclicSublattice.toPeriodPair_lattice])
+  have hj : S'.j = S.j :=
+    PeriodPair.j_congr (S'.toPeriodPair_lattice.trans S.toPeriodPair_lattice.symm)
   rw [Polynomial.eval₂_eq_eval_map, modularPolynomialDiagonal,
     ← Polynomial.map_mapRingHom_eval_map, Polynomial.map_X, Polynomial.Bivariate.eval_eval_X]
   exact (theorem_11_23 p _ _).mpr ⟨_, S', by rw [hj, hS], rfl⟩
@@ -274,9 +273,8 @@ theorem prime_norm_ideal_modularPolynomial (a : Ideal O)
   obtain ⟨S, hS⟩ := Order.exists_cyclicSublattice O a ha hprim I hpos
   let S' : PeriodPair.CyclicSublattice (Order.periodPair O I) p :=
     ⟨S.carrier, S.index_eq.trans hp, S.cyclic⟩
-  have hj : S'.j = S.j := PeriodPair.j_congr (by
-    rw [PeriodPair.CyclicSublattice.toPeriodPair_lattice,
-      PeriodPair.CyclicSublattice.toPeriodPair_lattice])
+  have hj : S'.j = S.j :=
+    PeriodPair.j_congr (S'.toPeriodPair_lattice.trans S.toPeriodPair_lattice.symm)
   exact (theorem_11_23 p _ _).mpr ⟨_, S', by rw [hj, hS], rfl⟩
 
 /-- Source: Cox, p. 239, cancel the ideal class and take the norm of a principal generator. -/

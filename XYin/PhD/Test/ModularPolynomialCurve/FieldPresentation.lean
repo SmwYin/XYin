@@ -54,10 +54,10 @@ def polynomialJLevelEquiv (N : ℕ+) :
 theorem polynomialJLevelEquiv_root (N : ℕ+) :
     (polynomialJLevelEquiv N (AdjoinRoot.root (phiRat N)) : MeromorphicField) =
       levelJFieldElement N := by
-  simp only [polynomialJLevelEquiv, AlgEquiv.trans_apply, AdjoinRoot.algEquivOfEq_root]
-  exact congrArg Subtype.val
-    (IntermediateField.adjoinRootEquivAdjoin_apply_root (RatFunc ℂ)
-      (levelJFieldElement_isIntegral N))
+  unfold polynomialJLevelEquiv jLevelFunctionField
+  rw [AlgEquiv.trans_apply, AdjoinRoot.algEquivOfEq_root,
+    IntermediateField.adjoinRootEquivAdjoin_apply_root]
+  rfl
 
 /-- The base coordinate maps to the ambient function `j`. -/
 theorem polynomialJLevelEquiv_base_X (N : ℕ+) :

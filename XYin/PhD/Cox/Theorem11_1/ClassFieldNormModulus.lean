@@ -21,10 +21,8 @@ variable (K : Type*) [Field K] [NumberField K]
 theorem raySubgroup_restrictModulus (m n : Ideal (𝓞 K)) (hmn : m ≤ n) :
     (raySubgroup K m).map (Subgroup.inclusion (coprimeIdeals_mono K hmn)) ≤
       raySubgroup K n := by
-  rintro _ ⟨x, hx, rfl⟩
-  change ((Subgroup.inclusion (coprimeIdeals_mono K hmn) x : coprimeIdeals K n) :
-    (FractionalIdeal (𝓞 K)⁰ K)ˣ) ∈ Subgroup.closure (rayGenerators K n)
-  rw [Subgroup.coe_inclusion]
+  rw [Subgroup.map_le_iff_le_comap]
+  intro x hx
   exact Subgroup.closure_mono (rayGenerators_mono K hmn) hx
 
 /-- Norm images restrict along a more divisible modulus. -/

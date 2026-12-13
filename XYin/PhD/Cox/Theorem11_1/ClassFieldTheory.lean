@@ -133,7 +133,8 @@ theorem mem_normImage_of_splits [Module.Finite (𝓞 K) (𝓞 L)]
   haveI : CharZero (FractionRing (𝓞 K)) := charZero_of_injective_algebraMap
     (IsFractionRing.injective (𝓞 K) (FractionRing (𝓞 K)))
   have hrel : Ideal.relNorm (𝓞 K) P = q := by
-    rw [Ideal.relNorm_eq_pow_of_isMaximal P q, (hsplit P ⟨hPp, hPo⟩).2, pow_one]
+    rw [Ideal.relNorm_eq_pow_of_isMaximal P q, ← Ideal.inertiaDeg'_eq_inertiaDeg q P,
+      (hsplit P ⟨hPp, hPo⟩).2, pow_one]
   have hsup : P ⊔ m.map (algebraMap (𝓞 K) (𝓞 L)) = ⊤ := by
     have hle : q.map (algebraMap (𝓞 K) (𝓞 L)) ≤ P :=
       Ideal.map_le_iff_le_comap.mpr (le_of_eq (Ideal.over_def P q))

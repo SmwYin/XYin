@@ -65,7 +65,7 @@ theorem norm_eq_prod_real_emb_mul_prod_complex {K : Type*} [Field K] [NumberFiel
         · rw [Ne, eq_comm, ← ComplexEmbedding.isReal_iff, ← isReal_iff]; exact hw
     have hemb : (algebraMap ℚ ℂ) (Algebra.norm ℚ y) = ∏ ψ : K →+* ℂ, ψ y := by
       rw [Algebra.norm_eq_prod_embeddings ℚ ℂ y]
-      exact (Fintype.prod_equiv RingHom.equivRatAlgHom (fun ψ : K →+* ℂ ↦ ψ y)
+      exact (Fintype.prod_equiv (RingHom.equivRatAlgHom K ℂ) (fun ψ : K →+* ℂ ↦ ψ y)
         (fun σ : K →ₐ[ℚ] ℂ ↦ σ y) (fun ψ ↦ by simp [RingHom.equivRatAlgHom_apply])).symm
     rw [show ((Algebra.norm ℚ y : ℝ) : ℂ) = (algebraMap ℚ ℂ) (Algebra.norm ℚ y) by
         rw [eq_ratCast (algebraMap ℚ ℂ), Complex.ofReal_ratCast], hemb,
@@ -850,7 +850,8 @@ theorem exists_card_residue_fibre_sub_mul_rpow_le_explicit {K : Type*} [Field K]
       ((intNorm (idealSetEquiv K J a).val : ZMod m) = (b : ZMod m))
   · obtain ⟨a₀, horth₀, hcos₀, hres₀⟩ := hQ
     obtain ⟨cellC, hcell⟩ := exists_card_cell_sub_mul_rpow_le_explicit T m hm
-      (Φ '' (normLeOne K)) (Φ.lipschitz.isBounded_image (isBounded_normLeOne K))
+      (Φ '' (normLeOne K))
+      (Φ.toContinuousLinearMap.lipschitzWith.isBounded_image (isBounded_normLeOne K))
       ((Φ.toHomeomorph.toMeasurableEquiv).measurableSet_image.mpr (measurableSet_normLeOne K))
       hcov (Sum.inl : {w : InfinitePlace K // IsReal w} → index K) s
     refine ⟨cellC, fun t ht ↦ ?_⟩

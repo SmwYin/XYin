@@ -32,7 +32,7 @@ theorem ramificationIdx_eq_one_of_separable_reduction_fieldGenerator
     (x : L) (hgen : Algebra.adjoin K {x} = ⊤)
     (f : R[X]) (hf : f.Monic) (hx : aeval x f = 0)
     (hsep : (f.map (Ideal.Quotient.mk (maximalIdeal R))).Separable) :
-    Ideal.ramificationIdx (maximalIdeal R) (maximalIdeal S) = 1 := by
+    Ideal.ramificationIdx' (maximalIdeal R) (maximalIdeal S) = 1 := by
   obtain ⟨y, hy⟩ := (IsIntegralClosure.isIntegral_iff (A := S)).mp
     (show IsIntegral R x from ⟨f, hf, hx⟩)
   have hyroot : aeval y f = 0 := by
@@ -52,7 +52,7 @@ theorem ramificationIdx_eq_one_of_separable_local_polynomial
     (hx : aeval (FinitePlace.embedding w x) f = 0)
     (hsep : (f.map (Ideal.Quotient.mk
       (maximalIdeal (v.adicCompletionIntegers K)))).Separable) :
-    Ideal.ramificationIdx v.asIdeal w.asIdeal = 1 := by
+    Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1 := by
   rw [← completion_ramificationIdx_eq K L v w]
   apply ramificationIdx_eq_one_of_separable_reduction_fieldGenerator
     (v.adicCompletionIntegers K) (w.adicCompletionIntegers L)

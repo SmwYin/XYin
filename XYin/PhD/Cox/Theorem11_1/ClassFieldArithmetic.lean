@@ -140,7 +140,7 @@ include hvw
 theorem localUnitValuation_norm (x : (w.adicCompletion L)ˣ) :
     letI := completionAlgebra K L v w
     localUnitValuation K v (Units.map (Algebra.norm (v.adicCompletion K)) x) =
-      localUnitValuation L w x ^ Ideal.inertiaDeg v.asIdeal w.asIdeal := by
+      localUnitValuation L w x ^ Ideal.inertiaDeg' v.asIdeal w.asIdeal := by
   apply Multiplicative.toAdd.injective
   apply WithZero.exp_injective
   rw [localUnitValuation_apply, toAdd_pow, WithZero.exp_nsmul, localUnitValuation_apply,
@@ -150,7 +150,7 @@ theorem localUnitValuation_norm (x : (w.adicCompletion L)ˣ) :
 /-- Local norms have exactly the multiples of the residue degree as valuations. -/
 theorem localNormGroup_map_valuation :
     (localNormGroup K L v w).map (localUnitValuation K v) =
-      Subgroup.zpowers (Multiplicative.ofAdd (Ideal.inertiaDeg v.asIdeal w.asIdeal : ℤ)) := by
+      Subgroup.zpowers (Multiplicative.ofAdd (Ideal.inertiaDeg' v.asIdeal w.asIdeal : ℤ)) := by
   ext y
   rw [Subgroup.mem_map, Subgroup.mem_zpowers_iff]
   constructor
@@ -171,7 +171,7 @@ theorem localNormGroup_map_valuation :
 /-- Modulo local integer units, norms have index equal to the residue degree. -/
 theorem localNormGroup_sup_units_index :
     (localNormGroup K L v w ⊔ localFieldUnitFiltration K v 0).index =
-      Ideal.inertiaDeg v.asIdeal w.asIdeal := by
+      Ideal.inertiaDeg' v.asIdeal w.asIdeal := by
   have h := Subgroup.index_map (H := localNormGroup K L v w) (localUnitValuation K v)
   rw [localNormGroup_map_valuation, index_zpowers_multiplicative_int,
     MonoidHom.range_eq_top_of_surjective _ (localUnitValuation_surjective K v),

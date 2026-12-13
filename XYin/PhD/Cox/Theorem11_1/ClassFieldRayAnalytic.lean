@@ -65,13 +65,13 @@ theorem congruenceCharacterValue_mul (χ : (coprimeIdeals K m ⧸ H) →* ℂˣ)
         rintro ⟨h0, hm⟩
         apply hB
         refine ⟨fun hB0 => h0 (by rw [hB0, Ideal.mul_bot]), ?_⟩
-        exact eq_top_iff.mpr (hm ▸ sup_le_sup_right Ideal.mul_le_left m)
+        exact eq_top_iff.mpr (hm ▸ sup_le_sup_right Ideal.mul_le_right m)
       simp only [congruenceCharacterValue, dif_neg hAB, dif_neg hB, mul_zero]
   · have hAB : ¬ (A * B ≠ ⊥ ∧ A * B ⊔ m = ⊤) := by
       rintro ⟨h0, hm⟩
       apply hA
       refine ⟨fun hA0 => h0 (by rw [hA0, Ideal.bot_mul]), ?_⟩
-      exact eq_top_iff.mpr (hm ▸ sup_le_sup_right Ideal.mul_le_right m)
+      exact eq_top_iff.mpr (hm ▸ sup_le_sup_right Ideal.mul_le_left m)
     simp only [congruenceCharacterValue, dif_neg hAB, dif_neg hA, zero_mul]
 
 /-- Values of a character of a finite quotient lie on the unit circle. -/

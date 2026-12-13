@@ -61,9 +61,9 @@ theorem supportedPrimeSubMulAction_val_smul (m : Ideal (𝓞 K))
 /-- One actual exponent equivalence with its prime-count representative formula. -/
 theorem exists_supportedExponentEquiv (m : Ideal (𝓞 K)) :
     ∃ E : supportedIdealSubmodule K L m ≃ₗ[ℤ]
-        (supportedPrimeSubMulAction K L m →₀ ℤ),
+        (MonoidAlgebra ℤ (supportedPrimeSubMulAction K L m)),
       ∀ (I : supportedIdealSubmodule K L m) (v : supportedPrimeSubMulAction K L m),
-        E I v = FractionalIdeal.count L v.val I.val.toMul := by
+        (E I).coeff v = FractionalIdeal.count L v.val I.val.toMul := by
   have hS : supportedIdealSubmodule K L m =
       (Finsupp.supported ℤ ℤ
         (supportedPrimeSubMulAction K L m : Set (HeightOneSpectrum (𝓞 L)))).comap
@@ -75,20 +75,21 @@ theorem exists_supportedExponentEquiv (m : Ideal (𝓞 K)) :
     rfl
   exact ⟨(LinearEquiv.ofEq _ _ hS).trans
     (((idealExponentEquiv L).toIntLinearEquiv.ofSubmodule' _).trans
-      (Finsupp.supportedEquivFinsupp _)), fun I v => rfl⟩
+      ((Finsupp.supportedEquivFinsupp _).trans (MonoidAlgebra.coeffLinearEquiv ℤ).symm)),
+    fun I v => rfl⟩
 
 /-- The prime-count formula forces the equivalence to intertwine the actual actions. -/
 theorem supportedExponentEquiv_equivariant (m : Ideal (𝓞 K))
     (E : supportedIdealSubmodule K L m ≃ₗ[ℤ]
-      (supportedPrimeSubMulAction K L m →₀ ℤ))
+      (MonoidAlgebra ℤ (supportedPrimeSubMulAction K L m)))
     (hE : ∀ (I : supportedIdealSubmodule K L m) (v : supportedPrimeSubMulAction K L m),
-      E I v = FractionalIdeal.count L v.val I.val.toMul)
+      (E I).coeff v = FractionalIdeal.count L v.val I.val.toMul)
     (σ : L ≃ₐ[K] L) (I : supportedIdealSubmodule K L m) :
     E (supportedIdealRepresentation K L m σ I) =
       Representation.ofMulAction ℤ (L ≃ₐ[K] L)
         (supportedPrimeSubMulAction K L m) σ (E I) := by
   ext v
-  rw [hE, Representation.ofMulAction_apply, hE]
+  rw [hE, Representation.coeff_ofMulAction, hE]
   change FractionalIdeal.count L v.val
     ((Additive.toMul (idealRepresentation K L σ (I : Additive (FractionalIdeal (𝓞 L)⁰ L)ˣ)) :
       (FractionalIdeal (𝓞 L)⁰ L)ˣ) : FractionalIdeal (𝓞 L)⁰ L) = _

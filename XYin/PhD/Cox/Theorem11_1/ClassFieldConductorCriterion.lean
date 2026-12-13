@@ -145,7 +145,7 @@ theorem conductor_not_le_iff_localCharacter_units
       localFieldUnitFiltration K v 0 ≤ θ.ker := by
   have hJm : J.modulus ≤ m := by
     rw [hmod]
-    exact Ideal.mul_le_left
+    exact Ideal.mul_le_right
   rw [conductor_not_le_iff_equivalent_at_primeComplement K H J hHJ v m a ha hcop hmod,
     exists_equivalent_at_modulus_iff_ray_restriction K J m hJm, hmod, ← hker,
     ← rayUnitSubgroup_le_erasedPrincipal_ker_iff K v m a ha A φ]

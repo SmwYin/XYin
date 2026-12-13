@@ -81,7 +81,7 @@ include hLocalGalois
 /-- The two cyclic local-unit cohomology computations give unit norm index e. -/
 theorem unit_norm_index [IsCyclic (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)] :
     (unitNormGroup K L v w).relIndex (localFieldUnitFiltration K v 0) =
-      Ideal.ramificationIdx v.asIdeal w.asIdeal := by
+      Ideal.ramificationIdx' v.asIdeal w.asIdeal := by
   obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator
     (α := w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)
   have hfin := unit_finiteHerbrand K L v w σ hσ
@@ -116,7 +116,7 @@ theorem deep_units_le_unitNormGroup :
 /-- Janusz V.3.12: valuation exactness and Hilbert90 give the local field norm index. -/
 theorem norm_index [IsCyclic (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)] :
     (localNormGroup K L v w).index =
-      Ideal.ramificationIdx v.asIdeal w.asIdeal * Ideal.inertiaDeg v.asIdeal w.asIdeal := by
+      Ideal.ramificationIdx' v.asIdeal w.asIdeal * Ideal.inertiaDeg' v.asIdeal w.asIdeal := by
   classical
   obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator
     (α := w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)

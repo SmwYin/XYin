@@ -25,7 +25,7 @@ theorem ramificationIdx_eq_one_of_radical_generator
     (a : K) (ha : v.valuation K a = 1)
     (x : L) (hgen : Algebra.adjoin K {x} = ⊤)
     (hx : x ^ n = algebraMap K L a) :
-    Ideal.ramificationIdx v.asIdeal w.asIdeal = 1 := by
+    Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1 := by
   obtain ⟨u, hu⟩ := exists_completionUnit_of_valuation_eq_one v a ha
   have hn0 : n ≠ 0 := by
     intro h

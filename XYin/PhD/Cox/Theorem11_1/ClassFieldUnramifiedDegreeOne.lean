@@ -24,14 +24,14 @@ theorem ramificationIdx_eq_one_of_finrank_eq_one
     (I : Ideal R) [I.IsMaximal] (hI : I ≠ ⊥)
     (J : Ideal S) [J.IsPrime] [J.LiesOver I]
     (hdegree : Module.finrank K L = 1) :
-    Ideal.ramificationIdx I J = 1 := by
+    Ideal.ramificationIdx' I J = 1 := by
   haveI := FaithfulSMul.of_field_isFractionRing R S K L
   haveI : NoZeroSMulDivisors R S := ⟨fun {c x} h => by
     rw [Algebra.smul_def, mul_eq_zero] at h
     exact h.imp (fun h => FaithfulSMul.algebraMap_injective R S (by rwa [map_zero])) id⟩
-  have hle : Ideal.ramificationIdx I J ≤ Module.finrank K L :=
+  have hle : Ideal.ramificationIdx' I J ≤ Module.finrank K L :=
     Ideal.ramificationIdx_le_finrank (S := S) (K := K) (L := L) J
-  have hne := Ideal.IsDedekindDomain.ramificationIdx_ne_zero_of_liesOver J hI
+  have hne := Ideal.IsDedekindDomain.ramificationIdx'_ne_zero_of_liesOver J hI
   rw [hdegree] at hle
   omega
 

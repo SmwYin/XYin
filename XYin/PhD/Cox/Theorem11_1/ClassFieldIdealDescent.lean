@@ -71,7 +71,7 @@ include hNK hNL in
 theorem idealExtension_prime_count (v : HeightOneSpectrum (𝓞 K))
     (w : HeightOneSpectrum (𝓞 L)) :
     FractionalIdeal.count L w (idealUnitExtension K L (primeIdealUnit K v)) =
-      (Ideal.ramificationIdx v.asIdeal w.asIdeal : ℤ) := by
+      (Ideal.ramificationIdx' v.asIdeal w.asIdeal : ℤ) := by
   have hmap : v.asIdeal.map (algebraMap (𝓞 K) (𝓞 L)) ≠ ⊥ := Ideal.map_ne_bot_of_ne_bot v.ne_bot
   have hE : ((idealUnitExtension K L (primeIdealUnit K v) : (FractionalIdeal (𝓞 L)⁰ L)ˣ) :
       FractionalIdeal (𝓞 L)⁰ L) =
@@ -80,7 +80,7 @@ theorem idealExtension_prime_count (v : HeightOneSpectrum (𝓞 K))
       ((primeIdealUnit K v : FractionalIdeal (𝓞 K)⁰ K)) = _
     rw [primeIdealUnit_coe, FractionalIdeal.extendedHom_coeIdeal_eq_map]
   rw [hE, count_coeIdeal_eq_multiplicity w hmap,
-    Ideal.IsDedekindDomain.ramificationIdx_eq_multiplicity hmap w.isPrime]
+    Ideal.IsDedekindDomain.ramificationIdx'_eq_multiplicity hmap w.isPrime]
 
 include hNK hNL in
 /-- A prime over a different base prime has zero count in the extension. -/
@@ -98,12 +98,12 @@ include hNK hNL in
 theorem idealExtension_count (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
     (w : HeightOneSpectrum (𝓞 L)) :
     FractionalIdeal.count L w (idealUnitExtension K L I) =
-      (Ideal.ramificationIdx (w.under (𝓞 K)).asIdeal w.asIdeal : ℤ) *
+      (Ideal.ramificationIdx' (w.under (𝓞 K)).asIdeal w.asIdeal : ℤ) *
         FractionalIdeal.count K (w.under (𝓞 K)) I := by
   have hprime : ∀ a : HeightOneSpectrum (𝓞 K),
       FractionalIdeal.count L w (idealUnitExtension K L (primeIdealUnit K a) :
         FractionalIdeal (𝓞 L)⁰ L) =
-        (Ideal.ramificationIdx (w.under (𝓞 K)).asIdeal w.asIdeal : ℤ) *
+        (Ideal.ramificationIdx' (w.under (𝓞 K)).asIdeal w.asIdeal : ℤ) *
           FractionalIdeal.count K (w.under (𝓞 K))
             (primeIdealUnit K a : FractionalIdeal (𝓞 K)⁰ K) := by
     intro a
@@ -163,8 +163,8 @@ include hNK hNL in
 /-- Conjugating an upstairs prime preserves its ramification index. -/
 theorem ramificationIdx_primePermutation (σ : L ≃ₐ[K] L)
     (w : HeightOneSpectrum (𝓞 L)) :
-    Ideal.ramificationIdx (w.under (𝓞 K)).asIdeal (σ • w).asIdeal =
-      Ideal.ramificationIdx (w.under (𝓞 K)).asIdeal w.asIdeal := by
+    Ideal.ramificationIdx' (w.under (𝓞 K)).asIdeal (σ • w).asIdeal =
+      Ideal.ramificationIdx' (w.under (𝓞 K)).asIdeal w.asIdeal := by
   let e : 𝓞 L ≃ₐ[𝓞 K] 𝓞 L := RingOfIntegers.mapAlgEquiv σ
   have hsmul : (σ • w).asIdeal = w.asIdeal.map e := primePermutation_asIdeal K L σ w
   rw [hsmul, Ideal.ramificationIdx_map_eq]
@@ -325,7 +325,7 @@ omit hGalois in
 theorem ramificationIdx_eq_one_of_away (m : Ideal (𝓞 K))
     (hU : IsUnramifiedAway K m L) (w : HeightOneSpectrum (𝓞 L))
     (hw : ¬m.map (algebraMap (𝓞 K) (𝓞 L)) ≤ w.asIdeal) :
-    Ideal.ramificationIdx (w.under (𝓞 K)).asIdeal w.asIdeal = 1 := by
+    Ideal.ramificationIdx' (w.under (𝓞 K)).asIdeal w.asIdeal = 1 := by
   have hmax := (w.under (𝓞 K)).isMaximal
   have hnot : ¬m ≤ (w.under (𝓞 K)).asIdeal := (awayPrime_iff_under K L m w).mp hw
   have hsup : (w.under (𝓞 K)).asIdeal ⊔ m = ⊤ := by

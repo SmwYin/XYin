@@ -14,27 +14,31 @@ namespace Cox.CyclicCohomology
 
 variable (R G X : Type*) [Semiring R] [Group G] [MulAction G X]
 
+/-- Decompose a permutation module as the direct sum of its orbit modules. -/
+def permutationOrbitDecomposition :
+    MonoidAlgebra R X ≃ₗ[R] ⨁ c : MulAction.orbitRel.Quotient G X, MonoidAlgebra R c.orbit :=
+  (MonoidAlgebra.coeffLinearEquiv R).trans <|
+    (Finsupp.domLCongr (MulAction.selfEquivSigmaOrbits' G X)).trans <|
+      (sigmaFinsuppLequivDFinsupp R).trans <|
+        DirectSum.congrLinearEquiv fun _ ↦ (MonoidAlgebra.coeffLinearEquiv R).symm
+
 /-- The native orbit decomposition evaluates by forgetting the orbit-membership proof. -/
-theorem permutation_orbitDecomposition_apply (f : X →₀ R)
+theorem permutation_orbitDecomposition_apply (f : MonoidAlgebra R X)
     (c : MulAction.orbitRel.Quotient G X) (x : c.orbit) :
-    ((Finsupp.domLCongr (MulAction.selfEquivSigmaOrbits' G X)).trans
-      (sigmaFinsuppLequivDFinsupp R)) f c x = f x := by
-  rfl
+    ((permutationOrbitDecomposition R G X f) c).coeff x = f.coeff x := rfl
 
 /-- The native orbit decomposition preserves the actual componentwise permutation action. -/
-theorem permutation_orbitDecomposition_equivariant (γ : G) (f : X →₀ R) :
-    ((Finsupp.domLCongr (MulAction.selfEquivSigmaOrbits' G X)).trans
-      (sigmaFinsuppLequivDFinsupp R)) ((Representation.ofMulAction R G X) γ f) =
+theorem permutation_orbitDecomposition_equivariant (γ : G) (f : MonoidAlgebra R X) :
+    permutationOrbitDecomposition R G X ((Representation.ofMulAction R G X) γ f) =
       (Representation.directSum (fun c : MulAction.orbitRel.Quotient G X =>
         Representation.ofMulAction R G c.orbit)) γ
-        (((Finsupp.domLCongr (MulAction.selfEquivSigmaOrbits' G X)).trans
-          (sigmaFinsuppLequivDFinsupp R)) f) := by
+        (permutationOrbitDecomposition R G X f) := by
   ext c x
-  rw [permutation_orbitDecomposition_apply, Representation.ofMulAction_apply]
-  change f (γ⁻¹ • (x : X)) = (Representation.ofMulAction R G c.orbit γ
-    (((Finsupp.domLCongr (MulAction.selfEquivSigmaOrbits' G X)).trans
-      (sigmaFinsuppLequivDFinsupp R)) f c)) x
-  rw [Representation.ofMulAction_apply, permutation_orbitDecomposition_apply]
+  change ((permutationOrbitDecomposition R G X
+      ((Representation.ofMulAction R G X) γ f)) c).coeff x =
+    (Representation.ofMulAction R G c.orbit γ ((permutationOrbitDecomposition R G X f) c)).coeff x
+  rw [permutation_orbitDecomposition_apply, Representation.coeff_ofMulAction,
+    Representation.coeff_ofMulAction, permutation_orbitDecomposition_apply]
   rfl
 
 open scoped Classical in
@@ -55,8 +59,7 @@ theorem herbrandQuotient_permutation_orbits
       exact Subtype.ext_iff
     rw [herbrandQuotient_permutation g c.orbit ⟨c.out, hx⟩ hg, hstab]
   exact (herbrandQuotient_congr g _ _
-      ((Finsupp.domLCongr (MulAction.selfEquivSigmaOrbits' G X)).trans
-        (sigmaFinsuppLequivDFinsupp ℤ)).toAddEquiv
+      (permutationOrbitDecomposition ℤ G X).toAddEquiv
       (permutation_orbitDecomposition_equivariant ℤ G X)).trans
     ((herbrandQuotient_directSum _ g hg (fun _ => finiteHerbrand_of_moduleFinite _ g hg)).trans
       (Finset.prod_congr rfl fun c _ => horbit c))

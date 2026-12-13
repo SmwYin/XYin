@@ -85,7 +85,7 @@ theorem relIndex_mul_ideal_eq_absNorm {K : Type*} [Field K] [NumberField K]
       ≤ ((J : (Ideal (𝓞 K))⁰) : Ideal (𝓞 K)).toAddSubgroup := by
     rw [Submodule.toAddSubgroup_le]
     push_cast
-    exact Ideal.mul_le_left
+    exact Ideal.mul_le_right
   have key := AddSubgroup.relIndex_mul_index hle
   rw [← Ideal.absNorm_eq_index, ← Ideal.absNorm_eq_index] at key
   have hNbJ : Ideal.absNorm ((𝔟 * J : (Ideal (𝓞 K))⁰) : Ideal (𝓞 K))
@@ -107,7 +107,7 @@ theorem idealLattice_mul_le {K : Type*} [Field K] [NumberField K]
       ≤ (FractionalIdeal.mk0 K J : FractionalIdeal (𝓞 K)⁰ K) := by
     simp only [FractionalIdeal.coe_mk0]
     rw [FractionalIdeal.coeIdeal_le_coeIdeal]
-    exact Ideal.mul_le_left
+    exact Ideal.mul_le_right
   exact hsub hy
 
 /-- Planning source: ForMathlib/IdealCongruenceCount.lean:2255. -/
@@ -306,7 +306,7 @@ theorem exists_mk0_eq_absNorm_coprime {K : Type*} [Field K] [NumberField K]
     have : 2 ≤ n ^ Module.finrank ℤ (𝓞 K) :=
       le_trans hn2 (Nat.le_self_pow Module.finrank_pos.ne' n)
     omega
-  have hle : 𝔫 * (J₀ : Ideal (𝓞 K)) ≤ (J₀ : Ideal (𝓞 K)) := Ideal.mul_le_left
+  have hle : 𝔫 * (J₀ : Ideal (𝓞 K)) ≤ (J₀ : Ideal (𝓞 K)) := Ideal.mul_le_right
   have hIne : 𝔫 * (J₀ : Ideal (𝓞 K)) ≠ 0 := mul_ne_zero h𝔫ne hJ₀ne
   obtain ⟨a, ha⟩ := IsDedekindDomain.exists_sup_span_eq hle hIne
   have hane : a ≠ 0 := by
@@ -558,7 +558,8 @@ theorem exists_card_fibre_dvd_residue_sub_mul_rpow_le {K : Type*} [Field K] [Num
   have hcard : Fintype.card (index K) = d := by
     rw [← Module.finrank_eq_card_basis (mixedEmbedding.stdBasis K), mixedEmbedding.finrank]
   obtain ⟨cellC', hcell'⟩ := exists_card_cell_sub_mul_rpow_le_explicit T' m hm
-    (Φ '' (normLeOne K)) (Φ.lipschitz.isBounded_image (isBounded_normLeOne K))
+    (Φ '' (normLeOne K))
+    (Φ.toContinuousLinearMap.lipschitzWith.isBounded_image (isBounded_normLeOne K))
     ((Φ.toHomeomorph.toMeasurableEquiv).measurableSet_image.mpr (measurableSet_normLeOne K))
     hcov (Sum.inl : {w : InfinitePlace K // IsReal w} → index K) s
   have hdetratio : MeasureTheory.volume.real (Φ '' (normLeOne K) ∩ Os)

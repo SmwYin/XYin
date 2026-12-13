@@ -135,7 +135,7 @@ theorem contDiff_positive_rpow_product {ι κ : Type*} [Fintype ι] [Fintype κ]
     funext x
     rw [Real.rpow_def_of_pos (ha j)]
   rw [this]
-  exact Real.contDiff_exp.comp (contDiff_const.mul (contDiff_apply ℝ ℝ (p j)))
+  exact Real.contDiff_exp.comp (contDiff_const.mul (contDiff_apply ℝ (fun _ ↦ ℝ) (p j)))
 
 theorem contDiff_expMapBasis {n : WithTop ℕ∞} : ContDiff ℝ n (⇑(expMapBasis (K := K))) := by
   classical
@@ -167,18 +167,19 @@ theorem contDiff_faceMapZero : ContDiff ℝ 1 (faceMapZero K) := by
   refine (contDiff_expMapBasis K).comp (contDiff_pi.mpr fun w ↦ ?_)
   by_cases hw : w = w₀
   · simpa only [dif_pos hw] using contDiff_const
-  · simpa only [dif_neg hw] using contDiff_apply ℝ ℝ _
+  · simpa only [dif_neg hw] using contDiff_apply ℝ (fun _ ↦ ℝ) _
 
 open scoped Classical in
 theorem contDiff_faceMapSide (i : {w : InfinitePlace K // w ≠ w₀}) (a : ℝ) :
     ContDiff ℝ 1 (faceMapSide K i a) := by
-  refine (contDiff_apply ℝ ℝ i).smul ((contDiff_expMapBasis K).comp (contDiff_pi.mpr fun w ↦ ?_))
+  refine (contDiff_apply ℝ (fun _ ↦ ℝ) i).smul <|
+    (contDiff_expMapBasis K).comp (contDiff_pi.mpr fun w ↦ ?_)
   by_cases hw : w = w₀
   · simpa only [dif_pos hw] using contDiff_const
   · simp only [dif_neg hw]
     by_cases hi : (⟨w, hw⟩ : {w // w ≠ w₀}) = i
     · simpa only [if_pos hi] using contDiff_const
-    · simpa only [if_neg hi] using contDiff_apply ℝ ℝ _
+    · simpa only [if_neg hi] using contDiff_apply ℝ (fun _ ↦ ℝ) _
 
 /-- **Abstract topological core.** For an open injective map `f` and a set `s`, if the closure of
 `f '' s` is contained in `f '' closure s` together with one extra point `p`, then the frontier of
@@ -703,7 +704,7 @@ theorem normLeOne_frontier_lipschitz_cover_index :
     rw [← Module.finrank_eq_card_basis (mixedEmbedding.stdBasis K), mixedEmbedding.finrank])
   refine ⟨m, ‖(Φ : mixedSpace K →L[ℝ] (index K → ℝ))‖₊ * (M * 1),
     fun j c ↦ Φ (φ j (fun a ↦ c (g.symm a))),
-    fun j ↦ Φ.lipschitz.comp ((hφ j).comp
+    fun j ↦ Φ.toContinuousLinearMap.lipschitzWith.comp ((hφ j).comp
       (IsometryEquiv.piCongrLeft' (Y := fun _ ↦ ℝ) g).isometry.lipschitz), ?_⟩
   rw [← Φ.coe_toHomeomorph, ← Φ.toHomeomorph.image_frontier]
   refine (Set.image_mono hcov).trans ?_

@@ -242,15 +242,14 @@ theorem decompositionSubfield_splits [IsAbelianGalois K L] :
         IntermediateField K L))
   have hrank : Module.finrank K (decompositionSubfield K L w) =
       (v.asIdeal.primesOver (𝓞 L)).ncard :=
-    IsDecompositionField.rank_right (𝓞 K) K L w.asIdeal (decompositionSubfield K L w) v.ne_bot
+    IsDecompositionField.rank_right (𝓞 K) K L v.asIdeal w.asIdeal (decompositionSubfield K L w)
   haveI hwZm : (w.asIdeal.under (𝓞 (decompositionSubfield K L w))).IsMaximal :=
     Ideal.IsMaximal.under (𝓞 (decompositionSubfield K L w)) w.asIdeal
   haveI : (w.asIdeal.under (𝓞 (decompositionSubfield K L w))).LiesOver v.asIdeal :=
     ⟨by rw [Ideal.under_under]; exact hvw.over⟩
-  have hn := Ideal.ncard_primesOver_mul_ncard_primesOver
+  have hn := Ideal.ncard_primesOver_mul_ncard_primesOver (p := v.asIdeal)
     (w.asIdeal.under (𝓞 (decompositionSubfield K L w)))
-    Gal((decompositionSubfield K L w)/K) (𝓞 L) Gal(L/K) Gal(L/(decompositionSubfield K L w))
-    v.ne_bot
+    Gal((decompositionSubfield K L w)/K) (𝓞 L) Gal(L/K)
   have hwmem : w.asIdeal ∈ (w.asIdeal.under (𝓞 (decompositionSubfield K L w))).primesOver (𝓞 L) :=
     ⟨w.isPrime, Ideal.over_under (A := 𝓞 (decompositionSubfield K L w)) (P := w.asIdeal)⟩
   have hone : ((w.asIdeal.under (𝓞 (decompositionSubfield K L w))).primesOver (𝓞 L)).ncard = 1 := by
@@ -260,7 +259,7 @@ theorem decompositionSubfield_splits [IsAbelianGalois K L] :
     exact congrArg Subtype.val (Subsingleton.elim (⟨P, hP⟩ :
       ((w.asIdeal.under (𝓞 (decompositionSubfield K L w))).primesOver (𝓞 L))) ⟨_, hwmem⟩)
   rw [hone, mul_one] at hn
-  have hfund := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn v.ne_bot
+  have hfund := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn v.asIdeal
     (𝓞 (decompositionSubfield K L w)) Gal((decompositionSubfield K L w)/K)
   rw [IsGalois.card_aut_eq_finrank, hrank, ← hn] at hfund
   have hpos : 0 < (v.asIdeal.primesOver (𝓞 (decompositionSubfield K L w))).ncard := by
@@ -272,7 +271,10 @@ theorem decompositionSubfield_splits [IsAbelianGalois K L] :
   obtain ⟨hPp, hPo⟩ := hP
   haveI := hPp
   haveI := hPo
-  rw [← Ideal.ramificationIdxIn_eq_ramificationIdx v.asIdeal P Gal((decompositionSubfield K L w)/K),
+  have : P.IsMaximal := Ideal.IsMaximal.of_liesOver_isMaximal P v.asIdeal
+  rw [Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal P v.ne_bot,
+    Ideal.inertiaDeg'_eq_inertiaDeg v.asIdeal P,
+    ← Ideal.ramificationIdxIn_eq_ramificationIdx v.asIdeal P Gal((decompositionSubfield K L w)/K),
     ← Ideal.inertiaDegIn_eq_inertiaDeg v.asIdeal P Gal((decompositionSubfield K L w)/K)]
   exact ⟨Nat.eq_one_of_mul_eq_one_right hef, Nat.eq_one_of_mul_eq_one_left hef⟩
 
@@ -364,7 +366,7 @@ theorem ray_kernel_remove_split_prime [IsTotallyComplex K] [IsAbelianGalois K L]
   have hUt : IsUnramifiedAway K (supportModulus K S (max 1 (max t₀ t₁))) L :=
     fun q hq hq0 hqm => hU q hq hq0 (eq_top_mono (sup_le_sup_left htm q) hqm)
   have hχψ := isArtinMap_unique K _ L hUt hχ (isArtinMap_comp_inclusion K L htm ψ hψ)
-  have hvm : v.asIdeal ^ a * m ≤ m := Ideal.mul_le_left
+  have hvm : v.asIdeal ^ a * m ≤ m := Ideal.mul_le_right
   have hvm0 : v.asIdeal ^ a * m ≠ ⊥ := mul_ne_zero (pow_ne_zero _ v.ne_bot) hm
   have hUv : IsUnramifiedAway K (v.asIdeal ^ a * m) L :=
     fun q hq hq0 hqm => hU q hq hq0 (eq_top_mono (sup_le_sup_left hvm q) hqm)
@@ -404,9 +406,11 @@ theorem ray_kernel_remove_split_prime [IsTotallyComplex K] [IsAbelianGalois K L]
       coprimeIdeals K (v.asIdeal ^ a * m) := hamb _ hvm
   have hJ : CongruenceEquivalent K J₁ J₂ := by
     refine ⟨supportModulus K S (max 1 (max t₀ t₁)) * (v.asIdeal ^ a * m),
-      mul_ne_zero (supportModulus_ne_bot K S _) hvm0, Ideal.mul_le_right, Ideal.mul_le_left, ?_⟩
-    rw [h₁, h₂, inf_assoc, inf_assoc, inf_eq_right.mpr (coprimeIdeals_mono K Ideal.mul_le_right),
-      inf_eq_right.mpr (coprimeIdeals_mono K Ideal.mul_le_left)]
+      mul_ne_zero (supportModulus_ne_bot K S _) hvm0, Ideal.mul_le_left, Ideal.mul_le_right, ?_⟩
+    have hleft : J₁.modulus * J₂.modulus ≤ J₁.modulus := Ideal.mul_le_left
+    have hright : J₁.modulus * J₂.modulus ≤ J₂.modulus := Ideal.mul_le_right
+    rw [h₁, h₂, inf_assoc, inf_assoc, inf_eq_right.mpr (coprimeIdeals_mono K hleft),
+      inf_eq_right.mpr (coprimeIdeals_mono K hright)]
   obtain ⟨G, hG, hJ₁G, -⟩ := exists_congruence_gcd K J₁ J₂ hJ
   have hvS : v.asIdeal ^ a ⊔ supportModulus K S (max 1 (max t₀ t₁)) = ⊤ := by
     apply Ideal.pow_sup_eq_top
@@ -454,13 +458,13 @@ theorem exists_artinMap_remove_split_prime [IsTotallyComplex K] [IsAbelianGalois
     ∃ ψ : coprimeIdeals K m →* (L ≃ₐ[K] L),
       IsArtinMap K m L ψ ∧ raySubgroup K m ≤ ψ.ker ∧
       ψ.comp (Subgroup.inclusion (coprimeIdeals_mono K
-        (show v.asIdeal ^ a * m ≤ m from Ideal.mul_le_left))) = φ := by
+        (show v.asIdeal ^ a * m ≤ m from Ideal.mul_le_right))) = φ := by
   haveI : FiniteDimensional K L := Module.Finite.of_restrictScalars_finite ℚ K L
   haveI : Module.Finite (𝓞 K) (𝓞 L) := Module.Finite.of_restrictScalars_finite ℤ _ _
   have hUm := isUnramifiedAway_remove_split_prime K L v m a hU hsplit
   obtain ⟨ψ, hψ, -⟩ := exists_artinMap K m L hm hUm
   exact ⟨ψ, hψ, ray_kernel_remove_split_prime K L v m hm hcop a φ hφ hray ψ hψ hUm,
-    isArtinMap_unique K _ L hU (isArtinMap_comp_inclusion K L Ideal.mul_le_left ψ hψ) hφ⟩
+    isArtinMap_unique K _ L hU (isArtinMap_comp_inclusion K L Ideal.mul_le_right ψ hψ) hφ⟩
 
 include hvw hNF_K hNF_L in
 /-- In the decomposition field, both the ray principal and the removed prime power are killed. -/
@@ -504,7 +508,7 @@ theorem rayArtin_restrict_decompositionSubfield_eq_one
     rw [show (⟨_, hum⟩ : coprimeIdeals K m) = y from Subtype.ext hyu.symm]
     exact hy
   have hincl : Subgroup.inclusion (coprimeIdeals_mono K (show v.asIdeal ^ a * m ≤ m from
-      Ideal.mul_le_left)) (eraseModulusFactors K (v.asIdeal ^ a * m)
+      Ideal.mul_le_right)) (eraseModulusFactors K (v.asIdeal ^ a * m)
         (toPrincipalIdeal (𝓞 K) K (u : Kˣ))) = ⟨_, hPm⟩ ^ r * ⟨_, hum⟩ := by
     apply Subtype.ext
     rw [Subgroup.coe_inclusion, hr]
@@ -700,7 +704,7 @@ theorem not_prime_relIndex_of_rayArtin_range_le
           (MulAction.stabilizer (L ≃ₐ[K] L) w.asIdeal))))) ≤ v'.asIdeal := by
     intro v' hv'
     rw [Ideal.map_mul, Ideal.map_pow]
-    exact Ideal.mul_le_right.trans ((Ideal.pow_le_self ha.ne').trans (hvB v' hv'))
+    exact Ideal.mul_le_left.trans ((Ideal.pow_le_self ha.ne').trans (hvB v' hv'))
   have hmm' : supportModulus (CyclotomicField (G₀.relIndex (MulAction.stabilizer (L ≃ₐ[K] L)
       w.asIdeal)) (IntermediateField.fixedField (MulAction.stabilizer (L ≃ₐ[K] L) w.asIdeal))) S₂
           (max p₀ d₀) ≤ m.map (algebraMap (𝓞 K) (𝓞 (CyclotomicField (G₀.relIndex

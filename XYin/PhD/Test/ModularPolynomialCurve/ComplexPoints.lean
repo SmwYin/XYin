@@ -44,9 +44,8 @@ def algebraPointOfPlanePoint (N : ℕ+) (p : planePoints N) : AlgebraPoint N :=
 @[simp]
 theorem algebraPointOfPlanePoint_mk (N : ℕ+) (p : planePoints N) (P : ℂ[X][Y]) :
     algebraPointOfPlanePoint N p (Ideal.Quotient.mk (definingIdeal N) P) =
-      P.evalEval p.val.1 p.val.2 := by
-  rw [algebraPointOfPlanePoint, Ideal.Quotient.liftₐ_apply, Ideal.Quotient.lift_mk,
-    AlgHom.coe_toRingHom, evalPair_apply]
+      P.evalEval p.val.1 p.val.2 :=
+  evalPair_apply p.val.1 p.val.2 P
 
 /-- The two geometric coordinates of a complex algebra point. -/
 def coordinates (N : ℕ+) (p : AlgebraPoint N) : ℂ × ℂ :=

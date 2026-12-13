@@ -669,12 +669,12 @@ theorem congruenceEquivalent_equivalence :
   refine ⟨fun H => ⟨H.modulus, H.modulus_ne_bot, le_rfl, le_rfl, rfl⟩,
     fun ⟨m, hm, h1, h2, h⟩ => ⟨m, hm, h2, h1, h.symm⟩, ?_⟩
   rintro H J L ⟨m₁, hm₁, h1H, h1J, e1⟩ ⟨m₂, hm₂, h2J, h2L, e2⟩
-  refine ⟨m₁ * m₂, mul_ne_zero hm₁ hm₂, Ideal.mul_le_right.trans h1H,
-    Ideal.mul_le_left.trans h2L, ?_⟩
+  refine ⟨m₁ * m₂, mul_ne_zero hm₁ hm₂, Ideal.mul_le_left.trans h1H,
+    Ideal.mul_le_right.trans h2L, ?_⟩
   have hI1 : coprimeIdeals K (m₁ * m₂) ≤ coprimeIdeals K m₁ :=
-    coprimeIdeals_mono K Ideal.mul_le_right
-  have hI2 : coprimeIdeals K (m₁ * m₂) ≤ coprimeIdeals K m₂ :=
     coprimeIdeals_mono K Ideal.mul_le_left
+  have hI2 : coprimeIdeals K (m₁ * m₂) ≤ coprimeIdeals K m₂ :=
+    coprimeIdeals_mono K Ideal.mul_le_right
   calc H.ambient ⊓ coprimeIdeals K (m₁ * m₂) =
         H.ambient ⊓ coprimeIdeals K m₁ ⊓ coprimeIdeals K (m₁ * m₂) := by
           rw [inf_assoc, inf_eq_right.mpr hI1]

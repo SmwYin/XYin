@@ -35,8 +35,8 @@ theorem ideal_coprime_induction
     exact h1
   · intro a p ha hp ih hpa hpam
     have hp0 : p ≠ ⊥ := hp.ne_zero
-    have hpm : p ⊔ m = ⊤ := top_unique (hpam ▸ sup_le_sup_right Ideal.mul_le_right m)
-    have ham : a ⊔ m = ⊤ := top_unique (hpam ▸ sup_le_sup_right Ideal.mul_le_left m)
+    have hpm : p ⊔ m = ⊤ := top_unique (hpam ▸ sup_le_sup_right Ideal.mul_le_left m)
+    have ham : a ⊔ m = ⊤ := top_unique (hpam ▸ sup_le_sup_right Ideal.mul_le_right m)
     exact hmul p a hp0 ha hpm ham (hprime p (Ideal.isPrime_of_prime hp) hp0 hpm) (ih ha ham)
 
 /-- A supplied Artin map agrees with the existing product of Frobenius values on integral ideals. -/

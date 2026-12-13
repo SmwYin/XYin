@@ -61,12 +61,11 @@ theorem supportedPrime_stabilizer_card [IsGalois K L] (m : Ideal (𝓞 K))
   haveI := prime_liesOver_under K L w.val
   haveI : w.val.asIdeal.IsMaximal := w.val.isMaximal
   haveI : (w.val.under (𝓞 K)).asIdeal.IsMaximal := (w.val.under (𝓞 K)).isMaximal
-  letI := Ideal.Quotient.field (w.val.under (𝓞 K)).asIdeal
-  letI := Ideal.Quotient.field w.val.asIdeal
-  haveI : Algebra.IsSeparable (𝓞 K ⧸ (w.val.under (𝓞 K)).asIdeal) (𝓞 L ⧸ w.val.asIdeal) :=
-    inferInstance
-  rw [SubMulAction.stabilizer_of_subMul, primeStabilizer_eq,
-    Ideal.card_stabilizer_eq _ (w.val.under (𝓞 K)).ne_bot w.val.asIdeal]
+  rw [SubMulAction.stabilizer_of_subMul, primeStabilizer_card,
+    Ideal.ramificationIdx'_eq_ramificationIdx _ w.val.asIdeal (w.val.under (𝓞 K)).ne_bot,
+    Ideal.inertiaDeg'_eq_inertiaDeg _ w.val.asIdeal,
+    Ideal.ramificationIdxIn_eq_ramificationIdx _ w.val.asIdeal (L ≃ₐ[K] L),
+    Ideal.inertiaDegIn_eq_inertiaDeg _ w.val.asIdeal (L ≃ₐ[K] L)]
 
 open Classical in
 /-- The actual supported ideal module has the native finite-permutation orbit quotient. -/

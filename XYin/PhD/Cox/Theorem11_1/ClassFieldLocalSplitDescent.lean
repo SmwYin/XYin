@@ -35,12 +35,13 @@ include hNF_K hNF_E in
 theorem ramificationIdx_dvd_finrank [IsGalois K E]
     (v : HeightOneSpectrum (𝓞 K)) (w : HeightOneSpectrum (𝓞 E))
     [hvw : w.asIdeal.LiesOver v.asIdeal] :
-    Ideal.ramificationIdx v.asIdeal w.asIdeal ∣ Module.finrank K E := by
+    Ideal.ramificationIdx' v.asIdeal w.asIdeal ∣ Module.finrank K E := by
   haveI : v.asIdeal.IsMaximal := v.isMaximal
-  have h := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn v.ne_bot (𝓞 E)
+  have h := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn v.asIdeal (𝓞 E)
     (E ≃ₐ[K] E)
   rw [IsGalois.card_aut_eq_finrank,
     Ideal.ramificationIdxIn_eq_ramificationIdx v.asIdeal w.asIdeal (E ≃ₐ[K] E)] at h
+  rw [Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal w.asIdeal v.ne_bot]
   exact ⟨(v.asIdeal.primesOver (𝓞 E)).ncard * v.asIdeal.inertiaDegIn (𝓞 E), by
     rw [← h]
     ring⟩
@@ -50,12 +51,13 @@ include hNF_K hNF_E in
 theorem inertiaDeg_dvd_finrank [IsGalois K E]
     (v : HeightOneSpectrum (𝓞 K)) (w : HeightOneSpectrum (𝓞 E))
     [hvw : w.asIdeal.LiesOver v.asIdeal] :
-    Ideal.inertiaDeg v.asIdeal w.asIdeal ∣ Module.finrank K E := by
+    Ideal.inertiaDeg' v.asIdeal w.asIdeal ∣ Module.finrank K E := by
   haveI : v.asIdeal.IsMaximal := v.isMaximal
-  have h := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn v.ne_bot (𝓞 E)
+  have h := Ideal.ncard_primesOver_mul_ramificationIdxIn_mul_inertiaDegIn v.asIdeal (𝓞 E)
     (E ≃ₐ[K] E)
   rw [IsGalois.card_aut_eq_finrank,
     Ideal.inertiaDegIn_eq_inertiaDeg v.asIdeal w.asIdeal (E ≃ₐ[K] E)] at h
+  rw [Ideal.inertiaDeg'_eq_inertiaDeg v.asIdeal w.asIdeal]
   exact ⟨(v.asIdeal.primesOver (𝓞 E)).ncard * v.asIdeal.ramificationIdxIn (𝓞 E), by
     rw [← h]
     ring⟩
@@ -73,9 +75,9 @@ theorem ramificationIdx_dvd_of_upper_eq_one
     (v' : HeightOneSpectrum (𝓞 B)) (w' : HeightOneSpectrum (𝓞 F))
     [hvw : w.asIdeal.LiesOver v.asIdeal] [hvv' : v'.asIdeal.LiesOver v.asIdeal]
     [hww' : w'.asIdeal.LiesOver w.asIdeal] [hv'w' : w'.asIdeal.LiesOver v'.asIdeal]
-    (hupper : Ideal.ramificationIdx v'.asIdeal w'.asIdeal = 1) :
-    Ideal.ramificationIdx v.asIdeal w.asIdeal ∣
-      Ideal.ramificationIdx v.asIdeal v'.asIdeal := by
+    (hupper : Ideal.ramificationIdx' v'.asIdeal w'.asIdeal = 1) :
+    Ideal.ramificationIdx' v.asIdeal w.asIdeal ∣
+      Ideal.ramificationIdx' v.asIdeal v'.asIdeal := by
   have h1 := Ideal.ramificationIdx_algebra_tower' v.asIdeal w.asIdeal w'.asIdeal
   have h2 := Ideal.ramificationIdx_algebra_tower' v.asIdeal v'.asIdeal w'.asIdeal
   rw [hupper, mul_one] at h2
@@ -90,8 +92,8 @@ theorem inertiaDeg_dvd_of_upper_eq_one
     (v' : HeightOneSpectrum (𝓞 B)) (w' : HeightOneSpectrum (𝓞 F))
     [hvw : w.asIdeal.LiesOver v.asIdeal] [hvv' : v'.asIdeal.LiesOver v.asIdeal]
     [hww' : w'.asIdeal.LiesOver w.asIdeal] [hv'w' : w'.asIdeal.LiesOver v'.asIdeal]
-    (hupper : Ideal.inertiaDeg v'.asIdeal w'.asIdeal = 1) :
-    Ideal.inertiaDeg v.asIdeal w.asIdeal ∣ Ideal.inertiaDeg v.asIdeal v'.asIdeal := by
+    (hupper : Ideal.inertiaDeg' v'.asIdeal w'.asIdeal = 1) :
+    Ideal.inertiaDeg' v.asIdeal w.asIdeal ∣ Ideal.inertiaDeg' v.asIdeal v'.asIdeal := by
   haveI : v.asIdeal.IsMaximal := v.isMaximal
   haveI : w.asIdeal.IsMaximal := w.isMaximal
   haveI : v'.asIdeal.IsMaximal := v'.isMaximal
@@ -108,8 +110,8 @@ theorem ramificationIdx_eq_one_of_coprime_baseChange [IsGalois K E] [IsGalois K 
     (v' : HeightOneSpectrum (𝓞 B)) (w' : HeightOneSpectrum (𝓞 F))
     [hvw : w.asIdeal.LiesOver v.asIdeal] [hvv' : v'.asIdeal.LiesOver v.asIdeal]
     [hww' : w'.asIdeal.LiesOver w.asIdeal] [hv'w' : w'.asIdeal.LiesOver v'.asIdeal]
-    (he : Ideal.ramificationIdx v'.asIdeal w'.asIdeal = 1) :
-    Ideal.ramificationIdx v.asIdeal w.asIdeal = 1 := by
+    (he : Ideal.ramificationIdx' v'.asIdeal w'.asIdeal = 1) :
+    Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1 := by
   exact Nat.eq_one_of_dvd_coprimes hcop (ramificationIdx_dvd_finrank K E v w)
     ((ramificationIdx_dvd_of_upper_eq_one K E B F v w v' w' he).trans
       (ramificationIdx_dvd_finrank K B v v'))
@@ -122,8 +124,8 @@ theorem inertiaDeg_eq_one_of_coprime_baseChange [IsGalois K E] [IsGalois K B]
     (v' : HeightOneSpectrum (𝓞 B)) (w' : HeightOneSpectrum (𝓞 F))
     [hvw : w.asIdeal.LiesOver v.asIdeal] [hvv' : v'.asIdeal.LiesOver v.asIdeal]
     [hww' : w'.asIdeal.LiesOver w.asIdeal] [hv'w' : w'.asIdeal.LiesOver v'.asIdeal]
-    (hf : Ideal.inertiaDeg v'.asIdeal w'.asIdeal = 1) :
-    Ideal.inertiaDeg v.asIdeal w.asIdeal = 1 := by
+    (hf : Ideal.inertiaDeg' v'.asIdeal w'.asIdeal = 1) :
+    Ideal.inertiaDeg' v.asIdeal w.asIdeal = 1 := by
   exact Nat.eq_one_of_dvd_coprimes hcop (inertiaDeg_dvd_finrank K E v w)
     ((inertiaDeg_dvd_of_upper_eq_one K E B F v w v' w' hf).trans
       (inertiaDeg_dvd_finrank K B v v'))

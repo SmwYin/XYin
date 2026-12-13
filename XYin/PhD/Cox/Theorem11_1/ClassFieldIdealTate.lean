@@ -120,25 +120,20 @@ include hNK hNL hGalois
 an unspecified choice. -/
 theorem primeStabilizer_card (w : HeightOneSpectrum (𝓞 L)) :
     Nat.card (MulAction.stabilizer (L ≃ₐ[K] L) w) =
-      Ideal.ramificationIdx (w.under (𝓞 K)).asIdeal w.asIdeal *
-        Ideal.inertiaDeg (w.under (𝓞 K)).asIdeal w.asIdeal := by
+      Ideal.ramificationIdx' (w.under (𝓞 K)).asIdeal w.asIdeal *
+        Ideal.inertiaDeg' (w.under (𝓞 K)).asIdeal w.asIdeal := by
   haveI : FiniteDimensional K L := Module.Finite.of_restrictScalars_finite ℚ K L
   haveI := prime_liesOver_under K L w
-  haveI : w.asIdeal.IsMaximal := w.isMaximal
-  haveI : (w.under (𝓞 K)).asIdeal.IsMaximal := (w.under (𝓞 K)).isMaximal
-  letI := Ideal.Quotient.field (w.under (𝓞 K)).asIdeal
-  letI := Ideal.Quotient.field w.asIdeal
-  haveI : Algebra.IsSeparable (𝓞 K ⧸ (w.under (𝓞 K)).asIdeal) (𝓞 L ⧸ w.asIdeal) := inferInstance
-  rw [primeStabilizer_eq, Ideal.card_stabilizer_eq _ (w.under (𝓞 K)).ne_bot w.asIdeal,
-    Ideal.ramificationIdxIn_eq_ramificationIdx _ w.asIdeal (L ≃ₐ[K] L),
-    Ideal.inertiaDegIn_eq_inertiaDeg _ w.asIdeal (L ≃ₐ[K] L)]
+  rw [primeStabilizer_eq]
+  exact (completion_finrank_eq_card_stabilizer K L (w.under (𝓞 K)) w).symm.trans
+    (completion_finrank_eq_ramification_mul_inertia K L (w.under (𝓞 K)) w)
 
 /-- Transitivity gives exactly e f automorphisms carrying one prime to another in its fiber. -/
 theorem primeTransporter_card (w z : HeightOneSpectrum (𝓞 L))
     (h : w.under (𝓞 K) = z.under (𝓞 K)) :
     Nat.card {σ : L ≃ₐ[K] L // σ • w = z} =
-      Ideal.ramificationIdx (w.under (𝓞 K)).asIdeal w.asIdeal *
-        Ideal.inertiaDeg (w.under (𝓞 K)).asIdeal w.asIdeal := by
+      Ideal.ramificationIdx' (w.under (𝓞 K)).asIdeal w.asIdeal *
+        Ideal.inertiaDeg' (w.under (𝓞 K)).asIdeal w.asIdeal := by
   rw [card_transporter_eq_card_stabilizer w z (prime_fiber_transitive K L w z h),
     primeStabilizer_card]
 

@@ -131,7 +131,7 @@ theorem removedFactor_mem_opposite
       (FractionalIdeal (𝓞 K)⁰ K)ˣ) ∈ coprimeIdeals K (supportModulus K S s) := by
     have h := (eraseModulusFactors K (supportModulus K S s * supportModulus K T t) I).2
     rw [mem_coprimeIdeals_iff_count_eq_zero] at h ⊢
-    exact fun p hp => h p (le_trans Ideal.mul_le_right hp)
+    exact fun p hp => h p (le_trans Ideal.mul_le_left hp)
   exact supported_union_coprime_left K S T hdisj s hs _ hC
     (Subgroup.mul_mem _ hgood (Subgroup.inv_mem _ hjI))
 
@@ -153,7 +153,7 @@ theorem erased_ray_principal_mem_paired
     have h := (eraseModulusFactors K (supportModulus K S s * supportModulus K T t)
       (toPrincipalIdeal (𝓞 K) K a)).2
     rw [mem_coprimeIdeals_iff_count_eq_zero] at h ⊢
-    exact fun p hp => h p (le_trans Ideal.mul_le_right hp)
+    exact fun p hp => h p (le_trans Ideal.mul_le_left hp)
   have hCcop := Subgroup.mul_mem _ hI (Subgroup.inv_mem _ hjcop)
   refine Subgroup.mem_map.mpr ⟨⟨_, hjcop⟩, ?_, rfl⟩
   have hJ : (⟨_, hjcop⟩ : coprimeIdeals K (supportModulus K S s)) =
@@ -236,7 +236,7 @@ theorem le_erased_principal_preimage
       J ∈ coprimeIdeals K (supportModulus K S s) := by
     intro J hJ
     rw [mem_coprimeIdeals_iff_count_eq_zero] at hJ ⊢
-    exact fun p hp => hJ p (le_trans Ideal.mul_le_right hp)
+    exact fun p hp => hJ p (le_trans Ideal.mul_le_left hp)
   refine sup_le (sup_le ?_ ?_) ?_
   · rintro a ⟨b, rfl⟩
     have hb := hcop _ (eraseModulusFactors K (supportModulus K S s * supportModulus K T t)

@@ -53,19 +53,19 @@ theorem almostSubset_iff_exists_finite {α : Type*} (s t : Set α) :
 /-- Rational primes unramified in the embedded field, expressed by ramification indices. -/
 def unramifiedPrimes (L : IntermediateField ℚ ℂ) : Set ℕ :=
   {p | p.Prime ∧ ∀ P ∈ (Ideal.span {(p : ℤ)} : Ideal ℤ).primesOver (𝓞 L),
-    Ideal.ramificationIdx (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1}
+    Ideal.ramificationIdx' (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1}
 
 /-- Rational primes splitting completely: unramified, with every residue degree equal to one. -/
 def splittingPrimes (L : IntermediateField ℚ ℂ) : Set ℕ :=
   {p | p ∈ unramifiedPrimes L ∧
     ∀ P ∈ (Ideal.span {(p : ℤ)} : Ideal ℤ).primesOver (𝓞 L),
-      Ideal.inertiaDeg (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1}
+      Ideal.inertiaDeg' (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1}
 
 /-- Cox's `S̃`: unramified rational primes having at least one degree-one prime above them. -/
 def degreeOnePrimes (L : IntermediateField ℚ ℂ) : Set ℕ :=
   {p | p ∈ unramifiedPrimes L ∧
     ∃ P ∈ (Ideal.span {(p : ℤ)} : Ideal ℤ).primesOver (𝓞 L),
-      Ideal.inertiaDeg (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1}
+      Ideal.inertiaDeg' (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1}
 
 /-- Every member of the unramified-prime set is a rational prime. -/
 theorem prime_of_mem_unramifiedPrimes {L : IntermediateField ℚ ℂ} {p : ℕ}
@@ -102,7 +102,8 @@ theorem degreeOnePrimes_eq_splittingPrimes (L : IntermediateField ℚ ℂ)
   haveI := hP.2
   haveI := hQ.1
   haveI := hQ.2
-  exact (Ideal.inertiaDeg_eq_of_isGaloisGroup _ P Q Gal(L/ℚ)).symm.trans hf
+  obtain ⟨σ, rfl⟩ := Ideal.exists_smul_eq_of_isGaloisGroup (Ideal.span {(p : ℤ)}) P Q Gal(L/ℚ)
+  exact (Ideal.inertiaDeg'_map_eq _ P (MulSemiringAction.toAlgAut Gal(L/ℚ) ℤ (𝓞 L) σ)).trans hf
 
 /-- Only finitely many rational primes ramify in a number field. -/
 theorem finite_ramifiedPrimes (L : IntermediateField ℚ ℂ) [NumberField L] :
@@ -121,8 +122,8 @@ theorem finite_ramifiedPrimes (L : IntermediateField ℚ ℂ) [NumberField L] :
     have hP0 : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hspan P
     have hunr := (NumberField.not_dvd_discr_iff_forall_liesOver L (𝓞 L) hpZ).mp hnd P
       (hP.1.isMaximal hP0) hP.2
-    have h1 := (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hP0).mp hunr
-    rwa [← hP.2.over] at h1
+    rw [Ideal.ramificationIdx'_eq_ramificationIdx _ _ hspan]
+    exact Ideal.ramificationIdx_eq_one_iff.mpr hunr
   rw [Finset.mem_coe, Nat.mem_primeFactors]
   exact ⟨hp, Int.natCast_dvd.mp hdvd, Int.natAbs_ne_zero.mpr (NumberField.discr_ne_zero L)⟩
 
@@ -208,7 +209,7 @@ theorem residue_charP {L : IntermediateField ℚ ℂ} {p : ℕ} (_hp : p.Prime)
 theorem inertiaDeg_eq_one_iff_card {L : IntermediateField ℚ ℂ} [NumberField L]
     {p : ℕ} (hp : p.Prime) (P : Ideal (𝓞 L))
     (hP : P ∈ (Ideal.span {(p : ℤ)} : Ideal ℤ).primesOver (𝓞 L)) :
-    Ideal.inertiaDeg (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1 ↔
+    Ideal.inertiaDeg' (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1 ↔
       Nat.card ((𝓞 L) ⧸ P) = p := by
   haveI := hP.2
   rw [← Submodule.cardQuot_apply, ← Ideal.absNorm_apply, Ideal.absNorm_eq_pow_inertiaDeg' P hp]
@@ -232,7 +233,7 @@ theorem exists_prime_ideal_absNorm_eq_of_mem_degreeOnePrimes
 theorem inertiaDeg_eq_one_iff_forall_pow_eq {L : IntermediateField ℚ ℂ} [NumberField L]
     {p : ℕ} (hp : p.Prime) (P : Ideal (𝓞 L))
     (hP : P ∈ (Ideal.span {(p : ℤ)} : Ideal ℤ).primesOver (𝓞 L)) :
-    Ideal.inertiaDeg (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1 ↔
+    Ideal.inertiaDeg' (Ideal.span {(p : ℤ)} : Ideal ℤ) P = 1 ↔
       ∀ x : (𝓞 L) ⧸ P, x ^ p = x := by
   haveI := Fact.mk hp
   haveI := residue_charP hp P hP
@@ -408,9 +409,9 @@ theorem ratSpan_primesOver_iff (N : IntermediateField ℚ ℂ) (p : ℕ) (P : Id
 
 /-- Planning child: rational prime-ideal transport. -/
 theorem ramificationIdx_ratSpan_eq (N : IntermediateField ℚ ℂ) (p : ℕ) (P : Ideal (𝓞 N)) :
-    Ideal.ramificationIdx (Ideal.span {(p : 𝓞 ℚ)} : Ideal (𝓞 ℚ)) P =
-      Ideal.ramificationIdx (Ideal.span {(p : ℤ)} : Ideal ℤ) P := by
-  simp only [Ideal.ramificationIdx, Ideal.map_span, Set.image_singleton, map_natCast]
+    Ideal.ramificationIdx' (Ideal.span {(p : 𝓞 ℚ)} : Ideal (𝓞 ℚ)) P =
+      Ideal.ramificationIdx' (Ideal.span {(p : ℤ)} : Ideal ℤ) P := by
+  simp only [Ideal.ramificationIdx', Ideal.map_span, Set.image_singleton, map_natCast]
 
 /-- Planning child: rational prime-ideal transport. -/
 theorem card_rat_quotient_under_eq_int (N : IntermediateField ℚ ℂ) (P : Ideal (𝓞 N)) :
@@ -443,7 +444,7 @@ theorem unramifiedIn_ratSpan_iff (N : IntermediateField ℚ ℂ) [NumberField N]
     haveI := hP.2
     have hPQ := (ratSpan_primesOver_iff N p P).mpr hP
     have hP0 : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hspanZ P
-    have h1 := (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hP0).mp
+    have h1 := (Cox.Chebotarev.isUnramifiedAt_iff_ramificationIdx_eq_one hP0).mp
       (h P (hP.1.isMaximal hP0) hPQ.2)
     rw [← hPQ.2.over, ramificationIdx_ratSpan_eq] at h1
     exact h1
@@ -452,7 +453,7 @@ theorem unramifiedIn_ratSpan_iff (N : IntermediateField ℚ ℂ) [NumberField N]
     haveI := hPmax.isPrime
     have hP0 : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hspanQ P
     have hPZ := (ratSpan_primesOver_iff N p P).mp ⟨inferInstance, hlo⟩
-    refine (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hP0).mpr ?_
+    refine (Cox.Chebotarev.isUnramifiedAt_iff_ramificationIdx_eq_one hP0).mpr ?_
     rw [← hlo.over, ramificationIdx_ratSpan_eq]
     exact h P hPZ
 
@@ -579,7 +580,6 @@ theorem frobenius_fixes_of_mem_splittingPrimes {L N : IntermediateField ℚ ℂ}
   have hQmem : Q ∈ (Ideal.span {(p : ℤ)} : Ideal ℤ).primesOver (𝓞 L) := ⟨inferInstance, hQp⟩
   have hspan : (Ideal.span {(p : ℤ)} : Ideal ℤ) ≠ ⊥ := by
     rw [Ne, Ideal.span_singleton_eq_bot]; exact_mod_cast hpL.1.1.ne_zero
-  have hQ0 : Q ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hspan Q
   have hτfrob : IsArithFrobAt ℤ τ Q := by
     intro y
     rw [← hQp.over, natCard_int_quotient_span, hQdef, Ideal.under_def, Ideal.mem_comap,
@@ -597,8 +597,8 @@ theorem frobenius_fixes_of_mem_splittingPrimes {L N : IntermediateField ℚ ℂ}
       ← Ideal.Quotient.eq, map_pow]
     exact hpow.symm
   haveI : Algebra.IsUnramifiedAt ℤ Q := by
-    refine (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hQ0).mpr ?_
-    rw [← hQp.over]
+    apply Ideal.ramificationIdx_eq_one_iff.mp
+    rw [← Ideal.ramificationIdx'_eq_ramificationIdx _ _ hspan]
     exact hpL.1.2 Q hQmem
   have heq := AlgHom.IsArithFrobAt.eq_of_isUnramifiedAt hτfrob h1frob
     (Ideal.primeCompl_le_nonZeroDivisors Q)
@@ -611,9 +611,8 @@ theorem frobenius_fixes_of_mem_splittingPrimes {L N : IntermediateField ℚ ℂ}
     simp only [MulSemiringAction.toAlgHom_apply, one_smul] at h2
     exact congrArg (algebraMap (𝓞 L) L) h2
   intro x
-  have := hcomm x
-  rw [hτ1] at this
-  simpa using this.symm
+  change σ (algebraMap L N x) = algebraMap L N x
+  simpa [hτ1] using (hcomm x).symm
 
 /-- Galois correspondence converts containment of fixing groups to field containment. -/
 theorem le_of_forall_fixes {L M N : IntermediateField ℚ ℂ}

@@ -19,13 +19,13 @@ theorem ramificationIdx_eq_one_of_forall_liesOver
     [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T]
     [Module.IsTorsionFree R S] [Module.IsTorsionFree S T] [Algebra.IsIntegral S T]
     (p : Ideal R) (P : Ideal S) [P.IsPrime] [P.LiesOver p]
-    (hT : ∀ Q : Ideal T, Q.IsPrime → Q.LiesOver p → Ideal.ramificationIdx p Q = 1) :
-    Ideal.ramificationIdx p P = 1 := by
+    (hT : ∀ Q : Ideal T, Q.IsPrime → Q.LiesOver p → Ideal.ramificationIdx' p Q = 1) :
+    Ideal.ramificationIdx' p P = 1 := by
   obtain ⟨⟨Q, hQ⟩⟩ := Ideal.nonempty_primesOver (S := T) P
   haveI := hQ.1
   haveI := hQ.2
   haveI : Q.LiesOver p := Ideal.LiesOver.trans Q P p
-  have htower := Ideal.ramificationIdx_algebra_tower' p P Q
+  have htower := Ideal.ramificationIdx'_algebra_tower' p P Q
   rw [hT Q hQ.1 inferInstance] at htower
   exact Nat.eq_one_of_mul_eq_one_right htower.symm
 

@@ -273,7 +273,7 @@ theorem tendsto_log_one_div_sub_one_atTop :
       (eventually_nhdsWithin_of_forall fun s hs ↦ by
         simp only [Set.mem_Ioi] at hs ⊢
         linarith)
-  simpa only [one_div] using h1.inv_tendsto_nhdsGT_zero
+  simpa only [one_div, Pi.inv_def] using h1.inv_tendsto_nhdsGT_zero
 
 /-- Planning source: ForMathlib/LogOneDivSubOne.lean:59; statement placeholder. -/
 theorem tendsto_ratio_one_of_div_atTop_pm_bounded

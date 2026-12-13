@@ -5,6 +5,7 @@ Authors: Xiangmiao Yin
 -/
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.NumberTheory.RamificationInertia.Galois
+import Mathlib.NumberTheory.RamificationInertia.Inertia
 import XYin.PhD.Cox.Theorem11_1.Orders
 
 /-!
@@ -68,12 +69,12 @@ variable (m : Ideal (𝓞 K)) (L : Type*) [Field L] [Algebra K L]
 /-- Complete splitting for nonzero prime ideals of an arbitrary number field. -/
 def splittingIdeals : Set (Ideal (𝓞 K)) :=
   {q | q.IsPrime ∧ q ≠ ⊥ ∧ ∀ P ∈ q.primesOver (𝓞 L),
-    Ideal.ramificationIdx q P = 1 ∧ Ideal.inertiaDeg q P = 1}
+    Ideal.ramificationIdx' q P = 1 ∧ Ideal.inertiaDeg' q P = 1}
 
 /-- No nonzero prime outside the finite modulus ramifies. -/
 def IsUnramifiedAway : Prop :=
   ∀ q : Ideal (𝓞 K), q.IsPrime → q ≠ ⊥ → q ⊔ m = ⊤ →
-    ∀ P ∈ q.primesOver (𝓞 L), Ideal.ramificationIdx q P = 1
+    ∀ P ∈ q.primesOver (𝓞 L), Ideal.ramificationIdx' q P = 1
 
 /-- Prime-wise characterization of the arithmetic Artin homomorphism. -/
 def IsArtinMap (φ : coprimeIdeals K m →* (L ≃ₐ[K] L)) : Prop :=

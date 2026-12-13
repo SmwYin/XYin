@@ -76,14 +76,16 @@ theorem completion_integer_norm_eq (a : w.adicCompletionIntegers L) :
 /-- Janusz I.8.4: the norm of the local prime is the base prime to the residue degree. -/
 theorem completion_relNorm_maximal :
     Ideal.relNorm (v.adicCompletionIntegers K) (maximalIdeal (w.adicCompletionIntegers L)) =
-      maximalIdeal (v.adicCompletionIntegers K) ^ Ideal.inertiaDeg v.asIdeal w.asIdeal := by
+      maximalIdeal (v.adicCompletionIntegers K) ^ Ideal.inertiaDeg' v.asIdeal w.asIdeal := by
   haveI : CharZero (v.adicCompletionIntegers K) := charZero_of_injective_algebraMap
     (FaithfulSMul.algebraMap_injective (𝓞 K) (v.adicCompletionIntegers K))
   haveI : CharZero (FractionRing (v.adicCompletionIntegers K)) :=
     charZero_of_injective_algebraMap (IsFractionRing.injective (v.adicCompletionIntegers K)
       (FractionRing (v.adicCompletionIntegers K)))
   rw [Ideal.relNorm_eq_pow_of_isMaximal (maximalIdeal (w.adicCompletionIntegers L))
-    (maximalIdeal (v.adicCompletionIntegers K)), completion_inertiaDeg_eq]
+    (maximalIdeal (v.adicCompletionIntegers K)),
+    ← Ideal.inertiaDeg'_eq_inertiaDeg (maximalIdeal (v.adicCompletionIntegers K))
+      (maximalIdeal (w.adicCompletionIntegers L)), completion_inertiaDeg_eq]
 
 omit hvw in
 /-- The normalized completed uniformizer is irreducible in the local integer ring. -/
@@ -98,29 +100,29 @@ theorem completion_norm_uniformizer (π : w.adicCompletionIntegers L)
     (hπ : Valued.v (π : w.adicCompletion L) = WithZero.exp (-1 : ℤ)) :
     (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)
       (Algebra.norm (v.adicCompletion K) (π : w.adicCompletion L)) =
-        WithZero.exp (-(Ideal.inertiaDeg v.asIdeal w.asIdeal : ℤ)) := by
+        WithZero.exp (-(Ideal.inertiaDeg' v.asIdeal w.asIdeal : ℤ)) := by
   obtain ⟨ρ, hρ⟩ := exists_completed_uniformizer K v
-  have hspan : Ideal.span {Algebra.intNorm (v.adicCompletionIntegers K)
-      (w.adicCompletionIntegers L) π} =
-      Ideal.span {ρ ^ Ideal.inertiaDeg v.asIdeal w.asIdeal} := by
+  have hspan : Ideal.span {(Algebra.intNorm (v.adicCompletionIntegers K)
+      (w.adicCompletionIntegers L) π)} =
+      Ideal.span {ρ ^ Ideal.inertiaDeg' v.asIdeal w.asIdeal} := by
     rw [← Ideal.relNorm_singleton, ← completed_maximalIdeal_eq_span L w π hπ,
       completion_relNorm_maximal, completed_maximalIdeal_eq_span K v ρ hρ,
       Ideal.span_singleton_pow]
-  have hρf : Valued.v (((ρ ^ Ideal.inertiaDeg v.asIdeal w.asIdeal :
+  have hρf : Valued.v (((ρ ^ Ideal.inertiaDeg' v.asIdeal w.asIdeal :
       v.adicCompletionIntegers K)) : v.adicCompletion K) =
-        WithZero.exp (-(Ideal.inertiaDeg v.asIdeal w.asIdeal : ℤ)) := by
+        WithZero.exp (-(Ideal.inertiaDeg' v.asIdeal w.asIdeal : ℤ)) := by
     rw [SubmonoidClass.coe_pow, map_pow, hρ, ← WithZero.exp_nsmul]
     congr 1
     simp
   rw [← completion_integer_norm_eq, ← hρf]
   apply le_antisymm
   · have h1 : Algebra.intNorm (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) π ∈
-        Ideal.span {ρ ^ Ideal.inertiaDeg v.asIdeal w.asIdeal} := by
+        Ideal.span {ρ ^ Ideal.inertiaDeg' v.asIdeal w.asIdeal} := by
       rw [← hspan]
       exact Ideal.mem_span_singleton_self _
     exact (completed_mem_span_iff K v _ _).mp h1
-  · have h1 : ρ ^ Ideal.inertiaDeg v.asIdeal w.asIdeal ∈ Ideal.span {Algebra.intNorm
-        (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) π} := by
+  · have h1 : ρ ^ Ideal.inertiaDeg' v.asIdeal w.asIdeal ∈ Ideal.span {(Algebra.intNorm
+        (v.adicCompletionIntegers K) (w.adicCompletionIntegers L) π)} := by
       rw [hspan]
       exact Ideal.mem_span_singleton_self _
     exact (completed_mem_span_iff K v _ _).mp h1
@@ -140,12 +142,12 @@ theorem valuation_local_norm (x : w.adicCompletion L) :
     (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)
         (Algebra.norm (v.adicCompletion K) x) =
       (Valued.v : Valuation (w.adicCompletion L) ℤᵐ⁰) x ^
-        Ideal.inertiaDeg v.asIdeal w.asIdeal := by
+        Ideal.inertiaDeg' v.asIdeal w.asIdeal := by
   change Valued.v (Algebra.norm (v.adicCompletion K) x) =
-    Valued.v x ^ Ideal.inertiaDeg v.asIdeal w.asIdeal
+    Valued.v x ^ Ideal.inertiaDeg' v.asIdeal w.asIdeal
   haveI : v.asIdeal.IsMaximal := v.isMaximal
-  have hf0 : Ideal.inertiaDeg v.asIdeal w.asIdeal ≠ 0 :=
-    (Ideal.inertiaDeg_pos v.asIdeal w.asIdeal).ne'
+  have hf0 : Ideal.inertiaDeg' v.asIdeal w.asIdeal ≠ 0 :=
+    (Ideal.inertiaDeg'_pos v.asIdeal w.asIdeal).ne'
   rcases eq_or_ne x 0 with rfl | hx
   · rw [Algebra.norm_zero, map_zero, map_zero, zero_pow hf0]
   obtain ⟨π, hπ⟩ := exists_completed_uniformizer L w
@@ -174,7 +176,7 @@ theorem valuation_local_norm (x : w.adicCompletion L) :
     rfl
   rw [hN, Units.val_zpow_eq_zpow_val, Units.val_zpow_eq_zpow_val, map_zpow₀, map_zpow₀]
   change (Valued.v (Algebra.norm (v.adicCompletion K) (π : w.adicCompletion L))) ^ n =
-    (Valued.v (π : w.adicCompletion L) ^ n) ^ Ideal.inertiaDeg v.asIdeal w.asIdeal
+    (Valued.v (π : w.adicCompletion L) ^ n) ^ Ideal.inertiaDeg' v.asIdeal w.asIdeal
   rw [completion_norm_uniformizer K L v w π hπ, hπ, ← WithZero.exp_zsmul, ← WithZero.exp_zsmul,
     ← WithZero.exp_nsmul]
   congr 1

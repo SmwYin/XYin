@@ -64,10 +64,10 @@ theorem orderOf_artin_eq_inertiaDeg [IsGalois K L]
     (u : coprimeIdeals K m)
     (hu : ((u : (FractionalIdeal (𝓞 K)⁰ K)ˣ) : FractionalIdeal (𝓞 K)⁰ K) = q)
     (P : Ideal (𝓞 L)) (hP : P ∈ q.primesOver (𝓞 L)) :
-    orderOf (φ u) = Ideal.inertiaDeg q P := by
+    orderOf (φ u) = Ideal.inertiaDeg' q P := by
   have hPp : P.IsPrime := hP.1
   have hLO : P.LiesOver q := hP.2
-  have hram : Ideal.ramificationIdx (P.under (𝓞 K)) P = 1 := by
+  have hram : Ideal.ramificationIdx' (P.under (𝓞 K)) P = 1 := by
     rw [← Ideal.over_def P q]
     exact hU q hq hq0 hmq P hP
   have hfrob : IsArithFrobAt (𝓞 K) (φ u) P :=
@@ -76,7 +76,7 @@ theorem orderOf_artin_eq_inertiaDeg [IsGalois K L]
     rw [← Ideal.over_def P q]
     exact hq.isMaximal hq0
   rw [Chebotarev.orderOf_eq_finrank_of_isArithFrobAt K L (φ u) P hram hfrob,
-    ← Ideal.inertiaDeg_algebraMap (P.under (𝓞 K)) P, ← Ideal.over_def P q]
+    ← Ideal.inertiaDeg'_algebraMap (P.under (𝓞 K)) P, ← Ideal.over_def P q]
 
 /-- The unramified Frobenius uniqueness theorem identifies two prime Artin values. -/
 theorem isArtinMap_prime_eq [IsGalois K L]
@@ -94,7 +94,7 @@ theorem isArtinMap_prime_eq [IsGalois K L]
   have hP0 : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hq0 P
   have : Finite (𝓞 L ⧸ P) := Ideal.finiteQuotientOfFreeOfNeBot P hP0
   have : Algebra.IsUnramifiedAt (𝓞 K) P := by
-    rw [Algebra.isUnramifiedAt_iff_of_isDedekindDomain hP0, ← Ideal.over_def P q]
+    rw [Cox.Chebotarev.isUnramifiedAt_iff_ramificationIdx_eq_one hP0, ← Ideal.over_def P q]
     exact hU q hq hq0 hmq P hP
   rw [Chebotarev.eq_arithFrobAt_of_isArithFrobAt K L P (φ u)
       (isArtinMap_isArithFrobAt K m L φ hφ hq hq0 hmq u hu P hP),

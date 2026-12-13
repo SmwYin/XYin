@@ -70,10 +70,13 @@ theorem elementNormRay_index_primePower [IsCyclic (L ≃ₐ[K] L)]
   refine ⟨max 1 c, fun t ht => ?_⟩
   have ht0 : 0 < t := lt_of_lt_of_le zero_lt_one (le_trans (le_max_left _ _) ht)
   have hct : c ≤ t := le_trans (le_max_right _ _) ht
+  haveI : v.asIdeal.IsMaximal := v.isMaximal
+  haveI : w.asIdeal.IsMaximal := w.isMaximal
   rw [LocalCyclic.global_primePower_index K L v w t ht0, sup_eq_left.mpr (hc t hct),
     LocalCyclic.unit_norm_index K L v w,
     Ideal.ramificationIdxIn_eq_ramificationIdx v.asIdeal w.asIdeal (L ≃ₐ[K] L),
-    Ideal.inertiaDegIn_eq_inertiaDeg v.asIdeal w.asIdeal (L ≃ₐ[K] L), mul_comm]
+    Ideal.inertiaDegIn_eq_inertiaDeg v.asIdeal w.asIdeal (L ≃ₐ[K] L),
+    Ideal.ramificationIdx'_eq_ramificationIdx _ _ v.ne_bot, Ideal.inertiaDeg'_eq_inertiaDeg, mul_comm]
 
 /-- Janusz V.3.10: all primes in a fixed support can be made deep at once. -/
 theorem elementNormRay_index_supported [IsCyclic (L ≃ₐ[K] L)]

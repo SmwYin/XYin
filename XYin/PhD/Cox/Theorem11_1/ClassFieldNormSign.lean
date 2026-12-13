@@ -49,7 +49,7 @@ theorem norm_eq_prod_normSq_of_isTotallyComplex
   classical
   rw [show (Algebra.norm ℚ x : ℂ) = algebraMap ℚ ℂ (Algebra.norm ℚ x) from rfl,
     Algebra.norm_eq_prod_embeddings ℚ ℂ x,
-    ← Fintype.prod_equiv RingHom.equivRatAlgHom (fun φ : K →+* ℂ => φ x) _ (fun φ => rfl),
+    ← Fintype.prod_equiv (RingHom.equivRatAlgHom K ℂ) (fun φ : K →+* ℂ => φ x) _ (fun φ => rfl),
     ← Finset.prod_fiberwise Finset.univ (fun φ : K →+* ℂ => InfinitePlace.mk φ) (fun φ => φ x)]
   push_cast
   refine Finset.prod_congr rfl fun w _ => ?_

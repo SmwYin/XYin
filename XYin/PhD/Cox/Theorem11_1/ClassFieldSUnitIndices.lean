@@ -88,6 +88,7 @@ theorem relIndex_sup_inf {G : Type*} [CommGroup G] (A B C : Subgroup G) (hBA : B
       exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, x.2⟩⟩
     change (((B ⊔ C) ⊓ A).subgroupOf A).index = _
     rw [he]
+    change (B ⊔ C).relIndex A = _
     have h := Subgroup.relIndex_sup_right A (B ⊔ C)
     simpa only [← sup_assoc, sup_of_le_left hBA] using h.symm
   rw [← Subgroup.relIndex_mul_relIndex B ((B ⊔ C) ⊓ A) A

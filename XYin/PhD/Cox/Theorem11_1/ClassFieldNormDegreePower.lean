@@ -21,17 +21,8 @@ theorem pow_finrank_mem_normImage
     (K L : Type*) [Field K] [NumberField K] [Field L] [NumberField L]
     [Algebra K L] (m : Ideal (𝓞 K)) (u : coprimeIdeals K m) :
     u ^ Module.finrank K L ∈ normImage K m L := by
-  letI : Algebra (FractionRing (𝓞 K)) (FractionRing (𝓞 L)) :=
-    FractionRing.liftAlgebra _ _
   let N := (normImage K m L).map (coprimeIdeals K m).subtype
-  have hdeg : Module.finrank (FractionRing (𝓞 K)) (FractionRing (𝓞 L)) =
-      Module.finrank K L := by
-    apply Algebra.finrank_eq_of_equiv_equiv
-      (FractionRing.algEquiv (𝓞 K) K).toRingEquiv
-      (FractionRing.algEquiv (𝓞 L) L).toRingEquiv
-    ext x
-    exact IsFractionRing.algEquiv_commutes (FractionRing.algEquiv (𝓞 K) K)
-      (FractionRing.algEquiv (𝓞 L) L) x
+  have hdeg := IsFractionRing.finrank_eq (𝓞 K) K (𝓞 L) L
   have hg : coprimeGenerators K m ⊆ N.comap (powMonoidHom (Module.finrank K L)) := by
     intro v hv
     obtain ⟨A, hA, hAm, hvA⟩ := hv
@@ -44,10 +35,10 @@ theorem pow_finrank_mem_normImage
     · rw [← Ideal.map_sup, hAm, Ideal.map_top]
     · simp only [Subgroup.coe_pow, Units.val_pow_eq_pow_val]
       change (v : FractionalIdeal (𝓞 K)⁰ K) ^ Module.finrank K L = _
-      rw [hvA, Ideal.relNorm_algebraMap, hdeg, FractionalIdeal.coeIdeal_pow]
+      rw [hvA, Ideal.relNorm_algebraMap, ← hdeg, FractionalIdeal.coeIdeal_pow]
   have h := (Subgroup.closure_le _).mpr hg u.property
   rcases h with ⟨v, hv, hvu⟩
   have heq : v = u ^ Module.finrank K L := Subtype.ext hvu
-  simpa only [heq] using hv
+  exact heq ▸ hv
 
 end Cox.ClassFieldTheory

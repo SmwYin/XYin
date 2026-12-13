@@ -78,7 +78,7 @@ theorem card_primesAbove_eq_card_carrier_mul_frobeniusFibre
     Finite.of_injective
       (fun 𝔓 : {𝔓 : Ideal (𝓞 L) // 𝔓.IsPrime ∧ 𝔓.LiesOver 𝔭 ∧ 𝔓 ≠ ⊥} ↦
         (⟨𝔓.1, 𝔓.2.1, 𝔓.2.2.1⟩ : 𝔭.primesOver (𝓞 L)))
-      fun _ _ hab ↦ Subtype.ext (by simpa using hab)
+      fun _ _ hab ↦ Subtype.ext (congrArg (fun 𝔓 : 𝔭.primesOver (𝓞 L) ↦ 𝔓.1) hab)
   haveI : Fintype C.carrier := Fintype.ofFinite _
   have hfinP : ∀ (𝔓 : Ideal (𝓞 L)) [𝔓.IsPrime] (hP : 𝔓.LiesOver 𝔭), Finite (𝓞 L ⧸ 𝔓) :=
     fun 𝔓 _ hP ↦ UnramifiedIn.finite_quotient K L hunr 𝔓 hP
@@ -116,7 +116,7 @@ theorem card_primesAbove_eq_card_carrier_mul_frobeniusFibre
       haveI := hP
       haveI := hfinP x.1 hP
       haveI : Algebra.IsUnramifiedAt (𝓞 K) x.1 :=
-        (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hne).mpr
+        (isUnramifiedAt_iff_ramificationIdx_eq_one hne).mpr
           (UnramifiedIn.ramificationIdx_eq_one K L hunr x.1 hP)
       exact Subtype.ext (eq_arithFrobAt_of_isArithFrobAt K L x.1 g.1 hg).symm
   simp_rw [hfib]
@@ -153,8 +153,8 @@ theorem count_primes_above_with_frobenius_eq_sigma
 theorem arithFrobAt_restrictScalars_eq {K L : Type*} [Field K] [NumberField K] [Field L]
     [NumberField L]
     [Algebra K L] [IsGalois K L] (E : IntermediateField K L)
-    (𝔓 : Ideal (𝓞 L)) [𝔓.IsPrime] (hunrK : Ideal.ramificationIdx (𝔓.under (𝓞 K)) 𝔓 = 1)
-    (_hunrE : Ideal.ramificationIdx (𝔓.under (𝓞 ↥E)) 𝔓 = 1)
+    (𝔓 : Ideal (𝓞 L)) [𝔓.IsPrime] (hunrK : Ideal.ramificationIdx' (𝔓.under (𝓞 K)) 𝔓 = 1)
+    (_hunrE : Ideal.ramificationIdx' (𝔓.under (𝓞 ↥E)) 𝔓 = 1)
     (hnorm : Nat.card (𝓞 ↥E ⧸ 𝔓.under (𝓞 ↥E)) = Nat.card (𝓞 K ⧸ 𝔓.under (𝓞 K))) :
     haveI : IsScalarTower K ↥E L := E.isScalarTower_mid'
     haveI : Finite (𝓞 L ⧸ 𝔓) :=
@@ -206,11 +206,13 @@ theorem card_stabilizer_eq_orderOf {K L : Type*} [Field K] [NumberField K] [Fiel
     haveI : Algebra.IsAlgebraic (𝓞 K ⧸ 𝔓.under (𝓞 K)) (𝓞 L ⧸ 𝔓) :=
       Algebra.IsAlgebraic.of_finite _ _
     exact Algebra.IsAlgebraic.isSeparable_of_perfectField
-  have hinertK : (𝔓.under (𝓞 K)).inertiaDeg 𝔓 = orderOf σ := by
+  have hinertK : (𝔓.under (𝓞 K)).inertiaDeg' 𝔓 = orderOf σ := by
     rw [Ideal.inertiaDeg_algebraMap, orderOf_eq_finrank_of_isArithFrobAt K L σ 𝔓 hraK hfrob]
-  rw [Ideal.card_stabilizer_eq (G := Gal(L/K)) (𝔓.under (𝓞 K)) hpbot 𝔓,
-    Ideal.ramificationIdxIn_eq_ramificationIdx (𝔓.under (𝓞 K)) 𝔓 Gal(L/K), hraK, one_mul,
-    Ideal.inertiaDegIn_eq_inertiaDeg (𝔓.under (𝓞 K)) 𝔓 Gal(L/K), hinertK]
+  rw [Ideal.card_stabilizer_eq (G := Gal(L/K)) (𝔓.under (𝓞 K)) 𝔓,
+    Ideal.ramificationIdxIn_eq_ramificationIdx (𝔓.under (𝓞 K)) 𝔓 Gal(L/K),
+    ← Ideal.ramificationIdx'_eq_ramificationIdx _ _ hpbot, hraK, one_mul,
+    Ideal.inertiaDegIn_eq_inertiaDeg (𝔓.under (𝓞 K)) 𝔓 Gal(L/K),
+    ← Ideal.inertiaDeg'_eq_inertiaDeg (𝔓.under (𝓞 K)) 𝔓, hinertK]
 
 /-- Planning source: FixedFieldDensity.lean:306; statement placeholder. -/
 theorem stabilizer_eq_zpowers_of_frobenius {K L : Type*} [Field K] [NumberField K] [Field L]
@@ -256,8 +258,8 @@ theorem ramificationIdx_intermediate_eq_one {K L : Type*} [Field K] [NumberField
     [NumberField L]
     [Algebra K L] (E : IntermediateField K L)
     (𝔓 : Ideal (𝓞 L)) [𝔓.IsPrime]
-    (hunr : Ideal.ramificationIdx (𝔓.under (𝓞 K)) 𝔓 = 1) :
-    Ideal.ramificationIdx (𝔓.under (𝓞 ↥E)) 𝔓 = 1 := by
+    (hunr : Ideal.ramificationIdx' (𝔓.under (𝓞 K)) 𝔓 = 1) :
+    Ideal.ramificationIdx' (𝔓.under (𝓞 ↥E)) 𝔓 = 1 := by
   haveI : IsScalarTower K ↥E L := E.isScalarTower_mid'
   haveI : 𝔓.LiesOver (𝔓.under (𝓞 K)) := Ideal.over_under (A := 𝓞 K) (P := 𝔓)
   haveI : 𝔓.LiesOver (𝔓.under (𝓞 ↥E)) := Ideal.over_under (A := 𝓞 ↥E) (P := 𝔓)
@@ -276,7 +278,7 @@ theorem inertiaDeg_over_E_eq_orderOf {K L : Type*} [Field K] [NumberField K] [Fi
     (horderE : orderOf σ = Nat.card Gal(L/(IntermediateField.fixedField (Subgroup.zpowers σ)))) :
     haveI : IsScalarTower K ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L :=
       (IntermediateField.fixedField (Subgroup.zpowers σ)).isScalarTower_mid'
-    (𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))).inertiaDeg 𝔓 =
+    (𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))).inertiaDeg' 𝔓 =
       orderOf σ := by
   set E := IntermediateField.fixedField (Subgroup.zpowers σ) with hE
   haveI : IsScalarTower K ↥E L := E.isScalarTower_mid'
@@ -289,7 +291,7 @@ theorem inertiaDeg_over_E_eq_orderOf {K L : Type*} [Field K] [NumberField K] [Fi
   have hpEbot : 𝔓.under (𝓞 ↥E) ≠ ⊥ := Ideal.IsIntegral.comap_ne_bot (𝓞 ↥E) hPbot
   haveI : (𝔓.under (𝓞 ↥E)).IsMaximal :=
     (inferInstance : (𝔓.under (𝓞 ↥E)).IsPrime).isMaximal hpEbot
-  have hraE : Ideal.ramificationIdx (𝔓.under (𝓞 ↥E)) 𝔓 = 1 :=
+  have hraE : Ideal.ramificationIdx' (𝔓.under (𝓞 ↥E)) 𝔓 = 1 :=
     ramificationIdx_intermediate_eq_one E 𝔓 hraK
   haveI : Algebra.IsSeparable (𝓞 ↥E ⧸ 𝔓.under (𝓞 ↥E)) (𝓞 L ⧸ 𝔓) := by
     letI : Field (𝓞 ↥E ⧸ 𝔓.under (𝓞 ↥E)) := Ideal.Quotient.field _
@@ -300,10 +302,12 @@ theorem inertiaDeg_over_E_eq_orderOf {K L : Type*} [Field K] [NumberField K] [Fi
     exact Algebra.IsAlgebraic.isSeparable_of_perfectField
   have hstabE : MulAction.stabilizer Gal(L/(↥E)) 𝔓 = ⊤ :=
     stabilizer_intermediate_eq_top_of_frobenius σ 𝔓 hunrK hPK hfrob horderE
-  have hcardE := Ideal.card_stabilizer_eq (G := Gal(L/(↥E))) (𝔓.under (𝓞 ↥E)) hpEbot 𝔓
+  have hcardE := Ideal.card_stabilizer_eq (G := Gal(L/(↥E))) (𝔓.under (𝓞 ↥E)) 𝔓
   rw [hstabE, Subgroup.card_top,
-    Ideal.ramificationIdxIn_eq_ramificationIdx (𝔓.under (𝓞 ↥E)) 𝔓 Gal(L/(↥E)), hraE, one_mul,
-    Ideal.inertiaDegIn_eq_inertiaDeg (𝔓.under (𝓞 ↥E)) 𝔓 Gal(L/(↥E))] at hcardE
+    Ideal.ramificationIdxIn_eq_ramificationIdx (𝔓.under (𝓞 ↥E)) 𝔓 Gal(L/(↥E)),
+    ← Ideal.ramificationIdx'_eq_ramificationIdx _ _ hpEbot, hraE, one_mul,
+    Ideal.inertiaDegIn_eq_inertiaDeg (𝔓.under (𝓞 ↥E)) 𝔓 Gal(L/(↥E)),
+    ← Ideal.inertiaDeg'_eq_inertiaDeg (𝔓.under (𝓞 ↥E)) 𝔓] at hcardE
   rw [← hcardE, horderE]
 
 /-- Planning source: FixedFieldDensity.lean:325; statement placeholder. -/
@@ -316,7 +320,7 @@ theorem inertiaDeg_under_E_eq_one_of_frobenius {K L : Type*} [Field K] [NumberFi
     (horderE : orderOf σ = Nat.card Gal(L/(IntermediateField.fixedField (Subgroup.zpowers σ)))) :
     haveI : IsScalarTower K ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L :=
       (IntermediateField.fixedField (Subgroup.zpowers σ)).isScalarTower_mid'
-    (𝔓.under (𝓞 K)).inertiaDeg
+    (𝔓.under (𝓞 K)).inertiaDeg'
       (𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))) = 1 := by
   set E := IntermediateField.fixedField (Subgroup.zpowers σ) with hE
   haveI : IsScalarTower K ↥E L := E.isScalarTower_mid'
@@ -332,13 +336,13 @@ theorem inertiaDeg_under_E_eq_one_of_frobenius {K L : Type*} [Field K] [NumberFi
   haveI hPPE : 𝔓.LiesOver (𝔓.under (𝓞 ↥E)) := Ideal.over_under (A := 𝓞 ↥E) (P := 𝔓)
   have hpEbot : 𝔓.under (𝓞 ↥E) ≠ ⊥ := Ideal.IsIntegral.comap_ne_bot (𝓞 ↥E) hPbot
   haveI : (𝔓.under (𝓞 ↥E)).IsMaximal := hPEp.isMaximal hpEbot
-  have hinertTower : (𝔓.under (𝓞 K)).inertiaDeg 𝔓
-      = (𝔓.under (𝓞 K)).inertiaDeg (𝔓.under (𝓞 ↥E))
-        * (𝔓.under (𝓞 ↥E)).inertiaDeg 𝔓 :=
+  have hinertTower : (𝔓.under (𝓞 K)).inertiaDeg' 𝔓
+      = (𝔓.under (𝓞 K)).inertiaDeg' (𝔓.under (𝓞 ↥E))
+        * (𝔓.under (𝓞 ↥E)).inertiaDeg' 𝔓 :=
     Ideal.inertiaDeg_algebra_tower (𝔓.under (𝓞 K)) (𝔓.under (𝓞 ↥E)) 𝔓
-  have hinertK : (𝔓.under (𝓞 K)).inertiaDeg 𝔓 = orderOf σ := by
+  have hinertK : (𝔓.under (𝓞 K)).inertiaDeg' 𝔓 = orderOf σ := by
     rw [Ideal.inertiaDeg_algebraMap, orderOf_eq_finrank_of_isArithFrobAt K L σ 𝔓 hraK hfrob]
-  have hfPE : (𝔓.under (𝓞 ↥E)).inertiaDeg 𝔓 = orderOf σ :=
+  have hfPE : (𝔓.under (𝓞 ↥E)).inertiaDeg' 𝔓 = orderOf σ :=
     inertiaDeg_over_E_eq_orderOf σ 𝔓 hunrK hPK hfrob horderE
   have hpos : 0 < orderOf σ := orderOf_pos_iff.mpr (isOfFinOrder_of_finite σ)
   rw [hinertK, hfPE] at hinertTower
@@ -362,7 +366,7 @@ theorem residue_card_under_E_eq_of_frobenius {K L : Type*} [Field K] [NumberFiel
   have hpbot : 𝔓.under (𝓞 K) ≠ ⊥ := UnramifiedIn.ne_bot K L hunrK
   haveI : (𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))).LiesOver
       (𝔓.under (𝓞 K)) := inferInstance
-  have hinertPK : (𝔓.under (𝓞 K)).inertiaDeg
+  have hinertPK : (𝔓.under (𝓞 K)).inertiaDeg'
       (𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))) = 1 :=
     inertiaDeg_under_E_eq_one_of_frobenius σ 𝔓 hunrK hPK hfrob horderE
   have hnormP := Ideal.absNorm_eq_pow_inertiaDeg_of_liesOver
@@ -411,7 +415,7 @@ theorem arithFrobAt_E_eq_of_isArithFrobAt {K L : Type*} [Field K] [NumberField K
     (hPK : 𝔓.LiesOver (𝔓.under (𝓞 K)))
     (hfrob : IsArithFrobAt (𝓞 K) σ 𝔓)
     (_horderE : orderOf σ = Nat.card Gal(L/(IntermediateField.fixedField (Subgroup.zpowers σ))))
-    (hraE : Ideal.ramificationIdx
+    (hraE : Ideal.ramificationIdx'
         (𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))) 𝔓 = 1)
     (hnorm : Nat.card (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))
           ⧸ 𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))))
@@ -428,12 +432,12 @@ theorem arithFrobAt_E_eq_of_isArithFrobAt {K L : Type*} [Field K] [NumberField K
     (IntermediateField.fixedField (Subgroup.zpowers σ)).isScalarTower_mid'
   haveI : IsGalois (↥(IntermediateField.fixedField (Subgroup.zpowers σ))) L :=
     IsGalois.tower_top_intermediateField _
-  have hraK : Ideal.ramificationIdx (𝔓.under (𝓞 K)) 𝔓 = 1 :=
+  have hraK : Ideal.ramificationIdx' (𝔓.under (𝓞 K)) 𝔓 = 1 :=
     UnramifiedIn.ramificationIdx_eq_one K L hunrK 𝔓 hPK
   have hPbot : 𝔓 ≠ ⊥ := ne_bot_of_ramificationIdx_eq_one K L hraK
   haveI : Finite (𝓞 L ⧸ 𝔓) := Ideal.finiteQuotientOfFreeOfNeBot 𝔓 hPbot
   haveI : Algebra.IsUnramifiedAt (𝓞 K) 𝔓 :=
-    (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hPbot).mpr hraK
+    (isUnramifiedAt_iff_ramificationIdx_eq_one hPbot).mpr hraK
   have hbridge := arithFrobAt_restrictScalars_eq
     (IntermediateField.fixedField (Subgroup.zpowers σ)) 𝔓 hraK hraE hnorm
   rw [(eq_arithFrobAt_of_isArithFrobAt K L 𝔓 σ hfrob).symm] at hbridge
@@ -468,7 +472,7 @@ theorem exists_arithFrobAt_over_fibrePrime {K L : Type*} [Field K] [NumberField 
     (hPunr : UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P)
     (hPfrob : frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
       = ConjClasses.mk σE)
-    (hPdeg : (P.under (𝓞 K)).inertiaDeg P = 1) (hPbot : P ≠ ⊥) :
+    (hPdeg : (P.under (𝓞 K)).inertiaDeg' P = 1) (hPbot : P ≠ ⊥) :
     ∃ (𝔓 : Ideal (𝓞 L)) (_ : 𝔓.IsPrime) (_ : 𝔓.LiesOver P) (_ : 𝔓 ≠ ⊥),
       𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) = P ∧
         IsArithFrobAt (𝓞 K) σ 𝔓 := by
@@ -488,13 +492,13 @@ theorem exists_arithFrobAt_over_fibrePrime {K L : Type*} [Field K] [NumberField 
     rw [← Ideal.under_under (B := 𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) 𝔓, hPeq]
   have hunrK : UnramifiedIn K L (𝔓.under (𝓞 K)) := hunderK ▸ hunrP
   haveI : 𝔓.LiesOver (𝔓.under (𝓞 K)) := Ideal.over_under (A := 𝓞 K) (P := 𝔓)
-  have hinertPK1 : (𝔓.under (𝓞 K)).inertiaDeg
+  have hinertPK1 : (𝔓.under (𝓞 K)).inertiaDeg'
       (𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))) = 1 := by
     rw [hPeq, hunderK]
     exact hPdeg
-  have hraE : Ideal.ramificationIdx
+  have hraE : Ideal.ramificationIdx'
       (𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))) 𝔓 = 1 :=
-    (Algebra.isUnramifiedAt_iff_of_isDedekindDomain h𝔓bot).mp
+    (isUnramifiedAt_iff_ramificationIdx_eq_one h𝔓bot).mp
       (hPunr.2 𝔓 (h𝔓p.isMaximal h𝔓bot) (hPeq ▸ hPPE))
   have hnorm : Nat.card (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))
         ⧸ 𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))))
@@ -544,7 +548,7 @@ theorem under_E_mem_fibre_of_isArithFrobAt {K L : Type*} [Field K] [NumberField 
         {P : Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) |
           P.IsPrime ∧ UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P ∧
           frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
-            = ConjClasses.mk σE ∧ (P.under (𝓞 K)).inertiaDeg P = 1} := by
+            = ConjClasses.mk σE ∧ (P.under (𝓞 K)).inertiaDeg' P = 1} := by
   haveI : IsScalarTower K ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L :=
     (IntermediateField.fixedField (Subgroup.zpowers σ)).isScalarTower_mid'
   haveI : IsGalois (↥(IntermediateField.fixedField (Subgroup.zpowers σ))) L :=
@@ -568,7 +572,7 @@ theorem under_E_mem_fibre_of_isArithFrobAt {K L : Type*} [Field K] [NumberField 
     have h𝔔eq : 𝔔 = 𝔓 := eq_of_liesOver_under_E_of_frobenius σ 𝔓 hunrK inferInstance hfrob
       horderE 𝔔 h𝔔lo
     subst h𝔔eq
-    exact (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hPbot).mpr hraE
+    exact (isUnramifiedAt_iff_ramificationIdx_eq_one hPbot).mpr hraE
   haveI hPPE : 𝔓.LiesOver (𝔓.under (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))) :=
     Ideal.over_under (A := 𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) (P := 𝔓)
   refine ⟨inferInstance, hunram, ?_, ?_⟩
@@ -599,7 +603,7 @@ theorem frobeniusClass_under_eq_of_mem_fibre {K L : Type*} [Field K] [NumberFiel
     (hPunr : UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P)
     (hPfrob : frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
       = ConjClasses.mk σE)
-    (hPdeg : (P.under (𝓞 K)).inertiaDeg P = 1) (hPbot : P ≠ ⊥) :
+    (hPdeg : (P.under (𝓞 K)).inertiaDeg' P = 1) (hPbot : P ≠ ⊥) :
     frobeniusClass K L (P.under (𝓞 K)) = ConjClasses.mk σ := by
   haveI : IsGalois (↥(IntermediateField.fixedField (Subgroup.zpowers σ))) L :=
     IsGalois.tower_top_intermediateField _
@@ -631,7 +635,7 @@ theorem card_fibre_E_eq_card_fibre_L
         P ∈ {P | P.IsPrime ∧ UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
               ∧ frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
                 = ConjClasses.mk σE
-              ∧ (P.under (𝓞 K)).inertiaDeg P = 1} ∧ P.LiesOver 𝔭 ∧ P ≠ ⊥}
+              ∧ (P.under (𝓞 K)).inertiaDeg' P = 1} ∧ P.LiesOver 𝔭 ∧ P ≠ ⊥}
       = Nat.card {𝔓 : Ideal (𝓞 L) // ∃ (_ : 𝔓.IsPrime) (_ : 𝔓.LiesOver 𝔭) (_ : 𝔓 ≠ ⊥),
           IsArithFrobAt (𝓞 K) σ 𝔓} := by
   haveI : IsScalarTower K ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L :=
@@ -710,7 +714,7 @@ theorem card_fibre_T1_over_prime {K L : Type*} [Field K] [NumberField K] [Field 
         Nat.card {P : Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) //
           P ∈ {P | P.IsPrime ∧ UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
                 ∧ frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
-                  = ConjClasses.mk σE ∧ (P.under (𝓞 K)).inertiaDeg P = 1}
+                  = ConjClasses.mk σE ∧ (P.under (𝓞 K)).inertiaDeg' P = 1}
             ∧ P.LiesOver 𝔭 ∧ P ≠ ⊥}
       = Nat.card Gal(L/K) := by
   rw [card_fibre_E_eq_card_fibre_L K L σ σE hσE horderE 𝔭 hunr𝔭 hfrob𝔭, mul_comm, ← mul_assoc]
@@ -732,7 +736,7 @@ theorem primeIdealZetaSum_fibre_eq_smul
         {P : Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) |
           P.IsPrime ∧ UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P ∧
           frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
-            = ConjClasses.mk σE ∧ (P.under (𝓞 K)).inertiaDeg P = 1 ∧
+            = ConjClasses.mk σE ∧ (P.under (𝓞 K)).inertiaDeg' P = 1 ∧
           UnramifiedIn K L (P.under (𝓞 K))} s
       = ((Nat.card Gal(L/K) : ℝ) / (orderOf σ * Nat.card (ConjClasses.mk σ).carrier))
         * primeIdealZetaSum {𝔭 : Ideal (𝓞 K) | 𝔭.IsPrime ∧ UnramifiedIn K L 𝔭 ∧
@@ -746,7 +750,7 @@ theorem primeIdealZetaSum_fibre_eq_smul
   set T₁set := {P : Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) |
     P.IsPrime ∧ UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P ∧
     frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P = ConjClasses.mk σE ∧
-    (P.under (𝓞 K)).inertiaDeg P = 1 ∧ UnramifiedIn K L (P.under (𝓞 K))} with hT₁set
+    (P.under (𝓞 K)).inertiaDeg' P = 1 ∧ UnramifiedIn K L (P.under (𝓞 K))} with hT₁set
   set S' := {𝔭 : Ideal (𝓞 K) // 𝔭 ∈ Sset ∧ 𝔭.IsPrime ∧ 𝔭 ≠ ⊥} with hS'
   have hgmem : ∀ P : {P // P ∈ T₁set ∧ P.IsPrime ∧ P ≠ ⊥},
       P.1.under (𝓞 K) ∈ Sset ∧ (P.1.under (𝓞 K)).IsPrime ∧ P.1.under (𝓞 K) ≠ ⊥ := by
@@ -774,7 +778,7 @@ theorem primeIdealZetaSum_fibre_eq_smul
         = Nat.card {P : Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) //
             P ∈ {P | P.IsPrime ∧ UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ))
                   L P ∧ frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
-                  = ConjClasses.mk σE ∧ (P.under (𝓞 K)).inertiaDeg P = 1}
+                  = ConjClasses.mk σE ∧ (P.under (𝓞 K)).inertiaDeg' P = 1}
               ∧ P.LiesOver 𝔭.1 ∧ P ≠ ⊥} := by
       refine Nat.card_congr ⟨fun x ↦ ⟨x.1.1, ?_, ?_, x.1.2.2.2⟩,
         fun y ↦ ⟨⟨y.1, ?_, y.2.1.1, y.2.2.2⟩, ?_⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
@@ -853,7 +857,7 @@ theorem absNorm_rpow_neg_le_under_sq {K L : Type*} [Field K] [NumberField K] [Fi
     [NumberField L]
     [Algebra K L] (σ : Gal(L/K))
     (P : Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))) [P.IsPrime]
-    (hPb : P ≠ ⊥) {s : ℝ} (hs : 1 < s) (hdeg : 2 ≤ (P.under (𝓞 K)).inertiaDeg P) :
+    (hPb : P ≠ ⊥) {s : ℝ} (hs : 1 < s) (hdeg : 2 ≤ (P.under (𝓞 K)).inertiaDeg' P) :
     (Ideal.absNorm P : ℝ) ^ (-s) ≤ (Ideal.absNorm (P.under (𝓞 K)) : ℝ) ^ (-(2 : ℝ)) := by
   have hppr : (P.under (𝓞 K)).IsPrime := inferInstance
   have hpbot : P.under (𝓞 K) ≠ ⊥ := Ideal.IsIntegral.comap_ne_bot (𝓞 K) hPb
@@ -864,11 +868,11 @@ theorem absNorm_rpow_neg_le_under_sq {K L : Type*} [Field K] [NumberField K] [Fi
     have h1 : Ideal.absNorm (P.under (𝓞 K)) ≠ 1 := Ideal.absNorm_eq_one_iff.not.mpr hppr.ne_top
     omega
   rw [hpow, Nat.cast_pow,
-    ← Real.rpow_natCast (Ideal.absNorm (P.under (𝓞 K)) : ℝ) ((P.under (𝓞 K)).inertiaDeg P),
+    ← Real.rpow_natCast (Ideal.absNorm (P.under (𝓞 K)) : ℝ) ((P.under (𝓞 K)).inertiaDeg' P),
     ← Real.rpow_mul (by positivity)]
   refine Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast Nat.one_le_of_lt hn2) ?_
-  nlinarith [mul_le_mul (show (2 : ℝ) ≤ ((P.under (𝓞 K)).inertiaDeg P : ℝ) by exact_mod_cast hdeg)
-    hs.le (by norm_num) (by positivity : (0 : ℝ) ≤ ((P.under (𝓞 K)).inertiaDeg P : ℝ))]
+  nlinarith [mul_le_mul (show (2 : ℝ) ≤ ((P.under (𝓞 K)).inertiaDeg' P : ℝ) by exact_mod_cast hdeg)
+    hs.le (by norm_num) (by positivity : (0 : ℝ) ≤ ((P.under (𝓞 K)).inertiaDeg' P : ℝ))]
 
 /-- Planning source: FixedFieldDensity.lean:936; statement placeholder. -/
 theorem card_primesOver_le_finrank {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
@@ -894,7 +898,7 @@ set_option linter.unusedSectionVars false in
 theorem primeIdealZetaSum_degTwo_le (σ : Gal(L/K)) {s : ℝ}
     (hs : 1 < s) (Aset : Set (Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ)))))
     (hA : Aset = {P | P.IsPrime ∧ P ≠ ⊥ ∧
-      UnramifiedIn K L (P.under (𝓞 K)) ∧ 2 ≤ (P.under (𝓞 K)).inertiaDeg P}) :
+      UnramifiedIn K L (P.under (𝓞 K)) ∧ 2 ≤ (P.under (𝓞 K)).inertiaDeg' P}) :
     primeIdealZetaSum Aset s
       ≤ (Module.finrank K ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) : ℝ)
         * primeIdealZetaSum (univ : Set (Ideal (𝓞 K))) 2 := by
@@ -979,7 +983,7 @@ theorem primeIdealZetaSum_T2_div_univ_tendsto_zero
           P.IsPrime ∧ UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P ∧
           frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
             = ConjClasses.mk σE} |
-        (P.under (𝓞 K)).inertiaDeg P = 1 ∧ UnramifiedIn K L (P.under (𝓞 K))}) :
+        (P.under (𝓞 K)).inertiaDeg' P = 1 ∧ UnramifiedIn K L (P.under (𝓞 K))}) :
     Tendsto (fun s : ℝ ↦ primeIdealZetaSum T₂set s
       / primeIdealZetaSum (univ : Set (Ideal (𝓞 ↥(IntermediateField.fixedField
         (Subgroup.zpowers σ))))) s) (𝓝[>] 1) (𝓝 0) := by
@@ -987,7 +991,7 @@ theorem primeIdealZetaSum_T2_div_univ_tendsto_zero
     IsGalois.tower_top_intermediateField _
   set Aset := {P : Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) |
     P.IsPrime ∧ P ≠ ⊥ ∧ UnramifiedIn K L (P.under (𝓞 K)) ∧
-    2 ≤ (P.under (𝓞 K)).inertiaDeg P} with hAdef
+    2 ≤ (P.under (𝓞 K)).inertiaDeg' P} with hAdef
   set Bset := {P : Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) |
     P.IsPrime ∧ P ≠ ⊥ ∧ ¬ UnramifiedIn K L (P.under (𝓞 K))} with hBdef
   have hsub : T₂set ⊆ Aset ∪ Bset := by
@@ -998,13 +1002,13 @@ theorem primeIdealZetaSum_T2_div_univ_tendsto_zero
     have hPb : P ≠ ⊥ := UnramifiedIn.ne_bot _ L hPunr
     by_cases hunrK : UnramifiedIn K L (P.under (𝓞 K))
     · refine Or.inl ⟨hPp, hPb, hunrK, ?_⟩
-      have hdegne : (P.under (𝓞 K)).inertiaDeg P ≠ 1 := fun hdeg1 ↦
+      have hdegne : (P.under (𝓞 K)).inertiaDeg' P ≠ 1 := fun hdeg1 ↦
         hPnotT1 ⟨hPp, hPunr, hPfr⟩ hdeg1 hunrK
       have hppr : (P.under (𝓞 K)).IsPrime := inferInstance
       haveI : (P.under (𝓞 K)).IsMaximal :=
         hppr.isMaximal (Ideal.IsIntegral.comap_ne_bot (𝓞 K) hPb)
       haveI : P.LiesOver (P.under (𝓞 K)) := Ideal.over_under (A := 𝓞 K) (P := P)
-      have hpos : 0 < (P.under (𝓞 K)).inertiaDeg P := Ideal.inertiaDeg_pos' _ _
+      have hpos : 0 < (P.under (𝓞 K)).inertiaDeg' P := Ideal.inertiaDeg_pos' _ _
       omega
     · exact Or.inr ⟨hPp, hPb, hunrK⟩
   have hdisj : Disjoint Aset Bset := by
@@ -1087,7 +1091,7 @@ theorem density_lift_through_fixedField
     P.IsPrime ∧ UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P ∧
     frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P
       = ConjClasses.mk σE} with hTset
-  set T₁set := {P ∈ Tset | (P.under (𝓞 K)).inertiaDeg P = 1 ∧ UnramifiedIn K L (P.under (𝓞 K))}
+  set T₁set := {P ∈ Tset | (P.under (𝓞 K)).inertiaDeg' P = 1 ∧ UnramifiedIn K L (P.under (𝓞 K))}
     with hT₁set
   set T₂set := Tset \ T₁set with hT₂set
   have hT₁sub : T₁set ⊆ Tset := fun x hx ↦ hx.1
@@ -1140,7 +1144,7 @@ theorem density_lift_through_fixedField
   have hT₁flat : T₁set = {P : Ideal (𝓞 ↥(IntermediateField.fixedField (Subgroup.zpowers σ))) |
       P.IsPrime ∧ UnramifiedIn ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P ∧
       frobeniusClass ↥(IntermediateField.fixedField (Subgroup.zpowers σ)) L P = ConjClasses.mk σE ∧
-      (P.under (𝓞 K)).inertiaDeg P = 1 ∧ UnramifiedIn K L (P.under (𝓞 K))} := by
+      (P.under (𝓞 K)).inertiaDeg' P = 1 ∧ UnramifiedIn K L (P.under (𝓞 K))} := by
     rw [hT₁set, hTset]
     ext P
     simp only [Set.mem_setOf_eq]

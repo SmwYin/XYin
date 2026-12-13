@@ -56,7 +56,7 @@ theorem exists_adjoinRoot_residue_mul_algEquiv
     have := hEmk (C r)
     simp only [Polynomial.map_C, AdjoinRoot.mk_C] at this
     exact this
-  · have := hEmk X
-    simpa using this
+  · change E _ = _
+    simpa using hEmk X
 
 end Cox.ClassFieldTheory

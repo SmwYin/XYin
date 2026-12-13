@@ -64,7 +64,7 @@ set_option linter.unusedSectionVars false in
 theorem rayApproximationModulus_le (w : HeightOneSpectrum (𝓞 L))
     (n : Ideal (𝓞 L)) (S : Finset (HeightOneSpectrum (𝓞 L))) (s : ℕ) :
     rayApproximationModulus L w n S s ≤ n := by
-  exact Ideal.mul_le_right
+  exact Ideal.mul_le_left
 
 -- `hNL` is included for the whole section; the planned signature keeps it.
 set_option linter.unusedSectionVars false in
@@ -75,7 +75,7 @@ theorem rayApproximationModulus_le_primePower (w : HeightOneSpectrum (𝓞 L))
     rayApproximationModulus L w n S s ≤ q.asIdeal ^ s := by
   classical
   have hq' : q ∈ S.erase w := Finset.mem_erase.mpr ⟨hqw, hq⟩
-  exact Ideal.mul_le_left.trans (Ideal.prod_le_inf.trans (Finset.inf_le hq'))
+  exact Ideal.mul_le_right.trans (Ideal.prod_le_inf.trans (Finset.inf_le hq'))
 
 /-- The actual ray-quotient surjection gives a ray-preserving approximation witness. -/
 theorem exists_ray_preserving_localApprox (w : HeightOneSpectrum (𝓞 L))

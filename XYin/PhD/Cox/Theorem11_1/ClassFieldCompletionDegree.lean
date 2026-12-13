@@ -130,7 +130,7 @@ include hvw
 theorem completion_valuation_map (x : v.adicCompletion K) :
     (Valued.v : Valuation (w.adicCompletion L) ℤᵐ⁰) (completionEmbedding K L v w x) =
       (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰) x ^
-        Ideal.ramificationIdx v.asIdeal w.asIdeal := by
+        Ideal.ramificationIdx' v.asIdeal w.asIdeal := by
   open WithZeroTopology in
   have hcontL : Continuous (Valued.v : w.adicCompletion L → ℤᵐ⁰) :=
     Valued.continuous_valuation_of_surjective
@@ -140,12 +140,10 @@ theorem completion_valuation_map (x : v.adicCompletion K) :
     Valued.continuous_valuation_of_surjective
       (HeightOneSpectrum.valuedAdicCompletion_surjective K v)
   have hdense : DenseRange (FinitePlace.embedding v) :=
-    UniformSpace.Completion.denseRange_coe.comp
-      (WithVal.equiv (v.valuation K)).symm.surjective.denseRange
-      (UniformSpace.Completion.continuous_coe _)
+    v.denseRange_algebraMap K
   open WithZeroTopology in
   have heq := hdense.equalizer (hcontL.comp (completionEmbedding_continuous K L v w))
-    (hcontK.pow (Ideal.ramificationIdx v.asIdeal w.asIdeal)) (funext fun y => ?_)
+    (hcontK.pow (Ideal.ramificationIdx' v.asIdeal w.asIdeal)) (funext fun y => ?_)
   · exact congrFun heq x
   · simp only [Function.comp_apply]
     rw [completionEmbedding_commutes]
@@ -153,6 +151,7 @@ theorem completion_valuation_map (x : v.adicCompletion K) :
       Valued.v ((y : K) : v.adicCompletion K) ^ _
     rw [HeightOneSpectrum.valuedAdicCompletion_eq_valuation' w,
       HeightOneSpectrum.valuedAdicCompletion_eq_valuation' v]
+    rw [Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal w.asIdeal v.ne_bot]
     exact (HeightOneSpectrum.valuation_liesOver L v w y).symm
 
 attribute [local instance] completionAlgebra completion_finiteDimensional
@@ -162,7 +161,7 @@ theorem completion_valuation_hasExtension :
     Valuation.HasExtension
       (Valued.v : Valuation (v.adicCompletion K) ℤᵐ⁰)
       (Valued.v : Valuation (w.adicCompletion L) ℤᵐ⁰) := by
-  have he : Ideal.ramificationIdx v.asIdeal w.asIdeal ≠ 0 :=
+  have he : Ideal.ramificationIdx' v.asIdeal w.asIdeal ≠ 0 :=
     Ideal.IsDedekindDomain.ramificationIdx_ne_zero_of_liesOver w.asIdeal v.ne_bot
   refine ⟨fun r s => ?_⟩
   change Valued.v r ≤ Valued.v s ↔
@@ -262,7 +261,7 @@ theorem completion_map_maximal_eq_pow :
     Ideal.map (algebraMap (v.adicCompletionIntegers K) (w.adicCompletionIntegers L))
       (maximalIdeal (v.adicCompletionIntegers K)) =
         maximalIdeal (w.adicCompletionIntegers L) ^
-          Ideal.ramificationIdx v.asIdeal w.asIdeal := by
+          Ideal.ramificationIdx' v.asIdeal w.asIdeal := by
   obtain ⟨π, hπ⟩ := exists_completed_uniformizer K v
   rw [completed_maximalIdeal_eq_span K v π hπ, Ideal.map_span, Set.image_singleton]
   ext x
@@ -272,9 +271,9 @@ theorem completion_map_maximal_eq_pow :
 
 /-- Janusz II.3.8(c): completion preserves the ramification index. -/
 theorem completion_ramificationIdx_eq :
-    Ideal.ramificationIdx (maximalIdeal (v.adicCompletionIntegers K))
+    Ideal.ramificationIdx' (maximalIdeal (v.adicCompletionIntegers K))
       (maximalIdeal (w.adicCompletionIntegers L)) =
-        Ideal.ramificationIdx v.asIdeal w.asIdeal := by
+        Ideal.ramificationIdx' v.asIdeal w.asIdeal := by
   refine Ideal.ramificationIdx_spec (completion_map_maximal_eq_pow K L v w).le ?_
   rw [completion_map_maximal_eq_pow K L v w]
   intro hle
@@ -283,7 +282,7 @@ theorem completion_ramificationIdx_eq :
     rw [completed_maximalIdeal_eq_span L w π hπ]
     exact Ideal.mem_span_singleton_self π
   have h2 := (completed_mem_maximalIdeal_pow_iff L w _ _).mp
-    (hle (Ideal.pow_mem_pow hπm (Ideal.ramificationIdx v.asIdeal w.asIdeal)))
+    (hle (Ideal.pow_mem_pow hπm (Ideal.ramificationIdx' v.asIdeal w.asIdeal)))
   rw [SubmonoidClass.coe_pow, map_pow, hπ, ← WithZero.exp_nsmul, WithZero.exp_le_exp] at h2
   simp at h2
 
@@ -306,9 +305,9 @@ theorem completion_residueEquiv_natural (a : (𝓞 K) ⧸ v.asIdeal) :
 
 /-- Janusz II.3.8(d): completion preserves the residue degree. -/
 theorem completion_inertiaDeg_eq :
-    Ideal.inertiaDeg (maximalIdeal (v.adicCompletionIntegers K))
+    Ideal.inertiaDeg' (maximalIdeal (v.adicCompletionIntegers K))
       (maximalIdeal (w.adicCompletionIntegers L)) =
-        Ideal.inertiaDeg v.asIdeal w.asIdeal := by
+        Ideal.inertiaDeg' v.asIdeal w.asIdeal := by
   rw [Ideal.inertiaDeg_algebraMap, Ideal.inertiaDeg_algebraMap]
   symm
   exact Algebra.finrank_eq_of_equiv_equiv (completionResidueEquiv K v)
@@ -318,7 +317,7 @@ theorem completion_inertiaDeg_eq :
 /-- Janusz II.3.8(e): the local fundamental identity is `[L_w:K_v]=e(w/v)f(w/v)`. -/
 theorem completion_finrank_eq_ramification_mul_inertia :
     Module.finrank (v.adicCompletion K) (w.adicCompletion L) =
-      Ideal.ramificationIdx v.asIdeal w.asIdeal * Ideal.inertiaDeg v.asIdeal w.asIdeal := by
+      Ideal.ramificationIdx' v.asIdeal w.asIdeal * Ideal.inertiaDeg' v.asIdeal w.asIdeal := by
   rw [← completion_ramificationIdx_eq, ← completion_inertiaDeg_eq]
   exact (Ideal.ramificationIdx_mul_inertiaDeg_of_isLocalRing (S := w.adicCompletionIntegers L)
     (K := v.adicCompletion K) (L := w.adicCompletion L)
@@ -334,17 +333,14 @@ theorem completion_finrank_eq_card_stabilizer [IsGalois K L] :
   rw [completion_finrank_eq_ramification_mul_inertia]
   haveI : w.asIdeal.IsMaximal := w.isMaximal
   haveI : v.asIdeal.IsMaximal := v.isMaximal
-  haveI : Algebra.IsSeparable (𝓞 K ⧸ v.asIdeal) (𝓞 L ⧸ w.asIdeal) := by
-    haveI : Finite (𝓞 K ⧸ v.asIdeal) := Ideal.finiteQuotientOfFreeOfNeBot _ v.ne_bot
-    haveI : Finite (𝓞 L ⧸ w.asIdeal) := Ideal.finiteQuotientOfFreeOfNeBot _ w.ne_bot
-    letI : Field (𝓞 K ⧸ v.asIdeal) := Ideal.Quotient.field _
-    letI : Field (𝓞 L ⧸ w.asIdeal) := Ideal.Quotient.field _
-    haveI : Algebra.IsAlgebraic (𝓞 K ⧸ v.asIdeal) (𝓞 L ⧸ w.asIdeal) :=
-      Algebra.IsAlgebraic.of_finite _ _
-    exact Algebra.IsAlgebraic.isSeparable_of_perfectField
-  rw [Ideal.card_stabilizer_eq (G := L ≃ₐ[K] L) v.asIdeal v.ne_bot w.asIdeal,
+  haveI : Finite (𝓞 K ⧸ v.asIdeal) := Ideal.finiteQuotientOfFreeOfNeBot _ v.ne_bot
+  haveI : Finite v.asIdeal.ResidueField :=
+    Finite.of_surjective _ v.asIdeal.bijective_algebraMap_quotient_residueField.surjective
+  rw [Ideal.card_stabilizer_eq (G := L ≃ₐ[K] L) v.asIdeal w.asIdeal,
     Ideal.ramificationIdxIn_eq_ramificationIdx v.asIdeal w.asIdeal (L ≃ₐ[K] L),
-    Ideal.inertiaDegIn_eq_inertiaDeg v.asIdeal w.asIdeal (L ≃ₐ[K] L)]
+    Ideal.inertiaDegIn_eq_inertiaDeg v.asIdeal w.asIdeal (L ≃ₐ[K] L),
+    Ideal.ramificationIdx'_eq_ramificationIdx v.asIdeal w.asIdeal v.ne_bot,
+    Ideal.inertiaDeg'_eq_inertiaDeg v.asIdeal w.asIdeal]
 
 
 end Extension

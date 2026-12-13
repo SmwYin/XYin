@@ -214,16 +214,16 @@ theorem idealExponentVector_conjugation (σ : L ≃ₐ[K] L)
     refine Finsupp.prod_congr fun w _ => ?_
     rw [map_zpow, idealConjugation_prime]
   rw [hI, hconj, idealExponentVector_exponentIdealProduct,
-    Finsupp.mapDomain_apply (MulAction.injective σ)]
+    Finsupp.mapDomain_apply_of_injective (MulAction.injective σ)]
 
 /-- The actual fractional-ideal representation is transported to the prime permutation module. -/
 theorem idealExponentEquiv_equivariant (σ : L ≃ₐ[K] L)
     (I : Additive (FractionalIdeal (𝓞 L)⁰ L)ˣ) :
-    idealExponentEquiv L (idealRepresentation K L σ I) =
+    MonoidAlgebra.ofCoeff (idealExponentEquiv L (idealRepresentation K L σ I)) =
       Representation.ofMulAction ℤ (L ≃ₐ[K] L) (HeightOneSpectrum (𝓞 L)) σ
-        (idealExponentEquiv L I) := by
+        (.ofCoeff (idealExponentEquiv L I)) := by
   ext v
-  rw [Representation.ofMulAction_apply]
+  rw [Representation.coeff_ofMulAction]
   have h := idealRepresentation_apply K L σ (Additive.toMul I)
   rw [ofMul_toMul] at h
   change idealExponentVector L (Additive.toMul (idealRepresentation K L σ I)) v =

@@ -210,8 +210,8 @@ theorem localNorm_valuation_eq_one_iff (x : (w.adicCompletion L)ˣ) :
       Valued.v (x : w.adicCompletion L) = 1 := by
   rw [valuation_local_norm K L v w (x : w.adicCompletion L)]
   haveI : v.asIdeal.IsMaximal := v.isMaximal
-  have hf0 : Ideal.inertiaDeg v.asIdeal w.asIdeal ≠ 0 :=
-    (Ideal.inertiaDeg_pos v.asIdeal w.asIdeal).ne'
+  have hf0 : Ideal.inertiaDeg' v.asIdeal w.asIdeal ≠ 0 :=
+    (Ideal.inertiaDeg'_pos v.asIdeal w.asIdeal).ne'
   rw [pow_eq_one_iff, or_iff_left hf0]
 
 /-- The image of the determinant norm restricted to completed integral units. -/

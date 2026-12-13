@@ -239,7 +239,7 @@ theorem paired_quotient_restrict (n : ℕ)
   intro m m'
   have hm0 : m ≠ ⊥ := supportModulus_ne_bot K S s
   have hm'0 : m' ≠ ⊥ := mul_ne_zero hm0 (supportModulus_ne_bot K T t)
-  have hle : m' ≤ m := Ideal.mul_le_right
+  have hle : m' ≤ m := Ideal.mul_le_left
   have hray : raySubgroup K m' ≤ ((pairedSubgroup K n m T).map
       (coprimeIdeals K m).subtype).comap (coprimeIdeals K m').subtype := by
     intro u hu

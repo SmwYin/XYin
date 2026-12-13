@@ -349,7 +349,7 @@ theorem card_local_power_kernel (v : HeightOneSpectrum (𝓞 K))
       (v.adicCompletionIntegers K)ˣ).ker = n := by
   obtain ⟨z, hz⟩ := exists_local_primitive_root K v n hn ζ hζ
   haveI : NeZero n := ⟨hn.ne'⟩
-  rw [← rootsOfUnity_eq_ker, Nat.card_eq_fintype_card, hz.card_rootsOfUnity]
+  rw [← rootsOfUnity_eq_ker, hz.card_rootsOfUnity]
 
 /-- Finiteness of the kernel follows from its positive cardinal. -/
 theorem finite_local_power_kernel (v : HeightOneSpectrum (𝓞 K))

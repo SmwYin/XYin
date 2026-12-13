@@ -133,11 +133,7 @@ theorem prime_dvd_natAbs_discr_cyclotomic_dvd
   intro P hPmax hlo
   haveI := hPmax.isPrime
   haveI := hlo
-  have hspanbot : Ideal.span {(p : ℤ)} ≠ ⊥ := by
-    rw [Ne, Ideal.span_singleton_eq_bot]; exact hpprime.ne_zero
-  have hPbot : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hspanbot P
-  refine (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hPbot).mpr ?_
-  rw [← hlo.over]
+  apply Ideal.ramificationIdx_eq_one_iff.mp
   exact IsCyclotomicExtension.Rat.ramificationIdx_eq_of_not_dvd p E P hpm
 
 /-- Source: Abelian.lean:287–296, a common discriminant prime contradicts admissibility. -/
@@ -502,15 +498,15 @@ theorem unramifiedIn_tower_descend
   have h𝔭under : Ideal.under (𝓞 K) 𝔮 = 𝔭 := h𝔮lo.over.symm
   haveI h𝔓lo𝔭 : 𝔓.LiesOver 𝔭 := ⟨by rw [← h𝔭under, ← h𝔮under, Ideal.under_under]⟩
   have hunderP : Ideal.under (𝓞 K) 𝔓 = 𝔭 := h𝔓lo𝔭.over.symm
-  have hP1 : Ideal.ramificationIdx (Ideal.under (𝓞 K) 𝔓) 𝔓 = 1 :=
-    (Algebra.isUnramifiedAt_iff_of_isDedekindDomain h𝔓bot).mp (hunr.2 𝔓 h𝔓max h𝔓lo𝔭)
+  have hP1 : Ideal.ramificationIdx' (Ideal.under (𝓞 K) 𝔓) 𝔓 = 1 :=
+    (isUnramifiedAt_iff_ramificationIdx_eq_one h𝔓bot).mp (hunr.2 𝔓 h𝔓max h𝔓lo𝔭)
   rw [hunderP] at hP1
   have htower := Ideal.ramificationIdx_algebra_tower (R := 𝓞 K) (S := 𝓞 L) (T := 𝓞 M)
     (p := 𝔭) (P := 𝔮) (Q := 𝔓) (Ideal.map_ne_bot_of_ne_bot h𝔮bot)
-    (Ideal.map_ne_bot_of_ne_bot hunr.1) (by rw [Ideal.map_le_iff_le_comap, h𝔓comap])
+    (Ideal.map_ne_bot_of_ne_bot hunr.1) (Ideal.map_le_iff_le_comap.mpr h𝔓comap.ge)
   rw [hP1] at htower
-  have he𝔮 : Ideal.ramificationIdx 𝔭 𝔮 = 1 := Nat.eq_one_of_mul_eq_one_right htower.symm
-  refine (Algebra.isUnramifiedAt_iff_of_isDedekindDomain h𝔮bot).mpr ?_
+  have he𝔮 : Ideal.ramificationIdx' 𝔭 𝔮 = 1 := Nat.eq_one_of_mul_eq_one_right htower.symm
+  refine (isUnramifiedAt_iff_ramificationIdx_eq_one h𝔮bot).mpr ?_
   rw [h𝔭under]
   exact he𝔮
 

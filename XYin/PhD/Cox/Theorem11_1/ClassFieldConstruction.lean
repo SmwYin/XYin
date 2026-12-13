@@ -99,7 +99,7 @@ theorem exists_artin_auxiliary_field
     (L : IntermediateField K (AlgebraicClosure K)) [NumberField L] [IsGalois K L]
     [IsCyclic (L ≃ₐ[K] L)] (s : ℕ) (hs : 0 < s)
     (q : Ideal (𝓞 K)) (hq : q.IsPrime) (hq0 : q ≠ ⊥)
-    (hU : ∀ P ∈ q.primesOver (𝓞 L), Ideal.ramificationIdx q P = 1) :
+    (hU : ∀ P ∈ q.primesOver (𝓞 L), Ideal.ramificationIdx' q P = 1) :
     ∃ (m : ℕ) (ζ : AlgebraicClosure K) (F : IntermediateField K (AlgebraicClosure K)),
       0 < m ∧ m.Coprime s ∧ m.Coprime q.absNorm ∧ IsPrimitiveRoot ζ m ∧
       L ⊓ F = ⊥ ∧ L ⊓ IntermediateField.adjoin K {ζ} = ⊥ ∧
@@ -233,11 +233,11 @@ theorem exists_common_artin_norm_preimage
   have hr0 : r ≠ ⊥ := by
     rw [hr, Ne, ← Ideal.zero_eq_bot, mul_eq_zero, Ideal.zero_eq_bot]
     exact not_or.mpr ⟨ht, Ideal.under_ne_bot (𝓞 K) hd0⟩
-  have hrt : r ≤ t := Ideal.mul_le_right
+  have hrt : r ≤ t := Ideal.mul_le_left
   have hrm : r ≤ m := hrt.trans htm
   have hrd : r.map (algebraMap (𝓞 K) (𝓞 F)) ≤ d := by
     rw [hr, Ideal.map_mul]
-    exact Ideal.mul_le_left.trans Ideal.map_comap_le
+    exact Ideal.mul_le_right.trans Ideal.map_comap_le
   have hUF : IsUnramifiedAway F (r.map (algebraMap (𝓞 K) (𝓞 F))) M := fun Q hQ hQ0 hQr =>
     hdU Q hQ hQ0 (eq_top_mono (sup_le_sup_left hrd Q) hQr)
   obtain ⟨ψ, hψ, hψs⟩ := exists_artinMap F (r.map (algebraMap (𝓞 K) (𝓞 F))) M
@@ -406,7 +406,7 @@ theorem mem_normRay_of_artin_eq_one
     letI := hRprime
     letI : R.LiesOver P := ⟨hRover.symm⟩
     letI : R.LiesOver q := Ideal.LiesOver.trans R P q
-    have hR : Ideal.ramificationIdx q R = 1 :=
+    have hR : Ideal.ramificationIdx' q R = 1 :=
       hUQt q hq hq0 hqt R ⟨hRprime, inferInstance⟩
     rw [Ideal.ramificationIdx_algebra_tower' q P R] at hR
     exact Nat.eq_one_of_mul_eq_one_right hR
@@ -499,7 +499,7 @@ theorem same_ideal_mem_normRay
     letI := hRprime
     letI : R.LiesOver P := ⟨hRover.symm⟩
     letI : R.LiesOver q := Ideal.LiesOver.trans R P q
-    have hR : Ideal.ramificationIdx q R = 1 :=
+    have hR : Ideal.ramificationIdx' q R = 1 :=
       hUQt q hq hq0 hqt R ⟨hRprime, inferInstance⟩
     rw [Ideal.ramificationIdx_algebra_tower' q P R] at hR
     exact Nat.eq_one_of_mul_eq_one_right hR
@@ -532,7 +532,7 @@ theorem same_ideal_mem_normRay
     intro x _
     obtain ⟨y, hy, hyx⟩ := Subalgebra.mem_map.mp (hM x.property)
     have hyx' : y = x := Subtype.ext hyx
-    simpa only [hyx'] using hy
+    exact hyx' ▸ (show y ∈ A from hy)
   have hc : ψ C = 1 := CyclicReciprocity.artin_eq_one_of_same_norm_relation
     K L F M hgen t φ hφ hU ψ hψ C B u σ d hNorm hu hB
   exact CyclicReciprocity.mem_normRay_of_artin_eq_one K Ω L F n ξ hξ hjoin t ht0 htn
@@ -1152,7 +1152,11 @@ theorem artin_transport (e : L ≃ₐ[K] M)
   have h := hφ q hq hq0 hqm u hu _ hP' (eO.symm x)
   change eO (RingOfIntegers.mapRingHom (φ u).toRingHom (eO.symm x) -
     eO.symm x ^ q.absNorm) ∈ P at h
-  simpa only [map_sub, map_pow, AlgEquiv.apply_symm_apply] using h
+  rw [map_sub, map_pow, AlgEquiv.apply_symm_apply] at h
+  have hconj : RingOfIntegers.mapRingHom (((e.autCongr.toMonoidHom).comp φ) u).toRingHom x =
+      eO (RingOfIntegers.mapRingHom (φ u).toRingHom (eO.symm x)) :=
+    RingOfIntegers.ext rfl
+  rwa [hconj]
 
 theorem normImage_transport (e : L ≃ₐ[K] M) :
     normImage K m L = normImage K m M := by
@@ -1187,6 +1191,9 @@ theorem normImage_transport (e : L ≃ₐ[K] M) :
     · simpa only [Ideal.relNorm_map_algEquiv] using hu
 
 end Transport
+
+local instance {R : Type*} [CommRing R] [IsDedekindDomain R] [Module.Free ℤ R] : Infinite R :=
+  Module.Free.infinite ℤ R
 
 -- The absolute norm supplies an actual element of the ideal, so Bezout lifts coprimality.
 theorem sup_span_natCast_eq_top
@@ -1223,7 +1230,7 @@ theorem exists_common_modulus
   have hJ (i : ι) : J i ≠ ⊥ :=
     Ideal.span_singleton_eq_bot.not.mpr (Nat.cast_ne_zero.mpr (hn i).ne')
   have ht : t ≠ ⊥ := mul_ne_zero hm (Finset.prod_ne_zero_iff.mpr (fun i _ => hJ i))
-  refine ⟨t, ht, Ideal.mul_le_right, ?_, ?_⟩
+  refine ⟨t, ht, Ideal.mul_le_left, ?_, ?_⟩
   · intro i
     exact Ideal.mul_mono_right
       (Ideal.prod_le_inf.trans (Finset.inf_le (Finset.mem_univ i)))
@@ -1285,7 +1292,7 @@ theorem cyclic_artin_ker_le_normRay
   obtain ⟨t, ht0, htm, htn, hqt⟩ :=
     CyclicReciprocity.exists_common_modulus m hm n hn q hpm hcross
   have htn' (i : Fin r) : t ≤ Ideal.span ({(n i : 𝓞 K)} : Set (𝓞 K)) :=
-    (htn i).trans Ideal.mul_le_left
+    (htn i).trans Ideal.mul_le_right
   choose u hu using fun i => exists_coprimeIdealUnit K t (q i) (hq0 i) (hqt i)
   have hAt : A = Subgroup.inclusion (coprimeIdeals_mono K htm) (∏ i, u i ^ e i) :=
     CyclicReciprocity.reconstruct_factor_family K m t htm A r p e hfactor u hu
@@ -1430,13 +1437,13 @@ theorem artin_reciprocity [IsTotallyComplex K] [IsAbelianGalois K L] :
     refine ⟨by rwa [Ideal.zero_eq_bot], fun i ⟨_, h⟩ => hd0 i ?_⟩
     rwa [Ideal.zero_eq_bot] at h
   · intro q hq hq0 hqm
-    exact hrU q hq hq0 (eq_top_mono (sup_le_sup_left Ideal.mul_le_right q) hqm)
-  · have hmr : m ≤ r := hmm₀.trans Ideal.mul_le_right
+    exact hrU q hq hq0 (eq_top_mono (sup_le_sup_left Ideal.mul_le_left q) hqm)
+  · have hmr : m ≤ r := hmm₀.trans Ideal.mul_le_left
     have hUm : IsUnramifiedAway K m L := fun q hq hq0 hqm =>
       hrU q hq hq0 (eq_top_mono (sup_le_sup_left hmr q) hqm)
     obtain ⟨φ, hφ, hsurj⟩ := exists_artinMap K m L hm hUm
     have hmd : ∀ i, m ≤ d i := fun i => hmm₀.trans
-      (Ideal.mul_le_left.trans (Ideal.prod_le_inf.trans (Finset.inf_le (Finset.mem_univ i))))
+      (Ideal.mul_le_right.trans (Ideal.prod_le_inf.trans (Finset.inf_le (Finset.mem_univ i))))
     have hray : raySubgroup K m ≤ φ.ker := by
       intro u hu
       rw [MonoidHom.mem_ker]

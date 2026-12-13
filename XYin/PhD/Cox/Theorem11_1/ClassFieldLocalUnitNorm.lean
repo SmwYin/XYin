@@ -29,8 +29,8 @@ include hTower hNF_K hNF_E hNF_L
 set_option linter.unusedSectionVars false in
 /-- A prime unramified in the composite tower is unramified in the lower step. -/
 theorem ramificationIdx_lower_eq_one_of_tower
-    (he : Ideal.ramificationIdx v.asIdeal w.asIdeal = 1) :
-    Ideal.ramificationIdx v.asIdeal u.asIdeal = 1 := by
+    (he : Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1) :
+    Ideal.ramificationIdx' v.asIdeal u.asIdeal = 1 := by
   haveI := w.isPrime
   have h := Ideal.ramificationIdx_algebra_tower' v.asIdeal u.asIdeal w.asIdeal
   exact Nat.eq_one_of_mul_eq_one_right (h.symm.trans he)
@@ -39,8 +39,8 @@ theorem ramificationIdx_lower_eq_one_of_tower
 set_option linter.unusedSectionVars false in
 /-- A prime unramified in the composite tower is unramified in the upper step. -/
 theorem ramificationIdx_upper_eq_one_of_tower
-    (he : Ideal.ramificationIdx v.asIdeal w.asIdeal = 1) :
-    Ideal.ramificationIdx u.asIdeal w.asIdeal = 1 := by
+    (he : Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1) :
+    Ideal.ramificationIdx' u.asIdeal w.asIdeal = 1 := by
   haveI := w.isPrime
   have h := Ideal.ramificationIdx_algebra_tower' v.asIdeal u.asIdeal w.asIdeal
   exact Nat.eq_one_of_mul_eq_one_left (h.symm.trans he)
@@ -73,7 +73,7 @@ include hNF_K hNF_L hvw
 
 /-- V.3.11: cyclic unit norm index e becomes surjectivity when e is one. -/
 theorem localUnitNormImage_eq_units_of_isCyclic [IsGalois K L]
-    [IsCyclic (L ≃ₐ[K] L)] (he : Ideal.ramificationIdx v.asIdeal w.asIdeal = 1) :
+    [IsCyclic (L ≃ₐ[K] L)] (he : Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1) :
     (localFieldUnitFiltration L w 0).map (localNormMap K L v w) =
       localFieldUnitFiltration K v 0 := by
   haveI := LocalCyclic.completion_isGalois K L v w
@@ -84,7 +84,7 @@ theorem localUnitNormImage_eq_units_of_isCyclic [IsGalois K L]
 
 /-- V.12.7: induction on the global degree extends cyclic unit norms to the abelian case. -/
 theorem localUnitNormImage_eq_units_of_unramified [IsAbelianGalois K L]
-    (he : Ideal.ramificationIdx v.asIdeal w.asIdeal = 1) :
+    (he : Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1) :
     (localFieldUnitFiltration L w 0).map (localNormMap K L v w) =
       localFieldUnitFiltration K v 0 := by
   obtain ⟨n, hn⟩ : ∃ n, Module.finrank K L = n := ⟨_, rfl⟩
@@ -117,7 +117,7 @@ theorem localUnitNormImage_eq_units_of_unramified [IsAbelianGalois K L]
 
 /-- Janusz V.3.11: norms from an unramified local extension cover local integer units. -/
 theorem local_units_le_normGroup_of_unramified [IsAbelianGalois K L]
-    (he : Ideal.ramificationIdx v.asIdeal w.asIdeal = 1) :
+    (he : Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1) :
     localFieldUnitFiltration K v 0 ≤ localNormGroup K L v w := by
   rw [← localUnitNormImage_eq_units_of_unramified K L v w he, ← localNormMap_range K L v w]
   exact Subgroup.map_le_range _ _
@@ -129,13 +129,13 @@ theorem unramified_of_local_units_le_normGroup
     (hIndex : letI := completionAlgebra K L v w
       (localNormGroup K L v w).index =
         Module.finrank (v.adicCompletion K) (w.adicCompletion L)) :
-    Ideal.ramificationIdx v.asIdeal w.asIdeal = 1 := by
+    Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1 := by
   have h1 := localNormGroup_sup_units_index K L v w
   rw [sup_eq_left.mpr hUnits, hIndex, completion_finrank_eq_ramification_mul_inertia K L v w]
     at h1
   haveI : Module.Finite (𝓞 K) (𝓞 L) := Module.Finite.of_restrictScalars_finite ℤ (𝓞 K) (𝓞 L)
   haveI : v.asIdeal.IsMaximal := v.isMaximal
-  have hf : 0 < Ideal.inertiaDeg v.asIdeal w.asIdeal := Ideal.inertiaDeg_pos v.asIdeal w.asIdeal
+  have hf : 0 < Ideal.inertiaDeg' v.asIdeal w.asIdeal := Ideal.inertiaDeg'_pos v.asIdeal w.asIdeal
   exact Nat.eq_of_mul_eq_mul_right hf (h1.trans (one_mul _).symm)
 
 end Extension

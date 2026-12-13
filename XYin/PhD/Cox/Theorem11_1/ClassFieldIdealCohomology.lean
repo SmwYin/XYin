@@ -57,7 +57,7 @@ theorem awayExponentMap_surjective (m : Ideal (𝓞 K)) :
   let e' : HeightOneSpectrum (𝓞 L) →₀ ℤ := e.mapDomain Subtype.val
   have hbad : ∀ v : HeightOneSpectrum (𝓞 L), m.map (algebraMap (𝓞 K) (𝓞 L)) ≤ v.asIdeal →
       e' v = 0 := fun v hv =>
-    Finsupp.mapDomain_notin_range _ _ (by rintro ⟨w, rfl⟩; exact w.2 hv)
+    Finsupp.mapDomain_of_notMem_range _ _ (by rintro ⟨w, rfl⟩; exact w.2 hv)
   have hmem : Additive.toMul ((idealExponentEquiv L).symm e') ∈
       coprimeIdeals L (m.map (algebraMap (𝓞 K) (𝓞 L))) := by
     rw [mem_coprimeIdeals_iff_count_eq_zero]
@@ -68,18 +68,19 @@ theorem awayExponentMap_surjective (m : Ideal (𝓞 K)) :
   ext v
   change idealExponentEquiv L ((idealExponentEquiv L).symm e') v.val = e v
   rw [AddEquiv.apply_symm_apply]
-  exact Finsupp.mapDomain_apply Subtype.val_injective e v
+  exact Finsupp.mapDomain_apply_of_injective Subtype.val_injective e v
 
 /-- The actual good-ideal exponent equivalence, with the specified forward coordinate map. -/
 def awayExponentEquiv (m : Ideal (𝓞 K)) :
-    awayIdealSubmodule K L m ≃ₗ[ℤ] (awayPrimes K L m →₀ ℤ) :=
-  LinearEquiv.ofBijective (awayExponentMap K L m)
-    ⟨awayExponentMap_injective K L m, awayExponentMap_surjective K L m⟩
+    awayIdealSubmodule K L m ≃ₗ[ℤ] MonoidAlgebra ℤ (awayPrimes K L m) :=
+  (LinearEquiv.ofBijective (awayExponentMap K L m)
+    ⟨awayExponentMap_injective K L m, awayExponentMap_surjective K L m⟩).trans
+      (MonoidAlgebra.coeffLinearEquiv ℤ).symm
 
 /-- Every good-prime coordinate is the count of that underlying prime in the given ideal. -/
 theorem awayExponentEquiv_apply (m : Ideal (𝓞 K)) (I : awayIdealSubmodule K L m)
     (v : awayPrimes K L m) :
-    awayExponentEquiv K L m I v =
+    (awayExponentEquiv K L m I).coeff v =
       FractionalIdeal.count L v.val
         ((I : Additive (FractionalIdeal (𝓞 L)⁰ L)ˣ).toMul : FractionalIdeal (𝓞 L)⁰ L) := by
   rfl
@@ -91,7 +92,7 @@ theorem awayExponentEquiv_equivariant (m : Ideal (𝓞 K)) (σ : L ≃ₐ[K] L)
       Representation.ofMulAction ℤ (L ≃ₐ[K] L) (awayPrimes K L m) σ
         (awayExponentEquiv K L m I) := by
   ext v
-  rw [awayExponentEquiv_apply, Representation.ofMulAction_apply, awayExponentEquiv_apply]
+  rw [awayExponentEquiv_apply, Representation.coeff_ofMulAction, awayExponentEquiv_apply]
   change FractionalIdeal.count L v.val
     ((Additive.toMul (idealRepresentation K L σ (I : Additive (FractionalIdeal (𝓞 L)⁰ L)ˣ)) :
       (FractionalIdeal (𝓞 L)⁰ L)ˣ) : FractionalIdeal (𝓞 L)⁰ L) = _

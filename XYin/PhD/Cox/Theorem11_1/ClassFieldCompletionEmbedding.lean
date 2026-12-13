@@ -28,10 +28,14 @@ theorem exists_completionEmbedding :
         FinitePlace.embedding w (algebraMap K L x) := by
   have huc := HeightOneSpectrum.uniformContinuous_algebraMap_liesOver (K := K) (L := L)
     (v := v) (w := w)
-  refine ⟨UniformSpace.Completion.mapRingHom _ huc.continuous,
-    UniformSpace.Completion.continuous_map, fun x => ?_⟩
-  rw [FinitePlace.embedding_apply, FinitePlace.embedding_apply]
-  exact UniformSpace.Completion.mapRingHom_coe huc.continuous _
+  let f := UniformSpace.Completion.mapRingHom _ huc.continuous
+  refine ⟨(HeightOneSpectrum.adicCompletion.equiv L w).symm.toRingHom.comp
+    (f.comp (HeightOneSpectrum.adicCompletion.equiv K v).toRingHom), ?_, fun x => ?_⟩
+  · exact (HeightOneSpectrum.adicCompletion.continuous_ofCompletion L w).comp
+      (UniformSpace.Completion.continuous_map.comp
+        (HeightOneSpectrum.adicCompletion.continuous_toCompletion K v))
+  · apply HeightOneSpectrum.adicCompletion.ext
+    exact UniformSpace.Completion.mapRingHom_coe huc.continuous _
 
 /-- The continuous completion embedding extending the given global inclusion. -/
 def completionEmbedding : v.adicCompletion K →+* w.adicCompletion L :=

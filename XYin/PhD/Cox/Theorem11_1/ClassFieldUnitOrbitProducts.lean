@@ -189,6 +189,6 @@ theorem orbitUnitProducts_nonzero_relation (K L : Type*) [Field K] [Field L]
   apply Subtype.ext
   change (toPrincipalIdeal (𝓞 L) L).ker.subtype (∏ v, orbitUnitProduct K L u v ^ a v) = 1
   rw [map_prod]
-  simpa only [map_zpow] using h
+  simpa only [map_zpow, Subgroup.subtype_apply] using h
 
 end Cox.ClassFieldTheory

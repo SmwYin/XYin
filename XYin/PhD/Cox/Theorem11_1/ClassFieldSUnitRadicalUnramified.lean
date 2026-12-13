@@ -25,7 +25,7 @@ theorem sUnitRadicalField_ramificationIdx_eq_one
     (v : HeightOneSpectrum (𝓞 K)) (hv : v ∉ S)
     (w : HeightOneSpectrum (𝓞 (radicalField K n (sUnits K S))))
     [w.asIdeal.LiesOver v.asIdeal] :
-    Ideal.ramificationIdx v.asIdeal w.asIdeal = 1 := by
+    Ideal.ramificationIdx' v.asIdeal w.asIdeal = 1 := by
   have hunit := nth_isUnit_in_completion_of_not_mem_support K n S hcover v hv
   have hn : 0 < n := by
     by_contra h

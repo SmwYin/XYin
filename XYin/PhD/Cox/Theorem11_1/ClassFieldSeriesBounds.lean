@@ -173,7 +173,8 @@ theorem log_norm_summable_of_norm_lt_one (p : ℕ) [Fact p.Prime]
     Summable (fun n : ℕ ↦ ‖(-1 : F) ^ n * x ^ (n + 1) / (n + 1 : ℕ)‖) := by
   obtain ⟨d, hd⟩ := exists_inv_natCast_norm_le_pow F p hp
   have hg : Summable (fun n : ℕ => ((n + 1 : ℕ) : ℝ) ^ d * ‖x‖ ^ (n + 1)) :=
-    (summable_nat_add_iff 1).mpr (summable_pow_mul_geometric_of_norm_lt_one d
+    (summable_nat_add_iff (f := fun n : ℕ => (n : ℝ) ^ d * ‖x‖ ^ n) 1).mpr
+      (summable_pow_mul_geometric_of_norm_lt_one d
       (by rwa [Real.norm_of_nonneg (norm_nonneg x)]))
   refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_) hg
   rw [norm_div, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, norm_pow,

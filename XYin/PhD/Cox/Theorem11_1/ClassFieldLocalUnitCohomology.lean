@@ -79,7 +79,7 @@ theorem fieldUnitDifference_range_le_units
 /-- Embedding a base unit multiplies its normalized valuation by the ramification index. -/
 theorem localUnitValuation_fieldUnitEmbedding (x : (v.adicCompletion K)ˣ) :
     localUnitValuation L w (fieldUnitEmbedding (v.adicCompletion K) (w.adicCompletion L) x) =
-      localUnitValuation K v x ^ Ideal.ramificationIdx v.asIdeal w.asIdeal := by
+      localUnitValuation K v x ^ Ideal.ramificationIdx' v.asIdeal w.asIdeal := by
   apply Multiplicative.toAdd.injective
   apply WithZero.exp_injective
   rw [localUnitValuation_apply, toAdd_pow, WithZero.exp_nsmul, localUnitValuation_apply]
@@ -90,7 +90,7 @@ theorem fieldUnitEmbedding_map_valuation :
     (fieldUnitEmbedding (v.adicCompletion K) (w.adicCompletion L)).range.map
       (localUnitValuation L w) =
         Subgroup.zpowers
-          (Multiplicative.ofAdd (Ideal.ramificationIdx v.asIdeal w.asIdeal : ℤ)) := by
+          (Multiplicative.ofAdd (Ideal.ramificationIdx' v.asIdeal w.asIdeal : ℤ)) := by
   rw [← MonoidHom.range_comp]
   ext z
   rw [MonoidHom.mem_range, Subgroup.mem_zpowers_iff]
@@ -111,7 +111,7 @@ theorem fieldUnitEmbedding_map_valuation :
 theorem fieldUnitEmbedding_sup_units_index :
     ((fieldUnitEmbedding (v.adicCompletion K) (w.adicCompletion L)).range ⊔
       localFieldUnitFiltration L w 0).index =
-        Ideal.ramificationIdx v.asIdeal w.asIdeal := by
+        Ideal.ramificationIdx' v.asIdeal w.asIdeal := by
   rw [localFieldUnitFiltration_zero_eq_ker,
     index_sup_ker_eq_index_map_of_surjective _ _ (localUnitValuation_surjective L w),
     fieldUnitEmbedding_map_valuation, index_zpowers_multiplicative_int]
@@ -171,7 +171,7 @@ theorem unit_tateOne_card
     (σ : w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)
     (hσ : ∀ τ, τ ∈ Subgroup.zpowers σ) :
     Nat.card (tateOne (unitRepresentation K L v w) σ) =
-      Ideal.ramificationIdx v.asIdeal w.asIdeal := by
+      Ideal.ramificationIdx' v.asIdeal w.asIdeal := by
   obtain ⟨e⟩ := unit_tateOne_equiv_fieldQuotient K L v w σ hσ
   rw [Nat.card_congr e.toEquiv, ← fieldUnitEmbedding_sup_units_index K L v w, Subgroup.index]
   rfl

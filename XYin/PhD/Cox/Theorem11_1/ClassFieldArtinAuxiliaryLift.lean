@@ -30,11 +30,9 @@ theorem exists_lifted_auxiliary_field
   obtain ⟨F, h1, h2, h3⟩ := hinner
   refine ⟨IntermediateField.lift F, ?_, ?_, ?_⟩
   · have h := congrArg (fun X : IntermediateField K M => IntermediateField.lift X) h1
-    simp only at h
     rwa [IntermediateField.lift_inf, IntermediateField.lift_restrict,
       IntermediateField.lift_bot] at h
   · have h := congrArg (fun X : IntermediateField K M => IntermediateField.lift X) h2
-    simp only at h
     rw [IntermediateField.lift_sup, IntermediateField.lift_restrict,
       IntermediateField.lift_top] at h
     rw [hgen, h]

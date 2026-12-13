@@ -49,8 +49,7 @@ theorem automorphism_preserves_valuation
   have h2 := valuation_local_norm K L v w x
   rw [Algebra.norm_eq_of_algEquiv σ x, h2] at h1
   haveI : v.asIdeal.IsMaximal := v.isMaximal
-  have hf0 : Ideal.inertiaDeg v.asIdeal w.asIdeal ≠ 0 :=
-    (Ideal.inertiaDeg_pos v.asIdeal w.asIdeal).ne'
+  have hf0 := (Ideal.inertiaDeg'_pos v.asIdeal w.asIdeal).ne'
   exact ((pow_left_inj₀ zero_le' zero_le' hf0).mp h1).symm
 
 omit hLocalGalois in
@@ -283,17 +282,17 @@ theorem normalBasisMap_equivariant (a : w.adicCompletion L)
     (ha : ∀ σ : w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L,
       σ a ∈ w.adicCompletionIntegers L)
     (σ : w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)
-    (c : (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L) →₀
-      v.adicCompletionIntegers K) :
+    (c : MonoidAlgebra (v.adicCompletionIntegers K)
+      (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)) :
     normalBasisMap K L v w a ha
         (Representation.ofMulAction (v.adicCompletionIntegers K)
           (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)
-          (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L) σ c) =
-      integerRepresentation K L v w σ (normalBasisMap K L v w a ha c) := by
+          (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L) σ c).coeff =
+      integerRepresentation K L v w σ (normalBasisMap K L v w a ha c.coeff) := by
   apply Subtype.ext
   rw [integerRepresentation_apply, normalBasisMap_apply, normalBasisMap_apply, map_sum]
   refine Fintype.sum_equiv (Equiv.mulLeft σ⁻¹) _ _ fun τ => ?_
-  rw [Representation.ofMulAction_apply, map_mul, AlgEquiv.commutes, Equiv.coe_mulLeft,
+  rw [Representation.coeff_ofMulAction, map_mul, AlgEquiv.commutes, Equiv.coe_mulLeft,
     smul_eq_mul, AlgEquiv.mul_apply, AlgEquiv.aut_inv, AlgEquiv.apply_symm_apply]
 
 omit hLocalGalois in
@@ -311,7 +310,7 @@ theorem normalBasisLattice_stable (a : w.adicCompletion L)
   change integerRepresentation K L v w σ x ∈ normalBasisLattice K L v w a
   rw [normalBasisLattice_eq_range K L v w a ha] at hx ⊢
   obtain ⟨c, rfl⟩ := hx
-  exact ⟨_, normalBasisMap_equivariant K L v w a ha σ c⟩
+  exact ⟨_, normalBasisMap_equivariant K L v w a ha σ (.ofCoeff c)⟩
 
 omit hLocalGalois in
 /-- The inherited action on the actual integral normal-basis lattice. -/
@@ -333,8 +332,9 @@ theorem normalBasisLattice_equiv_regular (a : w.adicCompletion L)
       σ a ∈ w.adicCompletionIntegers L)
     (hlin : LinearIndependent (v.adicCompletion K)
       (fun σ : w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L => σ a)) :
-    ∃ e : ((w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L) →₀
-        v.adicCompletionIntegers K) ≃+ (normalBasisLattice K L v w a).toIntSubmodule,
+    ∃ e : MonoidAlgebra (v.adicCompletionIntegers K)
+        (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L) ≃+
+          (normalBasisLattice K L v w a).toIntSubmodule,
       ∀ σ x, e ((Representation.ofMulAction (v.adicCompletionIntegers K)
           (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)
           (w.adicCompletion L ≃ₐ[v.adicCompletion K] w.adicCompletion L)) σ x) =
@@ -342,7 +342,8 @@ theorem normalBasisLattice_equiv_regular (a : w.adicCompletion L)
   have hrange := normalBasisLattice_eq_range K L v w a ha
   have hinj := normalBasisMap_injective K L v w a ha hlin
   let E := LinearEquiv.ofInjective _ hinj
-  refine ⟨{ toFun := fun c => ⟨normalBasisMap K L v w a ha c,
+  refine ⟨MonoidAlgebra.coeffAddEquiv.trans
+          { toFun := fun c => ⟨normalBasisMap K L v w a ha c,
               (SetLike.ext_iff.mp hrange _).mpr ⟨c, rfl⟩⟩
             invFun := fun x => E.symm ⟨x.1, (SetLike.ext_iff.mp hrange x.1).mp x.2⟩
             left_inv := fun c => E.symm_apply_apply c

@@ -294,6 +294,12 @@ theorem rationalPrincipalAmbient_map_conjugation :
   rw [rationalPrincipalAmbient, MonoidHom.map_closure, MulEquiv.coe_toMonoidHom,
     rationalPrincipalGenerators_transport_conjugation]
 
+omit hNF hO hIQ in
+private theorem map_map_eq_of_commutes {A B C D : Type*} [Group A] [Group B] [Group C] [Group D]
+    (P : Subgroup A) (f : A →* B) (g : B →* D) (i : A →* C) (t : C →* D)
+    (h : ∀ x, g (f x) = t (i x)) : (P.map f).map g = (P.map i).map t := by
+  rw [Subgroup.map_map, Subgroup.map_map, show g.comp f = t.comp i from MonoidHom.ext h]
+
 /-- Cox Exercise 9.2(b,c): transport the Artin map and its exact kernel to the conjugate field. -/
 theorem hasArtinKernel_conjugate {L : IntermediateField ℚ ℂ}
     (hKL : K ≤ L)
@@ -310,13 +316,10 @@ theorem hasArtinKernel_conjugate {L : IntermediateField ℚ ℂ}
     (conductorIdeal O) (rationalPrincipalIdeals O) hL
   refine ClassFieldTheory.hasArtinKernel_of_modulus_eq
     (conductorIdeal_map_quadraticConjugation K O) ?_ h
-  rw [Subgroup.map_map]
   calc _ = ((rationalPrincipalIdeals O).map (conductorCoprimeIdeals O).subtype).map
           (ClassFieldTheory.transportFractional K
             (quadraticConjugation K).toRingEquiv).toMonoidHom := by
-        rw [Subgroup.map_map]
-        congr 1
-        exact MonoidHom.ext (ClassFieldTheory.transportCoprime_coe K _ _)
+        exact map_map_eq_of_commutes _ _ _ _ _ (ClassFieldTheory.transportCoprime_coe K _ _)
     _ = _ := by
         rw [map_subtype_rationalPrincipalIdeals, rationalPrincipalAmbient_map_conjugation]
         exact (map_subtype_rationalPrincipalIdeals K O).symm

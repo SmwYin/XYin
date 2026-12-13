@@ -50,7 +50,7 @@ theorem exists_quotient_factor_algEquiv
   have hmap : Ideal.span {((0, 1) : B × C)} = (Ideal.span {e}).map E := by
     rw [Ideal.map_span, Set.image_singleton, he]
   refine ⟨(Ideal.quotientEquivAlg _ _ E hmap).trans G, fun a => ?_⟩
-  rw [AlgEquiv.trans_apply, Ideal.quotientEquivAlg_mk, hG]
+  exact hG (E a)
 
 /-- Coefficient reduction and quotienting by an element commute on the actual representatives. -/
 theorem exists_residue_quotient_equiv

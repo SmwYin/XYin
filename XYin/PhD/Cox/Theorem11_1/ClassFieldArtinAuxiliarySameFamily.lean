@@ -180,11 +180,9 @@ theorem exists_same_auxiliary_family
   · rw [← splittingIdeals_algEquiv (IntermediateField.liftAlgEquiv _)]
     exact hsplit i
   · have h := congrArg (fun X : IntermediateField K Mf => IntermediateField.lift X) (hsup i)
-    simp only at h
     rwa [IntermediateField.lift_sup, IntermediateField.lift_sup, IntermediateField.lift_restrict,
       IntermediateField.lift_restrict] at h
   · have h := congrArg (fun X : IntermediateField K Mf => IntermediateField.lift X) hinf
-    simp only at h
     rwa [IntermediateField.lift_inf, hlift_iSup, IntermediateField.lift_restrict,
       IntermediateField.lift_bot] at h
 

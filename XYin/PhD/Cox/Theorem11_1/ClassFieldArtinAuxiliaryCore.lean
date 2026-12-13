@@ -33,13 +33,13 @@ theorem coprime_of_prime_divisors_gt (m N B : ℕ) (hN : 0 < N) (hNB : N ≤ B)
 theorem unramifiedIn_of_ramificationIdx_eq_one
     (K L : Type*) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
     (q : Ideal (𝓞 K)) (hq0 : q ≠ ⊥)
-    (hU : ∀ P ∈ q.primesOver (𝓞 L), Ideal.ramificationIdx q P = 1) :
+    (hU : ∀ P ∈ q.primesOver (𝓞 L), Ideal.ramificationIdx' q P = 1) :
     UnramifiedIn K L q := by
   refine ⟨hq0, fun P hPmax hPlo => ?_⟩
   haveI := hPlo
   haveI : P.IsPrime := hPmax.isPrime
   have hP0 : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hq0 P
-  rw [Algebra.isUnramifiedAt_iff_of_isDedekindDomain hP0, ← Ideal.over_def P q]
+  rw [Cox.Chebotarev.isUnramifiedAt_iff_ramificationIdx_eq_one hP0, ← Ideal.over_def P q]
   exact hU P ⟨inferInstance, hPlo⟩
 
 /-- Janusz I.6 Exercise1: a coprime cyclotomic tower preserves unramification. -/

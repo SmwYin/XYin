@@ -186,7 +186,7 @@ prime support. Its local norm/conductor children remain explicit prerequisites. 
 theorem ramified_iff_conductor_le [IsTotallyComplex K]
     (H : CongruenceSubgroup K) (L : Type*) [Field L] [NumberField L] [Algebra K L]
     (hL : IsClassFieldFor K H L) (v : HeightOneSpectrum (𝓞 K)) :
-    (∃ P ∈ v.asIdeal.primesOver (𝓞 L), Ideal.ramificationIdx v.asIdeal P ≠ 1) ↔
+    (∃ P ∈ v.asIdeal.primesOver (𝓞 L), Ideal.ramificationIdx' v.asIdeal P ≠ 1) ↔
       idealGroupConductor K H ≤ v.asIdeal := by
   obtain ⟨a, m, hN, B, hB, ha, hm, hcop, hHJ, hJ⟩ := exists_refined_artinKernel_model K H L hL v
   haveI := hJ.finiteDimensional
@@ -207,7 +207,7 @@ theorem ramified_iff_conductor_le [IsTotallyComplex K]
       Ideal.exists_ideal_over_prime_of_isIntegral_of_isDomain (S := 𝓞 L) v.asIdeal (by simp)
     haveI : Q.LiesOver v.asIdeal := ⟨hQc.symm⟩
     let w : HeightOneSpectrum (𝓞 L) := ⟨Q, hQp, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q⟩
-    have he : Ideal.ramificationIdx v.asIdeal Q = 1 := by
+    have he : Ideal.ramificationIdx' v.asIdeal Q = 1 := by
       by_contra h
       exact hnr ⟨Q, ⟨hQp, inferInstance⟩, h⟩
     have hU0 := local_units_le_normGroup_of_unramified K L v w he

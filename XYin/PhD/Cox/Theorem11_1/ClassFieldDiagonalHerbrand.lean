@@ -25,7 +25,7 @@ theorem diagonalVector_ne_zero (R X : Type*) [Semiring R] [Nontrivial R]
   intro h
   obtain ⟨x⟩ := ‹Nonempty X›
   have hx := diagonalVector_apply R X x
-  rw [h, Finsupp.zero_apply] at hx
+  rw [h, MonoidAlgebra.coeff_zero, Finsupp.zero_apply] at hx
   exact zero_ne_one hx
 
 /-- Every permutation fixes the actual all-ones diagonal vector. -/
@@ -33,12 +33,12 @@ theorem diagonalVector_fixed (R G X : Type*) [Semiring R] [Group G]
     [Fintype X] [MulAction G X] (g : G) :
     (Representation.ofMulAction R G X) g (diagonalVector R X) = diagonalVector R X := by
   ext x
-  rw [Representation.ofMulAction_apply, diagonalVector_apply, diagonalVector_apply]
+  rw [Representation.coeff_ofMulAction, diagonalVector_apply, diagonalVector_apply]
 
 /-- The native scalar-to-span map intertwines the trivial action with the diagonal action. -/
 theorem toDiagonalSpan_equivariant (R G X : Type*) [Ring R] [IsDomain R] [Group G]
     [Fintype X] [Nonempty X] [MulAction G X] (g : G) (r : R) :
-    let e := LinearEquiv.toSpanNonzeroSingleton R (X →₀ R) (diagonalVector R X)
+    let e := LinearEquiv.toSpanNonzeroSingleton R (MonoidAlgebra R X) (diagonalVector R X)
       (diagonalVector_ne_zero R X)
     e ((Representation.trivial R G R) g r) =
       ((Representation.ofMulAction R G X).subrepresentation
@@ -68,7 +68,7 @@ theorem herbrandQuotient_diagonal_span (G X : Type*) [Group G] [Fintype G]
     herbrandQuotient ((Representation.ofMulAction ℤ G X).subrepresentation
       (Submodule.span ℤ {diagonalVector ℤ X}) (diagonal_span_stable ℤ G X)) g =
         (Nat.card G : ℚ)⁻¹ := by
-  let e := LinearEquiv.toSpanNonzeroSingleton ℤ (X →₀ ℤ) (diagonalVector ℤ X)
+  let e := LinearEquiv.toSpanNonzeroSingleton ℤ (MonoidAlgebra ℤ X) (diagonalVector ℤ X)
     (diagonalVector_ne_zero ℤ X)
   rw [← herbrandQuotient_congr g (Representation.trivial ℤ G ℤ) _ e.toAddEquiv
       (fun γ r ↦ toDiagonalSpan_equivariant ℤ G X γ r),

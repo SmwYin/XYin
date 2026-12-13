@@ -27,7 +27,7 @@ theorem herbrandQuotient_diagonal_quotient (G X : Type*) [Group G] [Fintype G]
   have hS : FiniteHerbrand ((Representation.ofMulAction ℤ G X).subrepresentation
       (Submodule.span ℤ {diagonalVector ℤ X}) (diagonal_span_stable ℤ G X)) g :=
     finiteHerbrand_of_moduleFinite _ g hg
-  haveI : Module.Finite ℤ ((X →₀ ℤ) ⧸ Submodule.span ℤ {diagonalVector ℤ X}) :=
+  haveI : Module.Finite ℤ (MonoidAlgebra ℤ X ⧸ Submodule.span ℤ {diagonalVector ℤ X}) :=
     Module.Finite.quotient ℤ _
   have hQ : FiniteHerbrand ((Representation.ofMulAction ℤ G X).quotient
       (Submodule.span ℤ {diagonalVector ℤ X}) (diagonal_span_stable ℤ G X)) g :=
@@ -40,7 +40,5 @@ theorem herbrandQuotient_diagonal_quotient (G X : Type*) [Group G] [Fintype G]
   rw [herbrandQuotient_diagonal_span G X g hg] at h
   have hG : (Nat.card G : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   rw [h, ← mul_assoc, mul_inv_cancel₀ hG, one_mul]
-  -- The two sides differ only in the (defeq) integer-module instance on the quotient.
-  rfl
 
 end Cox.ClassFieldTheory

@@ -25,11 +25,11 @@ open scoped Pointwise
 theorem absNorm_coprime_of_liesOver
     {R S : Type*} [CommRing R] [CommRing S]
     [IsDedekindDomain R] [IsDedekindDomain S]
-    [Module.Free ℤ R] [Module.Free ℤ S] [Algebra R S] [Module.Finite R S]
+    [Infinite R] [Infinite S] [Algebra R S] [Module.Finite R S]
     (p : Ideal R) (P : Ideal S) [P.LiesOver p]
     (hp : p.IsPrime) (hp0 : p ≠ ⊥) (m : ℕ) (hcop : p.absNorm.Coprime m) :
     P.absNorm.Coprime m := by
-  rw [Ideal.absNorm_eq_pow_inertiaDeg_of_liesOver P p hp hp0]
+  rw [Ideal.absNorm_eq_pow_inertiaDeg'_of_liesOver P p hp hp0]
   exact Nat.Coprime.pow_left _ hcop
 
 /-- Inertia fixes a primitive root whose order is coprime to the residue norm. -/
@@ -39,7 +39,7 @@ theorem inertia_fixes_primitiveRoot
     (P : Ideal (𝓞 E)) (hP : P.absNorm ≠ 1) (hcop : P.absNorm.Coprime m)
     (σ : Gal(E/K)) (hσ : σ ∈ P.inertia Gal(E/K)) : σ ζ = ζ := by
   set z : 𝓞 E := ⟨ζ, hζ.isIntegral (NeZero.pos m)⟩ with hz
-  have hzm : z ^ m = 1 := RingOfIntegers.ext (by simpa using hζ.pow_eq_one)
+  have hzm : z ^ m = 1 := RingOfIntegers.ext (by exact hζ.pow_eq_one)
   have hσzm : (σ • z) ^ m = 1 := by rw [← smul_pow', hzm, smul_one]
   have hmem : σ • z - z ∈ P := (AddSubgroup.mem_inertia.mp hσ) z
   have heq : rootsOfUnity.mkOfPowEq (σ • z) hσzm = rootsOfUnity.mkOfPowEq z hzm := by
@@ -71,10 +71,20 @@ theorem ramificationIdx_eq_one_of_inertia_eq_bot
     [Module.IsTorsionFree R S]
     (p : Ideal R) (hp : p ≠ ⊥) (P : Ideal S)
     [P.LiesOver p] [P.IsMaximal] [Algebra.IsSeparable (R ⧸ p) (S ⧸ P)]
-    (hI : P.inertia G = ⊥) : Ideal.ramificationIdx p P = 1 := by
-  have hcard := Ideal.card_inertia_eq_ramificationIdxIn (G := G) p hp P
+    (hI : P.inertia G = ⊥) : Ideal.ramificationIdx' p P = 1 := by
+  have : p.IsMaximal := Ideal.IsMaximal.of_isMaximal_liesOver P p
+  have : Algebra.HasSeparableResidueFieldsAt R S p := by
+    constructor
+    intro Q hQ hQp
+    obtain ⟨g, rfl⟩ := Ideal.exists_smul_eq_of_isGaloisGroup p P Q G
+    let f := MulSemiringAction.toAlgAut G R S g
+    let := Localization.AtPrime.algebraOfLiesOver p P
+    let := Localization.AtPrime.algebraOfLiesOver p (g • P)
+    let e := Ideal.residueFieldAlgEquiv' p (g • P) P f.symm (Ideal.comap_symm f.toRingEquiv).symm
+    exact AlgEquiv.Algebra.isSeparable e.symm
+  have hcard := Ideal.card_inertia_eq_ramificationIdxIn (G := G) p P
   rw [Ideal.ramificationIdxIn_eq_ramificationIdx p P G, hI, Subgroup.card_bot] at hcard
-  exact hcard.symm
+  exact (Ideal.ramificationIdx'_eq_ramificationIdx p P hp).trans hcard.symm
 
 /-- A nonzero prime is unramified in a cyclotomic extension of coprime root order. -/
 theorem unramifiedIn_cyclotomic_of_coprime
@@ -96,7 +106,7 @@ theorem unramifiedIn_cyclotomic_of_coprime
   have hN1 : P.absNorm ≠ 1 := fun h ↦ hPmax.ne_top (Ideal.absNorm_eq_one_iff.mp h)
   have hI := inertia_eq_bot_of_coprime_absNorm (K := K) m P hN1 hcopP
   have he := ramificationIdx_eq_one_of_inertia_eq_bot (G := Gal(E/K)) p hp0 P hI
-  rw [show p = P.under (𝓞 K) from hPlo.over] at he
-  exact (Algebra.isUnramifiedAt_iff_of_isDedekindDomain hP0).mpr he
+  rw [Ideal.ramificationIdx'_eq_ramificationIdx p P hp0] at he
+  exact Ideal.ramificationIdx_eq_one_iff.mp he
 
 end Cox.ClassFieldTheory.CyclotomicUnramified

@@ -69,7 +69,7 @@ theorem stabilizerUnitProduct_below_one (v : InfinitePlace L) (u : (𝓞 L)ˣ)
   rw [stabilizerUnitProduct_apply]
   calc ∏ τ : MulAction.stabilizer (L ≃ₐ[K] L) v, (((τ : L ≃ₐ[K] L)⁻¹) • v') (u : L)
       < ∏ _τ : MulAction.stabilizer (L ≃ₐ[K] L) v, (1 : ℝ) := by
-        refine Finset.prod_lt_prod_of_nonempty (fun τ _ => NumberField.Units.pos_at_place u _)
+        refine Finset.prod_lt_prod_of_nonempty₀ (fun τ _ => NumberField.Units.pos_at_place u _)
           (fun τ _ => hu _ ?_) Finset.univ_nonempty
         intro h
         exact hv' ((inv_smul_eq_iff.mp h).trans τ.2)

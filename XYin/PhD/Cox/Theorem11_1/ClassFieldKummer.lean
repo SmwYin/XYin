@@ -281,8 +281,8 @@ theorem exists_radicalPowerHom (n : ℕ) :
   let e : Kˣ ≃* F.range := MonoidHom.ofInjective hF
   -- C3: Radical membership is exactly the range condition for the nth power.
   let q : radicalUnits K L n →* F.range :=
-    ((powMonoidHom n).restrict (radicalUnits K L n)).codRestrict F.range
-      (fun a ↦ a.property)
+    (powMonoidHom n).restrict (fun _ ha ↦ ha :
+      Set.MapsTo (powMonoidHom n : Lˣ →* Lˣ) (radicalUnits K L n) F.range)
   -- C4: One base-valued bundled homomorphism, using the same e and q.
   let P : radicalUnits K L n →* Kˣ := e.symm.toMonoidHom.comp q
   refine Exists.intro P ?_
@@ -433,8 +433,9 @@ theorem radicalPowerQuotientHom_ker (n : ℕ) (hn : 0 < n) (ζ : K)
   rw [← radicalPowerHom_preimage_nthPowers K L n hn ζ hζ]
   ext a
   rw [MonoidHom.mem_ker, Subgroup.mem_comap]
-  change QuotientGroup.mk ((radicalPowerHom K L n).rangeRestrict a) = 1 ↔ _
-  exact QuotientGroup.eq_one_iff _
+  let H := (nthPowers K n).subgroupOf (radicalPowerRange K L n)
+  haveI : H.Normal := ⟨fun x hx g ↦ by simpa [mul_comm g x] using hx⟩
+  exact QuotientGroup.eq_one_iff (N := H) ((radicalPowerHom K L n).rangeRestrict a)
 
 /-- Roots differing by an nth root of unity have the same class modulo base units. -/
 theorem radical_power_quotient_equiv (n : ℕ) (hn : 0 < n) (ζ : K)

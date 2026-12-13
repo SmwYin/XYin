@@ -102,7 +102,7 @@ theorem cyclotomic_frobenius_acts_as_norm_power
   have hζ : IsPrimitiveRoot ζ m := (mem_primitiveRoots (NeZero.pos m)).mp hζmem
   set z : 𝓞 L := ⟨ζ, hζ.isIntegral (NeZero.pos m)⟩
   have hzc : (algebraMap (𝓞 L) L) z = ζ := rfl
-  have hzpow : z ^ m = 1 := RingOfIntegers.ext (by simpa using hζ.pow_eq_one)
+  have hzpow : z ^ m = 1 := RingOfIntegers.ext (by simpa [hzc] using hζ.pow_eq_one)
   set q := Ideal.absNorm 𝔭
   have h𝔭ne : 𝔭 ≠ ⊥ := UnramifiedIn.ne_bot K L hunr
   have hcopP : (Ideal.absNorm 𝔓).Coprime m := by
@@ -148,7 +148,8 @@ theorem autToPow_frobeniusClass_out
     frobeniusClass_eq_mk_of_isArithFrobAt K L 𝔭 hunr φ 𝔓
       (IsArithFrobAt.arithFrobAt (𝓞 K) Gal(L/K) 𝔓) h𝔓lo
   have hconj : IsConj ((frobeniusClass K L 𝔭).out) φ := by
-    rw [← ConjClasses.mk_eq_mk_iff_isConj, ← hclass, ConjClasses.mk, Quotient.out_eq]
+    rw [← ConjClasses.mk_eq_mk_iff_isConj, ← hclass]
+    exact Quotient.out_eq _
   rw [isConj_iff_eq.mp ((hζ.autToPow K).map_isConj hconj)]
   have hact : φ ζ = ζ ^ Ideal.absNorm 𝔭 :=
     cyclotomic_frobenius_acts_as_norm_power K L m 𝔭 hunr hcop 𝔓 h𝔓lo ζ
@@ -239,7 +240,8 @@ theorem frobeniusClass_fixedField_eq_one
     frobeniusClass_eq_mk_of_isArithFrobAt K L 𝔭 hunr σ 𝔓
       (IsArithFrobAt.arithFrobAt (𝓞 K) Gal(L/K) 𝔓) h𝔓lo
   have hconj : IsConj σ ((frobeniusClass K L 𝔭).out) := by
-    rw [← ConjClasses.mk_eq_mk_iff_isConj, hclass.symm, ConjClasses.mk, Quotient.out_eq]
+    rw [← ConjClasses.mk_eq_mk_iff_isConj, ← hclass]
+    exact (Quotient.out_eq _).symm
   have hσeq : σ = (frobeniusClass K L 𝔭).out := by
     obtain ⟨c, hc⟩ := hconj
     rw [SemiconjBy, mul_comm' (c : Gal(L/K)) σ] at hc
@@ -321,7 +323,7 @@ theorem absNorm_eq_of_liesOver_fixedField
   intro 𝔮 h𝔮p h𝔮lo
   haveI := h𝔮p
   haveI := h𝔮lo
-  have hinert : (𝔮.under (𝓞 K)).inertiaDeg 𝔮 = 1 := by
+  have hinert : (𝔮.under (𝓞 K)).inertiaDeg' 𝔮 = 1 := by
     rw [Ideal.inertiaDeg_algebraMap]
     exact hresdeg 𝔮 h𝔮p h𝔮lo
   have hunder : 𝔮.under (𝓞 K) = 𝔭 := h𝔮lo.over.symm

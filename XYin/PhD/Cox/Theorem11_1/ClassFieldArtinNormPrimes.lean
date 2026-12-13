@@ -36,9 +36,9 @@ theorem artin_prime_norm_eq_one
   haveI : q.IsMaximal := hq.isMaximal hq0
   have hP0 : P ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot hq0 P
   haveI : P.IsMaximal := hP.1.isMaximal hP0
-  have hN : Ideal.relNorm (𝓞 K) P = q ^ Ideal.inertiaDeg q P :=
-    Ideal.relNorm_eq_pow_of_isMaximal P q
-  have huN' : uN = u ^ Ideal.inertiaDeg q P := by
+  have hN : Ideal.relNorm (𝓞 K) P = q ^ Ideal.inertiaDeg' q P := by
+    rw [Ideal.inertiaDeg'_eq_inertiaDeg, Ideal.relNorm_eq_pow_of_isMaximal P q]
+  have huN' : uN = u ^ Ideal.inertiaDeg' q P := by
     apply Subtype.ext
     apply Units.ext
     rw [huN, hN, FractionalIdeal.coeIdeal_pow]
