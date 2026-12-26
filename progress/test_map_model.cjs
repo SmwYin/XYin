@@ -180,13 +180,13 @@ test('exact-source evidence does not leak into another importer or a similarly n
 });
 
 test('AINTLIBDrafts aliases identify retained local files only within the separate bridge scope', () => {
-  const prefix='XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts/';
-  const retained=name=>({path:prefix+name+'.lean',module:'XYin.PhD.Test.ModularPolynomialCurve.AINTLIBDrafts.'+name,imports:[]});
+  const prefix='XYin/PhD/ModularCurves/ModularPolynomialCurve/AINTLIBDrafts/';
+  const retained=name=>({path:prefix+name+'.lean',module:'XYin.PhD.ModularCurves.ModularPolynomialCurve.AINTLIBDrafts.'+name,imports:[]});
   const source=retained('Main'),target=retained('DVRPlace');
   source.importEntries=[{module:'AINTLIBDrafts.DVRPlace',line:8},{module:'«AINTLIBDrafts».«DVRPlace»',line:9},
     {module:'AINTLIBDrafts.Missing',line:10},{module:'AINTLIBDrafts.Nested.Basic',line:11},
     {module:'AINTLIBDrafts.«Nested/Basic»',line:12}];
-  const nested={path:prefix+'Nested/Basic.lean',module:'XYin.PhD.Test.ModularPolynomialCurve.AINTLIBDrafts.Nested.Basic',imports:[]};
+  const nested={path:prefix+'Nested/Basic.lean',module:'XYin.PhD.ModularCurves.ModularPolynomialCurve.AINTLIBDrafts.Nested.Basic',imports:[]};
   const config=fixture();config.assignments.push({pattern:prefix+'**',projectId:'cox',approachId:null});
   const outside=file('XYin.PhD.QExp.Main',['AINTLIBDrafts.DVRPlace']);
   const graph=MapModel.build(config,{files:[source,target,nested,outside]});
@@ -200,8 +200,8 @@ test('AINTLIBDrafts aliases identify retained local files only within the separa
 });
 
 test('nested and similarly named directories do not inherit the direct-file bridge alias', () => {
-  const root='XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts';
-  const target={path:root+'/Basic.lean',module:'XYin.PhD.Test.ModularPolynomialCurve.AINTLIBDrafts.Basic',imports:[]};
+  const root='XYin/PhD/ModularCurves/ModularPolynomialCurve/AINTLIBDrafts';
+  const target={path:root+'/Basic.lean',module:'XYin.PhD.ModularCurves.ModularPolynomialCurve.AINTLIBDrafts.Basic',imports:[]};
   const sources=[root+'/Nested/Main.lean',root+'Extra/Main.lean'].map(path=>({path,module:path.slice(0,-5).replaceAll('/','.'),imports:['AINTLIBDrafts.Basic']}));
   const graph=MapModel.build(fixture(),{files:[target,...sources]});
   assert.equal(graph.edges.length,0);
@@ -209,7 +209,7 @@ test('nested and similarly named directories do not inherit the direct-file brid
 });
 
 test('recorded bridge external evidence does not extend to nested draft sources', () => {
-  const prefix='XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts/';
+  const prefix='XYin/PhD/ModularCurves/ModularPolynomialCurve/AINTLIBDrafts/';
   const sources=[prefix+'Main.lean',prefix+'Nested/Main.lean'].map(path=>({path,module:path.slice(0,-5).replaceAll('/','.'),imports:['ModularCurves.Moduli.Coarse']}));
   const graph=MapModel.build(fixture(),{files:sources,importResolution:{externalModules:[{
     module:'ModularCurves.Moduli.Coarse',package:'AINTLIB',sourcePrefix:prefix,
@@ -241,6 +241,47 @@ test('current repository files are represented exactly once and every route has 
   assert.deepEqual(paths.sort(),snapshot.files.map(file=>file.path).sort());
   const scanned=new Set(paths),ids=new Set(graph.nodes.map(item=>item.id));
   for(const route of graph.edges){assert.ok(ids.has(route.from)&&ids.has(route.to));for(const evidence of route.imports)assert.ok(scanned.has(evidence.path));}
+});
+
+test('dashboard entries and reading chart links resolve in the current layout', () => {
+  const config = require('./config.json'), snapshot = require('./snapshot.json');
+  const paths = new Set(snapshot.files.map(file => file.path));
+  const modules = new Set(snapshot.files.map(file => file.module));
+  for (const group of config.approaches) for (const entry of group.entryModules) {
+    const name = group.environmentId === 'aintlib'
+      ? 'XYin.PhD.ModularCurves.ModularPolynomialCurve.' + entry : entry;
+    assert.ok(modules.has(name), name);
+  }
+  const source = fs.readFileSync(path.join(__dirname, 'web/map.js'), 'utf8');
+  for (const [, file] of source.matchAll(/'((?:XYin|XYinTest)\/[^']+\.lean)'/g)) {
+    assert.ok(paths.has(file), file);
+  }
+  assert.equal(Model.isForMathlibPath('XYin/ForMathlib.lean'), true);
+  assert.equal(Model.isForMathlibPath('XYin/ForMathlibExtra.lean'), false);
+});
+
+test('Cox uses the active meromorphy modules independently of tests and modular curves', () => {
+  const config = require('./config.json'), snapshot = require('./snapshot.json');
+  const modules = new Map(snapshot.files.map(file => [file.module, file]));
+  const active = new Set(config.approaches.filter(a => a.role === 'active').map(a => a.id));
+  const visited = new Set();
+  function visit(name) {
+    if (visited.has(name)) return;
+    const file = modules.get(name);
+    assert.ok(file, name);
+    assert.doesNotMatch(name, /^XYinTest\b|^XYin\.PhD\.ModularCurves\b/);
+    assert.notEqual(name, 'XYin.PhD.Cox.Theorem11_1.Integrality');
+    if (/^XYin\.PhD\.(Meromorphic|ModularFunctions)\./.test(name)) {
+      assert.ok(active.has(Model.assignment(config, file.path).approachId), name);
+    }
+    visited.add(name);
+    for (const dep of file.imports) if (/^XYin(Test)?\b/.test(dep)) visit(dep);
+  }
+  visit('XYin.PhD.Cox');
+  for (const name of ['Cox.Theorem11_1.Main', 'Meromorphic.Charts.UpperHalfPlane',
+                      'Meromorphic.Germ.UpperHalfPlane', 'ModularFunctions.Algebra']) {
+    assert.ok(visited.has('XYin.PhD.' + name), name);
+  }
 });
 
 test('project views partition descendants, direct files and physical overrides without changing configuration', () => {
@@ -499,7 +540,7 @@ test('approach maps keep other routes as boundary references without duplicating
 });
 
 test('AINTLIB local aliases become file edges within the actual bridge project map', () => {
-  const config=fixture(),prefix='XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts/';
+  const config=fixture(),prefix='XYin/PhD/ModularCurves/ModularPolynomialCurve/AINTLIBDrafts/';
   config.assignments.push({pattern:prefix+'**',projectId:'cox',approachId:null});
   const make=name=>({path:prefix+name+'.lean',module:(prefix+name).replaceAll('/','.'),imports:[]});
   const source=make('Main'),target=make('DVRPlace');
@@ -531,7 +572,7 @@ test('project views are deterministic, read-only, and partition current reposito
     const paths=view.nodes.flatMap(n=>n.files.map(f=>f.path));
     assert.deepEqual(paths.sort(),view.files.map(f=>f.path).sort(),project.id);
     const expected=Model.projectFiles(config,snapshot,project.id)
-      .filter(f=>f.path.startsWith('XYin/ForMathlib/')===(kind==='library')).map(f=>f.path).sort();
+      .filter(f=>/^XYin\/ForMathlib(?:\/|\.lean$)/.test(f.path)===(kind==='library')).map(f=>f.path).sort();
     assert.deepEqual(paths,expected,`${project.id} / ${kind}`);
     const ids=new Set(view.nodes.map(n=>n.id));
     assert.ok(view.edges.every(e=>ids.has(e.from)&&ids.has(e.to)));

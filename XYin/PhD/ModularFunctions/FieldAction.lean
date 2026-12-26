@@ -5,7 +5,7 @@ Authors: Xiangmiao Yin
 -/
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
-import XYin.PhD.ModularFunctions.MeromorphicField
+import XYin.PhD.Meromorphic.Germ.UpperHalfPlane
 import XYin.PhD.ModularFunctions.NormalFormSlash
 
 /-!

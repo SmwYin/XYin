@@ -319,7 +319,7 @@ test('Refresh scan redraws the map with new imports while retaining manual edits
 });
 
 test('file details count scoped local bridge aliases without leaking into other environments', async () => {
-  const state=fixture(),prefix='XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts/';
+  const state=fixture(),prefix='XYin/PhD/ModularCurves/ModularPolynomialCurve/AINTLIBDrafts/';
   const source=(name,imports)=>({path:prefix+name+'.lean',module:(prefix+name).replaceAll('/','.'),imports,lines:1,sha256:'fixture'});
   const target=source('Basic',[]),consumer=source('Main',['AINTLIBDrafts.Basic','«AINTLIBDrafts».Basic']);
   consumer.importEntries=[{module:'AINTLIBDrafts.Basic',line:1},{module:'«AINTLIBDrafts».Basic',line:2}];

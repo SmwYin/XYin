@@ -3,11 +3,11 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.Cox.Theorem11_1.ChebotarevAbelianRatio
-import XYin.PhD.Cox.Theorem11_1.ChebotarevFrobenius
-import XYin.PhD.Cox.Theorem11_1.ChebotarevDensity
-import XYin.PhD.Cox.Theorem11_1.ChebotarevFixedField
-import XYin.PhD.Cox.Theorem11_1.ChebotarevCrossing
+import XYin.PhD.Cox.Theorem11_1.Chebotarev.AbelianRatio
+import XYin.PhD.Cox.Theorem11_1.Chebotarev.Frobenius
+import XYin.PhD.Cox.Theorem11_1.Chebotarev.Density
+import XYin.PhD.Cox.Theorem11_1.Chebotarev.FixedField
+import XYin.PhD.Cox.Theorem11_1.Chebotarev.Crossing
 import Mathlib.NumberTheory.PrimesCongruentOne
 
 /-!

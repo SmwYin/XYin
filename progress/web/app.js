@@ -117,7 +117,7 @@
     return (snapshot.forMathlibImportCheck?.violations||[]).filter(issue=>paths.has(issue.path));
   }
   function importBoundaryNotice(files) {
-    const checked=files.filter(file=>file.path.startsWith('XYin/ForMathlib/'));
+    const checked=files.filter(file=>M.isForMathlibPath(file.path));
     const audit=snapshot.forMathlibImportCheck;
     if(!audit||!checked.length)return '';
     const issues=importViolations(checked);
@@ -190,7 +190,7 @@
       `<div class="matrix-legend" aria-label="Cell colours"><span class="adoption-shared">ForMathlib only</span><span class="adoption-outside">Outside ForMathlib only</span><span class="adoption-mixed">Both</span><span class="adoption-none">— No imports detected</span></div><section class="panel"><div class="table-wrap"><table class="adoption-table"><thead><tr><th scope="col" ${projects.length?'rowspan="2"':''}>Migration task <span aria-hidden="true">↓</span></th>${projects.length?`<th scope="colgroup" colspan="${projects.length}">Project <span aria-hidden="true">→</span></th></tr><tr>${projects.map(p=>`<th scope="col" title="${esc(projectPath(p.id))}" aria-label="${esc(projectPath(p.id))}">${domainBadge(p.categoryId)}<span class="matrix-project-name">${esc(p.label)}</span></th>`).join('')}`:''}</tr></thead><tbody>${config.migrations.map(m=>{
         // Colour by repository location, including original files already in ForMathlib.
         const paths=[...new Set([...m.sourcePaths,...m.targetPaths])];
-        const shared=path=>path.startsWith('XYin/ForMathlib/');
+        const shared=M.isForMathlibPath;
         const scope={...m,sourcePaths:paths.filter(path=>!shared(path)),targetPaths:paths.filter(shared)};
         return `<tr><th scope="row" class="matrix-migration"><button class="source-link" data-action="edit" data-kind="migrations" data-id="${esc(m.id)}">${esc(m.title)}</button><small>${M.STAGES[m.stage]}</small><details class="matrix-files"><summary>View implementation files</summary><div class="matrix-implementations">${migrationImplementationFiles(scope.sourcePaths,false)}${migrationImplementationFiles(scope.targetPaths,true)}</div></details></th>${projects.map(p=>{
           const a=M.adoption(config,snapshot,scope,p.id);

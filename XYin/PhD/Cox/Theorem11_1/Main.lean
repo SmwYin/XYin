@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import XYin.PhD.Cox.Theorem11_1.ClassField
-import XYin.PhD.Cox.Theorem11_1.Integrality
 import XYin.PhD.Cox.Theorem11_1.SingularModulusBridge
 import XYin.PhD.Cox.Theorem11_1.Reduction
 import XYin.PhD.Cox.Theorem11_1.Residue

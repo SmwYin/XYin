@@ -26,12 +26,12 @@
     const parts = components(name);
     return parts[0] === 'XYin' && parts[1] === 'ForMathlib';
   };
-  const physicalKind = path => path.startsWith('XYin/ForMathlib/') ? 'library' : 'research';
+  const physicalKind = path => M.isForMathlibPath(path) ? 'library' : 'research';
   const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
   // RunAINTLIBBridge.py copies these direct source files into a separate
   // AINTLIBDrafts library. This alias is valid only inside that environment.
-  const draftDirectory = 'XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts/';
-  const bridgeEvidence = 'XYin/PhD/Test/ModularPolynomialCurve/RunAINTLIBBridge.py';
+  const draftDirectory = 'XYin/PhD/ModularCurves/ModularPolynomialCurve/AINTLIBDrafts/';
+  const bridgeEvidence = 'XYin/PhD/ModularCurves/ModularPolynomialCurve/RunAINTLIBBridge.py';
   const isDraftSource = path => path.startsWith(draftDirectory) && !path.slice(draftDirectory.length).includes('/');
   const inScope = (path, prefix) => !prefix || path === prefix || path.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`);
 

@@ -10,6 +10,7 @@
   const ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
   const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const safePath = (value, glob = false) => typeof value === 'string' && value.length > 0 && value.length <= 1000 && !value.startsWith('/') && !value.includes('\\') && !/[\u0000-\u001f]/.test(value) && !value.split('/').some(p => p === '..' || p === '.' || p === '') && (value === 'XYin.lean' || value === 'XYinTest.lean' || value.startsWith('XYin/') || value.startsWith('XYinTest/')) && (glob || !/[?*\[\]]/.test(value));
+  const isForMathlibPath = path => path === 'XYin/ForMathlib.lean' || path.startsWith('XYin/ForMathlib/');
   const safeDirectory = value => typeof value === 'string' && value.length > 0 && value.length <= 1000 && !value.startsWith('.') && !/[\/\\\u0000-\u001f*?\[\]]/.test(value);
 
   function validate(config) {
@@ -99,7 +100,7 @@
       const sources=strings(row,'sourcePaths'), targets=strings(row,'targetPaths');
       if(sources.length>2000||targets.length>2000) errors.push(`${row.id}: source and target lists must each contain at most 2,000 files.`);
       for (const path of sources) if (!safePath(path)) errors.push(`${row.id}: a source path is invalid.`);
-      for (const path of targets) if (!safePath(path) || !path.startsWith('XYin/ForMathlib/')) errors.push(`${row.id}: target paths must be within XYin/ForMathlib/.`);
+      for (const path of targets) if (!safePath(path) || !isForMathlibPath(path)) errors.push(`${row.id}: target paths must be within XYin/ForMathlib/.`);
       const consumers = strings(row, 'consumerProjectIds');
       const adopted = strings(row, 'adoptedProjectIds');
       if(consumers.length>10000||adopted.length>10000||new Set(consumers).size!==consumers.length||new Set(adopted).size!==adopted.length) errors.push(`${row.id}: project lists must contain unique IDs and at most 10,000 entries.`);
@@ -242,7 +243,7 @@
     if (kind === 'environments' && config.approaches.some(a => a.environmentId === id)) return 'This environment is still used by an implementation record. Update that record\'s environment first.';
     return null;
   }
-  const api = {STAGES, RELATIONS, ROLES, GROUP_KINDS, groupKind, isApproach, targetApproaches, validate, mergeDiscovery, matches, assignment, descendants, projectFiles, adoption, deletionIssue, safePath};
+  const api = {STAGES, RELATIONS, ROLES, GROUP_KINDS, groupKind, isApproach, targetApproaches, validate, mergeDiscovery, matches, assignment, descendants, projectFiles, adoption, deletionIssue, safePath, isForMathlibPath};
   root.XYinModel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(globalThis);

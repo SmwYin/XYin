@@ -13,7 +13,7 @@ except ModuleNotFoundError:  # Python 3.10 can still inspect ordinary package ro
     tomllib = None
 
 
-BRIDGE_DIRECTORY = "XYin/PhD/Test/ModularPolynomialCurve/"
+BRIDGE_DIRECTORY = "XYin/PhD/ModularCurves/ModularPolynomialCurve/"
 BRIDGE_PREFIX = BRIDGE_DIRECTORY + "AINTLIBDrafts/"
 
 

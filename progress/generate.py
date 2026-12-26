@@ -14,7 +14,7 @@ import re
 import subprocess
 import tempfile
 
-from import_resolution import collect_import_resolution
+from import_resolution import BRIDGE_DIRECTORY, BRIDGE_PREFIX, collect_import_resolution
 
 
 SCHEMA_KEYS = {"schemaVersion", "categories", "projects", "approaches", "environments",
@@ -56,6 +56,10 @@ def safe_path(value: object, pattern: bool = False) -> bool:
     if not pattern and any(c in value for c in "*?[]"):
         return False
     return value in ("XYin.lean", "XYinTest.lean") or value.startswith(("XYin/", "XYinTest/"))
+
+
+def is_formathlib_path(path: str) -> bool:
+    return path == "XYin/ForMathlib.lean" or path.startswith("XYin/ForMathlib/")
 
 
 def validate_config(config: object) -> list[str]:
@@ -193,7 +197,7 @@ def validate_config(config: object) -> list[str]:
             values = m.get(key)
             if not isinstance(values, list) or len(values) > 2000 or any(not safe_path(p) for p in values):
                 errors.append(f"{ident}.{key} must be an array of safe source paths")
-            elif key == "targetPaths" and any(not p.startswith("XYin/ForMathlib/") for p in values):
+            elif key == "targetPaths" and any(not is_formathlib_path(p) for p in values):
                 errors.append(f"{ident} must target paths within XYin/ForMathlib/")
         for key in ("consumerProjectIds", "adoptedProjectIds"):
             values = m.get(key)
@@ -394,6 +398,42 @@ def _load_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _cox_ticket_scope(tickets: list[dict], files: dict) -> list[str]:
+    """Map the original flat Cox board to the files still present in this checkout."""
+    prefix = "XYin/PhD/Cox/Theorem11_1/"
+    # Most moves just introduced directory separators in a ClassField or Chebotarev name.
+    renames = {
+        "ClassField/Completion/DVR": "ClassFieldCompleteDVR",
+        "ClassField/Series/Convergence": "ClassFieldConvergentSeries",
+        "ClassField/Herbrand/Diagonal": "ClassFieldDiagonalHerbrand",
+        "ClassField/Radical/FiniteGenerators": "ClassFieldFiniteRadicalGenerators",
+        "ClassField/Radical/FiniteUnramified": "ClassFieldFiniteRadicalUnramified",
+        "ClassField/Herbrand/InfinitePlace": "ClassFieldInfinitePlaceHerbrand",
+        "ClassField/Series/LogExp": "ClassFieldLogExp",
+        "ClassField/Series/PowerSeries": "ClassFieldPowerSeries",
+        "Orders/Basic": "Orders",
+        "Orders/Arithmetic": "OrderArithmetic",
+        "Orders/Classes": "OrderClasses",
+        "Orders/Coprimality": "OrderCoprimality",
+        "Orders/Forms": "OrderForms",
+        "RingClassField/Conjugation": "RingClassConjugation",
+        "RingClassField/Splitting": "RingClassSplitting",
+    }
+    paths = {t.get("file") for t in tickets}
+    scope = paths.intersection(files)
+    missing = paths.difference(files)
+    for path in files:
+        if not path.startswith(prefix):
+            continue
+        stem = path.removeprefix(prefix).removesuffix(".lean")
+        old = renames.get(stem)
+        if not old and stem.startswith(("ClassField/", "Chebotarev/")):
+            old = stem.replace("/", "")
+        if old and prefix + old + ".lean" in missing:
+            scope.add(path)
+    return sorted(scope)
+
+
 def _historical_records(root: Path, files: dict) -> tuple[list, list, list]:
     evidence, boards, warnings = [], [], []
     overview = root / "PROJECT_OVERVIEW.md"
@@ -442,7 +482,7 @@ def _historical_records(root: Path, files: dict) -> tuple[list, list, list]:
             evidence.append({"id": "cox11-board", "label": "Cox 11.1 historical ticket records",
                              "kind": "historical", "date": max(dates, default=""),
                              "environmentId": "xyin", "status": "historical-record",
-                             "scope": sorted({t["file"] for t in tickets if t.get("file") in files}),
+                             "scope": _cox_ticket_scope(tickets, files),
                              "sourcePath": board_rel + "/files/Main.md",
                              "summary": "Counts are recalculated from each ticket's Status field, including proof and cleanup tasks. They do not represent a fresh verification of the current source."})
             warnings.append("The Cox board header contains an old summary. This dashboard recalculates individual ticket statuses; task completion is separate from current build evidence.")
@@ -450,16 +490,15 @@ def _historical_records(root: Path, files: dict) -> tuple[list, list, list]:
             warnings.append(f"Could not read Cox task records: {exc}")
     else:
         warnings.append("Local .mathlib-quality/Cox task records are unavailable. That directory is not tracked by Git; other dashboard data remains available.")
-    receipt_rel = "XYin/PhD/Test/ModularPolynomialCurve/AINTLIBBridgeReceipt.json"
+    receipt_rel = BRIDGE_DIRECTORY + "AINTLIBBridgeReceipt.json"
     receipt_file = root / receipt_rel
     if receipt_file.is_file():
         try:
             receipt = _load_json(receipt_file)
             scope, matched, changed, missing = [], 0, [], []
-            prefix = "XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts/"
             hashes = receipt.get("source_sha256", {})
             for name, expected in hashes.items():
-                path = prefix + name
+                path = BRIDGE_PREFIX + name
                 scope.append(path)
                 actual = files.get(path)
                 if not actual:
@@ -472,7 +511,10 @@ def _historical_records(root: Path, files: dict) -> tuple[list, list, list]:
                              "kind": "historical", "date": receipt.get("verified_at_utc", ""),
                              "environmentId": "aintlib", "status": "source-drift" if changed or missing else "historical-source-match",
                              "scope": scope, "sourcePath": receipt_rel,
-                             "summary": f"Historical build exit code: {receipt.get('build_exit_code', 'unknown')}. Source matches: {matched}/{len(hashes)}; {len(changed)} changed, {len(missing)} missing. The dependency environment has not been rechecked; matching source does not establish a passing current build.",
+                             "summary": (f"The recorded build exited with code {receipt.get('build_exit_code', 'unknown')}. "
+                                         f"{matched} of {len(hashes)} source files match the receipt, "
+                                         f"{len(changed)} changed and {len(missing)} are missing. "
+                                         "The dashboard compares hashes without running the pinned build."),
                              "toolchain": receipt.get("toolchain", ""),
                              "sourceMatch": {"matched": matched, "total": len(hashes), "changed": changed, "missing": missing}})
             if changed or missing:
@@ -497,7 +539,7 @@ def collect_snapshot(repo_root: Path | str) -> dict:
         raw = path.read_bytes()
         text = raw.decode("utf-8", errors="replace")
         entries = parse_import_entries(text)
-        if rel.startswith("XYin/ForMathlib/"):
+        if is_formathlib_path(rel):
             import_check["checkedFiles"] += 1
             import_check["violations"].extend(
                 {"path": rel, **item} for item in entries

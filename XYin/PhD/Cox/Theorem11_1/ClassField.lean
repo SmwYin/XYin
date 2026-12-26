@@ -3,10 +3,10 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.Cox.Theorem11_1.ClassFieldEmbedding
-import XYin.PhD.Cox.Theorem11_1.OrderClasses
-import XYin.PhD.Cox.Theorem11_1.RingClassConjugation
-import XYin.PhD.Cox.Theorem11_1.RingClassSplitting
+import XYin.PhD.Cox.Theorem11_1.ClassField.Embedding
+import XYin.PhD.Cox.Theorem11_1.Orders.Classes
+import XYin.PhD.Cox.Theorem11_1.RingClassField.Conjugation
+import XYin.PhD.Cox.Theorem11_1.RingClassField.Splitting
 
 /-! # Cox order classes and ring class fields
 

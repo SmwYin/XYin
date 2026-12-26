@@ -181,21 +181,27 @@ other cusps. `QE/Degenerate` is standalone.
 
 ### Build reachability
 
-`XYin.lean` imports the shared APIs, including the general HNF results and the degenerate
-q-expansion theorems. The default `lake build` checks all 22 ForMathlib modules through
-the root and runs the `XYinTest` target. For Cox 11.1, build `XYin.PhD.Cox.Theorem11_1.Main`
-explicitly.
+The default `lake build` follows [XYin](XYin.lean) and [XYinTest](XYinTest.lean).
+[ForMathlib](XYin/ForMathlib.lean) aggregates the 22 shared modules.
+[Cox](XYin/PhD/Cox.lean) includes Sections 11.B–C and
+[Theorem 11.1](XYin/PhD/Cox/Theorem11_1/Main.lean). The default tests include
+the [meromorphy comparisons](XYinTest/Comparison.lean).
 
-The following PhD modules extend these APIs.
+The PhD modules extend these APIs.
 
-- `Modularforms/CuspFunction` supplies the punctured-neighbourhood transport lemmas.
-- `IntegralPowerSeries/BaseChange` and `jFunction/QExpansionLemmas` supply specialized
-  coefficient identities, powers and limits used alongside the shared APIs.
-- `Modularforms/Eisenstein` handles the imaginary axis and boundedness.
-- `Cox/LatticeJ` proves homothety classification, the orbit criterion and surjectivity.
-- `HermiteNormalForm/Basic` retains pivot and submatrix lemmas for rank-two applications.
-- `jFunction/qexp_coeffs` and `jFunction/qexp_junk_values` retain explicit coefficients
-  and examples outside the usual analytic hypotheses.
+- [ModularForms/CuspFunction](XYin/PhD/ModularForms/CuspFunction.lean) supplies the punctured-neighbourhood transport lemmas.
+- [PowerSeries/BaseChange](XYin/PhD/PowerSeries/BaseChange.lean) and
+  [JFunction/QExpansion](XYin/PhD/ModularFunctions/JFunction/QExpansion.lean) supply specialised coefficient identities, powers and limits.
+- [ModularForms/Eisenstein](XYin/PhD/ModularForms/Eisenstein.lean) handles the imaginary axis and boundedness.
+- [Cox/LatticeJ](XYin/PhD/Cox/LatticeJ.lean) proves homothety classification, the orbit criterion and surjectivity.
+- [HermiteNormalForm/Basic](XYin/PhD/HermiteNormalForm/Basic.lean) retains pivot and submatrix lemmas for rank-two applications.
+- [JFunction/Coefficients](XYin/PhD/ModularFunctions/JFunction/Coefficients.lean) and
+  [JFunction/Degenerate](XYin/PhD/ModularFunctions/JFunction/Degenerate.lean) cover explicit coefficients and degenerate cases.
+
+The [alternative integrality argument](XYin/PhD/Cox/Theorem11_1/Integrality.lean) and
+[modular curves](XYin/PhD/ModularCurves/README.md) have separate build targets.
+The [build guide](README.md#build) gives the commands. The comparisons below retain the
+file names used in the original inventory.
 
 ### Historical PhD copies before migration
 

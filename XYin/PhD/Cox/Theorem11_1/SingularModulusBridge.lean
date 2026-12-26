@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import XYin.PhD.Cox.SingularModuli
-import XYin.PhD.Cox.Theorem11_1.OrderForms
+import XYin.PhD.Cox.Theorem11_1.Orders.Forms
 
 /-!
 # Ideal invariants are singular moduli

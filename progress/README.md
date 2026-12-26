@@ -22,6 +22,21 @@ python3 -B progress/generate.py
 
 This refreshes `snapshot.json` and the self-contained `index.html`. While the server is running, you can also refresh the scan from the interface.
 
+## Current project layout
+
+- **PhD → Cox → Theorem 11.1** groups integrality, orders, class field theory,
+  Chebotarev and ring class fields. The main proof uses singular moduli. The alternative
+  nonsquare-norm argument is in `Integrality.lean`.
+- **PhD → Foundation → Meromorphy** shows the extended charts and germ field used by
+  Cox alongside the other predicates, the sheaf construction and their comparisons.
+  **Modular functions** groups the bundled API, explicit cusp coordinates and comparison results.
+- **PhD → Modular curves** contains level-one geometry, the projective line, the plane
+  model and the separately pinned AINTLIB sources. The [build guide](../README.md#build)
+  explains the independent targets.
+
+Historical Cox tickets use the original flat filenames. The scanner links their scope
+to the current modules without editing the board or treating a past ticket as a new proof check.
+
 ## Repository map
 
 Choose **Repository map** in the sidebar, or open `index.html#map`, to explore the repository as a 2.5D archipelago. Mathlib is the large central main island. ForMathlib projects are harbours with quays, warehouses and piers attached to Mathlib by solid causeways. Research projects remain independent islands across the water. Harbour structures, natural shorelines and labels distinguish the layers as well as colour. Solid foundations express the shared-library organisation; white dashed routes alone represent actual imports. The pale sea and white cloud boundary are visual aids, not proof or migration status.
@@ -60,7 +75,7 @@ Routes at each level are projected from the same resolved direct import evidence
 
 Mathlib is represented by the modules imported by this repository; its own source and internal dependencies are not scanned. **External dependencies** is a fog-edge beacon, separate from the project islands. It contains exact modules identified from installed toolchain/package sources or recorded environment evidence. Details distinguish **Installed source** from a **Historical build record**; neither certifies a current build. External facts are refreshed with each scan and saved in the offline HTML.
 
-The separate AINTLIB bridge environment has an explicit local mapping: imports such as `AINTLIBDrafts.DVRPlace` from direct files in `XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts/` resolve to the retained source in that directory. This follows `RunAINTLIBBridge.py`; it does not rename files, change imports, or make the separate environments interchangeable. These references appear among the island's internal imports, with links to both local files. Exact `ModularCurves.*` external modules are recognised using source hashes from the successful historical bridge receipt, provided its pinned revisions and toolchain still match the bridge script.
+The separate AINTLIB bridge environment has an explicit local mapping: imports such as `AINTLIBDrafts.DVRPlace` from direct files in `XYin/PhD/ModularCurves/ModularPolynomialCurve/AINTLIBDrafts/` resolve to the retained source in that directory. This follows `RunAINTLIBBridge.py`; it does not rename files, change imports, or make the separate environments interchangeable. These references appear among the island's internal imports, with links to both local files. Exact `ModularCurves.*` external modules are recognised using source hashes from the successful historical bridge receipt, provided its pinned revisions and toolchain still match the bridge script.
 
 **Unresolved imports** lists references without a matching local file or applicable external evidence, separately from the beacon. The global list and each affected island show the source file, line, imported module and reason. Missing source inventories or historical evidence can leave a valid import unresolved; this list is not an exhaustive build check, and Mathlib's internal modules are not validated. ForMathlib boundary violations retain their warning status independently of resolution.
 
@@ -109,13 +124,13 @@ After updating the dashboard's Python or JavaScript sources, restart an already-
 
 ## ForMathlib import checks
 
-Every source scan, including **Refresh scan**, checks explicit imports in files physically under `XYin/ForMathlib/`. Imports must refer to Mathlib or the repository's ForMathlib modules. Other explicit imports produce a red **ForMathlib import warning** on the owning project or subproject page, with the file path, imported module and source line. Parent pages include their subprojects' warnings, and affected project cards are marked in red. Ownership follows the current matching rules and manual overrides; no configuration is rewritten for this check. The ForMathlib category page also includes offending files that have not been assigned to a project.
+Every source scan, including **Refresh scan**, checks explicit imports in `XYin/ForMathlib.lean` and files under `XYin/ForMathlib/`. Imports must refer to Mathlib or the repository's ForMathlib modules. Other explicit imports produce a red **ForMathlib import warning** on the owning project or subproject page, with the file path, imported module and source line. Parent pages include their subprojects' warnings, and affected project cards are marked in red. Ownership follows the current matching rules and manual overrides; no configuration is rewritten for this check. The ForMathlib category page also includes offending files that have not been assigned to a project.
 
 Select an offending file to inspect its details. Correct the import in your editor, then use **Refresh scan** again to clear resolved warnings. A checked page without violations shows **No external imports found**; older snapshots without check results do not claim a pass. Results are stored in the generated snapshot and remain visible offline. This check does not run Lean, certify a build or inspect Mathlib's own dependency packages.
 
 ## Available in the first version
 
-- Browse ForMathlib, PhD, NFIL and Others in the sidebar. PhD contains logical projects such as Foundation, Cox and Modular Curve. NFIL is initially empty.
+- Browse ForMathlib, PhD, NFIL and Others in the sidebar. PhD contains logical projects such as Foundation, Cox and Modular curves. NFIL is initially empty.
 - Add, edit and delete categories, projects, comparison targets, implementation records and environments in configuration management. Reassign dependent entries before deleting an item; deleting configuration never deletes source files.
 - Search project files, filter by implementation record, inspect imports and direct consumers, and select several files to change their project or implementation assignments together.
 - Edit project relationships: complementary, alternative, mirror, generalisation, specialisation, equivalence within a stated scope, partial integration or unconfirmed. Alternative relationships outside a shared comparison target are flagged for review rather than silently reclassified.

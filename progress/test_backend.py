@@ -321,6 +321,39 @@ class DiscoveryTests(unittest.TestCase):
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_cox_board_follows_moved_modules_only_when_they_exist(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            board = root / ".mathlib-quality/cox11-1/board"
+            board.mkdir(parents=True)
+            prefix = "XYin/PhD/Cox/Theorem11_1/"
+            names = ["Main", "Orders", "ClassFieldArtinAuxiliaryTest",
+                     "ClassFieldCompleteDVR", "ChebotarevArtin", "RingClassSplitting", "Missing"]
+            tickets = [{"id": f"C11-{i}", "file": prefix + name + ".lean"}
+                       for i, name in enumerate(names)]
+            (board / "tickets.json").write_text(json.dumps(tickets))
+            (board / "tickets.md").write_text("### [C11-0]\n- **Status**: complete\n")
+            paths = [prefix + name + ".lean" for name in
+                     ["Main", "Orders/Basic", "ClassField/Artin/Auxiliary/Test",
+                      "ClassField/Completion/DVR", "Chebotarev/Artin", "RingClassField/Splitting"]]
+            for path in [*paths, prefix + "ClassField/Unrelated.lean"]:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text("import Mathlib\n")
+            snapshot = collect_snapshot(root)
+            record = next(r for r in snapshot["evidence"] if r["id"] == "cox11-board")
+            self.assertEqual(record["scope"], sorted(paths))
+            self.assertEqual(json.loads((board / "tickets.json").read_text()), tickets)
+
+    def test_formathlib_umbrella_is_checked_like_its_submodules(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "XYin").mkdir()
+            (root / "XYin/ForMathlib.lean").write_text(
+                "import XYin.ForMathlib.Analysis\nimport XYin.PhD.Cox\n")
+            check = collect_snapshot(root)["forMathlibImportCheck"]
+            self.assertEqual(check["checkedFiles"], 1)
+            self.assertEqual([v["module"] for v in check["violations"]], ["XYin.PhD.Cox"])
+
     def test_import_modifiers_multiline_names_and_source_lines(self):
         source = ('module\n'
                   '/- import Hidden.One /- import Hidden.Two -/ -/\n'
@@ -444,7 +477,7 @@ def s := "\nimport Nope4\n"
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             fixture(root)
-            draft = root / "XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts"
+            draft = root / "XYin/PhD/ModularCurves/ModularPolynomialCurve/AINTLIBDrafts"
             draft.mkdir(parents=True)
             (draft / "A.lean").write_text("import Mathlib\n")
             receipt = {"source_sha256": {"A.lean": "old", "Missing.lean": "old"},

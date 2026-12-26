@@ -1,34 +1,15 @@
-import XYin.ForMathlib.LinearAlgebra.Matrix.HermiteNormalForm.Uniqueness
-import XYin.ForMathlib.NumberTheory.ModularForms.Discriminant.QExpansion
-import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate
-import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.ModularForm
-import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.EllipticCurve
-import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties
-import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
-import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic
-import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence
-import XYin.ForMathlib.RingTheory.PowerSeries.HasCoeffsIn
-import XYin.PhD.Cox.Section11BC
-import XYin.PhD.HermiteNormalForm.HermiteNormalForm
-import XYin.PhD.ModularFunctions.Algebra
-import XYin.PhD.ModularFunctions.Basic
-import XYin.PhD.ModularFunctions.CuspMeromorphy
-import XYin.PhD.ModularFunctions.JInvariant
-import XYin.PhD.Modularforms.AtImInfty
-import XYin.PhD.Modularforms.Delta
-import XYin.PhD.Modularforms.DimensionFormulas
-import XYin.PhD.Modularforms.E2
-import XYin.PhD.Modularforms.Eisenstein
-import XYin.PhD.Modularforms.ForMathlib_Cusps
-import XYin.PhD.Modularforms.ResToImagAxis
-import XYin.PhD.Modularforms.SlashActionAuxil
-import XYin.PhD.Modularforms.SturmBound
-import XYin.PhD.Modularforms.clog_arg_lems
-import XYin.PhD.Modularforms.multipliable_lems
-import XYin.PhD.Tactic.QExpansion.Coeff
-import XYin.PhD.Tactic.QExpansion.Compute
-import XYin.PhD.Tactic.QExpansion.Simp
-import XYin.PhD.Tactic.QExpansion.SimpAttr
-import XYin.PhD.Tactic.QExpansion.Soundness
-import XYin.PhD.jFunction.jLevelN
-import XYin.PhD.jFunction.qexp_coeffs
+/-
+Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiangmiao Yin
+-/
+import XYin.ForMathlib
+import XYin.PhD.Analysis
+import XYin.PhD.Cox
+import XYin.PhD.HermiteNormalForm
+import XYin.PhD.Meromorphic
+import XYin.PhD.ModularForms
+import XYin.PhD.ModularFunctions
+import XYin.PhD.Tactic
+
+/-! # Shared foundations and Cox Chapter 11 -/

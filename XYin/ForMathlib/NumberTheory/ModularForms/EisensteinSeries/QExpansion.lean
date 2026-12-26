@@ -11,7 +11,7 @@ public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 # q-expansions of the normalized level-one Eisenstein series
 
 The coefficient formulas for `E₄` and `E₆`, with the Bernoulli value needed for weight six.
-Copied from `XYin.PhD.Modularforms.Eisenstein`.
+Copied from `XYin.PhD.ModularForms.Eisenstein`.
 -/
 
 @[expose] public section

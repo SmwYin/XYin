@@ -1,32 +1,66 @@
 # XYin
 
-This repository is based on Chris Birkbeck's modular forms repository and is used for my PhD project on formalising modular curves in Lean.
+XYin is a Lean formalisation of material from Cox, *Primes of the Form x² + ny²*,
+and its analytic and algebraic prerequisites. The project grew out of Chris Birkbeck's
+modular forms repository. The current focus is **Cox Theorem 11.1**.
 
-## Current progress
+## Start here
 
-The main completed components so far are:
+- [Theorem 11.1](XYin/PhD/Cox/Theorem11_1/Main.lean) proves integrality of the
+  ideal j-value and identifies the field it generates over the imaginary quadratic
+  field with the ring class field. The entry point remains
+  `XYin.PhD.Cox.Theorem11_1.Main`.
+- [Sections 11.B–C](XYin/PhD/Cox/Section11BC.lean) cover modular function fields,
+  modular polynomials, lattices and singular moduli.
+- [Meromorphy](XYin/PhD/Meromorphic/README.md) explains which predicates and field
+  Cox uses and where to compare the other constructions.
+- The [Dashboard](progress/index.html) shows the import graph, alternative implementations
+  and historical records. See the [Dashboard guide](progress/README.md) to refresh it.
 
-1. Generalising the current `qExpansion` API in mathlib from modular forms to functions on the upper half plane that are periodic, holomorphic, and bounded at infinity.
-2. Proving that the modular discriminant Delta and the j-function have integral q-expansion coefficients, and computing their first few coefficients explicitly.
+## Build
 
-## Shared foundations and builds
-
-[ForMathlib](XYin/ForMathlib) provides the shared q-expansion and Laurent series APIs,
-power series with coefficients in a base ring, the j-invariant, and Hermite normal form.
-Import these modules directly when extending them in [PhD](XYin/PhD).
-The [project overview](PROJECT_OVERVIEW.md#build-reachability) lists the additional lemmas
-and their locations.
-
-Run `lake build` to check the main library, including ForMathlib, and the test suite.
-The Cox 11.1 development has a separate entry point.
+Run these commands from the repository root with the pinned Lean toolchain.
 
 ```sh
+lake build
 lake build XYin.PhD.Cox.Theorem11_1.Main
 ```
 
-To include both standalone research modules in the same build, run
+The first command builds the main library and tests, including Theorem 11.1.
+The second targets the theorem directly. To inspect its axiom dependencies, run
 
 ```sh
-lake build XYin XYinTest XYin.PhD.Cox.Theorem11_1.Main \
-  XYin.PhD.Cox.Theorem11_1.ClassFieldLocalRadicalGenerator XYin.PhD.jFunction.qexp_junk_values
+lake env lean --stdin <<'LEAN'
+import XYin.PhD.Cox.Theorem11_1.Main
+#print axioms Cox.theorem_11_1_i
+#print axioms Cox.theorem_11_1_ii
+LEAN
 ```
+
+Two independent targets complete the source tree for the XYin toolchain.
+
+```sh
+lake build XYin.PhD.Cox.Theorem11_1.Integrality XYin.PhD.ModularCurves
+```
+
+[Integrality](XYin/PhD/Cox/Theorem11_1/Integrality.lean) retains the unfinished
+nonsquare-norm argument from the book. Its eleven deferred statements use `sorry`.
+The main proof uses integrality of singular moduli. The [modular curves project](XYin/PhD/ModularCurves/README.md)
+has a separate build, including instructions for its external AINTLIB sources.
+
+## Source layout
+
+| Directory | Contents |
+| --- | --- |
+| [ForMathlib](XYin/ForMathlib) | Shared q-expansions, Laurent series, the j-function, coefficient rings and Hermite normal form |
+| [Cox](XYin/PhD/Cox) | Chapter 11 and the [Theorem 11.1 prerequisites](XYin/PhD/Cox/Theorem11_1/README.md) |
+| [Meromorphic](XYin/PhD/Meromorphic) | Chart predicates, local fractions, germ fields, sheaf sections and comparisons |
+| [ModularForms](XYin/PhD/ModularForms) | Modular forms, cusps, dimension formulas and the Sturm bound |
+| [ModularFunctions](XYin/PhD/ModularFunctions) | Modular functions, field operations, cusp growth and applications of j |
+| [Analysis](XYin/PhD/Analysis), [PowerSeries](XYin/PhD/PowerSeries), [HermiteNormalForm](XYin/PhD/HermiteNormalForm) | Specialised extensions of the shared foundations |
+| [Tactic/QExpansion](XYin/PhD/Tactic/QExpansion) | Computation, simplification and proofs about q-expansions |
+| [XYinTest](XYinTest) | Examples, counterexamples and interface checks |
+| [ModularCurves](XYin/PhD/ModularCurves) | Level-one geometry, projective line, modular-polynomial models and the separate AINTLIB bridge |
+
+Use the smallest relevant module when extending the library. The [project overview](PROJECT_OVERVIEW.md#build-reachability)
+lists current entry points alongside the earlier ForMathlib inventory.

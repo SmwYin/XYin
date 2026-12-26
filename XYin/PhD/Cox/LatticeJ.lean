@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice
-import XYin.PhD.Modularforms.ForMathlib_Cusps
-import XYin.PhD.ModularFunctions.JInvariant
+import XYin.PhD.ModularForms.Cusps
+import XYin.PhD.ModularFunctions.JFunction.ModularFunction
 
 /-!
 # The analytic and lattice `j`-invariants

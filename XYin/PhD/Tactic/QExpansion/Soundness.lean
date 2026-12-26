@@ -3,8 +3,8 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.IntegralPowerSeries.BaseChange
-import XYin.PhD.jFunction.QExpansionLemmas
+import XYin.PhD.PowerSeries.BaseChange
+import XYin.PhD.ModularFunctions.JFunction.QExpansion
 import XYin.PhD.Tactic.QExpansion.Compute
 
 /-!
@@ -23,7 +23,8 @@ resulting formal `ℤ`-series with the analytic `q`-expansions after the base ch
 * `qjQExpansion_link`: `qjQExpansion` maps to the `q`-expansion of `q·j`, so the
   array-computed coefficients are the `j`-invariant Fourier coefficients.
 * `discriminant_qxp_coeff_link`, `ramanujanTau_link`, `qj_qxp_coeff_link`, `qjCoeffs_eq_qjCoeffInt`:
-  coefficientwise transfer statements consumed by `jFunction.qexp_coeffs` and `Cox.LevelThree`.
+  coefficientwise transfer statements used in `ModularFunctions.JFunction.Coefficients` and
+  `Cox.LevelThree`.
 -/
 
 open UpperHalfPlane PowerSeries ModularForm ModularFormClass

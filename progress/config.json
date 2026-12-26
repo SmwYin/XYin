@@ -9,7 +9,7 @@
     {
       "id": "phd",
       "label": "PhD",
-      "description": "PhD work: foundations, Cox theorems and modular curve comparisons. Categories are recorded in configuration only."
+      "description": "Shared foundations, Cox Chapter 11 and a separate modular curves project."
     },
     {
       "id": "nfil",
@@ -56,7 +56,7 @@
       "categoryId": "phd",
       "parentId": null,
       "label": "Foundation",
-      "description": "Prerequisites shared by the research projects. This is a logical grouping; files remain in place."
+      "description": "Shared analytic and algebraic tools, including the meromorphy choices used by Cox."
     },
     {
       "id": "foundation-qexp",
@@ -77,7 +77,7 @@
       "categoryId": "phd",
       "parentId": "foundation",
       "label": "Modular functions",
-      "description": "Definitions of modular functions, meromorphy interfaces and parallel experiments with alternative definitions."
+      "description": "Modular functions, cusp conditions and comparisons of the available interfaces."
     },
     {
       "id": "foundation-integral",
@@ -119,7 +119,7 @@
       "categoryId": "phd",
       "parentId": null,
       "label": "Cox",
-      "description": "Results related to Chapter 11 of Cox. Subprojects may share dependencies."
+      "description": "The current research focus is Cox Theorem 11.1 and the modular function field used in Chapter 11."
     },
     {
       "id": "cox-11bc",
@@ -139,8 +139,8 @@
       "id": "modular-curve",
       "categoryId": "phd",
       "parentId": null,
-      "label": "Modular Curve",
-      "description": "Connecting modular function fields, modular polynomials and the actual modular curve. The final normalisation comparison still has gaps."
+      "label": "Modular curves",
+      "description": "Separate from the Cox build. The level-one models, plane model and AINTLIB development have their own entry points."
     },
     {
       "id": "others-support",
@@ -194,30 +194,30 @@
     {
       "id": "foundation-modular-uhp",
       "categoryId": "phd",
-      "parentId": "foundation-modular",
+      "parentId": "foundation-meromorphic",
       "label": "Upper half-plane interface",
       "description": "The specialised upper half-plane meromorphy predicate and its checks."
     },
     {
       "id": "foundation-modular-meromorphy",
       "categoryId": "phd",
-      "parentId": "foundation-modular",
-      "label": "One-dimensional scalar meromorphy",
-      "description": "Comparison of preferred charts and local analytic fractions on scalar-valued one-dimensional complex manifolds. The local-fraction implementation also has a broader model scope."
+      "parentId": "foundation-meromorphic",
+      "label": "Charts and local fractions",
+      "description": "Compare extended charts, preferred charts and local analytic fractions in their common one-dimensional setting."
     },
     {
       "id": "foundation-modular-sheaf",
       "categoryId": "phd",
-      "parentId": "foundation-modular",
+      "parentId": "foundation-meromorphic",
       "label": "Meromorphic sheaf construction",
       "description": "The reference sheaf construction and its section-field interfaces. Comparisons with analytic representatives are recorded separately."
     },
     {
       "id": "foundation-modular-bridges",
       "categoryId": "phd",
-      "parentId": "foundation-modular",
-      "label": "Comparisons and integration",
-      "description": "Shared comparison, integration and geometry experiments. Aggregate entry modules can import several topics."
+      "parentId": "foundation-meromorphic",
+      "label": "Meromorphy comparisons",
+      "description": "Results comparing the predicates, germ fields and sheaf sections under explicit hypotheses."
     },
     {
       "id": "foundation-hnf-rank-two",
@@ -238,7 +238,7 @@
       "categoryId": "phd",
       "parentId": "cox-11-1",
       "label": "Part (i): integrality",
-      "description": "Alternative proofs of integrality of ideal j-values. Main is an aggregate entry module containing both parts of Theorem 11.1."
+      "description": "Main uses integrality of singular moduli. Integrality.lean collects the alternative book proof and is a separate build target."
     },
     {
       "id": "modular-curve-plane",
@@ -259,7 +259,84 @@
       "categoryId": "phd",
       "parentId": "cox-11-1",
       "label": "Class field theory",
-      "description": "The independent class field construction and Chebotarev prerequisites used by Part (ii); these are not alternatives to the integrality proofs."
+      "description": "The independent class field construction and Artin reciprocity used by Part (ii)."
+    },
+    {
+      "id": "fm-entry",
+      "categoryId": "formathlib",
+      "parentId": null,
+      "label": "Library entry",
+      "description": "The aggregate import for all shared foundations."
+    },
+    {
+      "id": "foundation-analysis",
+      "categoryId": "phd",
+      "parentId": "foundation",
+      "label": "Analysis",
+      "description": "Complex logarithms and infinite products."
+    },
+    {
+      "id": "foundation-meromorphic",
+      "categoryId": "phd",
+      "parentId": "foundation",
+      "label": "Meromorphy",
+      "description": "Cox uses extended charts and the codiscrete germ field. Independent predicates and comparisons are kept alongside them."
+    },
+    {
+      "id": "foundation-germ",
+      "categoryId": "phd",
+      "parentId": "foundation-meromorphic",
+      "label": "Meromorphic function fields",
+      "description": "The codiscrete quotient and the alternative field built from the meromorphy predicate."
+    },
+    {
+      "id": "foundation-cusp-coordinates",
+      "categoryId": "phd",
+      "parentId": "foundation-modular",
+      "label": "Cusp coordinates",
+      "description": "An alternative construction with explicit cusp parameters and slash invariance."
+    },
+    {
+      "id": "foundation-mf-comparisons",
+      "categoryId": "phd",
+      "parentId": "foundation-modular",
+      "label": "Modular function comparisons",
+      "description": "Compare q-expansion conditions, sheaf sections and modular subfields."
+    },
+    {
+      "id": "cox-11-1-chebotarev",
+      "categoryId": "phd",
+      "parentId": "cox-11-1",
+      "label": "Chebotarev",
+      "description": "Density results for the comparison of prime sets."
+    },
+    {
+      "id": "cox-11-1-orders",
+      "categoryId": "phd",
+      "parentId": "cox-11-1",
+      "label": "Quadratic orders",
+      "description": "Arithmetic of orders, forms and ideal classes."
+    },
+    {
+      "id": "cox-11-1-ring-class-field",
+      "categoryId": "phd",
+      "parentId": "cox-11-1",
+      "label": "Ring class fields",
+      "description": "Complex conjugation and splitting in ring class fields."
+    },
+    {
+      "id": "modular-curve-level-one",
+      "categoryId": "phd",
+      "parentId": "modular-curve",
+      "label": "Level one",
+      "description": "Orbit coordinates, spectra and comparison of analytic and geometric function fields."
+    },
+    {
+      "id": "modular-curve-projective-line",
+      "categoryId": "phd",
+      "parentId": "modular-curve",
+      "label": "Projective line",
+      "description": "The standard chart, function field and properness of the projective line."
     }
   ],
   "approaches": [
@@ -360,12 +437,12 @@
     {
       "id": "mf-production",
       "projectId": "foundation-modular-api",
-      "label": "Current modular function definition",
-      "description": "Normal forms in preferred manifold charts and exponential cusp growth, incorporated into the current project interface.",
+      "label": "Modular functions used in Cox",
+      "description": "Normal forms in extended charts, the codiscrete function field and exponential growth at cusps.",
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
-        "XYin.PhD.ModularFunctions.Algebra"
+        "XYin.PhD.ModularFunctions"
       ],
       "kind": "approach",
       "targetId": "modular-function-api"
@@ -378,7 +455,7 @@
       "environmentId": "xyin",
       "role": "alternative",
       "entryModules": [
-        "XYin.PhD.ModularFunctions.Test.Definition"
+        "XYin.PhD.ModularFunctions.BundledClass"
       ],
       "kind": "approach",
       "targetId": "modular-function-api"
@@ -391,7 +468,7 @@
       "environmentId": "xyin",
       "role": "alternative",
       "entryModules": [
-        "XYin.PhD.Test.MMeromorphic.UpperHalfPlaneChecks"
+        "XYin.PhD.Meromorphic.UpperHalfPlane.Basic"
       ],
       "kind": "implementation",
       "targetId": null
@@ -404,7 +481,7 @@
       "environmentId": "xyin",
       "role": "alternative",
       "entryModules": [
-        "XYin.PhD.Test.MMeromorphic.ChartsChecks"
+        "XYin.PhD.Meromorphic.Charts.Preferred"
       ],
       "kind": "approach",
       "targetId": "scalar-one-dimensional-meromorphy"
@@ -417,7 +494,7 @@
       "environmentId": "xyin",
       "role": "alternative",
       "entryModules": [
-        "XYin.PhD.Test.MMeromorphic.LocalFractionChecks"
+        "XYin.PhD.Meromorphic.LocalFraction.Basic"
       ],
       "kind": "approach",
       "targetId": "scalar-one-dimensional-meromorphy"
@@ -426,11 +503,12 @@
       "id": "mmero-sheaf",
       "projectId": "foundation-modular-sheaf",
       "label": "Sheaf construction",
-      "description": "The reference sheaf implementation, global sections and comparison with the analytic quotient.",
+      "description": "Reference sheaf implementation and section fields. The comparison with the analytic quotient belongs to Meromorphy comparisons.",
       "environmentId": "xyin",
       "role": "alternative",
       "entryModules": [
-        "XYin.PhD.Test.MMeromorphic.SheafEquivalence"
+        "XYin.PhD.Meromorphic.Sheaf.OpenField",
+        "XYin.PhD.Meromorphic.Sheaf.ComplexPlane"
       ],
       "kind": "library",
       "targetId": null
@@ -438,12 +516,12 @@
     {
       "id": "mmero-common",
       "projectId": "foundation-modular-bridges",
-      "label": "Comparison and integration experiments",
-      "description": "Bridges between definitions, field constructions and geometry experiments. The initial assignments can be refined manually.",
+      "label": "Comparison theorems",
+      "description": "Compare analytic definitions and relate germ fields to sheaf sections.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
-        "XYin.PhD.Test.MMeromorphic"
+        "XYin.PhD.Meromorphic.Comparison"
       ],
       "kind": "bridge",
       "targetId": null
@@ -456,7 +534,7 @@
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
-        "XYin.PhD.IntegralPowerSeries.BaseChange"
+        "XYin.PhD.PowerSeries.BaseChange"
       ],
       "kind": "implementation",
       "targetId": null
@@ -469,9 +547,9 @@
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
-        "XYin.PhD.jFunction.jLevelN",
-        "XYin.PhD.jFunction.qexp_coeffs",
-        "XYin.PhD.jFunction.qexp_junk_values"
+        "XYin.PhD.ModularFunctions.JFunction.LevelN",
+        "XYin.PhD.ModularFunctions.JFunction.Coefficients",
+        "XYin.PhD.ModularFunctions.JFunction.Degenerate"
       ],
       "kind": "implementation",
       "targetId": null
@@ -484,7 +562,7 @@
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
-        "XYin.PhD.HermiteNormalForm.HermiteNormalForm"
+        "XYin.PhD.HermiteNormalForm"
       ],
       "kind": "implementation",
       "targetId": null
@@ -510,7 +588,8 @@
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
-        "XYin.PhD.Cox.Section11BC"
+        "XYin.PhD.Cox.Section11BC",
+        "XYin.PhD.Cox.LevelOneField"
       ],
       "kind": "implementation",
       "targetId": null
@@ -518,8 +597,8 @@
     {
       "id": "cox-main",
       "projectId": "cox-11-1-integrality",
-      "label": "Current approach",
-      "description": "Theorem 11.1(i) reuses integrality of singular moduli; 11.1(ii) uses an independent class field construction. Ticket status comes from the existing detailed records.",
+      "label": "Integrality via singular moduli",
+      "description": "Cox 11.1(i) follows from integrality of singular moduli. Main also proves part (ii) through class field theory.",
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
@@ -532,7 +611,7 @@
       "id": "cox-book",
       "projectId": "cox-11-1-integrality",
       "label": "Book alternative for 11.1(i)",
-      "description": "The nonsquare-norm approach from Cox, p. 237. Eleven exclusive tickets are deferred; other results are shared with the main approach.",
+      "description": "The conductor generator and nonsquare-norm argument from Cox, p. 237. All eleven deferred statements are in Integrality.lean, outside the main proof.",
       "environmentId": "xyin",
       "role": "reference",
       "entryModules": [
@@ -547,9 +626,9 @@
       "label": "Local plane model and function field",
       "description": "Constructs the plane scheme from the modular polynomial and compares the analytic modular function field. It complements the AINTLIB side; normalisation is still outstanding.",
       "environmentId": "xyin",
-      "role": "active",
+      "role": "reference",
       "entryModules": [
-        "XYin.PhD.Test.ModularPolynomialCurve"
+        "XYin.PhD.ModularCurves.ModularPolynomialCurve"
       ],
       "kind": "implementation",
       "targetId": null
@@ -560,11 +639,78 @@
       "label": "Actual modular curve in AINTLIB",
       "description": "Connects the actual YZeroCoarse object in a separate pinned environment. Historical checkpoints exist; target-j and normalisation gaps remain.",
       "environmentId": "aintlib",
-      "role": "active",
+      "role": "reference",
       "entryModules": [
         "AINTLIBDrafts.UpstreamAudit"
       ],
       "kind": "implementation",
+      "targetId": null
+    },
+    {
+      "id": "mmero-extended",
+      "projectId": "foundation-modular-meromorphy",
+      "label": "Extended charts used in Cox",
+      "description": "The raw and normal-form predicates in the modular function definition.",
+      "environmentId": "xyin",
+      "role": "active",
+      "entryModules": [
+        "XYin.PhD.Meromorphic.Charts.UpperHalfPlane"
+      ],
+      "kind": "approach",
+      "targetId": "scalar-one-dimensional-meromorphy"
+    },
+    {
+      "id": "mmero-germ",
+      "projectId": "foundation-germ",
+      "label": "Germ field used in Cox",
+      "description": "The codiscrete quotient, divisors and canonical normal forms on the upper half-plane.",
+      "environmentId": "xyin",
+      "role": "active",
+      "entryModules": [
+        "XYin.PhD.Meromorphic.Germ.UpperHalfPlane"
+      ],
+      "kind": "approach",
+      "targetId": "meromorphic-germ-field"
+    },
+    {
+      "id": "mmero-predicate",
+      "projectId": "foundation-germ",
+      "label": "Predicate-based germ field",
+      "description": "An independent construction used for normal gluing and comparisons with the sheaf.",
+      "environmentId": "xyin",
+      "role": "alternative",
+      "entryModules": [
+        "XYin.PhD.Meromorphic.Germ.PredicateField",
+        "XYin.PhD.Meromorphic.Germ.NormalGluing",
+        "XYin.PhD.Meromorphic.Germ.BoundedNormalForm"
+      ],
+      "kind": "approach",
+      "targetId": "meromorphic-germ-field"
+    },
+    {
+      "id": "mf-coordinates",
+      "projectId": "foundation-cusp-coordinates",
+      "label": "Explicit cusp coordinates",
+      "description": "A modular subfield defined through cusp data.",
+      "environmentId": "xyin",
+      "role": "alternative",
+      "entryModules": [
+        "XYin.PhD.ModularFunctions.CuspCoordinates.SlashInvariant"
+      ],
+      "kind": "implementation",
+      "targetId": null
+    },
+    {
+      "id": "mf-comparisons",
+      "projectId": "foundation-mf-comparisons",
+      "label": "Comparison theorems",
+      "description": "Bridges between modular function definitions.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.PhD.ModularFunctions.Comparison"
+      ],
+      "kind": "bridge",
       "targetId": null
     }
   ],
@@ -579,7 +725,7 @@
       "id": "aintlib",
       "label": "Separate AINTLIB environment",
       "toolchain": "leanprover/lean4:v4.35.0-rc3",
-      "note": "Historical pins: AINTLIB ab1451487da02cd4483d0e2cdb2cc9e44bbbac17 / mathlib 300d0e535721bc098547106fc297d8ba2a63f6bb. Imports cannot be mixed with the main environment. Current availability has not been rechecked."
+      "note": "AINTLIB ab1451487da02cd4483d0e2cdb2cc9e44bbbac17 and mathlib 300d0e535721bc098547106fc297d8ba2a63f6bb. Use RunAINTLIBBridge.py in an isolated checkout."
     }
   ],
   "assignments": [
@@ -662,6 +808,42 @@
       "approachId": "fm-coeffs"
     },
     {
+      "id": "fm-entry",
+      "pattern": "XYin/ForMathlib.lean",
+      "projectId": "fm-entry",
+      "approachId": null
+    },
+    {
+      "id": "phd-analysis-entry",
+      "pattern": "XYin/PhD/Analysis.lean",
+      "projectId": "foundation-analysis",
+      "approachId": null
+    },
+    {
+      "id": "phd-analysis",
+      "pattern": "XYin/PhD/Analysis/**/*.lean",
+      "projectId": "foundation-analysis",
+      "approachId": null
+    },
+    {
+      "id": "phd-modularforms-entry",
+      "pattern": "XYin/PhD/ModularForms.lean",
+      "projectId": "foundation-modularforms",
+      "approachId": null
+    },
+    {
+      "id": "phd-modularforms",
+      "pattern": "XYin/PhD/ModularForms/**/*.lean",
+      "projectId": "foundation-modularforms",
+      "approachId": null
+    },
+    {
+      "id": "phd-mf-entry",
+      "pattern": "XYin/PhD/ModularFunctions.lean",
+      "projectId": "foundation-modular-api",
+      "approachId": "mf-production"
+    },
+    {
       "id": "phd-mf",
       "pattern": "XYin/PhD/ModularFunctions/**/*.lean",
       "projectId": "foundation-modular-api",
@@ -669,21 +851,45 @@
     },
     {
       "id": "phd-mf-test",
-      "pattern": "XYin/PhD/ModularFunctions/Test/**/*.lean",
+      "pattern": "XYin/PhD/ModularFunctions/BundledClass.lean",
       "projectId": "foundation-modular-api",
       "approachId": "mf-prototype"
     },
     {
+      "id": "phd-j",
+      "pattern": "XYin/PhD/ModularFunctions/JFunction/**/*.lean",
+      "projectId": "foundation-j",
+      "approachId": "phd-j"
+    },
+    {
+      "id": "mf-coordinates",
+      "pattern": "XYin/PhD/ModularFunctions/CuspCoordinates/**/*.lean",
+      "projectId": "foundation-cusp-coordinates",
+      "approachId": "mf-coordinates"
+    },
+    {
+      "id": "mf-comparison-entry",
+      "pattern": "XYin/PhD/ModularFunctions/Comparison.lean",
+      "projectId": "foundation-mf-comparisons",
+      "approachId": "mf-comparisons"
+    },
+    {
+      "id": "mf-comparison",
+      "pattern": "XYin/PhD/ModularFunctions/Comparison/**/*.lean",
+      "projectId": "foundation-mf-comparisons",
+      "approachId": "mf-comparisons"
+    },
+    {
       "id": "phd-integral",
-      "pattern": "XYin/PhD/IntegralPowerSeries/**/*.lean",
+      "pattern": "XYin/PhD/PowerSeries/**/*.lean",
       "projectId": "foundation-integral",
       "approachId": "phd-integral"
     },
     {
-      "id": "phd-j",
-      "pattern": "XYin/PhD/jFunction/**/*.lean",
-      "projectId": "foundation-j",
-      "approachId": "phd-j"
+      "id": "phd-hnf-entry",
+      "pattern": "XYin/PhD/HermiteNormalForm.lean",
+      "projectId": "foundation-hnf-rank-two",
+      "approachId": "hnf-rank-two"
     },
     {
       "id": "phd-hnf",
@@ -692,20 +898,20 @@
       "approachId": "hnf-rank-two"
     },
     {
-      "id": "phd-modularforms",
-      "pattern": "XYin/PhD/Modularforms/**/*.lean",
-      "projectId": "foundation-modularforms",
+      "id": "phd-tactics-entry",
+      "pattern": "XYin/PhD/Tactic.lean",
+      "projectId": "foundation-tactics",
       "approachId": null
     },
     {
-      "id": "phd-tactics-one",
-      "pattern": "XYin/PhD/Tactic/QExpansion/**/*.lean",
+      "id": "phd-tactics",
+      "pattern": "XYin/PhD/Tactic/**/*.lean",
       "projectId": "foundation-tactics",
       "approachId": null
     },
     {
       "id": "test-tactics-one",
-      "pattern": "XYinTest/Tactic/QExpansion/**/*.lean",
+      "pattern": "XYinTest/Tactic/**/*.lean",
       "projectId": "foundation-tactics",
       "approachId": null
     },
@@ -716,10 +922,190 @@
       "approachId": "hnf-rank-two"
     },
     {
+      "id": "mmero-entry",
+      "pattern": "XYin/PhD/Meromorphic.lean",
+      "projectId": "foundation-meromorphic",
+      "approachId": null
+    },
+    {
+      "id": "mmero-uhp",
+      "pattern": "XYin/PhD/Meromorphic/UpperHalfPlane/**/*.lean",
+      "projectId": "foundation-modular-uhp",
+      "approachId": "mmero-uhp"
+    },
+    {
+      "id": "mmero-extended",
+      "pattern": "XYin/PhD/Meromorphic/Charts/**/*.lean",
+      "projectId": "foundation-modular-meromorphy",
+      "approachId": "mmero-extended"
+    },
+    {
+      "id": "mmero-chart",
+      "pattern": "XYin/PhD/Meromorphic/Charts/Preferred.lean",
+      "projectId": "foundation-modular-meromorphy",
+      "approachId": "mmero-charts"
+    },
+    {
+      "id": "mmero-fraction",
+      "pattern": "XYin/PhD/Meromorphic/LocalFraction/**/*.lean",
+      "projectId": "foundation-modular-meromorphy",
+      "approachId": "mmero-fraction"
+    },
+    {
+      "id": "mmero-sheaf",
+      "pattern": "XYin/PhD/Meromorphic/Sheaf/**/*.lean",
+      "projectId": "foundation-modular-sheaf",
+      "approachId": "mmero-sheaf"
+    },
+    {
+      "id": "mmero-germ",
+      "pattern": "XYin/PhD/Meromorphic/Germ/**/*.lean",
+      "projectId": "foundation-germ",
+      "approachId": "mmero-germ"
+    },
+    {
+      "id": "mmero-alt-PredicateField",
+      "pattern": "XYin/PhD/Meromorphic/Germ/PredicateField.lean",
+      "projectId": "foundation-germ",
+      "approachId": "mmero-predicate"
+    },
+    {
+      "id": "mmero-alt-BoundedNormalForm",
+      "pattern": "XYin/PhD/Meromorphic/Germ/BoundedNormalForm.lean",
+      "projectId": "foundation-germ",
+      "approachId": "mmero-predicate"
+    },
+    {
+      "id": "mmero-alt-NormalGluing",
+      "pattern": "XYin/PhD/Meromorphic/Germ/NormalGluing.lean",
+      "projectId": "foundation-germ",
+      "approachId": "mmero-predicate"
+    },
+    {
+      "id": "mmero-comparison-entry",
+      "pattern": "XYin/PhD/Meromorphic/Comparison.lean",
+      "projectId": "foundation-modular-bridges",
+      "approachId": "mmero-common"
+    },
+    {
+      "id": "mmero-comparison",
+      "pattern": "XYin/PhD/Meromorphic/Comparison/**/*.lean",
+      "projectId": "foundation-modular-bridges",
+      "approachId": "mmero-common"
+    },
+    {
+      "id": "tests-comparison",
+      "pattern": "XYinTest/Comparison.lean",
+      "projectId": "foundation",
+      "approachId": null
+    },
+    {
+      "id": "tests-mmero-entry",
+      "pattern": "XYinTest/Meromorphic.lean",
+      "projectId": "foundation-meromorphic",
+      "approachId": null
+    },
+    {
+      "id": "tests-mmero",
+      "pattern": "XYinTest/Meromorphic/**/*.lean",
+      "projectId": "foundation-meromorphic",
+      "approachId": null
+    },
+    {
+      "id": "test-mmero-uhp",
+      "pattern": "XYinTest/Meromorphic/UpperHalfPlane.lean",
+      "projectId": "foundation-modular-uhp",
+      "approachId": "mmero-uhp"
+    },
+    {
+      "id": "test-mmero-fraction",
+      "pattern": "XYinTest/Meromorphic/LocalFraction.lean",
+      "projectId": "foundation-modular-meromorphy",
+      "approachId": "mmero-fraction"
+    },
+    {
+      "id": "test-mmero-charts",
+      "pattern": "XYinTest/Meromorphic/Charts.lean",
+      "projectId": "foundation-modular-meromorphy",
+      "approachId": "mmero-charts"
+    },
+    {
+      "id": "test-mmero-predicate",
+      "pattern": "XYinTest/Meromorphic/Germ.lean",
+      "projectId": "foundation-germ",
+      "approachId": "mmero-predicate"
+    },
+    {
+      "id": "test-mmero-sheaf",
+      "pattern": "XYinTest/Meromorphic/Sheaf.lean",
+      "projectId": "foundation-modular-sheaf",
+      "approachId": "mmero-sheaf"
+    },
+    {
+      "id": "tests-mf-entry",
+      "pattern": "XYinTest/ModularFunctions.lean",
+      "projectId": "foundation-modular",
+      "approachId": null
+    },
+    {
+      "id": "tests-mf",
+      "pattern": "XYinTest/ModularFunctions/**/*.lean",
+      "projectId": "foundation-modular",
+      "approachId": null
+    },
+    {
+      "id": "test-mf-CuspCoordinates",
+      "pattern": "XYinTest/ModularFunctions/CuspCoordinates.lean",
+      "projectId": "foundation-cusp-coordinates",
+      "approachId": "mf-coordinates"
+    },
+    {
+      "id": "test-mf-SlashInvariant",
+      "pattern": "XYinTest/ModularFunctions/SlashInvariant.lean",
+      "projectId": "foundation-cusp-coordinates",
+      "approachId": "mf-coordinates"
+    },
+    {
+      "id": "test-mf-Comparison",
+      "pattern": "XYinTest/ModularFunctions/Comparison.lean",
+      "projectId": "foundation-mf-comparisons",
+      "approachId": "mf-comparisons"
+    },
+    {
+      "id": "test-mf-CuspGrowth",
+      "pattern": "XYinTest/ModularFunctions/CuspGrowth.lean",
+      "projectId": "foundation-modular-api",
+      "approachId": "mf-production"
+    },
+    {
+      "id": "test-mf-CuspGrowthCoordinates",
+      "pattern": "XYinTest/ModularFunctions/CuspGrowthCoordinates.lean",
+      "projectId": "foundation-modular-api",
+      "approachId": "mf-production"
+    },
+    {
+      "id": "test-mf-ExponentialGrowth",
+      "pattern": "XYinTest/ModularFunctions/ExponentialGrowth.lean",
+      "projectId": "foundation-modular-api",
+      "approachId": "mf-production"
+    },
+    {
+      "id": "cox-entry",
+      "pattern": "XYin/PhD/Cox.lean",
+      "projectId": "cox",
+      "approachId": null
+    },
+    {
       "id": "cox-core",
       "pattern": "XYin/PhD/Cox/**/*.lean",
       "projectId": "cox-11bc",
       "approachId": "cox-core"
+    },
+    {
+      "id": "cox-main-entry",
+      "pattern": "XYin/PhD/Cox/Theorem11_1.lean",
+      "projectId": "cox-11-1",
+      "approachId": null
     },
     {
       "id": "cox-main",
@@ -728,15 +1114,39 @@
       "approachId": null
     },
     {
-      "id": "structure-cox-classfield",
-      "pattern": "XYin/PhD/Cox/Theorem11_1/ClassField*.lean",
+      "id": "structure-cox-classfield-entry",
+      "pattern": "XYin/PhD/Cox/Theorem11_1/ClassField.lean",
       "projectId": "cox-11-1-class-field",
       "approachId": null
     },
     {
-      "id": "structure-cox-chebotarev",
-      "pattern": "XYin/PhD/Cox/Theorem11_1/Chebotarev*.lean",
+      "id": "structure-cox-classfield",
+      "pattern": "XYin/PhD/Cox/Theorem11_1/ClassField/**/*.lean",
       "projectId": "cox-11-1-class-field",
+      "approachId": null
+    },
+    {
+      "id": "structure-cox-chebotarev-entry",
+      "pattern": "XYin/PhD/Cox/Theorem11_1/Chebotarev.lean",
+      "projectId": "cox-11-1-chebotarev",
+      "approachId": null
+    },
+    {
+      "id": "structure-cox-chebotarev",
+      "pattern": "XYin/PhD/Cox/Theorem11_1/Chebotarev/**/*.lean",
+      "projectId": "cox-11-1-chebotarev",
+      "approachId": null
+    },
+    {
+      "id": "cox-orders",
+      "pattern": "XYin/PhD/Cox/Theorem11_1/Orders/**/*.lean",
+      "projectId": "cox-11-1-orders",
+      "approachId": null
+    },
+    {
+      "id": "cox-ring-class-field",
+      "pattern": "XYin/PhD/Cox/Theorem11_1/RingClassField/**/*.lean",
+      "projectId": "cox-11-1-ring-class-field",
       "approachId": null
     },
     {
@@ -752,74 +1162,38 @@
       "approachId": "cox-book"
     },
     {
-      "id": "mmero-entry",
-      "pattern": "XYin/PhD/Test/MMeromorphic.lean",
-      "projectId": "foundation-modular-bridges",
-      "approachId": "mmero-common"
+      "id": "curves",
+      "pattern": "XYin/PhD/ModularCurves.lean",
+      "projectId": "modular-curve",
+      "approachId": null
     },
     {
-      "id": "mmero-all",
-      "pattern": "XYin/PhD/Test/MMeromorphic/**/*.lean",
-      "projectId": "foundation-modular-bridges",
-      "approachId": "mmero-common"
+      "id": "curve-p1",
+      "pattern": "XYin/PhD/ModularCurves/ProjectiveLine/**/*.lean",
+      "projectId": "modular-curve-projective-line",
+      "approachId": null
     },
     {
-      "id": "mmero-uhp",
-      "pattern": "XYin/PhD/Test/MMeromorphic/UpperHalfPlane*.lean",
-      "projectId": "foundation-modular-uhp",
-      "approachId": "mmero-uhp"
-    },
-    {
-      "id": "mmero-chart",
-      "pattern": "XYin/PhD/Test/MMeromorphic/Charts*.lean",
-      "projectId": "foundation-modular-meromorphy",
-      "approachId": "mmero-charts"
-    },
-    {
-      "id": "mmero-fraction",
-      "pattern": "XYin/PhD/Test/MMeromorphic/LocalFraction*.lean",
-      "projectId": "foundation-modular-meromorphy",
-      "approachId": "mmero-fraction"
-    },
-    {
-      "id": "mmero-sheaf",
-      "pattern": "XYin/PhD/Test/MMeromorphic/Sheaf*.lean",
-      "projectId": "foundation-modular-bridges",
-      "approachId": "mmero-common"
-    },
-    {
-      "id": "structure-sheafchecks",
-      "pattern": "XYin/PhD/Test/MMeromorphic/SheafChecks.lean",
-      "projectId": "foundation-modular-sheaf",
-      "approachId": "mmero-sheaf"
-    },
-    {
-      "id": "structure-sheafopenfield",
-      "pattern": "XYin/PhD/Test/MMeromorphic/SheafOpenField.lean",
-      "projectId": "foundation-modular-sheaf",
-      "approachId": "mmero-sheaf"
-    },
-    {
-      "id": "mmero-reference",
-      "pattern": "XYin/PhD/Test/MMeromorphic/Reference/**/*.lean",
-      "projectId": "foundation-modular-sheaf",
-      "approachId": "mmero-sheaf"
+      "id": "curve-level-one",
+      "pattern": "XYin/PhD/ModularCurves/LevelOne/**/*.lean",
+      "projectId": "modular-curve-level-one",
+      "approachId": null
     },
     {
       "id": "curve-entry",
-      "pattern": "XYin/PhD/Test/ModularPolynomialCurve.lean",
+      "pattern": "XYin/PhD/ModularCurves/ModularPolynomialCurve.lean",
       "projectId": "modular-curve-plane",
       "approachId": "curve-local"
     },
     {
       "id": "curve-all",
-      "pattern": "XYin/PhD/Test/ModularPolynomialCurve/**/*.lean",
+      "pattern": "XYin/PhD/ModularCurves/ModularPolynomialCurve/**/*.lean",
       "projectId": "modular-curve-plane",
       "approachId": "curve-local"
     },
     {
       "id": "curve-aintlib",
-      "pattern": "XYin/PhD/Test/ModularPolynomialCurve/AINTLIBDrafts/**/*.lean",
+      "pattern": "XYin/PhD/ModularCurves/ModularPolynomialCurve/AINTLIBDrafts/**/*.lean",
       "projectId": "modular-curve-aintlib",
       "approachId": "curve-aintlib"
     }
@@ -859,7 +1233,7 @@
       "fromApproachId": "mmero-fraction",
       "toApproachId": "mmero-charts",
       "kind": "equivalent_scope",
-      "note": "Comparison.lean establishes equivalence of local fractions and chart predicates on one-dimensional analytic complex manifolds. The equivalence is restricted to those hypotheses."
+      "note": "Comparison/ChartsLocalFraction.lean establishes equivalence of local fractions and chart predicates on one-dimensional analytic complex manifolds. The equivalence is restricted to those hypotheses."
     },
     {
       "id": "mmero-sheaf-comparison",
@@ -881,6 +1255,13 @@
       "toApproachId": "curve-aintlib",
       "kind": "complementary",
       "note": "The two sides establish results about the plane model/function field and the actual modular curve respectively. The final comparison must connect them."
+    },
+    {
+      "id": "mmero-extended-comparison",
+      "fromApproachId": "mmero-extended",
+      "toApproachId": "mmero-charts",
+      "kind": "equivalent_scope",
+      "note": "Comparison/ExtendedCharts.lean compares extended and preferred charts in the complex line model."
     }
   ],
   "migrations": [
@@ -894,7 +1275,7 @@
         "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Basic.lean"
       ],
       "stage": "complete",
-      "notes": "The root imports the ForMathlib modules directly. The six NewQExpansion files were removed.",
+      "notes": "The root imports XYin.ForMathlib. The six NewQExpansion files were removed.",
       "consumerProjectIds": [],
       "adoptedProjectIds": []
     },
@@ -912,7 +1293,7 @@
         "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean"
       ],
       "stage": "complete",
-      "notes": "Cox and j-function consumers now use ForMathlib. Extra transport lemmas live in PhD.Modularforms.CuspFunction.",
+      "notes": "Cox and j-function consumers now use ForMathlib. Extra transport lemmas live in XYin.PhD.ModularForms.CuspFunction.",
       "consumerProjectIds": [
         "foundation-j",
         "cox-11bc"
@@ -969,6 +1350,12 @@
       "projectId": "cox-11-1-integrality",
       "label": "Cox Theorem 11.1(i): integrality of ideal j-values",
       "description": "Prove integrality of ideal j-values through either singular-modulus integrality or the book's nonsquare-norm argument. The independent class field construction and Part (ii) are outside this target. Main remains an aggregate entry module; the book route remains a planning skeleton."
+    },
+    {
+      "id": "meromorphic-germ-field",
+      "projectId": "foundation-germ",
+      "label": "Field of meromorphic germs",
+      "description": "Compare the two codiscrete germ constructions on a common preconnected domain where both field structures exist."
     }
   ],
   "structureVersion": 2

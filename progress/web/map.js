@@ -439,7 +439,7 @@
           text:'Start with the unexpected link between the coefficients of J and representations of the Monster.',
           authors:'J. H. Conway & S. P. Norton',work:'Monstrous Moonshine',citation:'Bulletin of the London Mathematical Society 11 (1979), 308–339.',
           url:'https://doi.org/10.1112/blms/11.3.308',link:'Original paper',
-          files:[['XYin/PhD/jFunction/qexp_coeffs.lean','The coefficients 196884 and 21493760']]},
+          files:[['XYin/PhD/ModularFunctions/JFunction/Coefficients.lean','The coefficients 196884 and 21493760']]},
         {title:'Construct the moonshine module',kind:'The hidden structure',mapLabel:'The moonshine module',mapReference:'Frenkel, Lepowsky & Meurman · 1988',
           text:'Read the vertex operator algebra construction of the graded module on which the Monster acts.',
           authors:'I. Frenkel, J. Lepowsky & A. Meurman',work:'Vertex Operator Algebras and the Monster',citation:'Academic Press, Pure and Applied Mathematics 134 (1988).',
@@ -451,7 +451,7 @@
           url:'https://math.berkeley.edu/~reb/papers/monster/monster.pdf',link:'Author’s paper · PDF',
           files:[]},
       ],
-      supplies:[['XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/QExpansion.lean','Integral Laurent q-expansion of j'],['XYin/PhD/ModularFunctions/JInvariant.lean','The j-invariant as a modular function']],
+      supplies:[['XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/QExpansion.lean','Integral Laurent q-expansion of j'],['XYin/PhD/ModularFunctions/JFunction/ModularFunction.lean','The j-invariant as a modular function']],
     },
     {
       id:'cox-11-1-ii',label:'Cox 11.1(ii)',lines:['Cox 11.1(ii)'],x:1450,y:80,
