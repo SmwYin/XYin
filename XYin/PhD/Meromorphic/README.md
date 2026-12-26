@@ -14,7 +14,8 @@ Cox 主线使用 `import XYin.PhD.Meromorphic` 所汇总的两部分。对模函
    可能需要重新正规化。模函数的域结构见 [Algebra.lean](../ModularFunctions/Algebra.lean)。
 
 [模函数域定理](../Cox/ModularFunctionField.lean) 沿用上述定义。
-[LevelOneField.lean](../Cox/LevelOneField.lean) 给出一级模函数域与 `RatFunc ℂ` 的代数等价。
+[LevelOneField.lean](../Cox/LevelOneField.lean) 中的 `Cox.LevelOneField.ratFuncModularEquiv`
+给出从 `RatFunc ℂ` 到一级模函数域的代数等价，把自变量送到 j。
 这两处都可以独立于模曲线的几何构造使用。
 
 ## 其他实现与比较
@@ -50,8 +51,19 @@ lake build XYinTest.Comparison
 [CuspCoordinates](../ModularFunctions/CuspCoordinates) 和
 [BundledClass.lean](../ModularFunctions/BundledClass.lean)。
 [XYinTest](../../../XYinTest) 保存例子、反例和接口检查。
-迁移时保留了原有 Lean 名称，包括 `MMeromorphicTest` 和 `MMeromorphicExperiment`
-命名空间。模块路径以当前文件位置为准。
+
+## Lean 名称
+
+其他亚纯性实现和比较定理共用 `Meromorphy` 命名空间。下表列出常用入口。
+旧的 `MMeromorphicTest` 和 `MMeromorphicExperiment` 名称通过原模块中的
+`export` 继续可用。一级模函数域的旧名称使用带弃用提示的别名。
+
+| 内容 | 新代码使用的名称 |
+| --- | --- |
+| 上半平面上的一元条件 | `Meromorphy.UpperHalfPlane.Meromorphic` |
+| 普通坐标图与局部分式 | `Meromorphy.PreferredCharts.MMeromorphic`、`Meromorphy.LocalFraction.MMeromorphic` |
+| 函数芽及其与层截面的比较 | `Meromorphy.MeromorphicGerms`、`Meromorphy.SheafLocalBridge` |
+| 尖点坐标与层上的模函数 | `Meromorphy.CuspCoordinates`、`Meromorphy.ModularSheaf` |
 
 [研究笔记](ResearchNotes.md) 记录不同方案的出发点、证明范围和早期验证结果。
 模曲线的几何部分见 [ModularCurves](../ModularCurves/README.md)。

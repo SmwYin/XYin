@@ -12,7 +12,7 @@ is a separate theorem, not a definitional identification.
 open CategoryTheory Opposite AlgebraicGeometry
 open TopologicalSpace
 
-namespace MMeromorphicTest.Sheaf
+namespace Meromorphy.Sheaf.Examples
 
 example (X : LocallyRingedSpace) [ConnectedSpace X] [LocallyConnectedSpace X]
     [LocallyRingedSpace.HasDomainStalks X] [LocallyRingedSpace.UniqueContinuation X] :
@@ -33,4 +33,4 @@ example (a b : MeromorphicFunction.holomorphicLocallyRingedSpace.presheaf.obj (o
 #print axioms complexPlaneField
 #print axioms holomorphicToMeromorphic
 
-end MMeromorphicTest.Sheaf
+end Meromorphy.Sheaf.Examples

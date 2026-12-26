@@ -13,7 +13,7 @@ condition is defined by membership in a field.
 open Filter Function Set UpperHalfPlane
 open scoped Topology Manifold
 
-namespace MMeromorphicTest.CuspQ
+namespace Meromorphy.CuspQExpansion
 
 /-- Imaginary infinity on the complex plane, uniformly in the real coordinate. -/
 abbrev atImaginaryInfinity : Filter ℂ := comap Complex.im atTop
@@ -108,4 +108,15 @@ example {h : ℝ} {f : ℍ → ℂ}
 #print axioms isOfExponentialGrowth_iff_hasMeromorphicQGermOnH
 #print axioms isOfExponentialGrowth_iff_hasMeromorphicQGermOnH_of_meromorphicNFOn
 
+end Meromorphy.CuspQExpansion
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.CuspQ
+export Meromorphy.CuspQExpansion
+  (HasMeromorphicQGerm HasMeromorphicQGerm.meromorphicAt_cuspFunction HasMeromorphicQGermOnH
+   atImaginaryInfinity hasMeromorphicQGermOnH_iff
+   hasMeromorphicQGermOnH_iff_meromorphicAt_cuspFunction
+   hasMeromorphicQGerm_iff_meromorphicAt_cuspFunction
+   isOfExponentialGrowth_iff_hasMeromorphicQGermOnH
+   isOfExponentialGrowth_iff_hasMeromorphicQGermOnH_of_meromorphicNFOn)
 end MMeromorphicTest.CuspQ

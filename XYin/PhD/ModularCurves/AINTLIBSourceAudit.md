@@ -98,7 +98,7 @@ cusp-removable 的 weight-zero invariant function 为常数。
 本项目的 `Cox/ModularFunction.lean` 已经完成这一条生成证明，
 `Cox/ModularFunctionField.lean` 提供 `toMeromorphicField_eq_ratFunc` 和
 `theorem_11_9_i_subfield`。本轮进一步将它包装为实际的
-`LevelOneField.ratFuncModularEquiv : RatFunc ℂ ≃ₐ[ℂ] ModularFunction 𝒮ℒ`，
+`Cox.LevelOneField.ratFuncModularEquiv : RatFunc ℂ ≃ₐ[ℂ] ModularFunction 𝒮ℒ`，
 并检查 coordinate X 映到 `jModularFunction`、常数保持和 inverse roundtrip。
 这也验证了本次更换 predicate/cusp 字段后，已有 Cox 生成理论继续适用。
 

@@ -15,7 +15,7 @@ open CategoryTheory Opposite AlgebraicGeometry Filter Set TopologicalSpace Upper
 open TopologicalSpace.Opens
 open scoped Topology nonZeroDivisors
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 open MeromorphicFunction
 
@@ -87,7 +87,7 @@ def upperHalfPlaneOpen : Opens ComplexTopCat :=
 
 /-- The independently defined upper half-plane condition concretely gives a section of the
 reference meromorphic sheaf over `{z : ℂ | 0 < z.im}`. -/
-def upperHalfPlaneSection {f : ℍ → ℂ} (hf : MMeromorphicTest.UHP.Meromorphic f) :
+def upperHalfPlaneSection {f : ℍ → ℂ} (hf : Meromorphy.UpperHalfPlane.Meromorphic f) :
     X.meromorphicSheaf.presheaf.obj (op upperHalfPlaneOpen) :=
   sectionOn (f := f ∘ ofComplex) (U := upperHalfPlaneOpen) hf
 
@@ -95,10 +95,11 @@ example {f : ℂ → ℂ} {U : Opens ComplexTopCat} (hf : MeromorphicOn f U) :
     X.meromorphicSheaf.presheaf.obj (op U) := sectionOn hf
 
 example : X.meromorphicSheaf.presheaf.obj (op upperHalfPlaneOpen) :=
-  upperHalfPlaneSection (MMeromorphicTest.UHP.const 1)
+  upperHalfPlaneSection (Meromorphy.UpperHalfPlane.const 1)
 
 example : X.meromorphicSheaf.presheaf.obj (op upperHalfPlaneOpen) :=
-  upperHalfPlaneSection (MMeromorphicTest.UHP.of_mdifferentiable UpperHalfPlane.mdifferentiable_coe)
+  upperHalfPlaneSection
+    (Meromorphy.UpperHalfPlane.of_mdifferentiable UpperHalfPlane.mdifferentiable_coe)
 
 #print axioms LocalSheafFraction.restrict
 #print axioms existsUnique_sectionOn
@@ -106,4 +107,12 @@ example : X.meromorphicSheaf.presheaf.obj (op upperHalfPlaneOpen) :=
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (LocalSheafFraction.restrict LocalSheafFraction.restrict_domain existsUnique_sectionOn
+   localSheafFractionOn localSheafFractionOn_domain sectionOn sectionOn_restrict upperHalfPlaneOpen
+   upperHalfPlaneSection)
 end MMeromorphicTest.SheafLocalBridge

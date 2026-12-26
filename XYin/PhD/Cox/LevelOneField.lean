@@ -1,11 +1,10 @@
 import XYin.PhD.Cox.ModularFunctionField
 
 /-!
-# The actual level-one modular field as rational functions in j
+# The level-one modular function field as rational functions in j
 
-This uses the existing Cox generation theorem for the independent production modular-function
-definition. It is an actual algebra equivalence, with the rational coordinate sent to j.
-It does not define a geometric X(1) or identify an unconstructed curve with this field.
+`Cox.LevelOneField.ratFuncModularEquiv` sends the rational coordinate to the modular
+invariant j. Surjectivity follows from Cox's generation theorem for modular functions.
 -/
 
 open UpperHalfPlane UpperHalfPlane.MeromorphicField
@@ -14,7 +13,7 @@ open scoped MatrixGroups
 
 noncomputable section
 
-namespace MMeromorphicTest.LevelOneField
+namespace Cox.LevelOneField
 
 /-- Evaluation of a rational function at j as a bundled modular function. -/
 def ratFuncToModular : RatFunc ℂ →ₐ[ℂ] ModularFunction 𝒮ℒ where
@@ -72,5 +71,28 @@ example (f : ModularFunction 𝒮ℒ) :
 #print axioms ratFuncModularEquiv
 #print axioms ratFuncModularEquiv_X
 #print axioms Cox.theorem_11_9_i_subfield
+
+end Cox.LevelOneField
+
+-- Keep pre-migration names available to downstream developments.
+namespace MMeromorphicTest.LevelOneField
+
+@[deprecated (since := "2026-12-26")]
+alias ratFuncToModular := Cox.LevelOneField.ratFuncToModular
+
+@[deprecated (since := "2026-12-26")]
+alias toMeromorphicField_ratFuncToModular := Cox.LevelOneField.toMeromorphicField_ratFuncToModular
+
+@[deprecated (since := "2026-12-26")]
+alias ratFuncToModular_surjective := Cox.LevelOneField.ratFuncToModular_surjective
+
+@[deprecated (since := "2026-12-26")]
+alias ratFuncModularEquiv := Cox.LevelOneField.ratFuncModularEquiv
+
+@[deprecated (since := "2026-12-26")]
+alias ratFuncModularEquiv_apply := Cox.LevelOneField.ratFuncModularEquiv_apply
+
+@[deprecated (since := "2026-12-26")]
+alias ratFuncModularEquiv_X := Cox.LevelOneField.ratFuncModularEquiv_X
 
 end MMeromorphicTest.LevelOneField

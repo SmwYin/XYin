@@ -15,7 +15,7 @@ are separate assertions and are not assumed here.
 open CategoryTheory Opposite AlgebraicGeometry Filter Set TopologicalSpace
 open scoped Topology nonZeroDivisors
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 open MeromorphicFunction
 
@@ -170,4 +170,17 @@ example (x : ℂ) :
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (HolomorphicSection LocalSheafFraction LocalSheafFraction.denominator
+   LocalSheafFraction.denominator_regular LocalSheafFraction.domain
+   LocalSheafFraction.eq_away_center LocalSheafFraction.meromorphicAt LocalSheafFraction.mk
+   LocalSheafFraction.numerator LocalSheafFraction.point_mem LocalSheafFraction.toPresheaf
+   LocalSheafFraction.toSheaf X analyticSection analyticSection.congr_simp analyticSection_apply
+   analyticSection_germ_ne_zero_of_entire analyticSection_regular_of_entire coordinatePoleFraction
+   exists_localSheafFraction localSheafFraction meromorphicAt_iff_localSheafFraction
+   ringSectionFun_analyticSection_eventuallyEq ringSectionFun_div_apply)
 end MMeromorphicTest.SheafLocalBridge

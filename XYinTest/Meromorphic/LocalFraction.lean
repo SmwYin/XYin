@@ -14,7 +14,7 @@ zero divisors, and arbitrary values can be hidden along a denominator's zero hyp
 open Set UpperHalfPlane
 open scoped ContDiff Manifold Topology
 
-namespace MMeromorphicTest.LocalFraction
+namespace Meromorphy.LocalFraction.Examples
 
 section AbstractAPI
 
@@ -111,26 +111,26 @@ example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   hf.inv_manifold
 
 example {f : ℍ → ℂ} :
-    MMeromorphic 𝓘(ℂ) f ↔ MMeromorphicTest.UHP.Meromorphic f :=
+    MMeromorphic 𝓘(ℂ) f ↔ Meromorphy.UpperHalfPlane.Meromorphic f :=
   mmeromorphic_upperHalfPlane_iff
 
 example {f : ℍ → ℂ} (hf : MDiff f) : MMeromorphic 𝓘(ℂ) f :=
-  mmeromorphic_upperHalfPlane_iff.mpr (MMeromorphicTest.UHP.of_mdifferentiable hf)
+  mmeromorphic_upperHalfPlane_iff.mpr (Meromorphy.UpperHalfPlane.of_mdifferentiable hf)
 
 example {f : ℍ → ℂ} {h : ℍ → ℍ} (hf : MMeromorphic 𝓘(ℂ) f) (hh : MDiff h) :
     MMeromorphic 𝓘(ℂ) (f ∘ h) :=
   mmeromorphic_upperHalfPlane_iff.mpr
-    (MMeromorphicTest.UHP.comp (mmeromorphic_upperHalfPlane_iff.mp hf) hh)
+    (Meromorphy.UpperHalfPlane.comp (mmeromorphic_upperHalfPlane_iff.mp hf) hh)
 
 example {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
     [IsManifold 𝓘(ℂ) ω M] {f : M → ℂ} {x : M} :
-    MMeromorphicAt 𝓘(ℂ) f x ↔ MMeromorphicExperiment.Charts.MMeromorphicAt f x :=
-  MMeromorphicTest.Comparison.localFractionAt_iff_chartsAt
+    MMeromorphicAt 𝓘(ℂ) f x ↔ Meromorphy.PreferredCharts.MMeromorphicAt f x :=
+  Meromorphy.Comparison.localFractionAt_iff_chartsAt
 
 example {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
     [IsManifold 𝓘(ℂ) ω M] {f : M → ℂ} :
-    MMeromorphic 𝓘(ℂ) f ↔ MMeromorphicExperiment.Charts.MMeromorphic f :=
-  MMeromorphicTest.Comparison.localFraction_iff_charts
+    MMeromorphic 𝓘(ℂ) f ↔ Meromorphy.PreferredCharts.MMeromorphic f :=
+  Meromorphy.Comparison.localFraction_iff_charts
 
 private theorem conj_not_differentiableAt (z : ℂ) :
     ¬ DifferentiableAt ℂ (starRingEnd ℂ) z := by
@@ -178,6 +178,6 @@ theorem unrestricted_holomorphic_pullback_fails :
 #print axioms MMeromorphicAt.inv_normed
 #print axioms MMeromorphicAt.inv_manifold
 #print axioms mmeromorphic_upperHalfPlane_iff
-#print axioms MMeromorphicTest.Comparison.localFractionAt_iff_chartsAt
+#print axioms Meromorphy.Comparison.localFractionAt_iff_chartsAt
 
-end MMeromorphicTest.LocalFraction
+end Meromorphy.LocalFraction.Examples

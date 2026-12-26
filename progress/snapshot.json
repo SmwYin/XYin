@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T22:32:01.610199+00:00",
+  "generatedAt": "2026-12-26T23:12:33.810701+00:00",
   "repoRoot": "/Users/dfa25dxu/Projects/Lean/XYin",
   "git": {
     "branch": "PhD_Experiment",
-    "head": "17b0d396a565e619cec6daff965e0c04f02b2953",
+    "head": "34f7cd223cc181a506960a5ae156a8c652b71e2a",
     "dirty": true
   },
   "toolchain": "leanprover/lean4:v4.35.0",
@@ -916,8 +916,8 @@
           "line": 1
         }
       ],
-      "lines": 76,
-      "sha256": "949321bdbca6c175c6539e12ae583e681232eaf247ed3d535d7ca0984ee29f10"
+      "lines": 98,
+      "sha256": "7ab438298101ac5824c54ca7ab0123ad02b9da5d46828a510669139617347191"
     },
     {
       "path": "XYin/PhD/Cox/LevelThree.lean",
@@ -1330,14 +1330,35 @@
       "sha256": "561052917c0cdb86e4076ac6591d17c5dffbf9d37d79dfb8f29e4196b52dc5b3"
     },
     {
-      "path": "XYin/PhD/Cox/Theorem11_1/Chebotarev/Artin.lean",
-      "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin",
+      "path": "XYin/PhD/Cox/Theorem11_1/Chebotarev/Artin/AnalyticContinuation.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.AnalyticContinuation",
+      "imports": [
+        "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.Characters",
+        "Mathlib.Analysis.MellinTransform",
+        "Mathlib.NumberTheory.LSeries.DirichletContinuation"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.Characters",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.Analysis.MellinTransform",
+          "line": 7
+        },
+        {
+          "module": "Mathlib.NumberTheory.LSeries.DirichletContinuation",
+          "line": 8
+        }
+      ],
+      "lines": 238,
+      "sha256": "02935fda82fcaee9787df29c1edd26132072e899ed51f622c0e47f8a63243d0b"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Chebotarev/Artin/Characters.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.Characters",
       "imports": [
         "XYin.PhD.Cox.Theorem11_1.Chebotarev.IdealCounting",
-        "XYin.PhD.Cox.Theorem11_1.Chebotarev.Density",
-        "Mathlib.Analysis.Analytic.IsolatedZeros",
-        "Mathlib.Analysis.MellinTransform",
-        "Mathlib.NumberTheory.LSeries.DirichletContinuation",
         "Mathlib.GroupTheory.FiniteAbelian.Duality"
       ],
       "importEntries": [
@@ -1346,28 +1367,52 @@
           "line": 6
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Density",
+          "module": "Mathlib.GroupTheory.FiniteAbelian.Duality",
+          "line": 7
+        }
+      ],
+      "lines": 509,
+      "sha256": "220095fd75774ea7215f69f226523ef5778a05b09c89e631c302699fcd240232"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Chebotarev/Artin/Factorization.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.Factorization",
+      "imports": [
+        "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.Characters"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.Characters",
+          "line": 6
+        }
+      ],
+      "lines": 476,
+      "sha256": "b495f67f7492022b7e75ac52b098f1ae16d6cdaa5d056308efbb2099d0c39cc4"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Chebotarev/Artin.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin",
+      "imports": [
+        "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.AnalyticContinuation",
+        "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.Factorization",
+        "Mathlib.Analysis.Analytic.IsolatedZeros"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.AnalyticContinuation",
+          "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Chebotarev.Artin.Factorization",
           "line": 7
         },
         {
           "module": "Mathlib.Analysis.Analytic.IsolatedZeros",
           "line": 8
-        },
-        {
-          "module": "Mathlib.Analysis.MellinTransform",
-          "line": 9
-        },
-        {
-          "module": "Mathlib.NumberTheory.LSeries.DirichletContinuation",
-          "line": 10
-        },
-        {
-          "module": "Mathlib.GroupTheory.FiniteAbelian.Duality",
-          "line": 11
         }
       ],
-      "lines": 1612,
-      "sha256": "42198300ab4326e85fd55ff2e23e716984a657cd1e345f6a3d8090b427391586"
+      "lines": 463,
+      "sha256": "8c86a5821909fae54a2e3681f4df6a3e46cb26adc019d6756886e0b89dcaa71b"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/Chebotarev/Characters.lean",
@@ -2793,16 +2838,21 @@
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Completion/Residue.lean",
       "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Completion.Residue",
       "imports": [
+        "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
         "XYin.PhD.Cox.Theorem11_1.ClassField.Approximation"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Approximation",
+          "module": "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
           "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Approximation",
+          "line": 7
         }
       ],
-      "lines": 256,
-      "sha256": "25e150221e388e3964f544ee98260b87de2cff879738bca8b726fb1497295e91"
+      "lines": 257,
+      "sha256": "ac8215be9281fc788d75a51791eb79dfeae929d4b038e41f4196b67a2470bc10"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Completion/Tower.lean",
@@ -2910,6 +2960,86 @@
       "sha256": "f6435c08d90710b73947878f52ee2b91636836a59240c6b500d9c6dee4763341"
     },
     {
+      "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Construction/AuxiliaryFamily.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Construction.AuxiliaryFamily",
+      "imports": [
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.SameFamily",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Theory"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.SameFamily",
+          "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Theory",
+          "line": 7
+        }
+      ],
+      "lines": 484,
+      "sha256": "00a2799316373692e64c87066b85bd39cd036cb0a5ccb31bebefeddef7beb4ff"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Construction/NormRay.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Construction.NormRay",
+      "imports": [
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Ambient",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.ResidueData",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Surjectivity",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclotomic.Reciprocity",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.DegreePower",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Inequality",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Modulus",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.RayTransport",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.SUnit.Indices",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Unramified.Modulus"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Ambient",
+          "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.ResidueData",
+          "line": 7
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Surjectivity",
+          "line": 8
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclotomic.Reciprocity",
+          "line": 9
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.DegreePower",
+          "line": 10
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Inequality",
+          "line": 11
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Modulus",
+          "line": 12
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.RayTransport",
+          "line": 13
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.SUnit.Indices",
+          "line": 14
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Unramified.Modulus",
+          "line": 15
+        }
+      ],
+      "lines": 752,
+      "sha256": "b9542b50338cf8846972cd7eb40eeea846cc1dddb65f5d8033d1c7accbbac1be"
+    },
+    {
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Construction.lean",
       "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Construction",
       "imports": [
@@ -2920,42 +3050,17 @@
         "Mathlib.NumberTheory.NumberField.Units.DirichletTheorem",
         "Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90",
         "Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Ambient",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.ResidueData",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.FrobeniusMap",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Integral",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Surjectivity",
+        "Mathlib.FieldTheory.SeparableClosure",
+        "Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra",
+        "Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Core",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Construction.AuxiliaryFamily",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Construction.NormRay",
         "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclic",
         "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclic.Quotients",
         "XYin.PhD.Cox.Theorem11_1.ClassField.ExtensionEquiv",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Unramified.Modulus",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Modulus",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Local.Power",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.SUnits",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.SUnit.Indices",
         "XYin.PhD.Cox.Theorem11_1.ClassField.Kummer",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.ResidueUnits",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.ResidueIndependence",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclotomic.BaseChange",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.SameFamily",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclotomic.Reciprocity",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.RayTransport",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.DegreePower",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.SpecifiedFields",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Partner",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Auxiliary.Family",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Auxiliary.Faithful",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.AmbientTransport",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Irreducible",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Unramification",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.ResidueFamily",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Ideal.Tate",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Core",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Theory",
-        "XYin.PhD.Cox.Theorem11_1.ClassField.Ideal.Groups",
-        "Mathlib.FieldTheory.SeparableClosure",
-        "Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra",
-        "Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic"
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Local.Power"
       ],
       "importEntries": [
         {
@@ -2987,152 +3092,52 @@
           "line": 12
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Ambient",
+          "module": "Mathlib.FieldTheory.SeparableClosure",
           "line": 13
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.ResidueData",
+          "module": "Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra",
           "line": 14
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.FrobeniusMap",
+          "module": "Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic",
           "line": 15
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Integral",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Core",
           "line": 16
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Surjectivity",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Construction.AuxiliaryFamily",
           "line": 17
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclic",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Construction.NormRay",
           "line": 18
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclic.Quotients",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclic",
           "line": 19
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.ExtensionEquiv",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclic.Quotients",
           "line": 20
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Unramified.Modulus",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.ExtensionEquiv",
           "line": 21
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Modulus",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Kummer",
           "line": 22
         },
         {
           "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Local.Power",
           "line": 23
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.SUnits",
-          "line": 24
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.SUnit.Indices",
-          "line": 25
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Kummer",
-          "line": 26
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.ResidueUnits",
-          "line": 27
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.ResidueIndependence",
-          "line": 28
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclotomic.BaseChange",
-          "line": 29
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.SameFamily",
-          "line": 30
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Cyclotomic.Reciprocity",
-          "line": 31
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.RayTransport",
-          "line": 32
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.DegreePower",
-          "line": 33
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.SpecifiedFields",
-          "line": 34
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Partner",
-          "line": 35
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Auxiliary.Family",
-          "line": 36
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Auxiliary.Faithful",
-          "line": 37
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.AmbientTransport",
-          "line": 38
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Irreducible",
-          "line": 39
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Unramification",
-          "line": 40
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.ResidueFamily",
-          "line": 41
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Ideal.Tate",
-          "line": 42
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Artin.Auxiliary.Core",
-          "line": 43
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Theory",
-          "line": 44
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Ideal.Groups",
-          "line": 45
-        },
-        {
-          "module": "Mathlib.FieldTheory.SeparableClosure",
-          "line": 46
-        },
-        {
-          "module": "Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra",
-          "line": 47
-        },
-        {
-          "module": "Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic",
-          "line": 48
         }
       ],
-      "lines": 1472,
-      "sha256": "fe88b55aed04b036783ab117cea94009a999114be813a9afe6c727dc14faf3d9"
+      "lines": 269,
+      "sha256": "39f5a6ff132a9548f76df08e67f1cfdc5cfbd156655193101b8312d75141f1a5"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Cyclic/Cardinality.lean",
@@ -3693,37 +3698,58 @@
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Defs.lean",
       "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Defs",
       "imports": [
+        "Mathlib.Algebra.CharZero.Infinite",
         "Mathlib.RingTheory.Ideal.Norm.AbsNorm",
         "Mathlib.NumberTheory.RamificationInertia.Galois",
         "Mathlib.NumberTheory.RamificationInertia.Inertia",
-        "XYin.PhD.Cox.Theorem11_1.Orders.Basic"
+        "XYin.PhD.Cox.Theorem11_1.Orders.Conductor"
       ],
       "importEntries": [
         {
-          "module": "Mathlib.RingTheory.Ideal.Norm.AbsNorm",
+          "module": "Mathlib.Algebra.CharZero.Infinite",
           "line": 6
         },
         {
-          "module": "Mathlib.NumberTheory.RamificationInertia.Galois",
+          "module": "Mathlib.RingTheory.Ideal.Norm.AbsNorm",
           "line": 7
         },
         {
-          "module": "Mathlib.NumberTheory.RamificationInertia.Inertia",
+          "module": "Mathlib.NumberTheory.RamificationInertia.Galois",
           "line": 8
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Basic",
+          "module": "Mathlib.NumberTheory.RamificationInertia.Inertia",
           "line": 9
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Conductor",
+          "line": 10
         }
       ],
-      "lines": 211,
-      "sha256": "5fa8edac475dc29b67a22ab90268cd4a3ced45bcb7d1ee77fd7965e64784092b"
+      "lines": 212,
+      "sha256": "2f5629dc0533e0c69b17b2d42e5a6a770c8084e9ed330060800066da8d0a898d"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Descent/SemilinearTransport.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Descent.SemilinearTransport",
+      "imports": [
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Ideal.Groups"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Ideal.Groups",
+          "line": 6
+        }
+      ],
+      "lines": 475,
+      "sha256": "966ce970bec021ca38fa5cad717d3c1de507d04ba157283975cf4a00701635a6"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Descent.lean",
       "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Descent",
       "imports": [
         "XYin.PhD.Cox.Theorem11_1.ClassField.Construction",
+        "XYin.PhD.Cox.Theorem11_1.ClassField.Descent.SemilinearTransport",
         "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Congruence",
         "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Ideals",
         "XYin.PhD.Cox.Theorem11_1.ClassField.Ideal.Quotients",
@@ -3735,24 +3761,28 @@
           "line": 6
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Congruence",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Descent.SemilinearTransport",
           "line": 7
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Ideals",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Congruence",
           "line": 8
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Ideal.Quotients",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Ideals",
           "line": 9
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Modulus",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Ideal.Quotients",
           "line": 10
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Norm.Modulus",
+          "line": 11
         }
       ],
-      "lines": 1362,
-      "sha256": "8fcb535cc226e0aa0d523598e4ca2818f9973f711b1b29303eb01eceb3a05f22"
+      "lines": 909,
+      "sha256": "5522fee6265ead474c90a14506d03e3645fbb0e430c88897d454d9d2c2e7de52"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/DiagonalQuotient.lean",
@@ -5878,21 +5908,26 @@
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Ray/Groups.lean",
       "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Ray.Groups",
       "imports": [
+        "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
         "XYin.PhD.Cox.Theorem11_1.ClassField.Approximation",
         "Mathlib.NumberTheory.NumberField.ClassNumber"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Approximation",
+          "module": "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
           "line": 6
         },
         {
-          "module": "Mathlib.NumberTheory.NumberField.ClassNumber",
+          "module": "XYin.PhD.Cox.Theorem11_1.ClassField.Approximation",
           "line": 7
+        },
+        {
+          "module": "Mathlib.NumberTheory.NumberField.ClassNumber",
+          "line": 8
         }
       ],
-      "lines": 781,
-      "sha256": "677718bc4ac470bd62588d918ba1011e7d0f2bc88e544f2ef78bb6a5efe4169f"
+      "lines": 782,
+      "sha256": "913e30ee4e6df62ee5055cb3cb42b866c89b59da9c1cf5e2e331ec0aea63eb6c"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Ray/NormApproximation.lean",
@@ -6102,6 +6137,7 @@
         "Mathlib.RingTheory.DedekindDomain.Factorization",
         "Mathlib.RingTheory.RootsOfUnity.Minpoly",
         "Mathlib.Algebra.Module.Projective",
+        "Mathlib.GroupTheory.IndexNSmul",
         "Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient"
       ],
       "importEntries": [
@@ -6122,12 +6158,16 @@
           "line": 9
         },
         {
-          "module": "Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient",
+          "module": "Mathlib.GroupTheory.IndexNSmul",
           "line": 10
+        },
+        {
+          "module": "Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient",
+          "line": 11
         }
       ],
-      "lines": 416,
-      "sha256": "09ca8e5277b0e0cee0ff8067754ca9ba6e16e06b6e7eec83c71e7287682b2297"
+      "lines": 417,
+      "sha256": "c27dc73264983caa34ea9c2e345b27edadbc9e448b0a6507d46a509a7c7654bc"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/ClassField/Series/Algebra.lean",
@@ -6813,16 +6853,26 @@
       "path": "XYin/PhD/Cox/Theorem11_1/Integrality.lean",
       "module": "XYin.PhD.Cox.Theorem11_1.Integrality",
       "imports": [
-        "XYin.PhD.Cox.Theorem11_1.Orders.Basic"
+        "XYin.PhD.Cox.Arithmetic",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Conductor",
+        "XYin.PhD.Cox.Theorem11_1.Orders.IdealJ"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Basic",
+          "module": "XYin.PhD.Cox.Arithmetic",
           "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Conductor",
+          "line": 7
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.IdealJ",
+          "line": 8
         }
       ],
-      "lines": 102,
-      "sha256": "edf3d691049c02d8cc620d56e5a56b17c82dfe79794d6d3689804075423159c4"
+      "lines": 104,
+      "sha256": "6a22a302f5e24d34b734a30fce05006c33c9ce7f2338f19be82885fc4744bf4e"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/Main.lean",
@@ -6893,67 +6943,33 @@
       "path": "XYin/PhD/Cox/Theorem11_1/Orders/Basic.lean",
       "module": "XYin.PhD.Cox.Theorem11_1.Orders.Basic",
       "imports": [
-        "Mathlib.Algebra.Module.Lattice",
-        "Mathlib.Data.Nat.Squarefree",
-        "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
-        "Mathlib.NumberTheory.NumberField.Basic",
-        "Mathlib.NumberTheory.NumberField.Discriminant.Defs",
-        "Mathlib.RingTheory.ClassGroup",
-        "Mathlib.RingTheory.Ideal.Basis",
         "XYin.PhD.Cox.Arithmetic",
-        "XYin.PhD.Cox.Theorem11_1.Orders.Arithmetic",
-        "XYin.PhD.Cox.Theorem11_1.Orders.Coprimality"
+        "XYin.PhD.Cox.Theorem11_1.Orders.Extension",
+        "XYin.PhD.Cox.Theorem11_1.Orders.IdealJ"
       ],
       "importEntries": [
         {
-          "module": "Mathlib.Algebra.Module.Lattice",
+          "module": "XYin.PhD.Cox.Arithmetic",
           "line": 6
         },
         {
-          "module": "Mathlib.Data.Nat.Squarefree",
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Extension",
           "line": 7
         },
         {
-          "module": "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.IdealJ",
           "line": 8
-        },
-        {
-          "module": "Mathlib.NumberTheory.NumberField.Basic",
-          "line": 9
-        },
-        {
-          "module": "Mathlib.NumberTheory.NumberField.Discriminant.Defs",
-          "line": 10
-        },
-        {
-          "module": "Mathlib.RingTheory.ClassGroup",
-          "line": 11
-        },
-        {
-          "module": "Mathlib.RingTheory.Ideal.Basis",
-          "line": 12
-        },
-        {
-          "module": "XYin.PhD.Cox.Arithmetic",
-          "line": 13
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Arithmetic",
-          "line": 14
-        },
-        {
-          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Coprimality",
-          "line": 15
         }
       ],
-      "lines": 2610,
-      "sha256": "c6cfbb88d4be7a93a759e7879838c4d88d6dd7ba2b51561a4743148788b09247"
+      "lines": 18,
+      "sha256": "a47a7696e12990fbcddb2183188108e62a6f2eda664e0af4dca3ce3d24d430dd"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/Orders/Classes.lean",
       "module": "XYin.PhD.Cox.Theorem11_1.Orders.Classes",
       "imports": [
         "XYin.PhD.Cox.Theorem11_1.ClassField.Defs",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Extension",
         "XYin.PhD.Cox.Theorem11_1.Orders.Forms",
         "Mathlib.RingTheory.FractionalIdeal.Extended",
         "Mathlib.GroupTheory.MonoidLocalization.GrothendieckGroup"
@@ -6964,20 +6980,44 @@
           "line": 6
         },
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Forms",
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Extension",
           "line": 7
         },
         {
-          "module": "Mathlib.RingTheory.FractionalIdeal.Extended",
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Forms",
           "line": 8
         },
         {
-          "module": "Mathlib.GroupTheory.MonoidLocalization.GrothendieckGroup",
+          "module": "Mathlib.RingTheory.FractionalIdeal.Extended",
           "line": 9
+        },
+        {
+          "module": "Mathlib.GroupTheory.MonoidLocalization.GrothendieckGroup",
+          "line": 10
         }
       ],
-      "lines": 514,
-      "sha256": "cfa88700b0fe51ebabd363568a4163b922e82edc1557562554c106d50ee90c44"
+      "lines": 515,
+      "sha256": "c997a38ca2a40293f49ad1c27bce0990cacd21f4f06f93e7fa4c77d4fa380e4e"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Orders/Conductor.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Orders.Conductor",
+      "imports": [
+        "Mathlib.LinearAlgebra.FreeModule.Finite.Quotient",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Quadratic"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.LinearAlgebra.FreeModule.Finite.Quotient",
+          "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Quadratic",
+          "line": 7
+        }
+      ],
+      "lines": 204,
+      "sha256": "472eaf52812a4eae401cef806d22b16188e6e076da3949ba10b8624d9c09084f"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/Orders/Coprimality.lean",
@@ -7000,15 +7040,40 @@
       "sha256": "af719cc1f9f08446149946fa4c87d4cabfc7697c41db3311233c4adffd615c97"
     },
     {
+      "path": "XYin/PhD/Cox/Theorem11_1/Orders/Extension.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Orders.Extension",
+      "imports": [
+        "XYin.PhD.Cox.Theorem11_1.Orders.Conductor",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Coprimality",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Norm"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Conductor",
+          "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Coprimality",
+          "line": 7
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Norm",
+          "line": 8
+        }
+      ],
+      "lines": 212,
+      "sha256": "ccf2a7093a055350c3eb3b40adfbaff5ea07e6dea1962c7899492090b82122c1"
+    },
+    {
       "path": "XYin/PhD/Cox/Theorem11_1/Orders/Forms.lean",
       "module": "XYin.PhD.Cox.Theorem11_1.Orders.Forms",
       "imports": [
-        "XYin.PhD.Cox.Theorem11_1.Orders.Basic",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Norm",
         "Mathlib.Data.Nat.ChineseRemainder"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Basic",
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Norm",
           "line": 6
         },
         {
@@ -7017,7 +7082,167 @@
         }
       ],
       "lines": 556,
-      "sha256": "e233026513fb7dabace0a9184f843ec074177d30804f77080009a919b1593865"
+      "sha256": "f7ab390cc343ded1bfa50f82580e90eeb78c0bf69c1ddc06ba48c857c6c3b71d"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Orders/IdealJ.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Orders.IdealJ",
+      "imports": [
+        "XYin.PhD.Cox.CyclicSublattice",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Lattice",
+        "XYin.PhD.Cox.Theorem11_1.Orders.PrimitiveIdeal"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.Cox.CyclicSublattice",
+          "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Lattice",
+          "line": 7
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.PrimitiveIdeal",
+          "line": 8
+        }
+      ],
+      "lines": 169,
+      "sha256": "d608f1933960d439b8f3c41a9ec69ee16efd71da11a85a0feb0c792a848dd834"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Orders/Lattice.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Orders.Lattice",
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Quadratic"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass",
+          "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Quadratic",
+          "line": 7
+        }
+      ],
+      "lines": 126,
+      "sha256": "8f309db3228f37f61e89b35d12a35009f19fd50366813770363b9dd00ea0dcf5"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Orders/Norm.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Orders.Norm",
+      "imports": [
+        "Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient",
+        "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Quadratic"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.LinearAlgebra.FreeModule.IdealQuotient",
+          "line": 7
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Quadratic",
+          "line": 8
+        }
+      ],
+      "lines": 509,
+      "sha256": "0c8a85ac9c7c6913b6998f665c94635b9630dee9e43f36f05746e25c2ed35cb5"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Orders/PrimitiveIdeal.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Orders.PrimitiveIdeal",
+      "imports": [
+        "XYin.PhD.HermiteNormalForm.Quotient",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Norm"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.HermiteNormalForm.Quotient",
+          "line": 6
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Norm",
+          "line": 7
+        }
+      ],
+      "lines": 361,
+      "sha256": "ac83f1e4610c0bd9e61b65d349f020d81d4087ecc4b965e82cbe5e989c2e8eb3"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Orders/Proper.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Orders.Proper",
+      "imports": [
+        "Mathlib.Algebra.Module.Lattice",
+        "Mathlib.Analysis.Complex.Basic",
+        "Mathlib.NumberTheory.NumberField.Basic",
+        "Mathlib.RingTheory.ClassGroup",
+        "Mathlib.RingTheory.Ideal.Basis",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Arithmetic"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Algebra.Module.Lattice",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.Analysis.Complex.Basic",
+          "line": 7
+        },
+        {
+          "module": "Mathlib.NumberTheory.NumberField.Basic",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.RingTheory.ClassGroup",
+          "line": 9
+        },
+        {
+          "module": "Mathlib.RingTheory.Ideal.Basis",
+          "line": 10
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Arithmetic",
+          "line": 11
+        }
+      ],
+      "lines": 679,
+      "sha256": "a984e41c020efc28b4f0c41b52f9f16cae80bc497d1e4a20ae527479fe6e0ab5"
+    },
+    {
+      "path": "XYin/PhD/Cox/Theorem11_1/Orders/Quadratic.lean",
+      "module": "XYin.PhD.Cox.Theorem11_1.Orders.Quadratic",
+      "imports": [
+        "Mathlib.Analysis.RCLike.Sqrt",
+        "Mathlib.Data.Nat.Squarefree",
+        "Mathlib.NumberTheory.NumberField.Discriminant.Defs",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Proper"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.RCLike.Sqrt",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.Data.Nat.Squarefree",
+          "line": 7
+        },
+        {
+          "module": "Mathlib.NumberTheory.NumberField.Discriminant.Defs",
+          "line": 8
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Proper",
+          "line": 9
+        }
+      ],
+      "lines": 548,
+      "sha256": "32d4857f7c8c4b5f99857ef4df94303b4ae7dbd7e65b53f51cbb0b31c085f17e"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/Reduction.lean",
@@ -7159,7 +7384,8 @@
       "module": "XYin.PhD.Cox.Theorem11_1.SingularModulusBridge",
       "imports": [
         "XYin.PhD.Cox.SingularModuli",
-        "XYin.PhD.Cox.Theorem11_1.Orders.Forms"
+        "XYin.PhD.Cox.Theorem11_1.Orders.Forms",
+        "XYin.PhD.Cox.Theorem11_1.Orders.IdealJ"
       ],
       "importEntries": [
         {
@@ -7169,10 +7395,14 @@
         {
           "module": "XYin.PhD.Cox.Theorem11_1.Orders.Forms",
           "line": 7
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.IdealJ",
+          "line": 8
         }
       ],
-      "lines": 74,
-      "sha256": "c32cc8ad4041651746372bc452f87ace84642d8182c9dfae642fa2a84f0f9a70"
+      "lines": 75,
+      "sha256": "b6fa802a3e9cc6bd4e65d83c76d34a56c8b3d42fb835cfc2cb7e6a85dbf8d616"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/Splitting.lean",
@@ -7234,7 +7464,8 @@
       "module": "XYin.PhD.Cox.Theorem11_1",
       "imports": [
         "XYin.PhD.Cox.Theorem11_1.ClassField.Local.RadicalGenerator",
-        "XYin.PhD.Cox.Theorem11_1.Main"
+        "XYin.PhD.Cox.Theorem11_1.Main",
+        "XYin.PhD.Cox.Theorem11_1.Orders.Basic"
       ],
       "importEntries": [
         {
@@ -7244,10 +7475,14 @@
         {
           "module": "XYin.PhD.Cox.Theorem11_1.Main",
           "line": 7
+        },
+        {
+          "module": "XYin.PhD.Cox.Theorem11_1.Orders.Basic",
+          "line": 8
         }
       ],
-      "lines": 9,
-      "sha256": "d88a6bfc9c74330216fa43fe85902f391c0c7e06172a59e11c54247af3afc6be"
+      "lines": 10,
+      "sha256": "7e31bea4e3c86288e5a3d29654396214b82edc0c30b8b137fd7f5c57e6c515fa"
     },
     {
       "path": "XYin/PhD/Cox/UpperHalfPlaneFunctionField.lean",
@@ -7556,8 +7791,8 @@
           "line": 4
         }
       ],
-      "lines": 254,
-      "sha256": "65496490e78c23ecfbac24a746299090d3c0366c1c362482e631b47ab9d7266a"
+      "lines": 269,
+      "sha256": "fae9c0f9c36f2835194dd5d3ee297d868393a7abfa13bd8398222a80ae5cdbfb"
     },
     {
       "path": "XYin/PhD/Meromorphic/Charts/UpperHalfPlane.lean",
@@ -7596,8 +7831,8 @@
           "line": 2
         }
       ],
-      "lines": 51,
-      "sha256": "982b05dffc2ab26b0169bb5fedb37c94799be335140a0ee6e8fb23d71db6cede"
+      "lines": 57,
+      "sha256": "cbf5a691636833cc2c0ba60aaf0216186b80276880decc0676506edb3f7a5213"
     },
     {
       "path": "XYin/PhD/Meromorphic/Comparison/ChartsUpperHalfPlane.lean",
@@ -7626,8 +7861,8 @@
           "line": 4
         }
       ],
-      "lines": 23,
-      "sha256": "41c2af9a95a61c5ce0e6d7ca9375ab4e1ce64888c1500c77a2c9c47b6822b120"
+      "lines": 29,
+      "sha256": "271305f38d881b48717cf51e6708951ab96f29fb801756767e7e41eb8a7e39c5"
     },
     {
       "path": "XYin/PhD/Meromorphic/Comparison/ExtendedCharts.lean",
@@ -7646,8 +7881,8 @@
           "line": 2
         }
       ],
-      "lines": 55,
-      "sha256": "ee08f4432e7598f817afcb42b9b37f0f8322b5190914315d352950345af0e435"
+      "lines": 62,
+      "sha256": "b4bec19514c81c891a5f7eb1abd162f9d77741d8398782878d70dce56c0f1ae8"
     },
     {
       "path": "XYin/PhD/Meromorphic/Comparison/GermSheaf.lean",
@@ -7666,8 +7901,8 @@
           "line": 2
         }
       ],
-      "lines": 82,
-      "sha256": "603ecce549dfa49036dff1851d065d370b6a487a7f23c1c3486e7472c1c9dac0"
+      "lines": 89,
+      "sha256": "1aef2e44209e97cfea4a29b7f2f47721ca969e8bda9e9efb51ef5e01db263d04"
     },
     {
       "path": "XYin/PhD/Meromorphic/Comparison/RiemannSurface.lean",
@@ -7681,8 +7916,8 @@
           "line": 1
         }
       ],
-      "lines": 95,
-      "sha256": "e40124e4f7921d177fcbd0b8a2f4e7f78671feb98321c6aea91b0231a814b6fd"
+      "lines": 103,
+      "sha256": "a50f9b78b35ced325ad38505a8ad584fd77bbbbbd4e41f8c552baf9dd3daa785"
     },
     {
       "path": "XYin/PhD/Meromorphic/Comparison.lean",
@@ -7761,8 +7996,8 @@
           "line": 2
         }
       ],
-      "lines": 74,
-      "sha256": "36191fa616fcf6c6b09379ae91b9a9be7a710fedba8b04397965fdfa5f44e68a"
+      "lines": 82,
+      "sha256": "c99bda696e38edcb95f60307e56fbdc34fee4313bccbc31df03c15a4b8843078"
     },
     {
       "path": "XYin/PhD/Meromorphic/Germ/Divisor.lean",
@@ -7846,8 +8081,8 @@
           "line": 2
         }
       ],
-      "lines": 95,
-      "sha256": "3fe1a21f31fc9b5d25780651287f3617e0bb3109c285e4159f9dbc3c173bb89b"
+      "lines": 104,
+      "sha256": "47d34b0efe31665be4b249a21e3bafbae341161e99edcb620d8739d322aa1524"
     },
     {
       "path": "XYin/PhD/Meromorphic/Germ/PredicateField.lean",
@@ -7881,8 +8116,8 @@
           "line": 5
         }
       ],
-      "lines": 260,
-      "sha256": "beabb8598dd908e4ee2c1eb5fabcda1df7344f12c29e8a25b3ce1af8ca21c218"
+      "lines": 272,
+      "sha256": "99e01c73cfbc56ca21611979bd2ecd0763a3409ce07a647e4a1a976941c1af5b"
     },
     {
       "path": "XYin/PhD/Meromorphic/Germ/UpperHalfPlane.lean",
@@ -7961,8 +8196,8 @@
           "line": 9
         }
       ],
-      "lines": 408,
-      "sha256": "7a838ad7a189d642395be543881d92e3d325f1e476c4e2469d7ae5f4e97a689b"
+      "lines": 423,
+      "sha256": "cb7a7e0224be1a51996c7cc42b84fe219f25247e118da762e9ca73e1fb875706"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/ArithmeticBridge.lean",
@@ -7976,8 +8211,8 @@
           "line": 1
         }
       ],
-      "lines": 278,
-      "sha256": "07defac5c2b7bf25723d959131da6b030eeedb1855b4a478917f60f3b72a94c8"
+      "lines": 288,
+      "sha256": "cb3b96168e716f19b59017f75cceedeefde070d2d37c8afad379f0e8fa70ae8c"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/ComplexPlane.lean",
@@ -7991,8 +8226,8 @@
           "line": 1
         }
       ],
-      "lines": 24,
-      "sha256": "fb596ca5dfbf9f4b124db2af62ae377083948b1ba65620dc5c976da5fc392c8e"
+      "lines": 30,
+      "sha256": "d49d55c1b5b2b021fdc2a7a8b8e61e96afab75d4867963d7e68c02408a232a7f"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/FractionEquality.lean",
@@ -8011,8 +8246,8 @@
           "line": 2
         }
       ],
-      "lines": 143,
-      "sha256": "6fffb9ce6097bb5136b36e17229f66710514440ffd7cbb7728914dc1f8666b03"
+      "lines": 150,
+      "sha256": "8d6d53f532568dac7d542035c194005d966e9b5ccc26534120d72b368dfac63b"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/GlobalBridge.lean",
@@ -8036,8 +8271,8 @@
           "line": 3
         }
       ],
-      "lines": 226,
-      "sha256": "8d20b64d4bbfa01a3d84e7c1d6eb03de4a005d59a1f68caed1af873848a5e410"
+      "lines": 236,
+      "sha256": "5520e753e41fdb3351f4cba18d9d0fb2641a252012801825405cf5d4d92369c6"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/LiftData.lean",
@@ -8051,8 +8286,8 @@
           "line": 1
         }
       ],
-      "lines": 82,
-      "sha256": "9a377a6ab72e53f4ae0a26964af983303dcd8094b1ae801fb7e5ab91885bb99a"
+      "lines": 92,
+      "sha256": "a02acff70f1d71e57e3fbf6f2651d9a64aa58aeb8e13d2f3d294d7fe3d3b4db5"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/LocalBridge.lean",
@@ -8071,8 +8306,8 @@
           "line": 2
         }
       ],
-      "lines": 173,
-      "sha256": "c752f0361ad0e90f55f690f5f054dfff2e6014c28fdece55fadb43aac1860738"
+      "lines": 186,
+      "sha256": "16249809a2c50044c5a350d03747b01a144903924b9a936d4c50dc09dcbafbd6"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/OpenBridge.lean",
@@ -8091,8 +8326,8 @@
           "line": 2
         }
       ],
-      "lines": 109,
-      "sha256": "7e8cfc827c695c4d20c02f0f98fc6334034eddf7ffd26f845f132a747432bf37"
+      "lines": 118,
+      "sha256": "dc5ce19b090e92caf9ba6e791e64961b8a619d0a44713f1c894c2d2196068b8c"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/OpenField.lean",
@@ -8116,8 +8351,8 @@
           "line": 3
         }
       ],
-      "lines": 133,
-      "sha256": "e950b429fbb2703a893713de6fbdfc79f06ba4c05cfb443a104cd68e1d760e01"
+      "lines": 140,
+      "sha256": "ee2d731189bca413ba99b59b60581acb767993c8b4b0b279415ec8736fc82caf"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/OpenInjective.lean",
@@ -8136,8 +8371,8 @@
           "line": 2
         }
       ],
-      "lines": 88,
-      "sha256": "a28560fc4ab0fd5e18799f7b1f62ceb042f7542dd2f4a2e59b88c3a4d85d634a"
+      "lines": 95,
+      "sha256": "5fa08254ee6a15ccb7275c4b78d37aa110657ba3df887f09130c8c7c671f784a"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/OpenQuotientBridge.lean",
@@ -8161,8 +8396,8 @@
           "line": 3
         }
       ],
-      "lines": 284,
-      "sha256": "20bbd75c738d4f5b39f69eb246d13eb7e475d535c0e3f125286b325d15cd1d2a"
+      "lines": 295,
+      "sha256": "e941aa996ce38916792299eee2a3099be51d018f1d1a3fd6c91778b5a705bcc4"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/QuotientBridge.lean",
@@ -8181,8 +8416,8 @@
           "line": 2
         }
       ],
-      "lines": 85,
-      "sha256": "9a158a5f6025e2335c25d6bbb0a2d4e37349503c3bbf03a8392fd151bd7251f4"
+      "lines": 92,
+      "sha256": "6b7c995692c7a4077a7433c91c4b2a3cbcc9efdf2bf2640cc0308d0149c6af2b"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/Reference/Basic.lean",
@@ -8296,8 +8531,8 @@
           "line": 2
         }
       ],
-      "lines": 73,
-      "sha256": "356278f15758a5dd126ee859a3a9ab095add9889cc740593c254084e7c373276"
+      "lines": 79,
+      "sha256": "32fc1c845f0da225a6d47b4ec7d870c1e07bf2e14997696d4e1c9ed9fafad5b4"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/Surjective.lean",
@@ -8321,8 +8556,8 @@
           "line": 3
         }
       ],
-      "lines": 135,
-      "sha256": "5a26af89bd7ef5478af643e5b168c9cf6464cb91a7a616bb4d4bc7e34522235d"
+      "lines": 144,
+      "sha256": "0a067596d76a368816b09ad1b7c3c853bfb9e6c9f527e9c3ec877f0049e53d2e"
     },
     {
       "path": "XYin/PhD/Meromorphic/UpperHalfPlane/Basic.lean",
@@ -8341,8 +8576,8 @@
           "line": 2
         }
       ],
-      "lines": 81,
-      "sha256": "491dbcc085aa94ae75f5fd98d565fc87c87c7e90ba02a11a0b49c8c0f6bca22f"
+      "lines": 88,
+      "sha256": "60e3e919cb049f57f1097ed12bcd6653a3ac6999ef6ac26554a3b62dcb9f884b"
     },
     {
       "path": "XYin/PhD/Meromorphic.lean",
@@ -8407,7 +8642,7 @@
         }
       ],
       "lines": 46,
-      "sha256": "8d7c78ffce4641516e93c769527bd6319cf8b4169d6003dfeac42a9bccd98d2e"
+      "sha256": "d1978c4ce0f1418464e78c04b15a18334af6cb50e18b81713d7c68ad309d2c22"
     },
     {
       "path": "XYin/PhD/ModularCurves/LevelOne/Orbit.lean",
@@ -11877,7 +12112,7 @@
         }
       ],
       "lines": 75,
-      "sha256": "19bde3a65029e10ee38f1cce15da585977f4d335a3fd5410a0c70d8d1765156c"
+      "sha256": "14fd56b9a077f87704e65d14216502df06d258af8ad6b3b7c81b706321e38d4c"
     },
     {
       "path": "XYin/PhD/ModularCurves/ProjectiveLine/Proper.lean",
@@ -12281,8 +12516,8 @@
           "line": 2
         }
       ],
-      "lines": 111,
-      "sha256": "7cd6f8cce834cfd33fb09864feb8a26e1e10fcdcc4436574de85664891e97f9d"
+      "lines": 122,
+      "sha256": "71d6fb19433faecb5c7d58f179e22024bfa78dbed2fd0a4a3e96bb92296fb824"
     },
     {
       "path": "XYin/PhD/ModularFunctions/Comparison/Sheaf.lean",
@@ -12311,8 +12546,8 @@
           "line": 4
         }
       ],
-      "lines": 95,
-      "sha256": "a0317adb6b682b218f82700a519a844506f0b680918e7e41b56c49e7d2a6b321"
+      "lines": 103,
+      "sha256": "4c6f4ab3d06c5dfb2f0d0cdab1d74d1fa9e366631055cb34f670af77570b7339"
     },
     {
       "path": "XYin/PhD/ModularFunctions/Comparison.lean",
@@ -12396,8 +12631,8 @@
           "line": 5
         }
       ],
-      "lines": 167,
-      "sha256": "7ddc7e563a525e279eb59e6a6691a628166efa3361b86b00800abed6ad7f5e52"
+      "lines": 181,
+      "sha256": "559d69f4b62bb8cc91c1de6e78118b3edc842df890707070265a519d856657ac"
     },
     {
       "path": "XYin/PhD/ModularFunctions/CuspCoordinates/SlashInvariant.lean",
@@ -12416,8 +12651,8 @@
           "line": 2
         }
       ],
-      "lines": 51,
-      "sha256": "a986a57a68f949d8cd595c39bfaf8a50e374051e397ec116a5af82181daae1bc"
+      "lines": 58,
+      "sha256": "7a30b49037b637325b57ca240413abb2df874f60b42df3a9d043b66e3b4f1597"
     },
     {
       "path": "XYin/PhD/ModularFunctions/Cusps/Basic.lean",
@@ -13057,7 +13292,7 @@
         }
       ],
       "lines": 82,
-      "sha256": "4428dc32752aae2c5a7f06af56de5490dfa7808a8d7e648bc447fb15eb67b1d2"
+      "sha256": "a63570cc24bb9d15e7537c17522b07d062a44d9c6ac25fc9ff25124e363afb3a"
     },
     {
       "path": "XYinTest/Meromorphic/Germ.lean",
@@ -13077,7 +13312,7 @@
         }
       ],
       "lines": 156,
-      "sha256": "a1b61e6a469b7244683056a081552e407ffeeeb00fb33b0063b8914c93ba1e6e"
+      "sha256": "42c6cdf7da1d9b37ebacd15cd857d476a8d7115f74befa255345eafa7d0502a1"
     },
     {
       "path": "XYinTest/Meromorphic/LocalFraction.lean",
@@ -13107,7 +13342,7 @@
         }
       ],
       "lines": 183,
-      "sha256": "98f6b4acbc0e571b3e05f6df7e14e35a2796e8078ae5db614b5ff2753761b404"
+      "sha256": "4748600634ab153b88ba7462177696516b55180d5bcba55c02de872097216c9d"
     },
     {
       "path": "XYinTest/Meromorphic/Sheaf.lean",
@@ -13122,7 +13357,7 @@
         }
       ],
       "lines": 36,
-      "sha256": "985a4fe1bde217059077a8879ef19a8bc1b25f1a8ddf6416217b3411884fd71e"
+      "sha256": "20efd03cf81eb962d7c46581c00d4abc59aced972bfbb819500521cfbc0c1afe"
     },
     {
       "path": "XYinTest/Meromorphic/UpperHalfPlane.lean",
@@ -13142,7 +13377,7 @@
         }
       ],
       "lines": 50,
-      "sha256": "14d0b3bfe9447e41433bbf6cc9a712aa567a125d6c9feae7f435eb01429729fd"
+      "sha256": "7269f214d5c6fbd3fb17fa3f767d9e4ae40757c320b453c1b2c2e7479e337855"
     },
     {
       "path": "XYinTest/Meromorphic.lean",
@@ -13197,7 +13432,7 @@
         }
       ],
       "lines": 68,
-      "sha256": "8b44ccf6f13abb5318739c52d603056e4824ecf7328b8f34bb6ce3ab19b27247"
+      "sha256": "bd658d59fad07d41cee3da03edb8890724dd0e0330cb016360eac04839e13d8e"
     },
     {
       "path": "XYinTest/ModularFunctions/CuspCoordinates.lean",
@@ -13217,7 +13452,7 @@
         }
       ],
       "lines": 66,
-      "sha256": "2a00373185e6988772a9a21d84170662123653495020d3aeb7b5394985403c5b"
+      "sha256": "d8ccfd33bc37c932a3f3f21bcf2a6242e2f1fbcb0649c312e07c80183470a130"
     },
     {
       "path": "XYinTest/ModularFunctions/CuspGrowth.lean",
@@ -13232,7 +13467,7 @@
         }
       ],
       "lines": 39,
-      "sha256": "5b7359c22130a1bb3109d8c046edf326f036079d6cd34e4e68b4324aab0f9923"
+      "sha256": "37853234c48c72db49740ccbc50c8ec1270f9114c8a28a1fe8ea1020f55ee766"
     },
     {
       "path": "XYinTest/ModularFunctions/CuspGrowthCoordinates.lean",
@@ -13247,7 +13482,7 @@
         }
       ],
       "lines": 41,
-      "sha256": "ea188470df49fe49586fe46e7566323795169718f8586dff50f373862822eb18"
+      "sha256": "f954c4477ed9b5df1dda525a658c45f2dd4fd2874f5ff138f4955dc6fdb73ea4"
     },
     {
       "path": "XYinTest/ModularFunctions/ExponentialGrowth.lean",
@@ -13277,7 +13512,7 @@
         }
       ],
       "lines": 57,
-      "sha256": "5c66e6316261e161e2fbe1a1ef7adb1a522510f4aaf761cefe5481a5e1b0d96c"
+      "sha256": "cfebc1af04e4fc2216e2b672d0024dc656fb24b0790a6f02060119c8174b0166"
     },
     {
       "path": "XYinTest/ModularFunctions/SlashInvariant.lean",
@@ -13292,7 +13527,7 @@
         }
       ],
       "lines": 31,
-      "sha256": "f084093e0142005f1c0d4dd758ec155935ebad0c37bce78a7184d8d2a413b80f"
+      "sha256": "778652bbab08c6fbbc8ddbbb554ed5ed0edf35c855f9601dee8d801b8c713950"
     },
     {
       "path": "XYinTest/ModularFunctions.lean",
@@ -13462,6 +13697,9 @@
         "XYin/PhD/Cox/Theorem11_1/Chebotarev.lean",
         "XYin/PhD/Cox/Theorem11_1/Chebotarev/AbelianRatio.lean",
         "XYin/PhD/Cox/Theorem11_1/Chebotarev/Artin.lean",
+        "XYin/PhD/Cox/Theorem11_1/Chebotarev/Artin/AnalyticContinuation.lean",
+        "XYin/PhD/Cox/Theorem11_1/Chebotarev/Artin/Characters.lean",
+        "XYin/PhD/Cox/Theorem11_1/Chebotarev/Artin/Factorization.lean",
         "XYin/PhD/Cox/Theorem11_1/Chebotarev/Characters.lean",
         "XYin/PhD/Cox/Theorem11_1/Chebotarev/Crossing.lean",
         "XYin/PhD/Cox/Theorem11_1/Chebotarev/Cyclotomic.lean",
@@ -13518,6 +13756,8 @@
         "XYin/PhD/Cox/Theorem11_1/ClassField/Conductor/Moduli.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/CongruenceDeletion.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/Construction.lean",
+        "XYin/PhD/Cox/Theorem11_1/ClassField/Construction/AuxiliaryFamily.lean",
+        "XYin/PhD/Cox/Theorem11_1/ClassField/Construction/NormRay.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/Cyclic.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/Cyclic/Cardinality.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/Cyclic/Cocycle.lean",
@@ -13539,6 +13779,7 @@
         "XYin/PhD/Cox/Theorem11_1/ClassField/Cyclotomic/Unramified.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/Defs.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/Descent.lean",
+        "XYin/PhD/Cox/Theorem11_1/ClassField/Descent/SemilinearTransport.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/DiagonalQuotient.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/Embedding.lean",
         "XYin/PhD/Cox/Theorem11_1/ClassField/Existence.lean",
@@ -13674,8 +13915,16 @@
         "XYin/PhD/Cox/Theorem11_1/Orders/Arithmetic.lean",
         "XYin/PhD/Cox/Theorem11_1/Orders/Basic.lean",
         "XYin/PhD/Cox/Theorem11_1/Orders/Classes.lean",
+        "XYin/PhD/Cox/Theorem11_1/Orders/Conductor.lean",
         "XYin/PhD/Cox/Theorem11_1/Orders/Coprimality.lean",
+        "XYin/PhD/Cox/Theorem11_1/Orders/Extension.lean",
         "XYin/PhD/Cox/Theorem11_1/Orders/Forms.lean",
+        "XYin/PhD/Cox/Theorem11_1/Orders/IdealJ.lean",
+        "XYin/PhD/Cox/Theorem11_1/Orders/Lattice.lean",
+        "XYin/PhD/Cox/Theorem11_1/Orders/Norm.lean",
+        "XYin/PhD/Cox/Theorem11_1/Orders/PrimitiveIdeal.lean",
+        "XYin/PhD/Cox/Theorem11_1/Orders/Proper.lean",
+        "XYin/PhD/Cox/Theorem11_1/Orders/Quadratic.lean",
         "XYin/PhD/Cox/Theorem11_1/Reduction.lean",
         "XYin/PhD/Cox/Theorem11_1/Residue.lean",
         "XYin/PhD/Cox/Theorem11_1/RingClassField/Conjugation.lean",

@@ -15,7 +15,7 @@ The family of cusp coordinates is explicit input; this file does not identify th
 open Filter Set UpperHalfPlane
 open scoped Topology MatrixGroups
 
-namespace MMeromorphicTest.Modular
+namespace Meromorphy.CuspCoordinates
 
 noncomputable section
 
@@ -65,7 +65,7 @@ variable {ι : Type*} (Γ : Subgroup (GL (Fin 2) ℝ)) (c : ι → CuspCoordinat
 
 /-- The analytic and modular conditions are predicates on the original raw function. -/
 structure IsModularFunction (f : ℍ → ℂ) : Prop where
-  meromorphic : UHP.Meromorphic f
+  meromorphic : UpperHalfPlane.Meromorphic f
   invariant : ∀ γ ∈ Γ, ∀ τ : ℍ, f (γ • τ) = f τ
   at_cusps : ∀ i, MeromorphicAtCusp (c i) f
 
@@ -74,27 +74,27 @@ namespace IsModularFunction
 variable {Γ c} {f g : ℍ → ℂ}
 
 theorem const (a : ℂ) : IsModularFunction Γ c (fun _ ↦ a) :=
-  ⟨UHP.const a, fun _ _ _ ↦ rfl, fun i ↦ MeromorphicAtCusp.const (c i) a⟩
+  ⟨UpperHalfPlane.const a, fun _ _ _ ↦ rfl, fun i ↦ MeromorphicAtCusp.const (c i) a⟩
 
 theorem add (hf : IsModularFunction Γ c f) (hg : IsModularFunction Γ c g) :
     IsModularFunction Γ c (f + g) :=
-  ⟨UHP.add hf.meromorphic hg.meromorphic,
+  ⟨UpperHalfPlane.add hf.meromorphic hg.meromorphic,
     fun γ hγ τ ↦ by simp only [Pi.add_apply, hf.invariant γ hγ τ, hg.invariant γ hγ τ],
     fun i ↦ (hf.at_cusps i).add (hg.at_cusps i)⟩
 
 theorem neg (hf : IsModularFunction Γ c f) : IsModularFunction Γ c (-f) :=
-  ⟨UHP.neg hf.meromorphic,
+  ⟨UpperHalfPlane.neg hf.meromorphic,
     fun γ hγ τ ↦ by simp only [Pi.neg_apply, hf.invariant γ hγ τ],
     fun i ↦ (hf.at_cusps i).neg⟩
 
 theorem mul (hf : IsModularFunction Γ c f) (hg : IsModularFunction Γ c g) :
     IsModularFunction Γ c (f * g) :=
-  ⟨UHP.mul hf.meromorphic hg.meromorphic,
+  ⟨UpperHalfPlane.mul hf.meromorphic hg.meromorphic,
     fun γ hγ τ ↦ by simp only [Pi.mul_apply, hf.invariant γ hγ τ, hg.invariant γ hγ τ],
     fun i ↦ (hf.at_cusps i).mul (hg.at_cusps i)⟩
 
 theorem inv (hf : IsModularFunction Γ c f) : IsModularFunction Γ c f⁻¹ :=
-  ⟨UHP.inv hf.meromorphic,
+  ⟨UpperHalfPlane.inv hf.meromorphic,
     fun γ hγ τ ↦ by simp only [Pi.inv_apply, hf.invariant γ hγ τ],
     fun i ↦ (hf.at_cusps i).inv⟩
 
@@ -116,21 +116,21 @@ noncomputable instance : Field Ambient :=
   meromorphicGermField upperHalfPlaneDomain upperHalfPlane_preconnected
 
 /-- The predicate proves that the raw function determines an element of the ambient field. -/
-def toAmbient {f : ℍ → ℂ} (hf : UHP.Meromorphic f) : Ambient := toGerm hf
+def toAmbient {f : ℍ → ℂ} (hf : UpperHalfPlane.Meromorphic f) : Ambient := toGerm hf
 
 @[simp] theorem toAmbient_add {f g : ℍ → ℂ}
-    (hf : UHP.Meromorphic f) (hg : UHP.Meromorphic g) :
-    toAmbient (UHP.add hf hg) = toAmbient hf + toAmbient hg := toGerm_add hf hg
+    (hf : UpperHalfPlane.Meromorphic f) (hg : UpperHalfPlane.Meromorphic g) :
+    toAmbient (UpperHalfPlane.add hf hg) = toAmbient hf + toAmbient hg := toGerm_add hf hg
 
 @[simp] theorem toAmbient_mul {f g : ℍ → ℂ}
-    (hf : UHP.Meromorphic f) (hg : UHP.Meromorphic g) :
-    toAmbient (UHP.mul hf hg) = toAmbient hf * toAmbient hg := toGerm_mul hf hg
+    (hf : UpperHalfPlane.Meromorphic f) (hg : UpperHalfPlane.Meromorphic g) :
+    toAmbient (UpperHalfPlane.mul hf hg) = toAmbient hf * toAmbient hg := toGerm_mul hf hg
 
-@[simp] theorem toAmbient_neg {f : ℍ → ℂ} (hf : UHP.Meromorphic f) :
-    toAmbient (UHP.neg hf) = -toAmbient hf := Subtype.ext (Germ.coe_neg _)
+@[simp] theorem toAmbient_neg {f : ℍ → ℂ} (hf : UpperHalfPlane.Meromorphic f) :
+    toAmbient (UpperHalfPlane.neg hf) = -toAmbient hf := Subtype.ext (Germ.coe_neg _)
 
-@[simp] theorem toAmbient_inv {f : ℍ → ℂ} (hf : UHP.Meromorphic f) :
-    toAmbient (UHP.inv hf) = (toAmbient hf)⁻¹ :=
+@[simp] theorem toAmbient_inv {f : ℍ → ℂ} (hf : UpperHalfPlane.Meromorphic f) :
+    toAmbient (UpperHalfPlane.inv hf) = (toAmbient hf)⁻¹ :=
   toGerm_inv upperHalfPlaneDomain upperHalfPlane_preconnected hf
 
 /-- Modular classes form a subfield, with all analytic conditions imposed on representatives. -/
@@ -164,4 +164,18 @@ def IsModularFunction.toField {f : ℍ → ℂ} (hf : IsModularFunction Γ c f) 
 
 end
 
+end Meromorphy.CuspCoordinates
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.Modular
+export Meromorphy.CuspCoordinates
+  (Ambient CuspCoordinate CuspCoordinate.mk CuspCoordinate.scaling CuspCoordinate.scaling_pos
+   CuspCoordinate.width CuspCoordinate.width_pos IsModularFunction IsModularFunction.add
+   IsModularFunction.at_cusps IsModularFunction.const IsModularFunction.inv
+   IsModularFunction.invariant IsModularFunction.meromorphic IsModularFunction.mk
+   IsModularFunction.mul IsModularFunction.neg IsModularFunction.toField MeromorphicAtCusp
+   MeromorphicAtCusp.add MeromorphicAtCusp.const MeromorphicAtCusp.inv MeromorphicAtCusp.mul
+   MeromorphicAtCusp.neg ModularFunctionField modularSubfield toAmbient toAmbient_add toAmbient_inv
+   toAmbient_mul toAmbient_neg upperHalfPlaneDomain upperHalfPlane_codiscrete_neBot
+   upperHalfPlane_preconnected)
 end MMeromorphicTest.Modular

@@ -17,7 +17,7 @@ holomorphic pullback require complex differentiable transition maps.
 open Filter Set
 open scoped Topology Manifold ContDiff
 
-namespace MMeromorphicExperiment.Charts
+namespace Meromorphy.PreferredCharts
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -251,4 +251,19 @@ lemma _root_.MDifferentiable.mMeromorphic {f : M → E}
 
 end HolomorphicPullback
 
+end Meromorphy.PreferredCharts
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicExperiment.Charts
+export Meromorphy.PreferredCharts
+  (MMeromorphic MMeromorphic.add MMeromorphic.comp_mdifferentiable MMeromorphic.const
+   MMeromorphic.div MMeromorphic.inv MMeromorphic.meromorphicAt MMeromorphic.meromorphicOn
+   MMeromorphic.mul MMeromorphic.neg MMeromorphic.pow MMeromorphic.smul MMeromorphic.sub
+   MMeromorphic.zpow MMeromorphicAt MMeromorphicAt.add MMeromorphicAt.comp_mdifferentiable
+   MMeromorphicAt.congr_nhds MMeromorphicAt.const MMeromorphicAt.div
+   MMeromorphicAt.iff_of_mem_maximalAtlas MMeromorphicAt.inv MMeromorphicAt.mul MMeromorphicAt.neg
+   MMeromorphicAt.pow MMeromorphicAt.smul MMeromorphicAt.sub MMeromorphicAt.zpow MMeromorphicOn
+   MMeromorphicOn.add MMeromorphicOn.comp_mdifferentiable MMeromorphicOn.inv
+   MMeromorphicOn.mono_set MMeromorphicOn.mul analyticAt_chart_comp analyticAt_coord_change
+   mMeromorphicAt_complex_iff mMeromorphic_complex_iff meromorphicAt_chart_change)
 end MMeromorphicExperiment.Charts

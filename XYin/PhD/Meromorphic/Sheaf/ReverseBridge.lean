@@ -14,7 +14,7 @@ open CategoryTheory Opposite AlgebraicGeometry Set TopologicalSpace
 open TopologicalSpace.Opens
 open scoped Topology nonZeroDivisors
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 open MeromorphicFunction
 
@@ -70,4 +70,10 @@ example (s : X.meromorphicGlobalSections) (x : ℂ) :
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (exists_holomorphicFraction_lift exists_localizedLift)
 end MMeromorphicTest.SheafLocalBridge

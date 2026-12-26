@@ -8,7 +8,7 @@ import XYin.PhD.Meromorphic.UpperHalfPlane.Basic
 open Filter Set
 open scoped Topology Manifold ContDiff
 
-namespace MMeromorphicExperiment.Charts
+namespace Meromorphy.PreferredCharts
 
 @[simp]
 lemma mMeromorphicAt_upperHalfPlane_iff {f : UpperHalfPlane → ℂ} {τ : UpperHalfPlane} :
@@ -16,8 +16,14 @@ lemma mMeromorphicAt_upperHalfPlane_iff {f : UpperHalfPlane → ℂ} {τ : Upper
 
 /-- The generic chart predicate specializes exactly to the minimal upper-half-plane version. -/
 lemma mMeromorphic_upperHalfPlane_iff {f : UpperHalfPlane → ℂ} :
-    MMeromorphic f ↔ MMeromorphicTest.UHP.Meromorphic f := by
-  rw [MMeromorphicTest.UHP.iff_forall]
+    MMeromorphic f ↔ Meromorphy.UpperHalfPlane.Meromorphic f := by
+  rw [Meromorphy.UpperHalfPlane.iff_forall]
   rfl
 
+end Meromorphy.PreferredCharts
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicExperiment.Charts
+export Meromorphy.PreferredCharts
+  (mMeromorphicAt_upperHalfPlane_iff mMeromorphic_upperHalfPlane_iff)
 end MMeromorphicExperiment.Charts

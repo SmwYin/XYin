@@ -327,16 +327,24 @@ class SnapshotTests(unittest.TestCase):
             board = root / ".mathlib-quality/cox11-1/board"
             board.mkdir(parents=True)
             prefix = "XYin/PhD/Cox/Theorem11_1/"
-            names = ["Main", "Orders", "ClassFieldArtinAuxiliaryTest",
-                     "ClassFieldCompleteDVR", "ChebotarevArtin", "RingClassSplitting", "Missing"]
+            names = ["Main", "Orders", "ClassFieldArtinAuxiliaryTest", "ClassFieldConstruction",
+                     "ClassFieldDescent", "ClassFieldCompleteDVR", "ChebotarevArtin",
+                     "RingClassSplitting", "Missing"]
             tickets = [{"id": f"C11-{i}", "file": prefix + name + ".lean"}
                        for i, name in enumerate(names)]
             (board / "tickets.json").write_text(json.dumps(tickets))
             (board / "tickets.md").write_text("### [C11-0]\n- **Status**: complete\n")
             paths = [prefix + name + ".lean" for name in
-                     ["Main", "Orders/Basic", "ClassField/Artin/Auxiliary/Test",
-                      "ClassField/Completion/DVR", "Chebotarev/Artin", "RingClassField/Splitting"]]
-            for path in [*paths, prefix + "ClassField/Unrelated.lean"]:
+                     ["Main", "Orders/Basic", "Orders/Proper", "Orders/Conductor", "Orders/Norm",
+                      "Orders/Lattice", "Orders/IdealJ", "Orders/PrimitiveIdeal", "Orders/Extension",
+                      "Orders/Quadratic", "ClassField/Artin/Auxiliary/Test", "ClassField/Construction",
+                      "ClassField/Construction/NormRay", "ClassField/Construction/AuxiliaryFamily",
+                      "ClassField/Descent", "ClassField/Descent/SemilinearTransport",
+                      "ClassField/Completion/DVR", "Chebotarev/Artin", "Chebotarev/Artin/Characters",
+                      "Chebotarev/Artin/AnalyticContinuation", "Chebotarev/Artin/Factorization",
+                      "RingClassField/Splitting"]]
+            for path in [*paths, prefix + "ClassField/Unrelated.lean", prefix + "Orders/Unrelated.lean",
+                         prefix + "Chebotarev/Artin/Unrelated.lean"]:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text("import Mathlib\n")
             snapshot = collect_snapshot(root)

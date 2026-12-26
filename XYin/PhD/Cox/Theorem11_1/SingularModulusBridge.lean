@@ -5,6 +5,7 @@ Authors: Xiangmiao Yin
 -/
 import XYin.PhD.Cox.SingularModuli
 import XYin.PhD.Cox.Theorem11_1.Orders.Forms
+import XYin.PhD.Cox.Theorem11_1.Orders.IdealJ
 
 /-!
 # Ideal invariants are singular moduli

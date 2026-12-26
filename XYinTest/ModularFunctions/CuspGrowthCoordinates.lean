@@ -7,7 +7,7 @@ import XYin.PhD.ModularFunctions.Cusps.GrowthAtCusps
 open UpperHalfPlane OnePoint
 open scoped MatrixGroups ModularForm
 
-namespace MMeromorphicTest.CuspGrowthCoordinates
+namespace XYinTest.ModularFunctions.CuspGrowthCoordinates
 
 variable {c : OnePoint ℝ} {f f' : ℍ → ℂ} {k k' : ℤ} {g : GL (Fin 2) ℝ}
 
@@ -38,4 +38,4 @@ example (a : ℂ) : IsExpBoundedAt c (fun _ ↦ a) 0 := isExpBoundedAt_const a
 #print axioms OnePoint.isExpBoundedAt_iff
 #print axioms OnePoint.IsExpBoundedAt.mul
 
-end MMeromorphicTest.CuspGrowthCoordinates
+end XYinTest.ModularFunctions.CuspGrowthCoordinates

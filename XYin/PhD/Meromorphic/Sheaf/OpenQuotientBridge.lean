@@ -15,7 +15,7 @@ open CategoryTheory Opposite AlgebraicGeometry Filter Set TopologicalSpace
 open TopologicalSpace.Opens
 open scoped Topology nonZeroDivisors
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 open MeromorphicFunction
 
@@ -267,7 +267,7 @@ theorem toSheafRingHomOn_injective (U : Opens ComplexTopCat)
   letI : LocallyConnectedSpace X := by
     change LocallyConnectedSpace ℂ
     infer_instance
-  letI := (MMeromorphicTest.SheafOpen.isField_meromorphicSections X U hU).toField
+  letI := (Meromorphy.SheafOpen.isField_meromorphicSections X U hU).toField
   exact (toSheafRingHomOn U).injective
 
 example (U : Opens ComplexTopCat) (a b : MeromorphicGerms (U : Set ℂ)) :
@@ -281,4 +281,15 @@ example (U : Opens ComplexTopCat) (a b : MeromorphicGerms (U : Set ℂ)) :
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (LocalSheafFraction.oneFractionOn LocalSheafFraction.oneFractionOn_toSheaf
+   LocalSheafFraction.toPresheaf_overlap_of_codiscreteOn
+   LocalSheafFraction.toSheaf_overlap_of_codiscreteOn ofGermOn ofGermOn_add ofGermOn_mul
+   ofGermOn_one ofGermOn_toGerm ofGermOn_zero sectionOn_add sectionOn_congr sectionOn_mul
+   sectionOn_one sectionOn_restrict_fraction toSheafRingHomOn toSheafRingHomOn_injective
+   toSheafRingHomOn_toGerm)
 end MMeromorphicTest.SheafLocalBridge

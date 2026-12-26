@@ -14,7 +14,7 @@ open CategoryTheory Opposite AlgebraicGeometry Filter Set TopologicalSpace
 open TopologicalSpace.Opens
 open scoped Topology nonZeroDivisors
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 open MeromorphicFunction
 
@@ -140,4 +140,11 @@ end LocalSheafFraction
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (LocalSheafFraction.eventuallyEq_of_toSheaf_overlap_eq exists_restriction_eq_of_sheafify_eq
+   ratio_eventuallyEq_of_localization_eq sectionFraction)
 end MMeromorphicTest.SheafLocalBridge

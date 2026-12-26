@@ -12,7 +12,7 @@ Bijectivity is a separate theorem.
 
 open Filter Set
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 noncomputable section
 
@@ -82,4 +82,11 @@ example {f g : ℂ → ℂ} (hf : MeromorphicOn f univ) (hg : MeromorphicOn g un
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (ofGerm ofGerm_add ofGerm_mul ofGerm_one ofGerm_toGerm ofGerm_zero toSheafRingHom
+   toSheafRingHom_toGerm)
 end MMeromorphicTest.SheafLocalBridge

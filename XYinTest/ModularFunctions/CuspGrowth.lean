@@ -11,7 +11,7 @@ action. No duplicate growth or cusp definitions are introduced here.
 open Asymptotics UpperHalfPlane
 open scoped Topology MatrixGroups ModularForm
 
-namespace MMeromorphicTest.Exponential
+namespace XYinTest.ModularFunctions.Exponential
 
 /-- Requiring a positive rather than nonnegative exponential rate does not change the predicate. -/
 theorem isOfExponentialGrowth_iff_positive_rate {f : ℍ → ℂ} :
@@ -36,4 +36,4 @@ example (c : OnePoint ℝ) (f : ℍ → ℂ) :
 
 #print axioms isOfExponentialGrowth_iff_positive_rate
 
-end MMeromorphicTest.Exponential
+end XYinTest.ModularFunctions.Exponential

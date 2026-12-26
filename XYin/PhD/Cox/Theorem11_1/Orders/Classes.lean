@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import XYin.PhD.Cox.Theorem11_1.ClassField.Defs
+import XYin.PhD.Cox.Theorem11_1.Orders.Extension
 import XYin.PhD.Cox.Theorem11_1.Orders.Forms
 import Mathlib.RingTheory.FractionalIdeal.Extended
 import Mathlib.GroupTheory.MonoidLocalization.GrothendieckGroup

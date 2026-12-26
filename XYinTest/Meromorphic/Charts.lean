@@ -10,7 +10,7 @@ their complex coordinate expressions. They include an upper-half-plane example w
 open Filter Set
 open scoped Topology Manifold ContDiff
 
-namespace MMeromorphicExperiment.Charts
+namespace Meromorphy.PreferredCharts.Examples
 
 section Arithmetic
 
@@ -79,4 +79,4 @@ example : MMeromorphic (fun τ : UpperHalfPlane ↦ ((τ : ℂ) ^ 2 + 2) / ((τ 
 #print axioms MDifferentiable.mMeromorphic
 #print axioms mMeromorphic_upperHalfPlane_iff
 
-end MMeromorphicExperiment.Charts
+end Meromorphy.PreferredCharts.Examples

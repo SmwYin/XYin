@@ -55,10 +55,10 @@ theorem parameter_eq_affineCoordinate :
 /-- The comparison sends the geometric j-coordinate to the actual modular invariant. -/
 theorem functionFieldModularEquiv_parameter :
     functionFieldModularEquiv parameter = jModularFunction := by
-  change LevelOneField.ratFuncModularEquiv
+  change Cox.LevelOneField.ratFuncModularEquiv
     (functionFieldRatFuncEquiv (functionFieldRatFuncEquiv.symm RatFunc.X)) = _
   rw [functionFieldRatFuncEquiv.apply_symm_apply]
-  exact LevelOneField.ratFuncModularEquiv_X
+  exact Cox.LevelOneField.ratFuncModularEquiv_X
 
 example (c : ℂ) : functionFieldModularEquiv (algebraMap ℂ scheme.functionField c) =
     algebraMap ℂ (ModularFunction 𝒮ℒ) c := functionFieldModularEquiv.commutes c

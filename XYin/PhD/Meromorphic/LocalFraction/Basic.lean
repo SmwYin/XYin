@@ -23,7 +23,7 @@ and field theorems. The intended geometric setting is a boundaryless complex ana
 open Set Filter
 open scoped ContDiff Manifold Topology
 
-namespace MMeromorphicTest.LocalFraction
+namespace Meromorphy.LocalFraction
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℂ E H)
@@ -378,7 +378,7 @@ end AnalyticManifold
 
 section UpperHalfPlane
 
-open UpperHalfPlane
+open _root_.UpperHalfPlane
 
 /-- The direct local holomorphic fraction predicate gives exactly the upper half-plane
 condition used by the modular-function experiment. -/
@@ -399,10 +399,25 @@ theorem mmeromorphicAt_upperHalfPlane_iff {f : ℍ → ℂ} {τ : ℍ} :
     simpa only [Function.comp_def, ofComplex_apply] using hc
 
 theorem mmeromorphic_upperHalfPlane_iff {f : ℍ → ℂ} :
-    MMeromorphic 𝓘(ℂ) f ↔ MMeromorphicTest.UHP.Meromorphic f := by
-  rw [MMeromorphicTest.UHP.iff_forall]
+    MMeromorphic 𝓘(ℂ) f ↔ Meromorphy.UpperHalfPlane.Meromorphic f := by
+  rw [Meromorphy.UpperHalfPlane.iff_forall]
   exact forall_congr' fun τ ↦ mmeromorphicAt_upperHalfPlane_iff
 
 end UpperHalfPlane
 
+end Meromorphy.LocalFraction
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.LocalFraction
+export Meromorphy.LocalFraction
+  (ContMDiff.mmeromorphic MMeromorphic MMeromorphic.add MMeromorphic.comp_open
+   MMeromorphic.div_normed MMeromorphic.inv_complex MMeromorphic.inv_manifold
+   MMeromorphic.inv_normed MMeromorphic.mul MMeromorphic.neg MMeromorphic.sub MMeromorphicAt
+   MMeromorphicAt.add MMeromorphicAt.comp_open MMeromorphicAt.comp_partialHomeomorph
+   MMeromorphicAt.congr_nhds MMeromorphicAt.div_normed MMeromorphicAt.inv_complex
+   MMeromorphicAt.inv_manifold MMeromorphicAt.inv_normed MMeromorphicAt.mul MMeromorphicAt.neg
+   MMeromorphicOn RegularDenominator RegularDenominator.mono_open mmeromorphicAt_iff_meromorphicAt
+   mmeromorphicAt_inv_of_regularFraction mmeromorphicAt_inv_of_zeroFraction
+   mmeromorphicAt_upperHalfPlane_iff mmeromorphic_const mmeromorphic_iff_meromorphicOn
+   mmeromorphic_of_globalFraction mmeromorphic_upperHalfPlane_iff)
 end MMeromorphicTest.LocalFraction

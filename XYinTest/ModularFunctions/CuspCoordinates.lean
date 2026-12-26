@@ -6,7 +6,7 @@ import XYinTest.Meromorphic.Charts
 open UpperHalfPlane Set
 open scoped Manifold Topology MatrixGroups
 
-namespace MMeromorphicTest.Modular
+namespace Meromorphy.CuspCoordinates.Examples
 
 noncomputable section
 
@@ -14,8 +14,8 @@ variable {ι : Type*} {Γ : Subgroup (GL (Fin 2) ℝ)} {c : ι → CuspCoordinat
   {f g : ℍ → ℂ}
 
 -- The more general chart predicate gives an ambient field element by a theorem.
-example (hf : MMeromorphicExperiment.Charts.MMeromorphic f) : Ambient :=
-  toAmbient (MMeromorphicExperiment.Charts.mMeromorphic_upperHalfPlane_iff.mp hf)
+example (hf : Meromorphy.PreferredCharts.MMeromorphic f) : Ambient :=
+  toAmbient (Meromorphy.PreferredCharts.mMeromorphic_upperHalfPlane_iff.mp hf)
 
 -- The raw modular definition is checked before the field element is constructed.
 example (hf : IsModularFunction Γ c f) : ModularFunctionField Γ c := hf.toField Γ c
@@ -35,9 +35,9 @@ def infinityCoordinate : CuspCoordinate where
 /-- A test function with a simple pole in its q-coordinate at infinity. -/
 def inverseQ (τ : ℍ) : ℂ := (Function.Periodic.qParam 1 (τ : ℂ))⁻¹
 
-theorem inverseQ_meromorphic : UHP.Meromorphic inverseQ := by
-  apply UHP.inv
-  apply UHP.of_mdifferentiable
+theorem inverseQ_meromorphic : UpperHalfPlane.Meromorphic inverseQ := by
+  apply UpperHalfPlane.inv
+  apply UpperHalfPlane.of_mdifferentiable
   exact (Function.Periodic.differentiable_qParam.mdifferentiable).comp
     UpperHalfPlane.mdifferentiable_coe
 
@@ -63,4 +63,4 @@ example : ModularFunctionField (⊥ : Subgroup (GL (Fin 2) ℝ))
 
 end
 
-end MMeromorphicTest.Modular
+end Meromorphy.CuspCoordinates.Examples

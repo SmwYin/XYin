@@ -6,7 +6,7 @@ open CategoryTheory Opposite AlgebraicGeometry Set TopologicalSpace
 open TopologicalSpace.Opens
 open scoped Topology nonZeroDivisors
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 open MeromorphicFunction
 
@@ -79,4 +79,14 @@ end FractionLift
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (FractionLift FractionLift.certificate FractionLift.certificate_represents
+   FractionLift.certificates_overlap FractionLift.denominator FractionLift.domain
+   FractionLift.inclusion FractionLift.mk FractionLift.numerator FractionLift.point_mem
+   FractionLift.ratio FractionLift.ratio_meromorphic FractionLift.regular FractionLift.represents
+   exists_fractionLift fractionLift)
 end MMeromorphicTest.SheafLocalBridge

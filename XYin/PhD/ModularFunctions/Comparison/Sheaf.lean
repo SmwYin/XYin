@@ -13,14 +13,14 @@ in a field. The quotient, normal-form, and sheaf constructions are compared glob
 open UpperHalfPlane Set
 open scoped Manifold
 
-namespace MMeromorphicTest.IntegrationChecks
+namespace Meromorphy.ModularSheaf
 
 noncomputable section
 
 /-- The broad local analytic fraction condition proves membership in the ambient field. -/
 def fractionToAmbient {f : ℍ → ℂ} (hf : LocalFraction.MMeromorphic 𝓘(ℂ) f) :
-    Modular.Ambient :=
-  Modular.toAmbient (LocalFraction.mmeromorphic_upperHalfPlane_iff.mp hf)
+    CuspCoordinates.Ambient :=
+  CuspCoordinates.toAmbient (LocalFraction.mmeromorphic_upperHalfPlane_iff.mp hf)
 
 /-- On the complex line the independent fraction predicate has the local sheaf interpretation. -/
 theorem fractionAt_iff_localSheafFraction {f : ℂ → ℂ} {x : ℂ} :
@@ -43,14 +43,14 @@ def fractionToUpperHalfPlaneSheaf {f : ℍ → ℂ}
 
 /-- The modular analytic condition gives an element of the separately constructed sheaf field. -/
 def modularToSheaf {ι : Type*} {Γ : Subgroup (GL (Fin 2) ℝ)}
-    {c : ι → Modular.CuspCoordinate} {f : ℍ → ℂ}
-    (hf : Modular.IsModularFunction Γ c f) :
+    {c : ι → CuspCoordinates.CuspCoordinate} {f : ℍ → ℂ}
+    (hf : CuspCoordinates.IsModularFunction Γ c f) :
     SheafLocalBridge.X.meromorphicSheaf.presheaf.obj
       (Opposite.op SheafLocalBridge.upperHalfPlaneOpen) :=
   SheafLocalBridge.upperHalfPlaneSection hf.meromorphic
 
 /-- The two constructions agree, rather than merely producing unrelated field elements. -/
-def upperHalfPlaneComparison : Modular.Ambient ≃+*
+def upperHalfPlaneComparison : CuspCoordinates.Ambient ≃+*
     SheafLocalBridge.X.meromorphicSheaf.presheaf.obj
       (Opposite.op SheafLocalBridge.upperHalfPlaneOpen) :=
   SheafLocalBridge.toSheafRingEquivOn SheafLocalBridge.upperHalfPlaneOpen
@@ -63,23 +63,23 @@ def upperHalfPlaneComparison : Modular.Ambient ≃+*
     (LocalFraction.mmeromorphic_upperHalfPlane_iff.mp hf)
 
 @[simp] theorem upperHalfPlaneComparison_modular {ι : Type*}
-    {Γ : Subgroup (GL (Fin 2) ℝ)} {c : ι → Modular.CuspCoordinate} {f : ℍ → ℂ}
-    (hf : Modular.IsModularFunction Γ c f) :
-    upperHalfPlaneComparison (Modular.toAmbient hf.meromorphic) = modularToSheaf hf :=
+    {Γ : Subgroup (GL (Fin 2) ℝ)} {c : ι → CuspCoordinates.CuspCoordinate} {f : ℍ → ℂ}
+    (hf : CuspCoordinates.IsModularFunction Γ c f) :
+    upperHalfPlaneComparison (CuspCoordinates.toAmbient hf.meromorphic) = modularToSheaf hf :=
   SheafLocalBridge.toSheafRingEquivOn_toGerm
     (U := SheafLocalBridge.upperHalfPlaneOpen) (f := f ∘ UpperHalfPlane.ofComplex)
     hf.meromorphic
 
 /-- The modular subfield can also be realized inside the independently constructed sheaf field. -/
 def modularSheafSubfield {ι : Type*} (Γ : Subgroup (GL (Fin 2) ℝ))
-    (c : ι → Modular.CuspCoordinate) :
+    (c : ι → CuspCoordinates.CuspCoordinate) :
     letI : Field (SheafLocalBridge.X.meromorphicSheaf.presheaf.obj
       (Opposite.op SheafLocalBridge.upperHalfPlaneOpen)) := SheafOpen.upperHalfPlaneSheafField
     Subfield (SheafLocalBridge.X.meromorphicSheaf.presheaf.obj
       (Opposite.op SheafLocalBridge.upperHalfPlaneOpen)) := by
   letI : Field (SheafLocalBridge.X.meromorphicSheaf.presheaf.obj
     (Opposite.op SheafLocalBridge.upperHalfPlaneOpen)) := SheafOpen.upperHalfPlaneSheafField
-  exact (Modular.modularSubfield Γ c).map upperHalfPlaneComparison.toRingHom
+  exact (CuspCoordinates.modularSubfield Γ c).map upperHalfPlaneComparison.toRingHom
 
 /-- The comparison already embeds the complex-plane classes field into the sheaf field. -/
 theorem sheafMap_injective : Function.Injective SheafLocalBridge.toSheafRingHom := by
@@ -92,4 +92,12 @@ theorem sheafMap_injective : Function.Injective SheafLocalBridge.toSheafRingHom 
 
 end
 
+end Meromorphy.ModularSheaf
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.IntegrationChecks
+export Meromorphy.ModularSheaf
+  (fractionAt_iff_localSheafFraction fractionToAmbient fractionToGlobalSheaf
+   fractionToUpperHalfPlaneSheaf modularSheafSubfield modularToSheaf sheafMap_injective
+   upperHalfPlaneComparison upperHalfPlaneComparison_fraction upperHalfPlaneComparison_modular)
 end MMeromorphicTest.IntegrationChecks

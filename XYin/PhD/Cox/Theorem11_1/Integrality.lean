@@ -3,7 +3,9 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.Cox.Theorem11_1.Orders.Basic
+import XYin.PhD.Cox.Arithmetic
+import XYin.PhD.Cox.Theorem11_1.Orders.Conductor
+import XYin.PhD.Cox.Theorem11_1.Orders.IdealJ
 
 /-!
 # Alternative proof of Cox Theorem 11.1(i) via a nonsquare norm

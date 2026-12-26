@@ -3,10 +3,11 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
+import Mathlib.Algebra.CharZero.Infinite
 import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.NumberTheory.RamificationInertia.Galois
 import Mathlib.NumberTheory.RamificationInertia.Inertia
-import XYin.PhD.Cox.Theorem11_1.Orders.Basic
+import XYin.PhD.Cox.Theorem11_1.Orders.Conductor
 
 /-!
 # Independently defined ring class fields

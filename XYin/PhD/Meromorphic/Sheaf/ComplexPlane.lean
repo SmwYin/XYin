@@ -5,7 +5,7 @@ import XYin.PhD.Meromorphic.Sheaf.Reference.ComplexPlane
 open CategoryTheory Opposite AlgebraicGeometry
 open TopologicalSpace
 
-namespace MMeromorphicTest.Sheaf
+namespace Meromorphy.Sheaf
 
 /-- The cited theorem really yields a field structure, not just an informal assertion. -/
 noncomputable abbrev complexPlaneField :
@@ -21,4 +21,10 @@ noncomputable def holomorphicToMeromorphic :
     toSheafify (Opens.grothendieckTopology X.toTopCat) X.meromorphicPresheaf).app
       (op ⊤)).hom
 
+end Meromorphy.Sheaf
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.Sheaf
+export Meromorphy.Sheaf
+  (complexPlaneField holomorphicToMeromorphic)
 end MMeromorphicTest.Sheaf

@@ -14,7 +14,7 @@ sections and pointwise meromorphic representatives is assumed in this file.
 
 open CategoryTheory Opposite TopologicalSpace AlgebraicGeometry Set
 
-namespace MMeromorphicTest.SheafOpen
+namespace Meromorphy.SheafOpen
 
 /-- Sections of the meromorphic sheaf form a field on any connected nonempty open domain,
 provided its stalks are nontrivial and every stalk element is a unit or zero. -/
@@ -130,4 +130,11 @@ example (f : MeromorphicFunction.holomorphicLocallyRingedSpace.meromorphicSheaf.
 #print axioms isField_meromorphicSections
 #print axioms upperHalfPlaneSheafField
 
+end Meromorphy.SheafOpen
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafOpen
+export Meromorphy.SheafOpen
+  (isField_meromorphicSections upperHalfPlaneOpen upperHalfPlaneOpen_connected
+   upperHalfPlaneSheafField)
 end MMeromorphicTest.SheafOpen

@@ -7,6 +7,7 @@ import XYin.PhD.Cox.Theorem11_1.ClassField.Arithmetic
 import Mathlib.RingTheory.DedekindDomain.Factorization
 import Mathlib.RingTheory.RootsOfUnity.Minpoly
 import Mathlib.Algebra.Module.Projective
+import Mathlib.GroupTheory.IndexNSmul
 import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
 
 /-! # Janusz V.8.2–8.3 on S-units

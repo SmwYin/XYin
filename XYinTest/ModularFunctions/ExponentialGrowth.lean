@@ -15,7 +15,7 @@ open scoped Manifold MatrixGroups ModularForm
 
 noncomputable section
 
-namespace MMeromorphicTest.Exponential
+namespace XYinTest.ModularFunctions.Exponential
 
 variable {Γ : Subgroup (GL (Fin 2) ℝ)}
 
@@ -54,4 +54,4 @@ example (f : ModularFunction 𝒮ℒ) :
 #print axioms ModularFunction.toMeromorphicField_injective
 #print axioms levelOne_mul_inv_cancel
 
-end MMeromorphicTest.Exponential
+end XYinTest.ModularFunctions.Exponential

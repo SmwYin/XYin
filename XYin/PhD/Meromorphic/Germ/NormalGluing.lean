@@ -12,7 +12,7 @@ it does not itself assert that every section of a meromorphic sheaf has such loc
 
 open Filter Topology Set
 
-namespace MMeromorphicTest.NormalGluing
+namespace Meromorphy.NormalGluing
 
 /-- Local meromorphic representatives, with compatibility of punctured germs on overlaps. -/
 structure LocalFamily (U : TopologicalSpace.Opens ℂ) where
@@ -92,4 +92,13 @@ example (a : LocalFamily U) (x : U) : EqOn a.glue (a.normalized x) (a.domain x) 
 #print axioms LocalFamily.normalized_eq
 #print axioms LocalFamily.glue_meromorphicNFOn
 
+end Meromorphy.NormalGluing
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.NormalGluing
+export Meromorphy.NormalGluing
+  (LocalFamily LocalFamily.compatible LocalFamily.domain LocalFamily.domain_le LocalFamily.glue
+   LocalFamily.glue_apply LocalFamily.glue_eqOn LocalFamily.glue_meromorphicNFOn
+   LocalFamily.mem_domain LocalFamily.meromorphic LocalFamily.mk LocalFamily.normalMeromorphic
+   LocalFamily.normalized LocalFamily.normalized_eq LocalFamily.representative)
 end MMeromorphicTest.NormalGluing

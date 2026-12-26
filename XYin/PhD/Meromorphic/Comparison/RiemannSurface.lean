@@ -12,7 +12,7 @@ surfaces. This experiment makes no corresponding assertion for arbitrary incompl
 open Set
 open scoped ContDiff Manifold
 
-namespace MMeromorphicTest.RiemannSurface
+namespace Meromorphy.RiemannSurface
 
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
   [IsManifold 𝓘(ℂ) 1 M]
@@ -33,18 +33,18 @@ theorem isManifold_analytic : IsManifold 𝓘(ℂ) ω M := by
 /-- Local fractions and preferred charts agree under the usual complex `C^1` assumption. -/
 theorem localFractionAt_iff_chartsAt {f : M → ℂ} {x : M} :
     LocalFraction.MMeromorphicAt 𝓘(ℂ) f x ↔
-      MMeromorphicExperiment.Charts.MMeromorphicAt f x := by
+      Meromorphy.PreferredCharts.MMeromorphicAt f x := by
   letI := isManifold_analytic (M := M)
   exact Comparison.localFractionAt_iff_chartsAt
 
 theorem localFraction_iff_charts {f : M → ℂ} :
-    LocalFraction.MMeromorphic 𝓘(ℂ) f ↔ MMeromorphicExperiment.Charts.MMeromorphic f := by
+    LocalFraction.MMeromorphic 𝓘(ℂ) f ↔ Meromorphy.PreferredCharts.MMeromorphic f := by
   letI := isManifold_analytic (M := M)
   exact Comparison.localFraction_iff_charts
 
 theorem localFractionOn_iff_chartsOn {f : M → ℂ} {s : Set M} :
     LocalFraction.MMeromorphicOn 𝓘(ℂ) f s ↔
-      MMeromorphicExperiment.Charts.MMeromorphicOn f s := by
+      Meromorphy.PreferredCharts.MMeromorphicOn f s := by
   letI := isManifold_analytic (M := M)
   exact Comparison.localFractionOn_iff_chartsOn
 
@@ -92,4 +92,12 @@ example {N : Type*} [TopologicalSpace N] [ChartedSpace ℂ N] [IsManifold 𝓘(�
 #print axioms localFraction_inv
 #print axioms localFraction_comp_mdifferentiable
 
+end Meromorphy.RiemannSurface
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.RiemannSurface
+export Meromorphy.RiemannSurface
+  (isManifold_analytic localFractionAt_iff_chartsAt localFractionAt_inv
+   localFractionOn_iff_chartsOn localFraction_comp_mdifferentiable localFraction_iff_charts
+   localFraction_inv localFraction_of_mdifferentiable)
 end MMeromorphicTest.RiemannSurface

@@ -13,7 +13,7 @@ conversion from a complex `C^1` manifold to a `C^ω` manifold here.
 open Filter
 open scoped ContDiff Manifold Topology
 
-namespace MMeromorphicTest.Comparison
+namespace Meromorphy.Comparison
 
 open LocalFraction
 
@@ -22,7 +22,7 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
 
 /-- Local holomorphic fractions and the preferred-chart test agree on analytic Riemann surfaces. -/
 theorem localFractionAt_iff_chartsAt {f : M → ℂ} {x : M} :
-    MMeromorphicAt 𝓘(ℂ) f x ↔ MMeromorphicExperiment.Charts.MMeromorphicAt f x := by
+    MMeromorphicAt 𝓘(ℂ) f x ↔ Meromorphy.PreferredCharts.MMeromorphicAt f x := by
   let e := chartAt ℂ x
   have hx : x ∈ e.source := mem_chart_source ℂ x
   constructor
@@ -41,11 +41,17 @@ theorem localFractionAt_iff_chartsAt {f : M → ℂ} {x : M} :
     simp only [Function.comp_def, e.left_inv hy]
 
 theorem localFraction_iff_charts {f : M → ℂ} :
-    MMeromorphic 𝓘(ℂ) f ↔ MMeromorphicExperiment.Charts.MMeromorphic f :=
+    MMeromorphic 𝓘(ℂ) f ↔ Meromorphy.PreferredCharts.MMeromorphic f :=
   forall_congr' fun _ ↦ localFractionAt_iff_chartsAt
 
 theorem localFractionOn_iff_chartsOn {f : M → ℂ} {s : Set M} :
-    MMeromorphicOn 𝓘(ℂ) f s ↔ MMeromorphicExperiment.Charts.MMeromorphicOn f s :=
+    MMeromorphicOn 𝓘(ℂ) f s ↔ Meromorphy.PreferredCharts.MMeromorphicOn f s :=
   forall_congr' fun _ ↦ forall_congr' fun _ ↦ localFractionAt_iff_chartsAt
 
+end Meromorphy.Comparison
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.Comparison
+export Meromorphy.Comparison
+  (localFractionAt_iff_chartsAt localFractionOn_iff_chartsOn localFraction_iff_charts)
 end MMeromorphicTest.Comparison

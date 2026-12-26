@@ -13,7 +13,7 @@ open CategoryTheory Opposite AlgebraicGeometry Filter Set TopologicalSpace
 open TopologicalSpace.Opens
 open scoped Topology
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 open MeromorphicFunction
 
@@ -79,4 +79,11 @@ example : MeromorphicGerms (univ : Set ℂ) ≃+* X.meromorphicGlobalSections :=
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (normalToSheafRingEquivOn normalToSheafRingEquivOn_normalize toSheafRingEquivOn
+   toSheafRingEquivOn_symm_sectionOn toSheafRingEquivOn_toGerm toSheafRingHomOn_surjective)
 end MMeromorphicTest.SheafLocalBridge

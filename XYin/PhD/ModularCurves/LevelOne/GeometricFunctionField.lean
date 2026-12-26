@@ -25,7 +25,7 @@ def functionFieldModularEquiv (hU : IsAffineOpen U)
     (coordinateRingEquiv : Γ(X, U) ≃ₐ[ℂ] Polynomial ℂ) :
     X.functionField ≃ₐ[ℂ] ModularFunction 𝒮ℒ :=
   (AffineFunctionField.functionFieldAlgEquiv X U hU coordinateRingEquiv).trans
-    LevelOneField.ratFuncModularEquiv
+    Cox.LevelOneField.ratFuncModularEquiv
 
 @[simp]
 theorem functionFieldModularEquiv_complex (hU : IsAffineOpen U)

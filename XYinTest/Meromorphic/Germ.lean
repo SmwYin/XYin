@@ -5,7 +5,7 @@ import XYin.PhD.Meromorphic.UpperHalfPlane.Basic
 
 open Filter Topology Set UpperHalfPlane
 
-namespace MMeromorphicTest.FieldChecks
+namespace Meromorphy.GermExamples
 
 noncomputable section
 
@@ -139,11 +139,11 @@ example : NormalMeromorphic (univ : Set ℂ) ≃+* MeromorphicGerms (univ : Set 
   normalRingEquiv isOpen_univ isPreconnected_univ
 
 /-- The direct upper half-plane predicate produces a field element after proving the condition. -/
-def upperHalfPlaneToGerm {f : ℍ → ℂ} (hf : UHP.Meromorphic f) :
+def upperHalfPlaneToGerm {f : ℍ → ℂ} (hf : UpperHalfPlane.Meromorphic f) :
     MeromorphicGerms {z : ℂ | 0 < z.im} := toGerm hf
 
-example {f g : ℍ → ℂ} (hf : UHP.Meromorphic f) (hg : UHP.Meromorphic g) :
-    upperHalfPlaneToGerm (UHP.add hf hg) =
+example {f g : ℍ → ℂ} (hf : UpperHalfPlane.Meromorphic f) (hg : UpperHalfPlane.Meromorphic g) :
+    upperHalfPlaneToGerm (UpperHalfPlane.add hf hg) =
       upperHalfPlaneToGerm hf + upperHalfPlaneToGerm hg := toGerm_add hf hg
 
 #print axioms raw_meromorphic_zero_divisors
@@ -153,4 +153,4 @@ example {f g : ℍ → ℂ} (hf : UHP.Meromorphic f) (hg : UHP.Meromorphic g) :
 
 end
 
-end MMeromorphicTest.FieldChecks
+end Meromorphy.GermExamples

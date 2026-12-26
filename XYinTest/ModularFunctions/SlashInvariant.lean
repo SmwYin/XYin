@@ -3,7 +3,7 @@ import XYin.PhD.ModularFunctions.CuspCoordinates.SlashInvariant
 open UpperHalfPlane
 open scoped MatrixGroups ModularForm
 
-namespace MMeromorphicTest.Modular
+namespace Meromorphy.CuspCoordinates.Examples
 
 noncomputable section
 
@@ -13,7 +13,7 @@ variable {ι : Type*} {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetOne]
 example {f : ℍ → ℂ} (hf : IsModularFunction Γ c f) : SlashInvariantForm Γ 0 :=
   hf.toSlashInvariantForm
 
-example (f : SlashInvariantForm Γ 0) (hf : UHP.Meromorphic f)
+example (f : SlashInvariantForm Γ 0) (hf : UpperHalfPlane.Meromorphic f)
     (hc : ∀ i, MeromorphicAtCusp (c i) f) : ModularFunctionField Γ c :=
   (isModularFunction_of_slashInvariantForm f hf hc).toField Γ c
 
@@ -28,4 +28,4 @@ example (Δ : Subgroup SL(2, ℤ)) {f : ℍ → ℂ}
 
 end
 
-end MMeromorphicTest.Modular
+end Meromorphy.CuspCoordinates.Examples

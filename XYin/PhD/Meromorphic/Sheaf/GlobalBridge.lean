@@ -15,7 +15,7 @@ open CategoryTheory Opposite AlgebraicGeometry Filter Set TopologicalSpace
 open TopologicalSpace.Opens
 open scoped Topology nonZeroDivisors
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 open MeromorphicFunction
 
@@ -223,4 +223,14 @@ example : X.meromorphicGlobalSections :=
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (LocalSheafFraction.cross_mul_eq LocalSheafFraction.cross_mul_eq_of_eventuallyEq
+   LocalSheafFraction.denominator_eventually_ne_zero LocalSheafFraction.map_toPresheaf
+   LocalSheafFraction.toPresheaf_overlap LocalSheafFraction.toPresheaf_overlap_of_codiscrete
+   LocalSheafFraction.toSheaf_overlap LocalSheafFraction.toSheaf_overlap_of_codiscrete
+   existsUnique_globalSection globalSection globalSection_congr globalSection_restrict)
 end MMeromorphicTest.SheafLocalBridge

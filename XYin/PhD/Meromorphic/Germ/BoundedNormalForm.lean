@@ -11,7 +11,7 @@ changing a single value preserves raw meromorphicity and may destroy analyticity
 
 open Filter Topology Set
 
-namespace MMeromorphicTest.BoundedNormalForm
+namespace Meromorphy.BoundedNormalForm
 
 /-- A locally bounded meromorphic normal representative is analytic. -/
 theorem analyticAt_of_eventually_norm_le {f : ℂ → ℂ} {z : ℂ} {C : ℝ}
@@ -71,4 +71,12 @@ theorem norm_toMeromorphicNFOn_le_of_norm_le {f : ℂ → ℂ} {g : ℂ → ℝ}
   rw [hw]
   exact hbound w hwU
 
+end Meromorphy.BoundedNormalForm
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.BoundedNormalForm
+export Meromorphy.BoundedNormalForm
+  (analyticAt_of_eventually_norm_le analyticAt_of_eventually_norm_le_continuousAt
+   analyticOnNhd_of_norm_le analyticOnNhd_toMeromorphicNFOn_of_norm_le
+   norm_toMeromorphicNFOn_le_of_norm_le)
 end MMeromorphicTest.BoundedNormalForm

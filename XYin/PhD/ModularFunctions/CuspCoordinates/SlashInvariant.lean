@@ -12,7 +12,7 @@ determinant factor, so positivity alone does not justify the comparison.
 open UpperHalfPlane
 open scoped MatrixGroups ModularForm
 
-namespace MMeromorphicTest.Modular
+namespace Meromorphy.CuspCoordinates
 
 noncomputable section
 
@@ -42,10 +42,17 @@ def IsModularFunction.toSlashInvariantForm {f : ℍ → ℂ}
 
 /-- The standard slash-invariant function gives our predicate after its analytic conditions. -/
 theorem isModularFunction_of_slashInvariantForm (f : SlashInvariantForm Γ 0)
-    (hf : UHP.Meromorphic f) (hc : ∀ i, MeromorphicAtCusp (c i) f) :
+    (hf : UpperHalfPlane.Meromorphic f) (hc : ∀ i, MeromorphicAtCusp (c i) f) :
     IsModularFunction Γ c f :=
   ⟨hf, (invariant_iff_slashInvariant f).mpr f.slash_action_eq', hc⟩
 
 end
 
+end Meromorphy.CuspCoordinates
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.Modular
+export Meromorphy.CuspCoordinates
+  (IsModularFunction.coe_toSlashInvariantForm IsModularFunction.toSlashInvariantForm
+   invariant_iff_slashInvariant isModularFunction_of_slashInvariantForm)
 end MMeromorphicTest.Modular

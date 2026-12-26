@@ -6,7 +6,7 @@ import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 open UpperHalfPlane
 open scoped Manifold Topology
 
-namespace MMeromorphicTest.UHP
+namespace Meromorphy.UpperHalfPlane.Examples
 
 -- The coordinate condition already has addition and multiplication theorems.
 example {f g : ℍ → ℂ}
@@ -47,4 +47,4 @@ example : Meromorphic shiftedCoordinate⁻¹ := inv shiftedCoordinate_meromorphi
 #print axioms pointwise_mul_inv_fails
 #print axioms comp
 
-end MMeromorphicTest.UHP
+end Meromorphy.UpperHalfPlane.Examples

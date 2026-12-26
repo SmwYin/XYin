@@ -14,7 +14,7 @@ open CategoryTheory Opposite AlgebraicGeometry Filter Set TopologicalSpace
 open TopologicalSpace.Opens
 open scoped Topology nonZeroDivisors
 
-namespace MMeromorphicTest.SheafLocalBridge
+namespace Meromorphy.SheafLocalBridge
 
 open MeromorphicFunction
 
@@ -132,4 +132,13 @@ theorem exists_meromorphic_representative {U : Opens ComplexTopCat}
 
 end
 
+end Meromorphy.SheafLocalBridge
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.SheafLocalBridge
+export Meromorphy.SheafLocalBridge
+  (LocalSheafFraction.toPresheaf_overlap_of_localEq LocalSheafFraction.toSheaf_overlap_of_localEq
+   exists_meromorphic_representative liftedFamily sectionOn_sheafRepresentative sheafRepresentative
+   sheafRepresentative_eventuallyEq_ratio sheafRepresentative_meromorphic
+   sheafRepresentative_normal)
 end MMeromorphicTest.SheafLocalBridge

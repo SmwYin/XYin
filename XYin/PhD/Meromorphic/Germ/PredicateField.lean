@@ -14,7 +14,7 @@ The field structure is a consequence of the predicate and connectedness, not its
 
 open Filter Topology Set
 
-namespace MMeromorphicTest
+namespace Meromorphy
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] (U : Set 𝕜)
 
@@ -257,4 +257,16 @@ theorem normal_inv_eq_normalize (hU : IsOpen U) (hc : IsPreconnected U)
 
 end NormalForm
 
+end Meromorphy
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest
+export Meromorphy
+  (MeromorphicGerms NormalMeromorphic codiscreteWithin_neBot_of_open
+   eventually_ne_zero_of_toGerm_ne_zero extendDomain extendDomain_apply germ_isUnit_or_eq_zero
+   meromorphicGermField meromorphicGermRing normalEquiv normalEquiv_apply normalEquiv_normalize
+   normalField normalRingEquiv normalToGerm normalToGerm_injective normalToGerm_normalize
+   normal_add_eq_normalize normal_inv_eq_normalize normal_mul_eq_normalize normalize toGerm
+   toGerm_add toGerm_eq_iff toGerm_eq_zero_iff toGerm_eq_zero_of_order_top toGerm_inv toGerm_mul
+   toGerm_one toGerm_zero)
 end MMeromorphicTest

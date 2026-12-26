@@ -12,7 +12,7 @@ The predicate deliberately retains mathlib's freedom at isolated points.
 open Filter Set UpperHalfPlane
 open scoped Manifold Topology MatrixGroups
 
-namespace MMeromorphicTest.UHP
+namespace Meromorphy.UpperHalfPlane
 
 /-- Meromorphy of a raw upper half-plane function, with arbitrary values at isolated points. -/
 def Meromorphic (f : ℍ → ℂ) : Prop :=
@@ -78,4 +78,11 @@ def subring : Subring (ℍ → ℂ) where
   mul_mem' := mul
   neg_mem' := neg
 
+end Meromorphy.UpperHalfPlane
+
+-- Compatibility with the original namespace.
+namespace MMeromorphicTest.UHP
+export Meromorphy.UpperHalfPlane
+  (Meromorphic add comp comp_smul const div iff_forall inv mul neg of_mdifferentiable pow sub
+   subring)
 end MMeromorphicTest.UHP
