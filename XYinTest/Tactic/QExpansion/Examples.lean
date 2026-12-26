@@ -3,17 +3,17 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.qExpansion_tactic.Qj
+import XYin.PhD.Tactic.QExpansion.Coeff
 
 /-!
 # Examples for the `#qexp` commands and the `qexp_coeff` elaborator
 
-Demonstrations of the `q`-expansion tactic layer from `XYin.PhD.qExpansion_tactic.Qj`:
+Demonstrations of the `q`-expansion tactic layer from `XYin.PhD.Tactic.QExpansion.Coeff`:
 the informational `#qexp _ coeff` / `#qexp _ precision` commands and the proof-producing
 `qexp_coeff` term elaborator, in both its automatic form (the coefficient value is
 computed during elaboration) and its manual form (the expected value is supplied and
 certified).  All examples are facts about the formal power series `qjQExpansion` and
-`deltaQExpansion` in `ℤ⟦X⟧`; see `XYin.PhD.qExpansion_tactic.link` for the bridge to
+`deltaQExpansion` in `ℤ⟦X⟧`; see `XYin.PhD.Tactic.QExpansion.Soundness` for the bridge to
 the analytic modular objects.
 -/
 

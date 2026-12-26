@@ -9,7 +9,7 @@ import Mathlib.Tactic.Attr.Register
 # The `qexp_simps` simp set
 
 This file registers the simp attribute `qexp_simps` used by the experimental `qexp_simp`
-tactic of `XYin.PhD.Tactic2.qexp_simp`. (A simp attribute must be registered in a module other
+tactic of `XYin.PhD.Tactic.QExpansion.Simp`. (A simp attribute must be registered in a module other
 than the one tagging lemmas with it.)
 -/
 

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import XYin.PhD.ModularFunctions.Basic
-import XYin.PhD.jFunction.jfunction
+import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
 
 /-!
 # The modular invariant as a modular function

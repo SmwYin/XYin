@@ -9,7 +9,7 @@ import Mathlib.Tactic.NormNum.BigOperators
 
 import XYin.PhD.Cox.KroneckerFrobenius
 import XYin.PhD.Cox.SymmetricCubicLaurent
-import XYin.PhD.qExpansion_tactic.link
+import XYin.PhD.Tactic.QExpansion.Soundness
 
 /-!
 # The level-three modular polynomial

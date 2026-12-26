@@ -3,6 +3,7 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
+import XYin.PhD.Modularforms.CuspFunction
 import XYin.PhD.HermiteNormalForm.RankTwo
 import XYin.PhD.Cox.ModularFunction.CuspData
 import XYin.PhD.jFunction.jLevelN

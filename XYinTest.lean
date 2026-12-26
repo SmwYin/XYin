@@ -1,4 +1,4 @@
-import XYinTest.Tactic2.LaurentQExpSimpTests
 import XYinTest.HermiteNormalForm
-import XYinTest.Tactic2.QExpSimpConditionTests
-import XYinTest.qExpansion_tactic.Examples
+import XYinTest.Tactic.QExpansion.Examples
+import XYinTest.Tactic.QExpansion.LaurentQExpSimpTests
+import XYinTest.Tactic.QExpansion.QExpSimpConditionTests

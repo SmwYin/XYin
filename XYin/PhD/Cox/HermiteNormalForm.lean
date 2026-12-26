@@ -77,7 +77,7 @@ theorem one_one_pos (h : InclusionNormalForm bM N) : 0 < h.matrix 1 1 := by
 theorem zero_one_mem (h : InclusionNormalForm bM N) :
     h.matrix 0 1 ∈ Set.Ico 0 (h.matrix 0 0) := by
   have hn : h.matrix.antiTranspose.det ≠ 0 := by simpa using h.det_ne_zero
-  have hr := h.matrix_isHermiteNormalForm.reduced (show (0 : Fin 2) < 1 by decide)
+  have hr := h.matrix_isHermiteNormalForm.mem_Ico (show (0 : Fin 2) < 1 by decide)
     (h.matrix_isHermiteNormalForm.isRowEchelon.isLeadingEntry_diag hn 1)
   exact hr
 

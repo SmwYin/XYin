@@ -106,7 +106,7 @@ test('discovery merge preserves manual names, deleted rows, rule order, narrowin
   draft.projects=draft.projects.filter(row=>row.id!=='retired').reverse();
   draft.assignments=[
     draft.assignments[0],
-    {...draft.assignments[1],pattern:'XYinTest/Tactic2/**'},
+    {...draft.assignments[1],pattern:'XYinTest/Tactic/QExpansion/**'},
     draft.assignments[3],
     draft.assignments[2],
     {id:'manual-rule',pattern:'XYin/ForMathlib/New/**',projectId:'existing',approachId:null},

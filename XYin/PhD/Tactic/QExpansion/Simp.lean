@@ -5,7 +5,7 @@ Authors: Xiangmiao Yin
 -/
 import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
 import Mathlib.NumberTheory.ModularForms.QExpansion
-import XYin.PhD.Tactic2.QExpSimpAttr
+import XYin.PhD.Tactic.QExpansion.SimpAttr
 
 /-!
 # An experimental `q`-expansion simplifier

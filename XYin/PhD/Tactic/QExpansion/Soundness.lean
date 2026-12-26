@@ -3,13 +3,14 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.jFunction.jfunction
-import XYin.PhD.qExpansion_tactic.Qj
+import XYin.PhD.IntegralPowerSeries.BaseChange
+import XYin.PhD.jFunction.QExpansionLemmas
+import XYin.PhD.Tactic.QExpansion.Compute
 
 /-!
 # Soundness of the `q`-expansion tactic's integer coefficients
 
-The computational definitions in `Qj` build integer coefficient arrays (`Array.ofFn`
+The computational definitions in `Compute` build integer coefficient arrays (`Array.ofFn`
 tabulations, `Finset.range` convolutions and a power-series inversion loop).  This file proves
 that those arrays compute the true analytic `q`-expansion coefficients: bridging lemmas relate
 the array operations to `PowerSeries` coefficients, and the main theorems identify the
@@ -147,7 +148,8 @@ lemma delta_array_getD (top k : Nat) (hk : k ≤ top) :
 lemma eisenstein_difference_coeff_cast (n : ℕ) :
     (((integralE4 ^ 3 - integralE6 ^ 2).coeff n : ℤ) : ℂ) =
       (qExpansion 1 (⇑E₄ ^ 3 - ⇑E₆ ^ 2)).coeff n := by
-  rw [← coeToComplexPowerSeries.coeff_ringHom_int, map_integralE4_pow_three_sub_integralE6_pow_two]
+  rw [← map_integralE4_pow_three_sub_integralE6_pow_two, PowerSeries.coeff_map]
+  rfl
 
 /-- **Soundness for `Δ`**: the base change to `ℂ` of the array-computed series
 `deltaQExpansion` is the q-expansion of `Δ`, so `deltaCoeffInt n` is the Ramanujan `τ(n)`. -/

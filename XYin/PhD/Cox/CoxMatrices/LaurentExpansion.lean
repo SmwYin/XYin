@@ -4,9 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import Mathlib.RingTheory.RootsOfUnity.Complex
+import XYin.PhD.Modularforms.CuspFunction
 import XYin.PhD.Cox.CoxMatrices.Basic
 import XYin.PhD.Cox.LaurentSeriesAux
-import XYin.PhD.LaurentQExpansion.Algebra
+import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra
 
 /-!
 # Laurent expansions of the Cox roots

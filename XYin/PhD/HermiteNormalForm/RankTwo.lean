@@ -44,7 +44,7 @@ theorem isHermiteNormalForm_fin_two_iff {A : Matrix (Fin 2) (Fin 2) ℤ}
   · intro hA
     exact ⟨hA.isUpperTriangular (by decide), hA.diagonal_pos hdet 0,
       hA.diagonal_pos hdet 1,
-      hA.reduced (by decide) (hA.isRowEchelon.isLeadingEntry_diag hdet 1)⟩
+      hA.mem_Ico (by decide) (hA.isRowEchelon.isLeadingEntry_diag hdet 1)⟩
   · rintro ⟨h10, ha, hd, hb⟩
     have hshape : A = !![A 0 0, A 0 1; 0, A 1 1] := by
       conv_lhs => rw [Matrix.eta_fin_two A, h10]

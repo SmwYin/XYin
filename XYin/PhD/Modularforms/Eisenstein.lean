@@ -5,7 +5,7 @@ Authors: Xiangmiao Yin
 -/
 module
 
-public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import XYin.ForMathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 public import XYin.PhD.Modularforms.E2
 public import XYin.PhD.Modularforms.ResToImagAxis
 
@@ -18,7 +18,6 @@ properties of Eisenstein series on the imaginary axis.
 
 ## Main results
 
-* `E₄_q_exp`, `E₆_q_exp`: the `q`-expansion coefficients `240 σ₃(m)` and `-504 σ₅(m)`.
 * `E_even_imag_axis_real`, `E₂_imag_axis_real`: `E_k(it)` (`k ≥ 4` even) and `E₂(it)` are real.
 * `E₂_isBoundedAtImInfty`: `E₂` is bounded at `i∞`.
 -/
@@ -30,29 +29,6 @@ open ModularForm EisensteinSeries UpperHalfPlane Filter Complex ArithmeticFuncti
 open scoped Real ArithmeticFunction.sigma
 
 noncomputable section
-
-/-- The `q`-expansion of `E₄`: `E₄ = 1 + 240 ∑ σ₃(m) qᵐ`. -/
-lemma E₄_q_exp : (fun m ↦ (qExpansion 1 E₄).coeff m) =
-    fun m ↦ if m = 0 then 1 else (240 : ℂ) * (σ 3 m) := by
-  funext m
-  convert E_qExpansion_coeff (show 3 ≤ 4 by decide) (show Even 4 from ⟨2, rfl⟩) m using 1
-  norm_num [E₄, ModularForm.E, show bernoulli 4 = -1 / 30 by
-    norm_num [bernoulli_eq_bernoulli'_of_ne_one], div_eq_mul_inv]
-
-/-- The Bernoulli number `B'₆ = 1/42` (mathlib stops at `bernoulli'_four`). -/
-@[simp]
-theorem bernoulli'_six : bernoulli' 6 = 1 / 42 := by
-  rw [bernoulli'_def]
-  norm_num [Finset.sum_range_succ, bernoulli'_eq_zero_of_odd (show Odd 5 by decide),
-    show Nat.choose 6 2 = 15 by decide, show Nat.choose 6 4 = 15 by decide]
-
-/-- The `q`-expansion of `E₆`: `E₆ = 1 - 504 ∑ σ₅(m) qᵐ`. -/
-lemma E₆_q_exp : (fun m ↦ (qExpansion 1 E₆).coeff m) =
-    fun m ↦ if m = 0 then 1 else -(504 : ℂ) * (σ 5 m) := by
-  funext m
-  convert E_qExpansion_coeff (show 3 ≤ 6 by decide) (show Even 6 from ⟨3, rfl⟩) m using 1
-  norm_num [E₆, ModularForm.E, show bernoulli 6 = 1 / 42 by
-    norm_num [bernoulli_eq_bernoulli'_of_ne_one], div_eq_mul_inv]
 
 /-! ## Eisenstein series on the imaginary axis -/
 

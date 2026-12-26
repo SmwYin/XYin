@@ -7,7 +7,7 @@ import Mathlib.Algebra.Polynomial.Lifts
 import XYin.PhD.Cox.FormalCoxProduct
 import XYin.PhD.Cox.LaurentPolynomialEvaluation
 import XYin.PhD.Cox.ModularPolynomial.Construction
-import XYin.PhD.LaurentQExpansion.Algebra
+import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra
 
 /-!
 # Integral descent of Cox's modular polynomial

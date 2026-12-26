@@ -3,7 +3,7 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.qExpansion_tactic.link
+import XYin.PhD.Tactic.QExpansion.Soundness
 
 /-!
 # Initial q-expansion coefficients of the discriminant and the j-function
@@ -20,7 +20,8 @@ cast lemmas `ramanujanTau_cast` and `qjCoeffs_cast`.
 * `discriminant_qExpansion_coeff_two`: the continuation (after mathlib's
   `ModularForm.discriminant_qExpansion_coeff_one`) of the discriminant q-expansion coefficient API.
 * `qjCoeffs_one`: the continuation (after `qjCoeffs_zero`, proved analytically in
-  `XYin.PhD.jFunction.jfunction`) of the integral regularized-`j` coefficient API.
+  `XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion`) of the integral
+  regularized-`j` coefficient API.
 * `exists_int_coeff_j_eq_principal_part_add_tsum_with_initial`: an explicit convergent expansion.
 * `j_laurentQExpansion_coeff_neg_one`: the start of the Laurent q-expansion coefficient API.
 -/

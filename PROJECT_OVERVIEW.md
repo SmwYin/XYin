@@ -2,6 +2,10 @@
 
 Generated: 2026-11-04.
 
+> **Migration update.** The original inventory and comparisons below describe commit `c9c68e0`.
+> The current library uses `XYin.ForMathlib` as the single implementation of the shared APIs.
+> See [Build reachability](#build-reachability) for the current entry points.
+
 **Scope.** `XYin/ForMathlib/NumberTheory/**` and `XYin/ForMathlib/RingTheory/**` (18 files) at commit `c9c68e0`,
 Lean 4.35.0, mathlib `56a00585` (13 Oct 2026). `ForMathlib/LinearAlgebra` (HNF) is out of scope. Its overview of
 2026-10-20 is archived at `.mathlib-quality/overview/hnf-2026-10-19/PROJECT_OVERVIEW-hnf-2026-10-20.md`.
@@ -177,20 +181,27 @@ other cusps. `QE/Degenerate` is standalone.
 
 ### Build reachability
 
-`lakefile.toml` declares `lean_lib XYin` with no `globs`, so only modules reachable from `XYin.lean` are built.
+`XYin.lean` imports the shared APIs, including the general HNF results and the degenerate
+q-expansion theorems. The default `lake build` checks all 22 ForMathlib modules through
+the root and runs the `XYinTest` target. For Cox 11.1, build `XYin.PhD.Cox.Theorem11_1.Main`
+explicitly.
 
-- `XYin.lean` imports the PhD originals: `XYin.PhD.NewQExpansion.*`, `XYin.PhD.LaurentQExpansion.*`,
-  `XYin.PhD.jFunction.*` and `XYin.PhD.IntegralPowerSeries.*`.
-- No file anywhere imports `XYin.ForMathlib.NumberTheory.*` or `XYin.ForMathlib.RingTheory.*`, apart from these 18
-  files themselves.
-- "The full build passes" therefore says nothing about this folder. Today's targeted build is the only current
-  evidence.
+The following PhD modules extend these APIs.
 
-### The PhD mirror (cross-tree duplication)
+- `Modularforms/CuspFunction` supplies the punctured-neighbourhood transport lemmas.
+- `IntegralPowerSeries/BaseChange` and `jFunction/QExpansionLemmas` supply specialized
+  coefficient identities, powers and limits used alongside the shared APIs.
+- `Modularforms/Eisenstein` handles the imaginary axis and boundedness.
+- `Cox/LatticeJ` proves homothety classification, the orbit criterion and surjectivity.
+- `HermiteNormalForm/Basic` retains pivot and submatrix lemmas for rank-two applications.
+- `jFunction/qexp_coeffs` and `jFunction/qexp_junk_values` retain explicit coefficients
+  and examples outside the usual analytic hypotheses.
+
+### Historical PhD copies before migration
 
 "diff lines" counts the output of `diff -w`; 2 usually means only the import line differs.
 
-| ForMathlib file | PhD original (still built) | lines (FM vs PhD) | diff lines | notes |
+| ForMathlib file | PhD original at the time of the inventory | lines (FM vs PhD) | diff lines | notes |
 |---|---|---|---:|---|
 | QE/Basic | `PhD/NewQExpansion/Basic.lean` | 164 / 164 | 0 | identical |
 | QE/CuspReps | `PhD/NewQExpansion/CuspRepresentatives.lean` | 185 / 185 | 2 | imports only |
@@ -210,7 +221,7 @@ other cusps. `QE/Degenerate` is standalone.
 | J/Lattice | `PhD/Cox/LatticeJ.lean` | 257 / 604 | subset | the port dropped `j_smul`, `j_congr`, `coe_smulLatticeEquiv_apply`, `coe_smulLatticeEquiv_symm_apply` |
 | J/EllipticCurve | `PhD/jFunction/jInvariantLink.lean` | 81 / 81 | 2 | imports only |
 
-Downstream PhD consumers (Cox §11, `qExpansion_tactic`, `ModularFunctions/*`) all bind to the PhD copies.
+Cox §11, `Tactic/QExpansion/Soundness` and `ModularFunctions` now use the shared definitions.
 
 ### Cross-file use inside the scope
 
@@ -601,15 +612,8 @@ master, already shows `Mathlib.NumberTheory.ModularForms.OrderAtInfty`, which is
 
 ### Priority 0: Decide the canonical tree (blocks everything)
 
-Either:
-
-- **(a) Recommended:** make `XYin/ForMathlib` canonical. Have the PhD files import it, delete their duplicate
-  declarations, and add the ForMathlib modules to `XYin.lean` or to `globs`, so `lake build` checks them.
-  Before deleting PhD copies, port back what the PhD side has and ForMathlib lost: `cuspFunction_apply_of_ne_zero`,
-  `cuspFunction_eventuallyEq_comp`, `PeriodPair.j_smul`, `j_congr`, `coe_smulLatticeEquiv_apply`/`_symm_apply`,
-  `qjCoeffs_one`/`_two`, and the standalone pole lemmas of `qexp_junk_values`.
-- **(b)** Keep ForMathlib as a frozen PR-staging snapshot. In that case put it in the build as a separate target, and
-  accept that each change must be made twice.
+Completed. The shared declarations live in ForMathlib and the PhD-specific results remain
+in the [extension modules](#build-reachability).
 
 ### Priority 1: Quick wins (mechanical, low risk)
 

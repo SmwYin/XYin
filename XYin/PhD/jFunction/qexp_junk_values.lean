@@ -10,7 +10,9 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Complex.SqrtDeriv
-import XYin.PhD.jFunction.jfunction
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate
+import XYin.PhD.Modularforms.CuspFunction
+import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
 
 /-!
 # Values of q-expansions outside their analytic hypotheses
@@ -55,12 +57,8 @@ lemma cuspFunction_eventuallyEq_const_of_nonpos {h : ℝ} (hh : h ≤ 0) (f : �
 
 /-- At a nonpositive period, a q-expansion is a constant series at the fallback point. -/
 theorem qExpansion_of_nonpos {h : ℝ} (hh : h ≤ 0) (f : ℍ → ℂ) :
-    qExpansion h f = PowerSeries.C (f (ofComplex 0)) := by
-  ext n
-  rw [qExpansion_coeff,
-    (cuspFunction_eventuallyEq_const_of_nonpos hh f).iteratedDeriv_eq n]
-  rcases eq_or_ne n 0 with rfl | hn <;>
-    simp [iteratedDeriv_const, PowerSeries.coeff_C, *]
+    qExpansion h f = PowerSeries.C (f (ofComplex 0)) :=
+  qExpansion_eq_C_of_nonpos hh f
 
 end UpperHalfPlane
 
@@ -154,8 +152,7 @@ lemma cuspFunction_zero_eq_choice_of_pole {h : ℝ} {f : ℍ → ℂ}
 /-- The ordinary width-one q-expansion of `j` is the arbitrary fallback constant series. -/
 theorem qExpansion_one_j :
     qExpansion 1 j = PowerSeries.C (Classical.choice (inferInstance : Nonempty ℂ)) := by
-  rw [qExpansion_one_j_eq_C_cuspFunction,
-    cuspFunction_zero_eq_choice_of_pole j_cuspFunction_meromorphicAt]
+  apply qExpansion_eq_C_of_meromorphicOrderAt_neg
   rw [meromorphicOrderAt_cuspFunction_eq_neg_poleOrder (by simp [j_poleOrder]),
     j_poleOrder]
   exact_mod_cast (show (-1 : ℤ) < 0 by norm_num)
