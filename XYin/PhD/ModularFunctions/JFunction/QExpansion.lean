@@ -5,15 +5,19 @@ Authors: Xiangmiao Yin
 -/
 import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
 
-/-! # Powers of modular forms and limits at infinity -/
+/-!
+# Powers of modular forms and limits at infinity
 
-open Complex Filter ModularForm ModularFormClass UpperHalfPlane MatrixGroups PowerSeries
-  SlashInvariantFormClass Real Function IntegralPowerSeries
-open scoped Manifold Topology
+We compute q-expansions of pointwise powers via bundled powers of modular forms,
+then deduce boundedness at infinity from convergence.
+-/
+
+open Filter ModularForm UpperHalfPlane MatrixGroups
+open scoped Topology
 
 /-- The q-expansion of a power of a modular form is the power of its q-expansion. -/
-lemma ModularForm.qExpansion_coe_pow {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetPlusMinusOne]
-    {k : ℤ} {h : ℝ} (hh : 0 < h) (hΓ : h ∈ Γ.strictPeriods) (f : ModularForm Γ k) (n : ℕ) :
+lemma ModularForm.qExpansion_coe_pow {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetPlusMinusOne] {k : ℤ}
+    {h : ℝ} (hh : 0 < h) (hΓ : h ∈ Γ.strictPeriods) (f : ModularForm Γ k) (n : ℕ) :
     qExpansion h (⇑f ^ n) = qExpansion h f ^ n := by
   simpa using f.qExpansion_pow hh hΓ n
 
@@ -27,10 +31,5 @@ lemma E₆_pow_two_qExpansion : qExpansion 1 (E₆ ^ 2) = qExpansion 1 E₆ ^ 2 
 
 /-- A function with a limit at `i∞` is bounded at `i∞`. -/
 lemma isBoundedAtImInfty_of_tendsto {f : ℍ → ℂ} {a : ℂ} (hf : Tendsto f atImInfty (𝓝 a)) :
-    IsBoundedAtImInfty f := by
-  simpa [IsBoundedAtImInfty, BoundedAtFilter, Pi.one_def] using hf.isBigO_one ℝ
-
-/-- The function `deltaOverQ` tends to `1` at infinity. -/
-lemma deltaOverQ_tendsto_atImInfty : Tendsto deltaOverQ atImInfty (𝓝 (1 : ℂ)) := by
-  unfold deltaOverQ
-  simpa only [eta_q_eq_cexp] using tendsto_atImInfty_tprod_one_sub_eta_q_pow
+    IsBoundedAtImInfty f :=
+  hf.isBigO_one ℝ

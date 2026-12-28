@@ -29,7 +29,7 @@ noncomputable section
 
 namespace PeriodPair
 
-/-- The short Weierstrass model attached to a complex period lattice. -/
+/-- The short Weierstrass model `(2y)² = 4x³ - g₂x - g₃` of a complex period lattice. -/
 def weierstrassCurve (L : PeriodPair) : WeierstrassCurve ℂ :=
   ⟨0, 0, 0, -L.g₂ / 4, -L.g₃ / 4⟩
 
@@ -37,20 +37,17 @@ instance (L : PeriodPair) : L.weierstrassCurve.IsShortNF := ⟨rfl, rfl, rfl⟩
 
 /-- The fourth Weierstrass invariant of the lattice model is `12 g₂`. -/
 theorem weierstrassCurve_c₄ (L : PeriodPair) : L.weierstrassCurve.c₄ = 12 * L.g₂ := by
-  rw [WeierstrassCurve.c₄_of_isShortNF]
-  change -48 * (-L.g₂ / 4) = 12 * L.g₂
+  rw [WeierstrassCurve.c₄_of_isShortNF, weierstrassCurve]
   ring
 
 /-- The sixth Weierstrass invariant of the lattice model is `216 g₃`. -/
 theorem weierstrassCurve_c₆ (L : PeriodPair) : L.weierstrassCurve.c₆ = 216 * L.g₃ := by
-  rw [WeierstrassCurve.c₆_of_isShortNF]
-  change -864 * (-L.g₃ / 4) = 216 * L.g₃
+  rw [WeierstrassCurve.c₆_of_isShortNF, weierstrassCurve]
   ring
 
 /-- The Weierstrass and period-lattice discriminants have the same normalization. -/
 theorem weierstrassCurve_Δ (L : PeriodPair) : L.weierstrassCurve.Δ = L.discriminant := by
-  rw [WeierstrassCurve.Δ_of_isShortNF, PeriodPair.discriminant]
-  change -16 * (4 * (-L.g₂ / 4) ^ 3 + 27 * (-L.g₃ / 4) ^ 2) = L.g₂ ^ 3 - 27 * L.g₃ ^ 2
+  rw [WeierstrassCurve.Δ_of_isShortNF, weierstrassCurve, discriminant]
   ring
 
 instance (L : PeriodPair) : L.weierstrassCurve.IsElliptic :=
@@ -59,8 +56,7 @@ instance (L : PeriodPair) : L.weierstrassCurve.IsElliptic :=
 /-- The Mathlib elliptic-curve invariant of the lattice model is Cox's lattice invariant. -/
 @[simp]
 theorem weierstrassCurve_j (L : PeriodPair) : L.weierstrassCurve.j = L.j := by
-  rw [WeierstrassCurve.j, Units.val_inv_eq_inv_val, ← div_eq_inv_mul,
-    WeierstrassCurve.coe_Δ', weierstrassCurve_c₄, weierstrassCurve_Δ, PeriodPair.j]
+  rw [WeierstrassCurve.j_eq, weierstrassCurve_c₄, weierstrassCurve_Δ, PeriodPair.j]
   ring
 
 end PeriodPair

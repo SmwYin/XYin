@@ -28,7 +28,7 @@
       "categoryId": "formathlib",
       "parentId": null,
       "label": "Analysis",
-      "description": "Shared analysis results on meromorphy, complex lattices and Weierstrass elliptic functions."
+      "description": "Shared results on meromorphy, limits of cusp functions, complex lattices and Weierstrass elliptic functions."
     },
     {
       "id": "fm-analysis-meromorphic",
@@ -175,7 +175,7 @@
       "categoryId": "formathlib",
       "parentId": "fm-number-theory",
       "label": "q-expansion",
-      "description": "Shared q-expansion modules and their adoption by research projects."
+      "description": "Cusp limits, q-expansions at arbitrary cusps and the constant series obtained at nonpositive widths or poles."
     },
     {
       "id": "fm-number-theory-laurent",
@@ -365,7 +365,7 @@
       "id": "fm-qexp",
       "projectId": "fm-number-theory-qexp",
       "label": "Shared q-expansions",
-      "description": "Limits at infinity from continuous cusp functions, q-expansions at arbitrary cusp representatives and degenerate parameters.",
+      "description": "Limits at infinity from continuous cusp functions, q-expansions at arbitrary cusp representatives and the behaviour at nonpositive widths or poles.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -453,13 +453,14 @@
       "id": "fm-mero-analysis",
       "projectId": "fm-analysis-meromorphic",
       "label": "One-variable meromorphy",
-      "description": "Polynomial evaluation, normal forms and complex conjugation.",
+      "description": "Polynomial evaluation, normal forms, complex conjugation and the orders and values of iterated derivatives at poles.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
         "XYin.ForMathlib.Analysis.Meromorphic.Basic",
         "XYin.ForMathlib.Analysis.Meromorphic.NormalForm",
-        "XYin.ForMathlib.Analysis.Meromorphic.Complex"
+        "XYin.ForMathlib.Analysis.Meromorphic.Complex",
+        "XYin.ForMathlib.Analysis.Meromorphic.Deriv"
       ],
       "kind": "library",
       "targetId": null
@@ -1411,6 +1412,24 @@
       "notes": "The root imports XYin.ForMathlib. The six NewQExpansion files were removed.",
       "consumerProjectIds": [],
       "adoptedProjectIds": []
+    },
+    {
+      "id": "migration-qexp-degenerate",
+      "title": "Ordinary q-expansions at poles and nonpositive widths",
+      "sourcePaths": [],
+      "targetPaths": [
+        "XYin/ForMathlib/Analysis/Meromorphic/Deriv.lean",
+        "XYin/ForMathlib/Analysis/Complex/Periodic.lean",
+        "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Degenerate.lean"
+      ],
+      "stage": "complete",
+      "notes": "The shared lemmas moved from XYin/PhD/ModularFunctions/JFunction/Degenerate.lean. That file now uses them for j and the discriminant. Negative order suffices for the pole results. The value assigned at zero depends only on the absence of a finite limit.",
+      "consumerProjectIds": [
+        "foundation-j"
+      ],
+      "adoptedProjectIds": [
+        "foundation-j"
+      ]
     },
     {
       "id": "migration-laurent",

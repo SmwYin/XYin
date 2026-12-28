@@ -22,7 +22,7 @@ namespace ModularFunction
 
 /-- The modular invariant has period one. -/
 theorem j_periodic : Periodic (j ∘ UpperHalfPlane.ofComplex) 1 :=
-  periodic_comp_ofComplex_of_slashInvariant j_slash_invariant
+  _root_.j_periodic
 
 /-- The modular invariant has at most exponential growth at infinity. -/
 theorem j_isOfExponentialGrowth : IsOfExponentialGrowth j :=
@@ -36,5 +36,6 @@ def jModularFunction : ModularFunction 𝒮ℒ :=
   ModularFunction.ofLevelOneHolomorphic j j_mdifferentiable j_slash_invariant
     j_cuspFunction_meromorphicAt
 
+/-- The bundled modular invariant has underlying function `j`. -/
 @[simp]
 theorem coe_jModularFunction : (jModularFunction : ℍ → ℂ) = j := rfl

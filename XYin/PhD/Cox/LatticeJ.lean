@@ -4,8 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice
-import XYin.PhD.ModularForms.Cusps
 import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction
+import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties
+import XYin.PhD.ModularForms.Cusps
 
 /-!
 # The analytic and lattice `j`-invariants
@@ -19,8 +20,6 @@ open Complex EisensteinSeries Filter Function MatrixGroups ModularForm ModularFo
   PowerSeries Real SlashInvariantFormClass UpperHalfPlane
 open CongruenceSubgroup Matrix.SpecialLinearGroup
 open scoped CongruenceSubgroup Manifold
-
-local notation "𝕢" => Periodic.qParam
 
 noncomputable section
 
@@ -340,30 +339,9 @@ private theorem inv_j_sub_mdiff_aux (c : ℂ) (hc : ∀ τ : ℍ, j τ ≠ c) :
     MDiff (fun τ : ℍ ↦ (j τ - c)⁻¹) := fun τ ↦
   ((j_mdifferentiable τ).sub mdifferentiableAt_const).inv (sub_ne_zero.mpr (hc τ))
 
-private lemma E₄_tendsto_atImInfty_aux : Tendsto (E₄ : ℍ → ℂ) atImInfty (nhds 1) := by
-  have h0 : (qExpansion 1 E₄).coeff 0 = 1 := by simpa using congr_fun E₄_q_exp 0
-  simpa [h0] using tendsto_atImInfty_qExpansion_coeff_zero E₄ one_pos one_mem_strictPeriods_SL
-
-private lemma qj_tendsto_atImInfty_aux : Tendsto qj atImInfty (nhds 1) := by
-  rw [← E₄_pow_three_mul_qOverDelta_eq_qj]
-  simpa using! (E₄_tendsto_atImInfty_aux.pow 3).mul qOverDelta_tendsto_atImInfty
-
 private theorem inv_j_sub_isZeroAtImInfty_aux (c : ℂ) :
-    IsZeroAtImInfty (fun τ : ℍ ↦ (j τ - c)⁻¹) := by
-  let q : ℍ → ℂ := fun τ ↦ 𝕢 1 τ
-  have hq : Tendsto q atImInfty (nhds 0) :=
-    UpperHalfPlane.qParam_tendsto_atImInfty (by norm_num)
-  have hden : Tendsto (fun τ : ℍ ↦ qj τ - c * q τ) atImInfty (nhds 1) := by
-    simpa using qj_tendsto_atImInfty_aux.sub (tendsto_const_nhds.mul hq)
-  have hratio : Tendsto (fun τ : ℍ ↦ q τ / (qj τ - c * q τ))
-      atImInfty (nhds 0) := by
-    simpa [div_eq_mul_inv] using hq.mul (hden.inv₀ (by norm_num : (1 : ℂ) ≠ 0))
-  have hEq : (fun τ : ℍ ↦ (j τ - c)⁻¹) =ᶠ[atImInfty]
-      fun τ : ℍ ↦ q τ / (qj τ - c * q τ) := by
-    refine Eventually.of_forall fun τ ↦ ?_
-    simp only [show qj τ = q τ * j τ from qj_apply τ]
-    field_simp [show q τ ≠ 0 by simp [q, Periodic.qParam]]
-  exact hratio.congr' hEq.symm
+    IsZeroAtImInfty (fun τ : ℍ ↦ (j τ - c)⁻¹) :=
+  tendsto_inv₀_cobounded.comp ((tendsto_sub_const_cobounded c).comp j_tendsto_cobounded_atImInfty)
 
 /-- Cox Theorem 11.2(iii): the analytic modular `j` is surjective. -/
 theorem j_surjective : Function.Surjective j := by

@@ -24,8 +24,7 @@ modular invariant at `N · τ`. Its meromorphy at the cusps is proved in
 * `levelJ_differentiableAt`: `levelJ N` is differentiable on the upper half-plane.
 -/
 
-open Complex Filter Function MatrixGroups ModularForm ModularFormClass Real SlashInvariantFormClass
-  UpperHalfPlane
+open Complex Function MatrixGroups ModularForm UpperHalfPlane
 open scoped Manifold
 
 local notation "ℍₒ" => upperHalfPlaneSet
@@ -37,9 +36,9 @@ action of the positive reals. -/
 def UpperHalfPlane.natScale (N : ℕ) [NeZero N] (τ : ℍ) : ℍ :=
   (⟨(N : ℝ), Nat.cast_pos.mpr (NeZero.pos N)⟩ : {x : ℝ // 0 < x}) • τ
 
+/-- Scaling by `N` acts on complex coordinates by multiplication by `N`. -/
 @[simp]
-lemma UpperHalfPlane.coe_natScale (N : ℕ) [NeZero N] (τ : ℍ) :
-    (natScale N τ : ℂ) = N * τ := by
+lemma UpperHalfPlane.coe_natScale (N : ℕ) [NeZero N] (τ : ℍ) : (natScale N τ : ℂ) = N * τ := by
   simp [natScale, Complex.real_smul]
 
 /-- The level-`N` transform `τ ↦ j (N · τ)` of the analytic modular invariant. -/
@@ -54,7 +53,7 @@ private lemma natCast_dvd_of_mem_Gamma0_aux {N : ℕ} {γ : SL(2, ℤ)}
     (hγ : γ ∈ CongruenceSubgroup.Gamma0 N) : (N : ℤ) ∣ γ 1 0 :=
   (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (CongruenceSubgroup.Gamma0_mem.mp hγ)
 
-/-- The conjugate `diag(N, 1) γ diag(N, 1)⁻¹` of `γ ∈ Γ₀(N)`, an element of `SL₂(ℤ)`. -/
+/- The conjugate `diag(N, 1) γ diag(N, 1)⁻¹` of `γ ∈ Γ₀(N)`, an element of `SL₂(ℤ)`. -/
 private def gamma0Conjugate (N : ℕ) [NeZero N] (γ : SL(2, ℤ))
     (hγ : γ ∈ CongruenceSubgroup.Gamma0 N) : SL(2, ℤ) :=
   ⟨!![γ 0 0, N * γ 0 1; γ 1 0 / N, γ 1 1], by
@@ -80,9 +79,8 @@ private lemma natScale_smul_gamma0_comm_aux (N : ℕ) [NeZero N] (γ : SL(2, ℤ
 lemma levelJ_slash_invariant (N : ℕ) [NeZero N] (γ : CongruenceSubgroup.Gamma0 N) :
     levelJ N ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = levelJ N := by
   ext z
-  rw [SL_slash_apply, zpow_neg, zpow_zero, inv_one, mul_one, levelJ_apply, levelJ_apply,
-    natScale_smul_gamma0_comm_aux N γ γ.prop z]
-  exact j_modularGroup_smul _ _
+  rw [SL_slash_apply, neg_zero, zpow_zero, mul_one, levelJ_apply, levelJ_apply,
+    natScale_smul_gamma0_comm_aux N γ γ.prop z, j_modularGroup_smul]
 
 private lemma natCast_mul_im_pos_aux (N : ℕ) [NeZero N] {w : ℂ} (hw : 0 < w.im) :
     0 < ((N : ℂ) * w).im := by
@@ -91,8 +89,7 @@ private lemma natCast_mul_im_pos_aux (N : ℕ) [NeZero N] {w : ℂ} (hw : 0 < w.
 private lemma natScale_ofComplex_aux (N : ℕ) [NeZero N] {w : ℂ} (hw : 0 < w.im) :
     natScale N (UpperHalfPlane.ofComplex w) = UpperHalfPlane.ofComplex ((N : ℂ) * w) := by
   ext
-  rw [coe_natScale, ofComplex_apply_of_im_pos hw,
-    ofComplex_apply_of_im_pos (natCast_mul_im_pos_aux N hw), coe_mk]
+  simp [ofComplex_apply_of_im_pos hw, ofComplex_apply_of_im_pos (natCast_mul_im_pos_aux N hw)]
 
 /-- The level-`N` transform `levelJ N` is differentiable on the upper half-plane. -/
 lemma levelJ_differentiableAt (N : ℕ) [NeZero N] {z : ℍₒ} :
@@ -101,7 +98,5 @@ lemma levelJ_differentiableAt (N : ℕ) [NeZero N] {z : ℍₒ} :
   refine ((UpperHalfPlane.mdifferentiableAt_iff.mp
     (j_mdifferentiable ⟨↑N * z, natCast_mul_im_pos_aux N hz⟩)).comp z
     (differentiableAt_id.const_mul (N : ℂ))).congr_of_eventuallyEq ?_
-  filter_upwards [IsOpen.mem_nhds (isOpen_lt continuous_const Complex.continuous_im) hz] with w hw
-  simp only [Function.comp, levelJ]
-  rw [natScale_ofComplex_aux N hw]
-  rfl
+  filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds hz] with w hw
+  simp [Function.comp_def, levelJ, natScale_ofComplex_aux N hw]
