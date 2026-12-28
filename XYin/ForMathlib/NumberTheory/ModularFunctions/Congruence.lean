@@ -3,7 +3,7 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.ModularFunctions.JFunction.ModularFunction
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Basic
 
 /-!
 # Modular functions on congruence subgroups
@@ -55,7 +55,7 @@ theorem periodic_comp_sl2_of_gamma0_invariant (N : ℕ+) {f : ℍ → ℂ}
     rw [← hT]
     simpa only [δ, mul_smul, inv_smul_smul] using hinv' (γ • τ)
   simpa only [Function.comp_def, ofReal_natCast] using
-    periodic_comp_ofComplex_of_vadd (f := fun τ ↦ f (γ • τ)) hperiod
+    UpperHalfPlane.periodic_comp_ofComplex (f := fun τ ↦ f (γ • τ)) hperiod
 
 /-- Every integral modular transform of a `Γ₀(N)` modular function has period `N`. -/
 theorem periodic_comp_sl2_gamma0 (N : ℕ+)

@@ -5,7 +5,7 @@ Authors: Xiangmiao Yin
 -/
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 import XYin.PhD.Cox.ModularPolynomial.Interpolation
-import XYin.PhD.ModularFunctions.Algebra
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra
 
 /-!
 # The bundled modular function field for `Γ₀(N)`

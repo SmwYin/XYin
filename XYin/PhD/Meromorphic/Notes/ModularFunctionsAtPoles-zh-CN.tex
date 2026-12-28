@@ -1,0 +1,347 @@
+% !TeX program = xelatex
+% Standalone source. Run XeLaTeX twice, or use latexmk -xelatex.
+% All fonts below are distributed with TeX Live.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=24mm,bottom=24mm,
+            headheight=23pt,headsep=8mm,footskip=13mm]{geometry}
+\usepackage{amsmath,fontspec,unicode-math}
+\setmainfont{LibertinusSerif-Regular.otf}[
+  BoldFont=LibertinusSerif-Bold.otf,ItalicFont=LibertinusSerif-Italic.otf,
+  BoldItalicFont=LibertinusSerif-BoldItalic.otf]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,
+  ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf]
+\setmonofont{Inconsolatazi4-Regular.otf}[BoldFont=Inconsolatazi4-Bold.otf,Scale=1.03]
+\setmathfont{LibertinusMath-Regular.otf}
+\usepackage{xeCJK}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf,Script=Default]
+\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf,Script=Default]
+\setCJKmonofont{FandolFang-Regular.otf}[Script=Default]
+\xeCJKsetup{PunctStyle=kaiming}
+\usepackage{booktabs,array,fancyhdr,xcolor,tcolorbox}
+\usepackage[unicode,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{ink}{HTML}{192C3B}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{4A5F6E}
+\definecolor{rulegrey}{HTML}{B4C8CC}
+\definecolor{tint}{HTML}{EFF6F5}
+\definecolor{rust}{HTML}{98461E}
+\definecolor{warm}{HTML}{FBF2E9}
+\hypersetup{pdftitle={模函数在极点处的取值},pdflang={zh-CN},
+  urlcolor=accent,linkcolor=accent,citecolor=accent}
+\urlstyle{same}
+
+% Running heads and folios
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{9}{11}\selectfont\color{accent}\bfseries 复分析与数论}
+\fancyhead[R]{\sffamily\fontsize{9}{11}\selectfont\color{muted}上半平面上的亚纯函数}
+\fancyfoot[L]{\sffamily\fontsize{9}{11}\selectfont\color{muted}XYin  \quad / \quad 模函数}
+\fancyfoot[R]{\sffamily\fontsize{9}{11}\selectfont\color{accent}\bfseries
+  \thepage\ \textcolor{rulegrey}{/}\ \pageref*{lastpage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height .8pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{rulegrey}\leaders\hrule height .4pt\hfill}}
+\renewcommand{\footruleskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.4em}
+\hyphenpenalty=1400
+\raggedbottom
+\newcommand{\pagehead}[2]{%
+  \pdfbookmark[1]{#2}{page#1}%
+  {\sffamily\bfseries\fontsize{21}{29}\selectfont
+    \textcolor{accent}{#1}\hspace{.66em}#2\par}\vspace{5pt}}
+\newcommand{\topic}[1]{\par\addvspace{10pt}%
+  {\sffamily\bfseries\color{accent}\fontsize{13.3}{17}\selectfont #1\par}\nobreak}
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+\newcommand{\pred}[1]{\texttt{#1}}
+\newcommand{\sources}[1]{\par\vfill\smallskip
+  {\color{muted}\fontsize{9.3}{12.5}\selectfont #1\par}}
+\newtcolorbox{insight}[1][accent]{sharp corners,boxrule=0pt,leftrule=2pt,
+  colback=tint,colframe=#1,coltext=ink,boxsep=0pt,left=11pt,right=11pt,
+  top=7pt,bottom=7pt,before skip=9pt,after skip=7pt}
+\newtcolorbox{caution}{sharp corners,boxrule=0pt,leftrule=2pt,
+  colback=warm,colframe=rust,coltext=ink,boxsep=0pt,left=11pt,right=11pt,
+  top=8pt,bottom=8pt,before skip=9pt,after skip=7pt}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Sphere}{\mathbb{P}^{1}(\CC)}
+\newcommand{\SLZ}{\mathrm{SL}_2(\mathbb{Z})}
+\newcommand{\invz}{\iota}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\dom}{dom}
+\newcommand{\milne}{\href{https://www.jmilne.org/math/CourseNotes/MF110.pdf\#page=46}%
+  {J.\,S. Milne, \emph{Modular Functions and Modular Forms}, \S\,4}}
+\newcommand{\teleman}{\href{https://math.berkeley.edu/~teleman/math/Riemann.pdf\#page=15}%
+  {C. Teleman, \emph{Riemann Surfaces}, \S\,4}}
+\newcommand{\mathlibbasic}{\href{https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Analysis/Meromorphic/Basic.lean\#L36}{\pred{MeromorphicAt}}}
+\newcommand{\mathlibnf}{\href{https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Analysis/Meromorphic/NormalForm.lean\#L51}{\pred{MeromorphicNFAt}}}
+\newcommand{\mathlibiff}{\href{https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Analysis/Meromorphic/NormalForm.lean\#L59}{\pred{meromorphicNFAt\_iff\_analyticAt\_or}}}
+\begin{document}
+\color{ink}
+\fontsize{11.4}{18.4}\selectfont
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+
+\pagehead{01}{模函数在极点处的取值}
+
+先设 $f\colon\HH\to\CC$ 是上半平面上处处有定义的普通函数，两个函数按逐点相等来比较。
+经典亚纯函数在孤立的极点以外全纯。我们希望每个经典模函数都恰好有一个复值代表，
+并在所有正则点保留原值。
+
+对 $\SLZ$ 的有限指数子群 $\Gamma$，固定权零不变性与各尖点处的亚纯性条件。
+剩下的问题是如何表述 $f$ 在 $\HH$ 内亚纯。下文的两个谓词分别要求相应的局部条件在每一点都成立。
+
+\topic{两个谓词的区别在于中心点}
+
+\lead{\pred{Meromorphic}}对每个 $a\in\HH$，存在整数 $n\geq 0$，使得
+\[
+  z\longmapsto (z-a)^n f(z) \quad\text{在 }a\text{ 处全纯。}
+\]
+若条件成立，把 $n$ 换成 $n+1$ 就能消去 $f(a)$ 对乘积的影响。因此，改动一个孤立点处的值
+不影响亚纯性。这个条件刻画的是去心邻域上的行为。
+
+\lead{\pred{MeromorphicNF}}对每个 $a$，要么 $f$ 在 $a$ 的某个邻域内恒为零，要么
+存在 $k\in\mathbb Z$ 和在 $a$ 附近全纯的 $u$，使得
+\[
+  f(z)=(z-a)^k u(z),\qquad u(a)\ne 0.
+\]
+等式在整个邻域内成立，\textbf{包括 $a$ 本身}。按 Lean 中 $0^{-1}=0$ 的约定，$k<0$ 时
+$f(a)=0$。当 $k\geq0$ 时，$f(a)$ 就是全纯延拓值。NF 是 normal form（正规形）的缩写。
+
+\topic{一个 $q$ 展开恒为零的非零函数}
+
+取一级模函数 $j$ 和复乘点（CM 点）$i$，令
+\[
+ t(\tau)=j(\tau)-j(i),\qquad Z=\{\tau\in\HH:t(\tau)=0\},\qquad s=\mathbf{1}_Z .
+\]
+这里 $s$ 是 $Z$ 的示性函数。由于 $j$ 全纯且非常值，$Z$ 在 $\HH$ 内没有聚点。
+所以 $s$ 在每个点的充分小去心邻域内恒为零，满足 \pred{Meromorphic}。
+又因 $j$ 模不变，$s$ 也模不变。
+
+当 $\operatorname{Im}\tau\to\infty$ 时，$|j(\tau)|\to\infty$，因此 $s$ 在充分高的半平面上恒为零。
+用 $q=e^{2\pi i\tau}$ 表示，它在 $q=0$ 的一个去心邻域内恒为零，因而全纯延拓到尖点。
+一级只有一个尖点等价类，故 $s$ 在所有尖点处都满足条件。
+
+\begin{insight}
+$s(i)=1$，但 $s$ 和零函数有完全相同的 $q$ 展开。按逐点相等来比较，
+\pred{Meromorphic} 允许同一个经典对象拥有多个代表。逐点乘法还产生了零因子。
+$s$ 和 $1-s$ 都非零，却有 $s(1-s)=0$。
+\end{insight}
+
+\sources{经典模函数的条件见 \milne。\\两个局部定义见 mathlib 的 \mathlibbasic{} 与 \mathlibnf。}
+
+\newpage
+\pagehead{02}{为什么给极点赋值为零？}
+
+\topic{先填补可去奇点}
+
+若 $f$ 在 $a$ 的去心邻域上的限制有全纯延拓 $g$，为了保留这个正则点的值，必须取
+\[
+ f(a)=g(a)=\lim_{z\to a} f(z).
+\]
+这一步排除了上一页的 $s$。在 $Z$ 的每一点，延拓值都是零。真正的极点则没有有限极限，
+还需单独决定如何表示。
+
+\topic{允许任意赋值，仍然会丢失唯一性}
+
+考虑经典模函数 $G=1/t$。它的极点集合恰为 $Z$。对每个 $c\in\CC$，定义
+\[
+ g_c(\tau)=
+ \begin{cases}
+  1/t(\tau), & \tau\notin Z,\\
+  c, & \tau\in Z.
+ \end{cases}
+\]
+每个 $g_c$ 都模不变，在非极点处全纯。由于 $j$ 在尖点 $\infty$ 有一阶极点，$G$ 在那里有一阶零点。
+各 $g_c$ 在充分高的半平面上都等于 $G$，因而具有相同的 Laurent $q$ 展开，却有 $g_c(i)=c$。
+
+如果事先统一约定所有极点都取同一个固定常数，例如 $1$，也能得到唯一代表。
+\textbf{一一对应本身不能推出这个常数是零。}
+
+\topic{逐点取逆使零成为唯一选择}
+
+设 $E(F)$ 是经典亚纯函数 $F$ 的复值代表，保留每个正则点处的值。写
+$\invz(w)=1/w$（$w\ne0$），并约定 $\invz(0)=0$。要求每个 $F\not\equiv0$ 都满足
+\[
+ E(1/F)=\invz\circ E(F).
+\]
+若 $a$ 是 $F$ 的极点，则 $1/F$ 在 $a$ 全纯且取值为零。把取逆条件用于 $1/F$，得到
+\[
+ E(F)(a)=\invz\bigl(E(1/F)(a)\bigr)=\invz(0)=0 .
+\]
+这个论证允许各极点起初采用不同规则。反过来，零点和极点在取逆时互换，两者在正规形中都取零，
+故正规形确实满足这一条件。
+
+\topic{正规代表与经典对象一一对应}
+
+给定经典亚纯函数 $F$，保留其有限值，在极点处填零，记所得函数为 $N(F)$。
+除局部恒零的情形外，取 $k=\ord_a F$，就有第一页的局部分解。若 $k<0$，
+填入的零使等式在 $a$ 处也成立。
+
+反过来，给定正规形 $f$，在 $\ord_a f<0$ 的点恢复极点，其余各点保留 $f(a)$。
+局部阶数由去心邻域决定，故两个操作互逆。对 $\Gamma$ 不变的函数，$\Gamma$ 保留其极点集合。
+两个操作都保持不变性和尖点处的展开，所以这一对应限制到模函数后仍是双射。
+
+\sources{局部刻画见 mathlib 的 \mathlibiff。}
+
+\newpage
+\pagehead{03}{正规形的代价与 CM 点求值}
+
+\topic{同一个复数零，可能有两种意义}
+
+沿用 $t=j-j(i)$ 和 $G=1/t$。设 $m=\ord_i t>0$，无需知道 $m$ 的具体数值。此时
+\[
+ \ord_i t=m,\qquad \ord_i G=-m,\qquad N(t)(i)=N(G)(i)=0.
+\]
+$t$ 在 $i$ 处有零点，$G$ 在 $i$ 处有极点。对于正规形 $f$，若约定局部恒零时阶数为
+$+\infty$，则 $f(a)=0$ 等价于 $\ord_a f\ne0$。只有正阶才表示真正的零点。
+
+\begin{caution}
+{\sffamily\bfseries\color{rust}CM 点的算术风险}\par
+若只问 $N(G)(i)\in\Qbar$，答案显然为真，因为 $0$ 是代数数，甚至是代数整数。
+但经典的 $G$ 在这个 CM 点没有有限值。仅凭这个命题，无法得到关于有限特殊值的算术结论。
+\par\smallskip
+要表达“$F$ 在 CM 点 $\tau_0$ 处有有限代数值”，应同时要求
+\[
+ \boxed{\ \ord_{\tau_0}F\geq0\quad\text{且}\quad N(F)(\tau_0)\in\Qbar\ } .
+\]
+若已知 $F$ 在 $\tau_0$ 处全纯，第一项自动成立。例如 $j$ 在整个 $\HH$ 上全纯。
+\end{caution}
+
+\topic{逐点运算会改变答案}
+
+即使没有极点相消，给 $G$ 加上常数 $1$ 后，$i$ 仍是极点，故
+\[
+ N(G+1)(i)=0,\qquad N(G)(i)+1=1.
+\]
+相消时则可能丢掉本应恢复的有限值。虽然 $tG=1$，但 $N(t)(i)N(G)(i)=0$。
+此外，$|G(\tau)|$ 在 $\tau$ 趋于 $i$ 时趋于无穷，故 $N(G)$ 作为复值函数在 $i$ 处不连续。
+
+若分子和分母在 $i$ 处都全纯，分母非零就可以直接代入。若分母在 $i$ 处有孤立零点，
+还须判断奇点是否可去。例如 $t/t$ 延拓后恒为 $1$，而 $1/t$ 有真正的极点。
+
+\topic{只要求全纯或有真正的极点，够吗？}
+
+考虑介于两个谓词之间的方案 B，其条件为
+\[
+ \forall a\in\HH,\quad
+ f\text{ 在 }a\text{ 处全纯}\quad\lor\quad f\text{ 在 }a\text{ 处具有真正的极点}.
+\]
+这里用去心邻域上的行为判定极点。这个条件排除了 $s$，却同时接受第二页的 $g_0$ 与 $g_1$。
+两者的极点和 $q$ 展开完全相同，但在 $i$ 处取值不同。若按逐点相等来比较，这个条件仍然太弱。
+
+正规形则恢复了唯一性。两个模函数若在同一尖点参数下有相同的 Laurent 展开，就在一个开集上一致。
+由恒等定理，它们代表同一个经典亚纯函数。正规代表的唯一性再给出处处相等。
+
+\sources{这里的“代数值”指 $\Qbar\subset\CC$ 中的有限值。射影直线上的 $\infty$ 本身是有理点，
+那是另一个命题。}
+
+\newpage
+\pagehead{04}{只在有有限值的地方求值}
+
+可以放宽最初的要求，让定义域随函数而变，或把值域扩大到黎曼球面。
+两种选择都能明确区分零点和极点。下表先对经典函数完成运算，再读出它在 $i$ 处的值。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.27}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{经典函数} & \textbf{正规形} & \textbf{部分函数} & \textbf{黎曼球面}\\
+\midrule
+$t=j-j(i)$ & $0$ & $0$ & $0$\\
+$G=1/t$    & $0$ & 无定义 & $\infty$\\
+$G+1$      & $0$ & 无定义 & $\infty$\\
+$tG$       & $1$ & $1$ & $1$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\topic{部分函数的定义域必须最大}
+
+把极点集合 $P_F$ 作为数据的一部分，要求它在 $\HH$ 内没有聚点，并取全纯函数
+\[
+ F\colon D_F\longrightarrow\CC,\qquad D_F=\HH\setminus P_F.
+\]
+每一个被删去的点都必须是真正的极点。否则，常值函数 $1$ 与从定义域中额外删去一点的
+常值函数 $1$ 就会成为同一经典对象的两个不同代表。最大定义域消除了这种任意性。
+
+这种表示的优点是，只要 $a\in D_F$，$F(a)$ 就是能用于复数运算的真实值。
+在 CM 点讨论代数性时，必须先确认 $\tau_0\in D_F$。
+
+\topic{运算会改变定义域}
+
+\lead{乘积。}先在 $D_F\cap D_K$ 上计算 $FK$，再填补可去奇点。以 $t$ 和 $G$ 为例，
+公共定义域为 $\HH\setminus Z$，乘积在那里恒等于 $1$。延拓后乘积的定义域却是整个 $\HH$。
+只保留交集会违反最大性。
+
+\lead{倒数。}若 $F\not\equiv0$，记 $Z_F$ 为它的零点集合。则
+\[
+ D_{1/F}=\HH\setminus Z_F .
+\]
+原来的零点要移出定义域，原来的极点则要重新加入，并取值为零。
+
+\topic{比较两个函数也要核对定义域}
+
+两个部分函数相等，意味着定义域相等且其上的值相等。证明模不变性时，对每个
+$\gamma\in\Gamma$，还需确认 $\gamma D_F=D_F$，再比较 $F(\gamma\tau)$ 和 $F(\tau)$。
+解析延拓有时可以推出定义域相等，但这一步需要论证。
+
+\sources{对于 $j(\tau)$ 和 $j(N\tau)$（$N$ 为正整数），最大定义域都是 $\HH$。
+涉及它们的有理表达式时，才需特别检查分母的零点。}
+
+\newpage
+\pagehead{05}{把无穷远点加入值域}
+
+\topic{从上半平面到黎曼球面的全纯映射}
+
+保留整个上半平面作为定义域，取全纯映射
+\[
+ F\colon\HH\longrightarrow\Sphere=\CC\cup\{\infty\},
+ \qquad F\not\equiv\infty .
+\]
+在 $F(a)=\infty$ 的点附近，$1/F$ 全纯且在 $a$ 处为零。反过来，经典亚纯函数
+在每个极点处补入 $\infty$，就得到这样的映射。由此可见，极点处的连续性也得到了保留。
+
+\topic{点值能够直接区分零点和极点}
+
+对非恒零函数，$F^{-1}(\{0\})$ 和 $F^{-1}(\{\infty\})$ 分别是零点集和极点集。
+映射 $w\mapsto1/w$ 交换 $0$ 与 $\infty$。一般的 Möbius 变换在整个球面上都有定义，
+因此可以直接复合。
+
+例如取 $R(w)=(2w+1)/(w+1)$。由于 $G(i)=\infty$，
+\[
+ R(G(i))=R(\infty)=2,\qquad
+ R\circ G=\frac{2+t}{1+t}.
+\]
+右边的分式在 $i$ 处直接给出 $2$。若先把 $G$ 换成正规代表再代入，则 $R(N(G)(i))=R(0)=1$。
+用部分函数表示时，先复合再填补 $i$ 处的可去奇点，才能恢复这个值。
+
+即使球面上的复合处处有定义，仍须排除恒等于 $\infty$ 的结果。例如将 $R$ 与常值函数 $-1$
+复合就会得到这种情形。
+
+\topic{球面上的点值仍有两个限制}
+
+\lead{有限性。}若要断言 $F(\tau_0)$ 是一个代数数，仍须确认 $F(\tau_0)\ne\infty$。
+球面把这项检查变成了明确的点值条件。类似地，取复数绝对值或写普通 Laurent 级数时，
+也要明确在哪个区域使用有限值。
+
+\lead{不定式。}在 $i$ 处，$(t,G)$ 和 $(2t,G)$ 给出的点值都是 $(0,\infty)$，但
+\[
+ tG=1,\qquad (2t)G=2 .
+\]
+给 $0\cdot\infty$ 指定一个数无法同时得到这两个答案。相消后的值取决于邻域中的行为，
+仅凭点值无法恢复。三种表示都受这一限制。
+
+\begin{insight}
+黎曼球面保留了每个点的经典含义，尤其适合讨论极点和有理映射的复合。
+尖点 $\infty$ 属于定义域的边界，与值域中的 $\infty$ 扮演不同角色。
+无论采用哪一种表示，都要另外要求尖点处亚纯。满足这一要求后，三者在尖点的充分小去心邻域内
+具有相同的有限值，因此给出相同的 Laurent $q$ 展开。
+\end{insight}
+
+\sources{黎曼球面与亚纯函数的对应见 \teleman。}
+\label{lastpage}
+\end{document}

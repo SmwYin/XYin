@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import Mathlib.Algebra.Polynomial.Bivariate
-import XYin.PhD.ModularFunctions.Congruence
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence
+import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction
 
 /-!
 # Analytic cusp data for Cox's modular-function arguments
@@ -12,7 +13,7 @@ import XYin.PhD.ModularFunctions.Congruence
 `CuspData` records the meromorphy, weight-zero invariance, and cusp expansions of raw
 intermediate expressions. It is supplied by the bundled `ModularFunction` definition and is
 preserved by the pointwise operations used in pole-clearing and interpolation. The three
-components are accessed through `CuspData.meromorphicAt`, `CuspData.slash_eq` and
+components are accessed through `CuspData.mmeromorphic`, `CuspData.slash_eq` and
 `CuspData.meromorphicAt_cuspFunction`; `LevelOneCuspData.of_widthM` builds level-one data from
 invariance and a single cusp expansion.
 
@@ -31,7 +32,7 @@ namespace Cox
 invariance under `Γ₀(N)`, and period-`N` cusp meromorphy. Point values at removable
 singularities are not normalized; use `ModularFunction` for the public function-field API. -/
 def CuspData (N : ℕ+) (f : ℍ → ℂ) : Prop :=
-  (∀ z : ℂ, 0 < z.im → MeromorphicAt (f ∘ UpperHalfPlane.ofComplex) z) ∧
+  MMeromorphic ℂ f ∧
   (∀ γ : CongruenceSubgroup.Gamma0 (N : ℕ), f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f) ∧
   (∀ γ : SL(2, ℤ),
     MeromorphicAt (cuspFunction ((N : ℕ) : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0)
@@ -40,15 +41,18 @@ namespace CuspData
 
 variable {N : ℕ+} {f : ℍ → ℂ}
 
-/-- Raw cusp data is meromorphic at every point of the upper half-plane. -/
+/-- The meromorphy used for pointwise operations on the upper half-plane. -/
+theorem mmeromorphic (hf : CuspData N f) : MMeromorphic ℂ f := hf.1
+
+/-- The coordinate form of meromorphy for calculations at a point. -/
 theorem meromorphicAt (hf : CuspData N f) (z : ℂ) (hz : 0 < z.im) :
     MeromorphicAt (f ∘ UpperHalfPlane.ofComplex) z :=
-  hf.1 z hz
+  mmeromorphic_iff.mp hf.mmeromorphic z hz
 
 /-- Raw cusp data is meromorphic on the upper half-plane. -/
 theorem meromorphicOn (hf : CuspData N f) :
     MeromorphicOn (f ∘ UpperHalfPlane.ofComplex) upperHalfPlaneSet :=
-  hf.1
+  mmeromorphic_iff.mp hf.mmeromorphic
 
 /-- Raw cusp data is weight-zero invariant under `Γ₀(N)`. -/
 theorem slash_eq (hf : CuspData N f) (γ : CongruenceSubgroup.Gamma0 (N : ℕ)) :
@@ -99,7 +103,7 @@ theorem meromorphicAt_cuspFunction_one (hf : LevelOneCuspData f) :
 cusp expansion of some width `m`: invariance handles the other cusps and periodicity descends
 the expansion to width one. -/
 theorem of_widthM {m : ℕ+}
-    (hH : ∀ z : ℂ, 0 < z.im → MeromorphicAt (f ∘ UpperHalfPlane.ofComplex) z)
+    (hH : MMeromorphic ℂ f)
     (hslash : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f)
     (hcusp : MeromorphicAt (cuspFunction ((m : ℕ) : ℝ) f) 0) : LevelOneCuspData f := by
   have hone : MeromorphicAt (cuspFunction 1 f) 0 :=
@@ -140,7 +144,7 @@ def RationalInTwo (f g h : ℍ → ℂ) : Prop :=
 /-- A bundled modular function supplies the analytic data used by Cox's proofs. -/
 theorem CuspData.of_modularFunction (N : ℕ+)
     (f : ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ))) : CuspData N f :=
-  ⟨f.meromorphicOn, fun γ ↦ f.slash_action_eq' _ ⟨γ, γ.property, rfl⟩,
+  ⟨f.mmeromorphic, fun γ ↦ f.slash_action_eq' _ ⟨γ, γ.property, rfl⟩,
     ModularFunction.cuspFunction_gamma0 N f⟩
 
 /-- A level-one modular function supplies period-one analytic data. -/
@@ -160,7 +164,7 @@ theorem j_levelOneCuspData : LevelOneCuspData j :=
 theorem CuspData.mul {N : ℕ+} {f g : ℍ → ℂ}
     (hf : CuspData N f) (hg : CuspData N g) :
     CuspData N (fun τ ↦ f τ * g τ) :=
-  ⟨fun z hz ↦ (hf.meromorphicAt z hz).mul (hg.meromorphicAt z hz),
+  ⟨hf.mmeromorphic.mul hg.mmeromorphic,
     fun γ ↦ SL_slash_zero_eq_iff.2 fun τ ↦ by simp only [hf.apply_smul, hg.apply_smul],
     fun γ ↦ meromorphicAt_cuspFunction_mul (hf.meromorphicAt_cuspFunction γ)
       (hg.meromorphicAt_cuspFunction γ)⟩
@@ -169,7 +173,7 @@ theorem CuspData.mul {N : ℕ+} {f g : ℍ → ℂ}
 theorem CuspData.polynomialIn {N : ℕ+} {f : ℍ → ℂ}
     (hf : CuspData N f) (P : Polynomial ℂ) :
     CuspData N (Cox.polynomialIn P f) :=
-  ⟨fun z hz ↦ (hf.meromorphicAt z hz).polynomial_eval P,
+  ⟨hf.mmeromorphic.polynomial_eval P,
     fun γ ↦ SL_slash_zero_eq_iff.2 fun τ ↦ by simp only [polynomialIn_apply, hf.apply_smul],
     fun γ ↦ meromorphicAt_cuspFunction_polynomial_eval (hf.meromorphicAt_cuspFunction γ) P⟩
 

@@ -3,8 +3,8 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.ModularFunctions.Basic
-import XYin.PhD.ModularFunctions.FieldAction
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Basic
+import XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction
 
 /-!
 # The field of modular functions
@@ -53,21 +53,21 @@ theorem slash_eventuallyEq_codiscrete {f g : ℍ → ℂ} (k : ℤ) (γ : GL (Fi
 /-- A function in normal form which agrees away from a discrete set with a function invariant
 under the weight-zero slash action of `γ` is itself invariant. -/
 theorem slash_zero_eq_of_eventuallyEq_codiscrete {f g : ℍ → ℂ} {γ : GL (Fin 2) ℝ}
-    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet) (hfg : f =ᶠ[codiscrete ℍ] g)
+    (hf : MMeromorphicNF ℂ f) (hfg : f =ᶠ[codiscrete ℍ] g)
     (hg : g ∣[(0 : ℤ)] γ = g) : f ∣[(0 : ℤ)] γ = f :=
-  eq_of_meromorphicNFOn_of_eventuallyEq (meromorphicNFOn_slash_zero hf γ) hf
+  (hf.slash_zero γ).eq_of_eventuallyEq hf
     ((slash_eventuallyEq_codiscrete 0 γ hfg).trans (by rw [hg]; exact hfg.symm))
 
 /-- A function in normal form which agrees away from a discrete set with a function of
 exponential growth, holomorphic near infinity, has exponential growth. -/
 theorem IsOfExponentialGrowth.of_eventuallyEq_codiscrete {f g : ℍ → ℂ}
-    (hg : IsOfExponentialGrowth g) (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
+    (hg : IsOfExponentialGrowth g) (hf : MMeromorphicNF ℂ f)
     (hgd : ∀ᶠ τ in atImInfty, MDiffAt g τ) (hfg : f =ᶠ[codiscrete ℍ] g) :
     IsOfExponentialGrowth f := by
   rw [EventuallyEq, Filter.eventually_codiscrete_iff_forall_eventually_nhdsNE] at hfg
   refine hg.congr ((eventually_analyticAt_of_eventually_mdifferentiableAt hgd).mono
     fun τ hτ ↦ ?_)
-  exact (apply_eq_of_eventuallyEq_nhdsNE (hf τ.im_pos) hτ.meromorphicNFAt (hfg τ)).symm
+  exact (apply_eq_of_eventuallyEq_nhdsNE (hf τ) hτ.meromorphicNFAt (hfg τ)).symm
 
 end UpperHalfPlane
 
@@ -78,19 +78,19 @@ variable {c : OnePoint ℝ} {f g : ℍ → ℂ}
 /-- The scaling transforms of a function in normal form with exponential growth at a cusp are
 holomorphic near infinity. -/
 theorem eventually_mdifferentiableAt (hc : c.IsOfExponentialGrowthAt f)
-    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet) {γ : GL (Fin 2) ℝ}
+    (hf : MMeromorphicNF ℂ f) {γ : GL (Fin 2) ℝ}
     (hγ : γ • ∞ = c) : ∀ᶠ τ in atImInfty, MDiffAt (f ∣[(0 : ℤ)] γ) τ :=
   eventually_mdifferentiableAt_of_meromorphicNFOn_of_exponential_bound
-    (meromorphicNFOn_slash_zero hf γ) (hc γ hγ)
+    (mmeromorphicNF_iff.mp (hf.slash_zero γ)) (hc γ hγ)
 
 /-- A function in normal form which agrees away from a discrete set with a function of
 exponential growth at a cusp, whose scaling transforms are holomorphic near infinity, has
 exponential growth at that cusp. -/
 theorem of_eventuallyEq_codiscrete (hg : c.IsOfExponentialGrowthAt g)
-    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
+    (hf : MMeromorphicNF ℂ f)
     (hgd : ∀ γ : GL (Fin 2) ℝ, γ • ∞ = c → ∀ᶠ τ in atImInfty, MDiffAt (g ∣[(0 : ℤ)] γ) τ)
     (hfg : f =ᶠ[codiscrete ℍ] g) : c.IsOfExponentialGrowthAt f := fun γ hγ ↦
-  (hg γ hγ).of_eventuallyEq_codiscrete (meromorphicNFOn_slash_zero hf γ) (hgd γ hγ)
+  (hg γ hγ).of_eventuallyEq_codiscrete (hf.slash_zero γ) (hgd γ hγ)
     (slash_eventuallyEq_codiscrete 0 γ hfg)
 
 end OnePoint.IsOfExponentialGrowthAt
@@ -116,13 +116,13 @@ theorem neg (ha : IsModular Γ a) : IsModular Γ (-a) := by
   exact ⟨fun γ hγ ↦ by rw [SlashAction.neg_slash, ha.1 γ hγ], fun c hc ↦ (ha.2 c hc).neg⟩
 
 theorem add (ha : IsModular Γ a) (hb : IsModular Γ b) : IsModular Γ (a + b) := by
-  have hNF := meromorphicNFOn_toFun (a + b)
+  have hNF := mmeromorphicNF_toFun (a + b)
   have hfg := toFun_add_eventuallyEq a b
   refine ⟨fun γ hγ ↦ slash_zero_eq_of_eventuallyEq_codiscrete hNF hfg ?_, fun c hc ↦ ?_⟩
   · rw [SlashAction.add_slash, ha.1 γ hγ, hb.1 γ hγ]
   · refine ((ha.2 c hc).add (hb.2 c hc)).of_eventuallyEq_codiscrete hNF (fun γ hγ ↦ ?_) hfg
-    filter_upwards [(ha.2 c hc).eventually_mdifferentiableAt (meromorphicNFOn_toFun a) hγ,
-      (hb.2 c hc).eventually_mdifferentiableAt (meromorphicNFOn_toFun b) hγ] with τ h₁ h₂
+    filter_upwards [(ha.2 c hc).eventually_mdifferentiableAt (mmeromorphicNF_toFun a) hγ,
+      (hb.2 c hc).eventually_mdifferentiableAt (mmeromorphicNF_toFun b) hγ] with τ h₁ h₂
     rw [SlashAction.add_slash]
     exact h₁.add h₂
 
@@ -142,14 +142,14 @@ theorem one [Γ.HasDetPlusMinusOne] : IsModular Γ (1 : MeromorphicField) := by
 
 theorem mul [Γ.HasDetPlusMinusOne] (ha : IsModular Γ a) (hb : IsModular Γ b) :
     IsModular Γ (a * b) := by
-  have hNF := meromorphicNFOn_toFun (a * b)
+  have hNF := mmeromorphicNF_toFun (a * b)
   have hfg := toFun_mul_eventuallyEq a b
   refine ⟨fun γ hγ ↦ slash_zero_eq_of_eventuallyEq_codiscrete hNF hfg ?_, fun c hc ↦ ?_⟩
   · rw [mul_slash_zero, ha.1 γ hγ, hb.1 γ hγ, Subgroup.HasDetPlusMinusOne.abs_det hγ,
       Complex.ofReal_one, one_smul]
   · refine ((ha.2 c hc).mul (hb.2 c hc)).of_eventuallyEq_codiscrete hNF (fun γ hγ ↦ ?_) hfg
-    filter_upwards [(ha.2 c hc).eventually_mdifferentiableAt (meromorphicNFOn_toFun a) hγ,
-      (hb.2 c hc).eventually_mdifferentiableAt (meromorphicNFOn_toFun b) hγ] with τ h₁ h₂
+    filter_upwards [(ha.2 c hc).eventually_mdifferentiableAt (mmeromorphicNF_toFun a) hγ,
+      (hb.2 c hc).eventually_mdifferentiableAt (mmeromorphicNF_toFun b) hγ] with τ h₁ h₂
     rw [mul_slash_zero]
     exact (h₁.mul h₂).const_smul _
 
@@ -159,7 +159,7 @@ theorem inv [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] (ha : IsModular Γ a) 
   refine ⟨fun γ hγ ↦ ?_, fun c hc ↦ ?_⟩
   · rw [ModularForm.inv_slash_zero, ha.1 γ hγ, ← sq_abs,
       Subgroup.HasDetPlusMinusOne.abs_det hγ, one_pow, inv_one, one_smul]
-  · exact OnePoint.IsOfExponentialGrowthAt.inv ⟨toFun a, ha.1⟩ (meromorphicNFOn_toFun a) hc
+  · exact OnePoint.IsOfExponentialGrowthAt.inv ⟨toFun a, ha.1⟩ (mmeromorphicNF_toFun a) hc
       (ha.2 c hc)
 
 end IsModular
@@ -180,7 +180,7 @@ variable {Γ : Subgroup (GL (Fin 2) ℝ)}
 def ofMeromorphicField (a : MeromorphicField) (ha : IsModular Γ a) : ModularFunction Γ where
   toFun := MeromorphicField.toFun a
   slash_action_eq' := ha.1
-  meromorphic' := mmeromorphicNF_iff.2 (MeromorphicField.meromorphicNFOn_toFun a)
+  meromorphic' := MeromorphicField.mmeromorphicNF_toFun a
   bdd_at_cusps' hc := ha.2 _ hc
 
 @[simp]
@@ -330,6 +330,20 @@ theorem coe_add_eventuallyEq (f g : ModularFunction Γ) : ⇑(f + g) =ᶠ[codisc
   simpa only [toFun_toMeromorphicField] using!
     toFun_add_eventuallyEq f.toMeromorphicField g.toMeromorphicField
 
+/-- The bundled sum is the normalisation of the pointwise sum. -/
+theorem coe_add_eq_toMMeromorphicNF (f g : ModularFunction Γ) :
+    ⇑(f + g) = toMMeromorphicNF ℂ (⇑f + ⇑g) := by
+  have h := f.mmeromorphic.add g.mmeromorphic
+  exact (f + g).mmeromorphicNF.eq_of_eventuallyEq h.mmeromorphicNF_toMMeromorphicNF
+    ((coe_add_eventuallyEq f g).trans h.eventuallyEq_toMMeromorphicNF)
+
+/-- Evaluation commutes with addition precisely where the pointwise
+sum already has normal form. -/
+theorem add_apply_eq_iff_meromorphicNFAt (f g : ModularFunction Γ) (τ : ℍ) :
+    (f + g) τ = f τ + g τ ↔ MMeromorphicNFAt ℂ (fun z : ℍ ↦ f z + g z) τ :=
+  ((f + g).meromorphicNF τ).apply_eq_iff_mmeromorphicNFAt
+    ((coe_add_eventuallyEq f g).filter_mono (nhdsNE_le_codiscrete τ))
+
 /-!
 ### The ring structure
 -/
@@ -395,6 +409,20 @@ discrete subset of `ℍ`. -/
 theorem coe_mul_eventuallyEq (f g : ModularFunction Γ) : ⇑(f * g) =ᶠ[codiscrete ℍ] ⇑f * ⇑g := by
   simpa only [toFun_toMeromorphicField] using!
     toFun_mul_eventuallyEq f.toMeromorphicField g.toMeromorphicField
+
+/-- The bundled product is the normalisation of the pointwise product. -/
+theorem coe_mul_eq_toMMeromorphicNF (f g : ModularFunction Γ) :
+    ⇑(f * g) = toMMeromorphicNF ℂ (⇑f * ⇑g) := by
+  have h := f.mmeromorphic.mul g.mmeromorphic
+  exact (f * g).mmeromorphicNF.eq_of_eventuallyEq h.mmeromorphicNF_toMMeromorphicNF
+    ((coe_mul_eventuallyEq f g).trans h.eventuallyEq_toMMeromorphicNF)
+
+/-- Evaluation commutes with multiplication precisely where the pointwise
+product already has normal form. -/
+theorem mul_apply_eq_iff_meromorphicNFAt (f g : ModularFunction Γ) (τ : ℍ) :
+    (f * g) τ = f τ * g τ ↔ MMeromorphicNFAt ℂ (fun z : ℍ ↦ f z * g z) τ :=
+  ((f * g).meromorphicNF τ).apply_eq_iff_mmeromorphicNFAt
+    ((coe_mul_eventuallyEq f g).filter_mono (nhdsNE_le_codiscrete τ))
 
 variable (Γ) in
 /-- The field element of a modular function, as a ring homomorphism. -/

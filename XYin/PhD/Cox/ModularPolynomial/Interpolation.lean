@@ -72,11 +72,10 @@ private theorem interpolationAt_smul_aux (m : ℕ+) {f : ℍ → ℂ}
   rw [interpolationAt_eq_cosets_aux, interpolationAt_eq_cosets_aux,
     interpolationAtCosets_smul_aux]
 
-private theorem rightCosetTranslate_meromorphicOnH_aux (m : ℕ+) {f : ℍ → ℂ}
+private theorem rightCosetTranslate_mmeromorphic (m : ℕ+) {f : ℍ → ℂ}
     (hf : CuspData m f) (c : Gamma0RightCosets m) :
-    ∀ z : ℂ, 0 < z.im →
-      MeromorphicAt ((rightCosetTranslate m hf c) ∘ UpperHalfPlane.ofComplex) z :=
-  Quotient.inductionOn c (MeromorphicField.meromorphicOn_comp_sl2_smul hf.meromorphicOn)
+    MMeromorphic ℂ (rightCosetTranslate m hf c) :=
+  Quotient.inductionOn c fun γ ↦ hf.mmeromorphic.comp_mdifferentiable (sl2_mdifferentiable γ)
 
 private noncomputable def interpolationFunctionAux (m : ℕ+) {f : ℍ → ℂ}
     (hf : CuspData m f) : Polynomial (ℍ → ℂ) :=
@@ -106,19 +105,14 @@ private theorem interpolation_coeff_eq_aux (m : ℕ+) {f : ℍ → ℂ}
   rw [← interpolationFunction_map_eval_aux, Polynomial.coeff_map]
   simp [interpolationFunctionAux]
 
-private theorem interpolation_coeff_meromorphicOnH_aux (m : ℕ+) {f : ℍ → ℂ}
+/-- Pointwise interpolation may leave a removable singularity unfilled. -/
+theorem interpolation_coeff_mmeromorphic (m : ℕ+) {f : ℍ → ℂ}
     (hf : CuspData m f) (n : ℕ) :
-    ∀ z : ℂ, 0 < z.im →
-      MeromorphicAt
-        ((fun τ ↦ (interpolationAt m hf τ).coeff n) ∘
-          UpperHalfPlane.ofComplex) z := by
-  intro z hz
+    MMeromorphic ℂ (fun τ ↦ (interpolationAt m hf τ).coeff n) := by
   rw [interpolation_coeff_eq_aux]
-  simp only [Function.comp_def, Finset.sum_apply, Pi.mul_apply]
-  exact MeromorphicAt.fun_sum fun σ _ ↦
-    (rightCosetTranslate_meromorphicOnH_aux m hf (coxMatrixEquivRightCosets m σ) z hz).mul
-      (meromorphicAt_comp_ofComplex_of_mdifferentiable
-        (coxNodal_coeff_mdifferentiable m (Finset.univ.erase σ) n) hz)
+  refine MMeromorphic.sum fun σ _ ↦ ?_
+  exact (rightCosetTranslate_mmeromorphic m hf (coxMatrixEquivRightCosets m σ)).mul
+    (coxNodal_coeff_mdifferentiable m (Finset.univ.erase σ) n).mmeromorphic
 
 private theorem interpolation_coeff_widthM_cuspMeromorphicAt_aux (m : ℕ+)
     {f : ℍ → ℂ} (hf : CuspData m f) (n : ℕ) :
@@ -142,7 +136,7 @@ They need not be canonical representatives at removable singularities. -/
 theorem interpolation_coeff_cuspData (m : ℕ+) {f : ℍ → ℂ}
     (hf : CuspData m f) (n : ℕ) :
     LevelOneCuspData (fun τ ↦ (interpolationAt m hf τ).coeff n) :=
-  .of_widthM (interpolation_coeff_meromorphicOnH_aux m hf n)
+  .of_widthM (interpolation_coeff_mmeromorphic m hf n)
     (interpolation_coeff_slashInvariant_aux m hf n)
     (interpolation_coeff_widthM_cuspMeromorphicAt_aux m hf n)
 

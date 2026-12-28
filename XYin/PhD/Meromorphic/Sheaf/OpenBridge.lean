@@ -1,5 +1,5 @@
 import XYin.PhD.Meromorphic.Sheaf.GlobalBridge
-import XYin.PhD.Meromorphic.UpperHalfPlane.Basic
+import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
 
 /-!
 # Direct meromorphy gives meromorphic sheaf sections on arbitrary opens
@@ -85,21 +85,20 @@ lemma sectionOn_restrict {f : ℂ → ℂ} {U : Opens ComplexTopCat}
 def upperHalfPlaneOpen : Opens ComplexTopCat :=
   ⟨{z : ℂ | 0 < z.im}, isOpen_upperHalfPlaneSet⟩
 
-/-- The independently defined upper half-plane condition concretely gives a section of the
+/-- An upper half-plane function meromorphic in charts determines a section of the
 reference meromorphic sheaf over `{z : ℂ | 0 < z.im}`. -/
-def upperHalfPlaneSection {f : ℍ → ℂ} (hf : Meromorphy.UpperHalfPlane.Meromorphic f) :
+def upperHalfPlaneSection {f : ℍ → ℂ} (hf : MMeromorphic ℂ f) :
     X.meromorphicSheaf.presheaf.obj (op upperHalfPlaneOpen) :=
-  sectionOn (f := f ∘ ofComplex) (U := upperHalfPlaneOpen) hf
+  sectionOn (f := f ∘ ofComplex) (U := upperHalfPlaneOpen) (mmeromorphic_iff.mp hf)
 
 example {f : ℂ → ℂ} {U : Opens ComplexTopCat} (hf : MeromorphicOn f U) :
     X.meromorphicSheaf.presheaf.obj (op U) := sectionOn hf
 
 example : X.meromorphicSheaf.presheaf.obj (op upperHalfPlaneOpen) :=
-  upperHalfPlaneSection (Meromorphy.UpperHalfPlane.const 1)
+  upperHalfPlaneSection (MMeromorphic.const ℂ 1)
 
 example : X.meromorphicSheaf.presheaf.obj (op upperHalfPlaneOpen) :=
-  upperHalfPlaneSection
-    (Meromorphy.UpperHalfPlane.of_mdifferentiable UpperHalfPlane.mdifferentiable_coe)
+  upperHalfPlaneSection UpperHalfPlane.mdifferentiable_coe.mmeromorphic
 
 #print axioms LocalSheafFraction.restrict
 #print axioms existsUnique_sectionOn

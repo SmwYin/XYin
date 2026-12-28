@@ -278,10 +278,68 @@ test('Cox uses the active meromorphy modules independently of tests and modular 
     for (const dep of file.imports) if (/^XYin(Test)?\b/.test(dep)) visit(dep);
   }
   visit('XYin.PhD.Cox');
-  for (const name of ['Cox.Theorem11_1.Main', 'Meromorphic.Charts.UpperHalfPlane',
-                      'Meromorphic.Germ.UpperHalfPlane', 'ModularFunctions.Algebra']) {
-    assert.ok(visited.has('XYin.PhD.' + name), name);
+  for (const name of ['XYin.PhD.Cox.Theorem11_1.Main',
+                      'XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField',
+                      'XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra',
+                      'XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence',
+                      'XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction',
+                      'XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic',
+                      'XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm',
+                      'XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic']) {
+    assert.ok(visited.has(name), name);
   }
+});
+
+test('shared modular functions and the germ field retain their research comparisons', () => {
+  const config = require('./config.json'), snapshot = require('./snapshot.json');
+  const files = new Set(snapshot.files.map(file => file.path));
+  for (const id of ['migration-meromorphic-field', 'migration-modular-functions']) {
+    const migration = config.migrations.find(item => item.id === id);
+    for (const file of migration.sourcePaths) assert.ok(!files.has(file), file);
+    for (const file of migration.targetPaths) {
+      assert.ok(files.has(file), file);
+      const expected = id === 'migration-meromorphic-field' ? 'fm-mero-germ' :
+        file.endsWith('/JFunction/ModularFunction.lean') ? 'fm-j' : 'fm-mf';
+      assert.equal(Model.assignment(config, file).approachId, expected, file);
+    }
+  }
+  for (const target of ['modular-function-api', 'meromorphic-germ-field']) {
+    const groups = config.approaches.filter(group => group.targetId === target);
+    assert.deepEqual(groups.map(group => group.role).sort(), ['active', 'alternative']);
+    for (const group of groups) {
+      const prefix = group.role === 'active' ? 'XYin.ForMathlib.' : 'XYin.PhD.';
+      for (const name of group.entryModules) assert.ok(name.startsWith(prefix), name);
+    }
+  }
+  for (const [file, expected] of [
+    ['XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Basic.lean', 'fm-laurent'],
+    ['XYin/PhD/ModularFunctions/JFunction/LevelN.lean', 'phd-j'],
+    ['XYin/PhD/Meromorphic/Germ/Divisor.lean', 'mmero-germ'],
+  ]) {
+    assert.ok(files.has(file), file);
+    assert.equal(Model.assignment(config, file).approachId, expected, file);
+  }
+});
+
+test('manifold meromorphy belongs to the shared library and keeps its scoped comparison', () => {
+  const config = require('./config.json'), snapshot = require('./snapshot.json');
+  const files = new Set(snapshot.files.map(file => file.path));
+  const migration = config.migrations.find(item => item.id === 'migration-manifold-meromorphy');
+  for (const file of migration.sourcePaths) assert.ok(!files.has(file), file);
+  for (const file of migration.targetPaths) {
+    assert.ok(files.has(file), file);
+    const assignment = Model.assignment(config, file);
+    const project = file.startsWith('XYin/ForMathlib/Geometry/')
+      ? 'fm-geometry-meromorphic' : 'fm-analysis-meromorphic';
+    assert.equal(assignment.projectId, project, file);
+    assert.equal(config.approaches.find(group => group.id === assignment.approachId).role, 'shared');
+  }
+  const target = 'scalar-one-dimensional-meromorphy';
+  const routes = config.approaches.filter(group => group.targetId === target);
+  assert.deepEqual(routes.map(group => group.role).sort(), ['active', 'alternative']);
+  const comparison = config.relations.find(link => link.id === 'mmero-equivalence');
+  assert.equal(comparison.fromApproachId, routes.find(group => group.role === 'alternative').id);
+  assert.equal(comparison.toApproachId, routes.find(group => group.role === 'active').id);
 });
 
 test('project views partition descendants, direct files and physical overrides without changing configuration', () => {

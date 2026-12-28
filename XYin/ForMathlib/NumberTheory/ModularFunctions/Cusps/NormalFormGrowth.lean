@@ -6,7 +6,7 @@ Authors: Xiangmiao Yin
 import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
 import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
 import Mathlib.Analysis.Meromorphic.NormalForm
-import XYin.PhD.ModularFunctions.Cusps.GrowthAtInfinity
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity
 
 /-!
 # Exponential growth excludes poles near infinity

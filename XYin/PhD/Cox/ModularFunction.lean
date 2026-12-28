@@ -51,8 +51,7 @@ private lemma cuspData_sub_const_mul_pow
     (N : ℕ+) {f g : ℍ → ℂ} (hf : CuspData N f)
     (hg : CuspData N g) (a : ℂ) (m : ℕ) :
     CuspData N (fun τ ↦ f τ - a * g τ ^ m) :=
-  ⟨fun z hz ↦ (hf.meromorphicAt z hz).fun_sub
-      ((MeromorphicAt.const a z).fun_mul ((hg.meromorphicAt z hz).fun_pow m)),
+  ⟨hf.mmeromorphic.sub ((MMeromorphic.const ℂ a).mul (hg.mmeromorphic.pow m)),
     fun γ ↦ SL_slash_zero_eq_iff.2 fun τ ↦ by simp only [hf.apply_smul, hg.apply_smul],
     fun γ ↦ meromorphicAt_cuspFunction_sub (hf.meromorphicAt_cuspFunction γ)
       (meromorphicAt_cuspFunction_const_mul a

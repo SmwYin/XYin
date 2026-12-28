@@ -182,13 +182,22 @@ other cusps. `QE/Degenerate` is standalone.
 ### Build reachability
 
 The default `lake build` follows [XYin](XYin.lean) and [XYinTest](XYinTest.lean).
-[ForMathlib](XYin/ForMathlib.lean) aggregates the 22 shared modules.
+[ForMathlib](XYin/ForMathlib.lean) aggregates the shared modules, including
+[one-variable meromorphy](XYin/ForMathlib/Analysis/Meromorphic),
+[meromorphy on charted spaces](XYin/ForMathlib/Geometry/Manifold/Meromorphic) and
+[its upper half-plane specialisation](XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/Meromorphic.lean).
 [Cox](XYin/PhD/Cox.lean) includes Sections 11.B–C and
 [Theorem 11.1](XYin/PhD/Cox/Theorem11_1/Main.lean). The default tests include
 the [meromorphy comparisons](XYinTest/Comparison.lean).
 
-The PhD modules extend these APIs.
+The shared [modular function field](XYin/ForMathlib/NumberTheory/ModularFunctions/Algebra.lean)
+and [bundled j](XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean)
+are also in ForMathlib. The PhD modules extend these APIs.
 
+- [ModularFunctions/Basic](XYin/ForMathlib/NumberTheory/ModularFunctions/Basic.lean) uses the normal-form
+  predicate. [Cox/ModularFunction/CuspData](XYin/PhD/Cox/ModularFunction/CuspData.lean)
+  uses the raw predicate for pointwise expressions. The [meromorphy guide](XYin/PhD/Meromorphic/README.md)
+  describes how both relate to the function field.
 - [ModularForms/CuspFunction](XYin/PhD/ModularForms/CuspFunction.lean) supplies the punctured-neighbourhood transport lemmas.
 - [PowerSeries/BaseChange](XYin/PhD/PowerSeries/BaseChange.lean) and
   [JFunction/QExpansion](XYin/PhD/ModularFunctions/JFunction/QExpansion.lean) supply specialised coefficient identities, powers and limits.

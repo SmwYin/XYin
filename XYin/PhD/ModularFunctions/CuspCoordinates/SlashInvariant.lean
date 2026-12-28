@@ -42,7 +42,7 @@ def IsModularFunction.toSlashInvariantForm {f : ℍ → ℂ}
 
 /-- The standard slash-invariant function gives our predicate after its analytic conditions. -/
 theorem isModularFunction_of_slashInvariantForm (f : SlashInvariantForm Γ 0)
-    (hf : UpperHalfPlane.Meromorphic f) (hc : ∀ i, MeromorphicAtCusp (c i) f) :
+    (hf : MMeromorphic ℂ f) (hc : ∀ i, MeromorphicAtCusp (c i) f) :
     IsModularFunction Γ c f :=
   ⟨hf, (invariant_iff_slashInvariant f).mpr f.slash_action_eq', hc⟩
 

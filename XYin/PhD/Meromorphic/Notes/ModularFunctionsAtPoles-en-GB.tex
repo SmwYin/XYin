@@ -1,0 +1,378 @@
+% !TeX program = xelatex
+% Standalone source. Run XeLaTeX twice, or use latexmk -xelatex.
+% All fonts below are distributed with TeX Live.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=24mm,bottom=24mm,
+            headheight=23pt,headsep=8mm,footskip=13mm]{geometry}
+\usepackage{amsmath,fontspec,unicode-math}
+\setmainfont{LibertinusSerif-Regular.otf}[
+  BoldFont=LibertinusSerif-Bold.otf,ItalicFont=LibertinusSerif-Italic.otf,
+  BoldItalicFont=LibertinusSerif-BoldItalic.otf]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,
+  ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf]
+\setmonofont{Inconsolatazi4-Regular.otf}[BoldFont=Inconsolatazi4-Bold.otf,Scale=1.03]
+\setmathfont{LibertinusMath-Regular.otf}
+\usepackage[british]{babel}
+\usepackage{booktabs,array,fancyhdr,xcolor,tcolorbox}
+\usepackage[unicode,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{ink}{HTML}{192C3B}
+\definecolor{accent}{HTML}{006962}
+\definecolor{muted}{HTML}{4A5F6E}
+\definecolor{rulegrey}{HTML}{B4C8CC}
+\definecolor{tint}{HTML}{EFF6F5}
+\definecolor{rust}{HTML}{98461E}
+\definecolor{warm}{HTML}{FBF2E9}
+\hypersetup{pdftitle={Modular functions at their poles},pdflang={en-GB},
+  urlcolor=accent,linkcolor=accent,citecolor=accent}
+\urlstyle{same}
+
+% Running heads and folios
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{9}{11}\selectfont\color{accent}\bfseries COMPLEX ANALYSIS AND NUMBER THEORY}
+\fancyhead[R]{\sffamily\fontsize{9}{11}\selectfont\color{muted}Meromorphic functions on the upper half-plane}
+\fancyfoot[L]{\sffamily\fontsize{9}{11}\selectfont\color{muted}XYin  \quad / \quad Modular functions}
+\fancyfoot[R]{\sffamily\fontsize{9}{11}\selectfont\color{accent}\bfseries
+  \thepage\ \textcolor{rulegrey}{/}\ \pageref*{lastpage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height .8pt\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{rulegrey}\leaders\hrule height .4pt\hfill}}
+\renewcommand{\footruleskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.4em}
+\hyphenpenalty=1400
+\raggedbottom
+\newcommand{\pagehead}[2]{%
+  \pdfbookmark[1]{#2}{page#1}%
+  {\sffamily\bfseries\fontsize{23}{29}\selectfont
+    \textcolor{accent}{#1}\hspace{.66em}#2\par}\vspace{5pt}}
+\newcommand{\topic}[1]{\par\addvspace{10pt}%
+  {\sffamily\bfseries\color{accent}\fontsize{13.1}{17}\selectfont #1\par}\nobreak}
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+\newcommand{\pred}[1]{\texttt{#1}}
+\newcommand{\sources}[1]{\par\vfill\smallskip
+  {\color{muted}\fontsize{9.8}{12.5}\selectfont #1\par}}
+\newtcolorbox{insight}[1][accent]{sharp corners,boxrule=0pt,leftrule=2pt,
+  colback=tint,colframe=#1,coltext=ink,boxsep=0pt,left=11pt,right=11pt,
+  top=7pt,bottom=7pt,before skip=9pt,after skip=7pt}
+\newtcolorbox{caution}{sharp corners,boxrule=0pt,leftrule=2pt,
+  colback=warm,colframe=rust,coltext=ink,boxsep=0pt,left=11pt,right=11pt,
+  top=8pt,bottom=8pt,before skip=9pt,after skip=7pt}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Sphere}{\mathbb{P}^{1}(\CC)}
+\newcommand{\SLZ}{\mathrm{SL}_2(\mathbb{Z})}
+\newcommand{\invz}{\iota}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\dom}{dom}
+\newcommand{\milne}{\href{https://www.jmilne.org/math/CourseNotes/MF110.pdf\#page=46}%
+  {J.\,S. Milne, \emph{Modular Functions and Modular Forms}, \S\,4}}
+\newcommand{\teleman}{\href{https://math.berkeley.edu/~teleman/math/Riemann.pdf\#page=15}%
+  {C. Teleman, \emph{Riemann Surfaces}, \S\,4}}
+\newcommand{\mathlibbasic}{\href{https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Analysis/Meromorphic/Basic.lean\#L36}{\pred{MeromorphicAt}}}
+\newcommand{\mathlibnf}{\href{https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Analysis/Meromorphic/NormalForm.lean\#L51}{\pred{MeromorphicNFAt}}}
+\newcommand{\mathlibiff}{\href{https://github.com/leanprover-community/mathlib4/blob/v4.35.0/Mathlib/Analysis/Meromorphic/NormalForm.lean\#L59}{\pred{meromorphicNFAt\_iff\_analyticAt\_or}}}
+\begin{document}
+\color{ink}
+\fontsize{12.1}{16.0}\selectfont
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+
+\pagehead{01}{Modular functions at their poles}
+
+Start with ordinary functions $f\colon\HH\to\CC$ on the upper half-plane, with pointwise
+equality. A classical meromorphic function is holomorphic except at isolated poles.
+We want each classical modular function to have a unique complex-valued representative
+that preserves its value at every regular point.
+
+Fix a subgroup $\Gamma$ of finite index in $\SLZ$. Keep the usual requirements of
+weight-zero invariance and meromorphy at every cusp. How should we express
+meromorphy on $\HH$? We use the following two names for local conditions imposed
+at every point.
+
+\topic{Two predicates and the value at the centre}
+
+\lead{\pred{Meromorphic}}For each $a\in\HH$ there is an integer $n\geq 0$ such that
+\[
+  z\longmapsto (z-a)^n f(z) \quad\text{is holomorphic at }a.
+\]
+If this holds, increasing $n$ by one makes the product independent of the assigned
+value $f(a)$. Changing that value therefore preserves the condition. What matters
+is the behaviour on a punctured neighbourhood.
+
+\lead{\pred{MeromorphicNF}}For each $a$, either $f$ vanishes on a neighbourhood of $a$,
+or there are an integer $k$ and a function $u$ holomorphic near $a$ such that
+\[
+  f(z)=(z-a)^k u(z),\qquad u(a)\ne 0.
+\]
+The identity holds throughout a neighbourhood, \textbf{including its centre}. With Lean's
+convention $0^{-1}=0$, a negative $k$ forces $f(a)=0$. For $k\geq 0$ we obtain the
+value of the holomorphic extension. NF stands for \emph{normal form}.
+
+\topic{A non-zero function with zero $q$-expansion}
+
+Take the modular invariant $j$ and the CM point $i$ (complex multiplication). Put
+\[
+ t(\tau)=j(\tau)-j(i),\qquad Z=\{\tau\in\HH:t(\tau)=0\},\qquad s=\mathbf{1}_Z .
+\]
+Here $s$ is the indicator function of $Z$. Since $j$ is holomorphic and non-constant,
+$Z$ has no accumulation point in $\HH$. Thus $s$ vanishes on a sufficiently small
+punctured neighbourhood of each point and satisfies \pred{Meromorphic}. It inherits
+the invariance of $j$.
+
+As $\operatorname{Im}\tau\to\infty$, we have $|j(\tau)|\to\infty$. Hence $s$ vanishes on
+a sufficiently high half-plane. In the parameter $q=e^{2\pi i\tau}$ it vanishes near
+$q=0$ and extends holomorphically across the cusp. The full modular group has
+only one cusp up to equivalence.
+
+\begin{insight}
+We have $s(i)=1$, yet $s$ has the same $q$-expansion as the zero function.
+With pointwise equality, \pred{Meromorphic} admits distinct representatives of the
+same classical object. Pointwise multiplication also gives zero divisors. Both $s$ and
+$1-s$ are non-zero, yet $s(1-s)=0$.
+\end{insight}
+
+\sources{For the classical conditions see \milne.\\The local definitions in mathlib are
+\mathlibbasic{} and \mathlibnf.}
+
+\newpage
+\pagehead{02}{Why assign zero at a pole?}
+
+\topic{Fill in removable singularities}
+
+If $g$ extends $f$ holomorphically from a punctured neighbourhood of $a$,
+preserving the regular value forces us to set
+\[
+ f(a)=g(a)=\lim_{z\to a} f(z).
+\]
+This rules out the function $s$ on page one. The extension has value zero throughout
+$Z$. At a genuine pole there is no finite limit to prescribe a value.
+
+\topic{Arbitrary values at poles still destroy uniqueness}
+
+The classical modular function $G=1/t$ has pole set $Z$. For each $c\in\CC$, put
+\[
+ g_c(\tau)=
+ \begin{cases}
+  1/t(\tau), & \tau\notin Z,\\
+  c, & \tau\in Z.
+ \end{cases}
+\]
+Each $g_c$ is invariant and holomorphic away from its poles. Since $j$ has a simple
+pole at the cusp $\infty$, $G$ has a simple zero there. All the $g_c$ agree with $G$
+on a sufficiently high half-plane and have the same Laurent $q$-expansion, yet $g_c(i)=c$.
+
+Fixing a single convention for all poles, say $c=1$, would also give a unique
+representative. \textbf{A bijection alone does not force the value zero.}
+
+\topic{Pointwise reciprocals force the choice}
+
+Let $E(F)$ represent a classical meromorphic function $F$, preserving its value at every
+regular point. Write $\invz(w)=1/w$ for $w\ne0$ and $\invz(0)=0$. Require that for every
+$F\not\equiv0$,
+\[
+ E(1/F)=\invz\circ E(F).
+\]
+If $a$ is a pole of $F$, then $1/F$ is holomorphic at $a$ and vanishes there.
+Apply the requirement to $1/F$ itself to obtain
+\[
+ E(F)(a)=\invz\bigl(E(1/F)(a)\bigr)=\invz(0)=0 .
+\]
+This works even if we initially allow a different rule at each pole. Conversely,
+reciprocation exchanges zeros and poles, and normal form assigns zero to both.
+It therefore satisfies the requirement.
+
+\topic{A bijection with the classical objects}
+
+Keep the finite values of $F$ and assign zero at each pole. Call the result $N(F)$.
+Unless $F$ vanishes locally, set $k=\ord_a F$ in the local factorisation on page one.
+For $k<0$ the assigned zero makes the identity hold at $a$ as well.
+
+Conversely, given a normal representative $f$, restore a pole wherever $\ord_a f<0$
+and retain $f(a)$ elsewhere. The punctured neighbourhood determines the order,
+so these two operations are inverse. For invariant functions the group preserves the
+pole set. The cusp expansions are unchanged, so the bijection restricts to modular
+functions.
+
+\sources{For the local characterisation see \mathlibiff{} in mathlib.}
+
+\newpage
+\pagehead{03}{Normal form and CM values}
+
+\topic{Two meanings of the same complex number}
+
+Recall $t=j-j(i)$ and $G=1/t$. Write $m=\ord_i t>0$. Its precise value is immaterial.
+\[
+ \ord_i t=m,\qquad \ord_i G=-m,\qquad N(t)(i)=N(G)(i)=0 .
+\]
+Thus $t$ vanishes at $i$ and $G$ has a pole there. In normal form, $f(a)=0$ means
+$\ord_a f\ne0$, with order $+\infty$ for a locally zero function. A zero has positive order.
+
+\begin{caution}
+{\sffamily\bfseries\color{rust}An arithmetic pitfall at a CM point}\par
+The assertion $N(G)(i)\in\Qbar$ is true. Zero is even an algebraic integer.
+Yet $G$ has no finite value at this CM point to which algebraicity could apply.
+\par\smallskip
+To say that $F$ has a finite algebraic value at a CM point $\tau_0$, require both
+\[
+ \boxed{\ \ord_{\tau_0} F\geq0\quad\text{and}\quad N(F)(\tau_0)\in\Qbar\ } .
+\]
+Holomorphy at $\tau_0$ suffices for the first condition. For $j$ this holds on all of $\HH$.
+\end{caution}
+
+\topic{Pointwise arithmetic can change the answer}
+
+Even without cancellation, adding $1$ to $G$ leaves a pole at $i$. Consequently,
+\[
+ N(G+1)(i)=0,\qquad N(G)(i)+1=1 .
+\]
+Cancellation can hide a finite value. Although $tG=1$, we have $N(t)(i)N(G)(i)=0$.
+Since $|G(\tau)|\to\infty$ as $\tau\to i$, the complex-valued $N(G)$ is discontinuous at $i$.
+
+For a quotient of functions holomorphic at $i$, we may substitute directly if the
+denominator is non-zero there. At an isolated zero of the denominator, we must
+check for cancellation. Thus $t/t$ extends to $1$ at $i$, whereas $1/t$ has a pole.
+
+\topic{The intermediate condition (B)}
+
+One might impose only the condition
+\[
+ \forall a\in\HH,\quad
+ f\text{ is holomorphic at }a\quad\lor\quad f\text{ has a genuine pole at }a .
+\]
+The punctured neighbourhood determines whether $a$ is a pole. This condition
+excludes $s$ but admits both $g_0$ and $g_1$ from page two. Their poles and
+$q$-expansions coincide, yet their values at $i$ differ.
+
+Normal form restores uniqueness. Two modular functions with the same Laurent
+expansion in a common cusp parameter agree on an open set. The identity theorem
+identifies the classical functions. Uniqueness of their normal representatives then
+gives pointwise equality.
+
+\sources{An algebraic value here means a finite element of $\Qbar\subset\CC$.
+The point $\infty$ is itself a rational point of the projective line, a separate issue.}
+
+\newpage
+\pagehead{04}{Evaluating only at regular points}
+
+We can relax the original requirement in two ways. We can vary the domain or enlarge
+the target to the Riemann sphere. Both choices distinguish zeros from poles.
+The table gives the value at $i$ \emph{after} the indicated operations on classical functions.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.27}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Classical function} & \textbf{Normal form} & \textbf{Partial function} & \textbf{Riemann sphere}\\
+\midrule
+$t=j-j(i)$ & $0$ & $0$ & $0$\\
+$G=1/t$    & $0$ & undefined & $\infty$\\
+$G+1$      & $0$ & undefined & $\infty$\\
+$tG$       & $1$ & $1$ & $1$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\topic{A partial function needs its maximal domain}
+
+Specify a pole set $P_F$ with no accumulation point in $\HH$ and a holomorphic
+function
+\[
+ F\colon D_F\longrightarrow\CC,\qquad D_F=\HH\setminus P_F.
+\]
+Every omitted point must be a genuine pole. Otherwise the constant function $1$
+and its restriction obtained by deleting a single point would give two different
+representatives of the same classical object. Taking the maximal domain removes
+this ambiguity.
+
+Whenever $a\in D_F$, the value $F(a)$ is a genuine complex number available for
+ordinary arithmetic. A claim about algebraicity at a CM point requires us to establish
+$\tau_0\in D_F$ first.
+
+\topic{Arithmetic changes the domain}
+
+\lead{Products.}Form $FK$ on $D_F\cap D_K$, then fill in any removable singularities.
+For $t$ and $G$ the common domain is $\HH\setminus Z$. The product is $1$ there and
+extends to all of $\HH$. Keeping only the intersection would violate maximality.
+
+\lead{Reciprocals.}For $F\not\equiv0$, let $Z_F$ denote the zero set. Then
+\[
+ D_{1/F}=\HH\setminus Z_F .
+\]
+We remove the former zeros and reinstate the former poles, assigning zero at each.
+
+\topic{Equality includes the domain}
+
+Two partial functions are equal when their domains coincide and their values agree
+there. For modular invariance one must account for $\gamma D_F=D_F$ as well as
+$F(\gamma\tau)=F(\tau)$ for every $\gamma\in\Gamma$ and $\tau\in D_F$. Uniqueness of
+analytic continuation may establish equality of the domains, but the argument is
+still needed.
+
+\sources{For $j(\tau)$ and $j(N\tau)$ with $N$ a positive integer, the maximal domain is $\HH$.
+Zeros of denominators require attention when we pass to rational expressions in these functions.}
+
+\newpage
+\pagehead{05}{The Riemann sphere as target}
+
+\topic{A holomorphic map on the whole upper half-plane}
+
+Take a holomorphic map
+\[
+ F\colon\HH\longrightarrow\Sphere=\CC\cup\{\infty\},
+ \qquad F\not\equiv\infty .
+\]
+Near any point $a$ where $F(a)=\infty$, the reciprocal $1/F$ is holomorphic and
+vanishes at $a$. Conversely, assigning $\infty$ at each pole of a classical meromorphic
+function gives such a map. In particular, the map remains continuous at its poles
+in the topology of the sphere.
+
+\topic{Point values distinguish zeros from poles}
+
+For $F\not\equiv0$, the fibres $F^{-1}(\{0\})$ and $F^{-1}(\{\infty\})$ are the zero and
+pole sets respectively. The map $w\mapsto 1/w$ interchanges $0$ and $\infty$.
+More generally, a Möbius transformation acts everywhere on the sphere, so we can
+compose it directly with $F$.
+
+Take $R(w)=(2w+1)/(w+1)$. Since $G(i)=\infty$, we have
+\[
+ R(G(i))=R(\infty)=2,\qquad R\circ G=\frac{2+t}{1+t}.
+\]
+Substitution at $i$ in the last fraction gives $2$. Substituting the normal representative
+first gives $R(N(G)(i))=R(0)=1$. With a partial function we recover $2$ by extending
+the composite across the removable singularity at $i$.
+
+The composite always exists as a map to the sphere. We must still exclude the case
+where it is identically $\infty$, as happens when $R$ acts on the constant function $-1$.
+
+\topic{Two limits of pointwise evaluation}
+
+\lead{Finiteness.}To claim that $F(\tau_0)$ is an algebraic number, we must still verify
+$F(\tau_0)\ne\infty$. The sphere makes this a direct test on the value. Likewise,
+taking complex absolute values or writing an ordinary Laurent expansion requires
+us to specify where we are using finite values.
+
+\lead{Indeterminacy.}The pairs $(t,G)$ and $(2t,G)$ both take the values $(0,\infty)$
+at $i$, yet
+\[
+ tG=1,\qquad (2t)G=2 .
+\]
+No choice of a single value for $0\cdot\infty$ can give both answers. The value after
+cancellation depends on local behaviour. All three descriptions share this limitation.
+
+\begin{insight}
+The sphere preserves the classical meaning of each point value, particularly at poles
+and under composition with rational maps. The cusp $\infty$ on the boundary of the
+domain plays a different role from $\infty$ in the target. Meromorphy at the cusps
+remains a separate condition in all three descriptions. Once imposed, they give
+the same finite values in a sufficiently small punctured cusp neighbourhood and
+hence the same Laurent $q$-expansion.
+\end{insight}
+
+\sources{For the correspondence with maps to the Riemann sphere see \teleman.}
+\label{lastpage}
+\end{document}

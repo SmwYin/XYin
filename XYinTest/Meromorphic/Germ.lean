@@ -1,5 +1,5 @@
 import XYin.PhD.Meromorphic.Germ.PredicateField
-import XYin.PhD.Meromorphic.UpperHalfPlane.Basic
+import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
 
 /-! Sanity checks for raw functions, normal forms, and the derived quotient field. -/
 
@@ -139,12 +139,13 @@ example : NormalMeromorphic (univ : Set ℂ) ≃+* MeromorphicGerms (univ : Set 
   normalRingEquiv isOpen_univ isPreconnected_univ
 
 /-- The direct upper half-plane predicate produces a field element after proving the condition. -/
-def upperHalfPlaneToGerm {f : ℍ → ℂ} (hf : UpperHalfPlane.Meromorphic f) :
-    MeromorphicGerms {z : ℂ | 0 < z.im} := toGerm hf
+def upperHalfPlaneToGerm {f : ℍ → ℂ} (hf : MMeromorphic ℂ f) :
+    MeromorphicGerms {z : ℂ | 0 < z.im} := toGerm (mmeromorphic_iff.mp hf)
 
-example {f g : ℍ → ℂ} (hf : UpperHalfPlane.Meromorphic f) (hg : UpperHalfPlane.Meromorphic g) :
-    upperHalfPlaneToGerm (UpperHalfPlane.add hf hg) =
-      upperHalfPlaneToGerm hf + upperHalfPlaneToGerm hg := toGerm_add hf hg
+example {f g : ℍ → ℂ} (hf : MMeromorphic ℂ f) (hg : MMeromorphic ℂ g) :
+    upperHalfPlaneToGerm (hf.add hg) =
+      upperHalfPlaneToGerm hf + upperHalfPlaneToGerm hg :=
+  toGerm_add (mmeromorphic_iff.mp hf) (mmeromorphic_iff.mp hg)
 
 #print axioms raw_meromorphic_zero_divisors
 #print axioms normalized_poles_sum_one

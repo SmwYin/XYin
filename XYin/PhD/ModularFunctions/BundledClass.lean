@@ -3,33 +3,18 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.Meromorphic.Charts.UpperHalfPlane
+import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
 import Mathlib.NumberTheory.ModularForms.Basic
-import XYin.PhD.Meromorphic.Germ.UpperHalfPlane
-import XYin.PhD.ModularFunctions.Cusps.Basic
+import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic
 
 /-!
-# Test: manifold-level meromorphy and the definition of modular functions
+# A bundled class for modular functions
 
-This isolated prototype records a bundled-class interface and checks it against the production
-manifold and cusp predicates. Its namespace keeps it separate from the production bundle.
-
-## Contents
-
-1. `MMeromorphicAt`, `MMeromorphicNFAt`, `MMeromorphic`, `MMeromorphicNF`, `mmeromorphicOrderAt`:
-   meromorphy of `f : M → ℂ` on a space charted over `ℂ`, read in the preferred chart at each
-   point, in the style of `MDifferentiableAt`.
-2. On `ℍ` the preferred chart is the inclusion into `ℂ` and its inverse is `ofComplex`, so
-   `UpperHalfPlane.mmeromorphicNF_iff` reads
-   `MMeromorphicNF f ↔ MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet`,
-   the analogue of `UpperHalfPlane.mdifferentiable_iff`.
-3. `OnePoint.IsExpBoundedAt c f k`: at most exponential growth at a cusp, in every weight,
-   mirroring `OnePoint.IsBoundedAt`. At weight `0` it is the repository's
-   `OnePoint.IsOfExponentialGrowthAt`.
-4. `ModularFunction Γ`, extending `SlashInvariantForm Γ 0` exactly as `ModularForm` does, with
-   `ModularFunctionClass`, the map to the meromorphic function field, and constructors from
-   modular forms, from any bundled class, and from constants.
-5. Sanity checks.
+This prototype uses the shared manifold predicate `MMeromorphicNF ℂ` and the same
+weight-zero growth condition as the production bundle. It adds `ModularFunctionClass`,
+constructors from modular forms and constants, and a map to the meromorphic function field.
+The final examples check typeclass inference and the cusp condition.
 -/
 
 open UpperHalfPlane Filter
@@ -37,12 +22,9 @@ open scoped Manifold MatrixGroups ModularForm Topology
 
 noncomputable section
 
-/-! The independent manifold predicates and the all-weight growth API are now production
-modules. This remaining prototype adds a `ModularFunctionClass` interface. -/
-
 namespace ModularFunctionPrototype
 
-/-! ## 4. Modular functions -/
+/-! ## Modular functions -/
 
 variable (Γ : Subgroup (GL (Fin 2) ℝ))
 
@@ -50,7 +32,7 @@ variable (Γ : Subgroup (GL (Fin 2) ℝ))
 in normal form and have at most exponential growth at every cusp of `Γ`. Compare `ModularForm`,
 where the analytic field is `MDiff toFun` and the cusp field is `c.IsBoundedAt toFun k`. -/
 structure ModularFunction extends SlashInvariantForm Γ 0 where
-  meromorphicNF' : MMeromorphicNF toFun
+  meromorphicNF' : MMeromorphicNF ℂ toFun
   expBounded_at_cusps' {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsExpBoundedAt toFun 0
 
 /-- The `SlashInvariantForm` associated to a `ModularFunction`. -/
@@ -61,7 +43,7 @@ add_decl_doc ModularFunction.toSlashInvariantForm
 at all cusps. -/
 class ModularFunctionClass (F : Type*) (Γ : outParam (Subgroup (GL (Fin 2) ℝ)))
     [FunLike F ℍ ℂ] : Prop extends SlashInvariantFormClass F Γ 0 where
-  meromorphicNF (f : F) : MMeromorphicNF (f : ℍ → ℂ)
+  meromorphicNF (f : F) : MMeromorphicNF ℂ (f : ℍ → ℂ)
   expBounded_at_cusps (f : F) {c : OnePoint ℝ} (hc : IsCusp c Γ) :
     c.IsExpBoundedAt (f : ℍ → ℂ) 0
 
@@ -88,7 +70,7 @@ theorem coe_mk (f : SlashInvariantForm Γ 0) (h₁ h₂) : ⇑(ModularFunction.m
 @[ext]
 theorem ext {f g : ModularFunction Γ} (h : ∀ τ, f τ = g τ) : f = g := DFunLike.ext f g h
 
-theorem meromorphicNF (f : ModularFunction Γ) : MMeromorphicNF f := f.meromorphicNF'
+theorem meromorphicNF (f : ModularFunction Γ) : MMeromorphicNF ℂ f := f.meromorphicNF'
 
 theorem meromorphicNFOn (f : ModularFunction Γ) :
     MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet :=
@@ -167,7 +149,7 @@ meromorphic at `q = 0`. -/
 theorem meromorphic_at_cusps [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
     (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsMeromorphicAt f :=
   (OnePoint.isOfExponentialGrowthAt_iff_isMeromorphicAt f.toSlashInvariantForm
-    f.meromorphicNFOn hc).1 (f.expBounded_at_cusps hc)
+    f.meromorphicNF hc).1 (f.expBounded_at_cusps hc)
 
 end ModularFunction
 
@@ -178,28 +160,9 @@ instance (priority := 100) ModularFormClass.toModularFunctionClass {F : Type*} [
   meromorphicNF f := (ModularFormClass.holo f).mmeromorphicNF
   expBounded_at_cusps f := fun hc ↦ (ModularFormClass.bdd_at_cusps f hc).isExpBoundedAt
 
-/-! ## 5. Sanity checks -/
+/-! ## Checks for the bundled class -/
 
 section Checks
-
--- The preferred chart of `ℍ` and its inverse are the inclusion and `ofComplex`.
-example (τ : ℍ) : (chartAt ℂ τ).symm = ofComplex := rfl
-example (τ : ℍ) : extChartAt 𝓘(ℂ) τ τ = (τ : ℂ) := extChartAt_apply_eq_coe τ
-
--- Theorem B next to its `MDiff` model.
-example (f : ℍ → ℂ) : MDiff f ↔ DifferentiableOn ℂ (f ∘ ofComplex) upperHalfPlaneSet :=
-  mdifferentiable_iff
-example (f : ℍ → ℂ) : MMeromorphicNF f ↔ MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet :=
-  mmeromorphicNF_iff
-
--- On the model space `ℂ` the chart is the identity, so nothing new is being defined there.
-example (f : ℂ → ℂ) (x : ℂ) : MMeromorphicNFAt f x ↔ MeromorphicNFAt f x := by
-  simp [MMeromorphicNFAt]
-
--- Holomorphic functions are meromorphic in normal form; conversely when there are no poles.
-example (f : ℍ → ℂ) (hf : MDiff f) : MMeromorphicNF f := hf.mmeromorphicNF
-example (f : ℍ → ℂ) : MDiff f ↔ MMeromorphicNF f ∧ ∀ τ, 0 ≤ mmeromorphicOrderAt f τ :=
-  mdifferentiable_iff_mmeromorphicNF
 
 -- Weight `0` of the cusp predicate is the repository's growth condition, definitionally.
 example (c : OnePoint ℝ) (f : ℍ → ℂ) : c.IsExpBoundedAt f 0 ↔ c.IsOfExponentialGrowthAt f :=

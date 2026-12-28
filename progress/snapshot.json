@@ -1,14 +1,184 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T23:12:33.810701+00:00",
+  "generatedAt": "2026-12-28T14:26:20.717055+00:00",
   "repoRoot": "/Users/dfa25dxu/Projects/Lean/XYin",
   "git": {
     "branch": "PhD_Experiment",
-    "head": "34f7cd223cc181a506960a5ae156a8c652b71e2a",
+    "head": "f83ba283487b1e88c576e065dbe284055ceeee17",
     "dirty": true
   },
   "toolchain": "leanprover/lean4:v4.35.0",
   "files": [
+    {
+      "path": "XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/Meromorphic.lean",
+      "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+      "imports": [
+        "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Complex",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Normalization"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic",
+          "line": 9
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Complex",
+          "line": 10
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Normalization",
+          "line": 11
+        }
+      ],
+      "lines": 153,
+      "sha256": "9677bda3599b1704e3e5f8aa21a63e830f8a41fbf615bf6f342774848dd9e4a4"
+    },
+    {
+      "path": "XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/MeromorphicField.lean",
+      "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField",
+      "imports": [
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+        "XYin.ForMathlib.Analysis.Meromorphic.Germ.NormalForm"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Germ.NormalForm",
+          "line": 7
+        }
+      ],
+      "lines": 258,
+      "sha256": "aeae11cd1ea96f77ed9165f0e9d587dcf2966177428eb12235d0d1f2de06d6d0"
+    },
+    {
+      "path": "XYin/ForMathlib/Analysis/Meromorphic/Basic.lean",
+      "module": "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+      "imports": [
+        "Mathlib.Algebra.Polynomial.Eval.Defs",
+        "Mathlib.Analysis.Meromorphic.Basic"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Algebra.Polynomial.Eval.Defs",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.Analysis.Meromorphic.Basic",
+          "line": 9
+        }
+      ],
+      "lines": 22,
+      "sha256": "4412afe63dea352196580a5941d9a026a02230292e04d90fd19998b39f17eff5"
+    },
+    {
+      "path": "XYin/ForMathlib/Analysis/Meromorphic/Complex.lean",
+      "module": "XYin.ForMathlib.Analysis.Meromorphic.Complex",
+      "imports": [
+        "Mathlib.Analysis.Calculus.FDeriv.Star",
+        "Mathlib.Analysis.Complex.CauchyIntegral",
+        "Mathlib.Analysis.Meromorphic.NormalForm"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Calculus.FDeriv.Star",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.Analysis.Complex.CauchyIntegral",
+          "line": 9
+        },
+        {
+          "module": "Mathlib.Analysis.Meromorphic.NormalForm",
+          "line": 10
+        }
+      ],
+      "lines": 37,
+      "sha256": "aac3d7901415f9acd57713b4ddd342815fc779fc35f65359163c8e941f6e380a"
+    },
+    {
+      "path": "XYin/ForMathlib/Analysis/Meromorphic/Germ/Basic.lean",
+      "module": "XYin.ForMathlib.Analysis.Meromorphic.Germ.Basic",
+      "imports": [
+        "Mathlib.Topology.Perfect",
+        "Mathlib.Analysis.Meromorphic.IsolatedZeros"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Topology.Perfect",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.Analysis.Meromorphic.IsolatedZeros",
+          "line": 7
+        }
+      ],
+      "lines": 203,
+      "sha256": "7e3bd72227113816ede4d28a2964c6f8463d36b4eb38786c34a543d330bac3b0"
+    },
+    {
+      "path": "XYin/ForMathlib/Analysis/Meromorphic/Germ/Field.lean",
+      "module": "XYin.ForMathlib.Analysis.Meromorphic.Germ.Field",
+      "imports": [
+        "Mathlib.Order.Filter.Germ.Basic",
+        "XYin.ForMathlib.Analysis.Meromorphic.Germ.Basic"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Order.Filter.Germ.Basic",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Germ.Basic",
+          "line": 7
+        }
+      ],
+      "lines": 264,
+      "sha256": "d1b85091a6c45f908a41ffe12c5f30d701428a9753ade1e55bcd107c2b87054b"
+    },
+    {
+      "path": "XYin/ForMathlib/Analysis/Meromorphic/Germ/NormalForm.lean",
+      "module": "XYin.ForMathlib.Analysis.Meromorphic.Germ.NormalForm",
+      "imports": [
+        "XYin.ForMathlib.Analysis.Meromorphic.NormalForm",
+        "XYin.ForMathlib.Analysis.Meromorphic.Germ.Field"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.NormalForm",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Germ.Field",
+          "line": 7
+        }
+      ],
+      "lines": 63,
+      "sha256": "e267af18ffb7afe69308d5ffe401e3b7b52300d2fdeccb4a840f714c2db91be5"
+    },
+    {
+      "path": "XYin/ForMathlib/Analysis/Meromorphic/NormalForm.lean",
+      "module": "XYin.ForMathlib.Analysis.Meromorphic.NormalForm",
+      "imports": [
+        "Mathlib.Analysis.Meromorphic.NormalForm"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Meromorphic.NormalForm",
+          "line": 8
+        }
+      ],
+      "lines": 29,
+      "sha256": "699a309dfe192187b3fbe1606c44b193f1067c728bc19b834f576d3e8cb6168e"
+    },
     {
       "path": "XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass/Uniqueness.lean",
       "module": "XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass.Uniqueness",
@@ -23,6 +193,196 @@
       ],
       "lines": 315,
       "sha256": "283866ca2c064ef89ba6e2f4fcc801c5c327882f0490258b4ab4dd684411224b"
+    },
+    {
+      "path": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Arithmetic.lean",
+      "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic",
+      "imports": [
+        "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic",
+          "line": 9
+        }
+      ],
+      "lines": 168,
+      "sha256": "005c826b8219d90893c2d5d23690ed9cc27633bbfd3b88717e98de9b48bce8e4"
+    },
+    {
+      "path": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Basic.lean",
+      "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic",
+      "imports": [
+        "Mathlib.Analysis.Meromorphic.Basic",
+        "Mathlib.Geometry.Manifold.IsManifold.ExtChartAt",
+        "Mathlib.Geometry.Manifold.Notation"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Meromorphic.Basic",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.Geometry.Manifold.IsManifold.ExtChartAt",
+          "line": 9
+        },
+        {
+          "module": "Mathlib.Geometry.Manifold.Notation",
+          "line": 10
+        }
+      ],
+      "lines": 89,
+      "sha256": "7db22667b43a66bb3c3e224fd631a929357dfa341e68d4b826bdb72bec88fcf4"
+    },
+    {
+      "path": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Complex.lean",
+      "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Complex",
+      "imports": [
+        "Mathlib.Analysis.Complex.CauchyIntegral",
+        "Mathlib.Geometry.Manifold.MFDeriv.FDeriv",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Composition"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Complex.CauchyIntegral",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.Geometry.Manifold.MFDeriv.FDeriv",
+          "line": 9
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Composition",
+          "line": 10
+        }
+      ],
+      "lines": 164,
+      "sha256": "88d2d72a7f372e942e5ffd8c141da62fef71587facd340a50193f713f92dcbb9"
+    },
+    {
+      "path": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Composition.lean",
+      "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Composition",
+      "imports": [
+        "Mathlib.Geometry.Manifold.ContMDiff.Atlas",
+        "Mathlib.Geometry.Manifold.ContMDiff.NormedSpace",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Geometry.Manifold.ContMDiff.Atlas",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.Geometry.Manifold.ContMDiff.NormedSpace",
+          "line": 9
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm",
+          "line": 10
+        }
+      ],
+      "lines": 204,
+      "sha256": "4800f91e9cc9803bb712c3730686cb3608499e089ebde77cd1e59a5b53b830fa"
+    },
+    {
+      "path": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/NormalForm.lean",
+      "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm",
+      "imports": [
+        "XYin.ForMathlib.Analysis.Meromorphic.NormalForm",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Order"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.NormalForm",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Order",
+          "line": 9
+        }
+      ],
+      "lines": 126,
+      "sha256": "e64068358b138ef95062e3389fac242e8350d56602ca58717b3b9ad56a3679f5"
+    },
+    {
+      "path": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Normalization.lean",
+      "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Normalization",
+      "imports": [
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm",
+          "line": 8
+        }
+      ],
+      "lines": 154,
+      "sha256": "9e1dece307ac0c5527b285dbc272ef92eab5b3b887fcca59c0b4d95d7ca37e84"
+    },
+    {
+      "path": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Order.lean",
+      "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Order",
+      "imports": [
+        "Mathlib.Analysis.Meromorphic.Order",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Meromorphic.Order",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic",
+          "line": 9
+        }
+      ],
+      "lines": 88,
+      "sha256": "a270600b4b83e50ce1153b414e74a11deb54bae5e55340e51d880c6e26ff64fb"
+    },
+    {
+      "path": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/OrderChart.lean",
+      "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.OrderChart",
+      "imports": [
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Composition"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Composition",
+          "line": 8
+        }
+      ],
+      "lines": 85,
+      "sha256": "4673cb514c8de42147e5d1c0bde05cec4737be833ae164adcb479219fe2d5e65"
+    },
+    {
+      "path": "XYin/ForMathlib/LinearAlgebra/LinearIndependent/AddSmul.lean",
+      "module": "XYin.ForMathlib.LinearAlgebra.LinearIndependent.AddSmul",
+      "imports": [
+        "Mathlib.LinearAlgebra.LinearIndependent.Defs",
+        "Mathlib.Algebra.Module.Prod",
+        "Mathlib.Data.Fintype.BigOperators"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.LinearAlgebra.LinearIndependent.Defs",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.Algebra.Module.Prod",
+          "line": 9
+        },
+        {
+          "module": "Mathlib.Data.Fintype.BigOperators",
+          "line": 10
+        }
+      ],
+      "lines": 113,
+      "sha256": "898cd6c9eb2ad196681fd6b86188172094300b073f839284ba8cbea7f3556984"
     },
     {
       "path": "XYin/ForMathlib/LinearAlgebra/Matrix/HermiteNormalForm/Basic.lean",
@@ -180,6 +540,21 @@
       "sha256": "07a97b9ad22ca76bd4248b3fe121b4ab19fc509a5fe1c0315e3cd837d2fb147f"
     },
     {
+      "path": "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspFunction.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
+      "imports": [
+        "Mathlib.NumberTheory.ModularForms.QExpansion"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.NumberTheory.ModularForms.QExpansion",
+          "line": 8
+        }
+      ],
+      "lines": 29,
+      "sha256": "a0f93ab6fdaada5031661ac1dc8971352ab43a5c22a051059cbf4c97d9c36dc4"
+    },
+    {
       "path": "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspRepresentatives.lean",
       "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspRepresentatives",
       "imports": [
@@ -260,6 +635,251 @@
       "sha256": "e2d6f0c76dd5fb8dc4b38298acce00799263ee98e40d02d5d27250d5b3b5a960"
     },
     {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Algebra.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+      "imports": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Basic",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Basic",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction",
+          "line": 7
+        }
+      ],
+      "lines": 608,
+      "sha256": "199d4052ffe9bfb8c06508e1668a486d969f99c6b74fe1d95cb2974949582be3"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Basic.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Basic",
+      "imports": [
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic",
+        "Mathlib.NumberTheory.ModularForms.SlashInvariantForms"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+          "line": 7
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.NumberTheory.ModularForms.SlashInvariantForms",
+          "line": 9
+        }
+      ],
+      "lines": 189,
+      "sha256": "15d75760c64b7c8e78c322167037cda62d5a1a8a6dca14db4edbfbc542d7e5d7"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Congruence.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
+      "imports": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Basic"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Basic",
+          "line": 6
+        }
+      ],
+      "lines": 140,
+      "sha256": "b3e66e180abeca2d920afe5bb6d2bfd783226970010c3b8a37ce9cf6aa7f7507"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/Basic.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic",
+      "imports": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.NormalFormGrowth",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Period"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.NormalFormGrowth",
+          "line": 7
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Period",
+          "line": 9
+        }
+      ],
+      "lines": 162,
+      "sha256": "19f548abd2882b8761a6c5d7361ed175d8ed26e2f389d0e7a81a426c1677d355"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/GrowthAtCusps.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps",
+      "imports": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity",
+        "Mathlib.NumberTheory.ModularForms.BoundedAtCusp"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.NumberTheory.ModularForms.BoundedAtCusp",
+          "line": 7
+        }
+      ],
+      "lines": 181,
+      "sha256": "80cf082c30bde3c5af125f4eb76be8b10c744a6756f9642920cb9b6ae9af533e"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/GrowthAtInfinity.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity",
+      "imports": [
+        "Mathlib.Analysis.Meromorphic.Basic",
+        "Mathlib.NumberTheory.ModularForms.QExpansion"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Meromorphic.Basic",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.NumberTheory.ModularForms.QExpansion",
+          "line": 7
+        }
+      ],
+      "lines": 216,
+      "sha256": "a36864b5959677d55a3f5a03d3ca2338e681657660266009c37025c4d59faa45"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/Meromorphy.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Meromorphy",
+      "imports": [
+        "Mathlib.Analysis.Complex.RemovableSingularity",
+        "Mathlib.Analysis.Meromorphic.Basic",
+        "Mathlib.NumberTheory.ModularForms.QExpansion",
+        "Mathlib.Tactic.TFAE"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Complex.RemovableSingularity",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.Analysis.Meromorphic.Basic",
+          "line": 9
+        },
+        {
+          "module": "Mathlib.NumberTheory.ModularForms.QExpansion",
+          "line": 10
+        },
+        {
+          "module": "Mathlib.Tactic.TFAE",
+          "line": 11
+        }
+      ],
+      "lines": 380,
+      "sha256": "82a7326467159a22a55bf9796dc445edd2ad2ab2fe6fda61017635ca226a73da"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/NormalFormGrowth.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.NormalFormGrowth",
+      "imports": [
+        "Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty",
+        "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
+        "Mathlib.Analysis.Meromorphic.NormalForm",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
+          "line": 7
+        },
+        {
+          "module": "Mathlib.Analysis.Meromorphic.NormalForm",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity",
+          "line": 9
+        }
+      ],
+      "lines": 80,
+      "sha256": "e72ade80c967f97777ee142f5e859665d8c20712a1bb2a1a4a91ca69bfbb2a99"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/Period.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Period",
+      "imports": [
+        "Mathlib.NumberTheory.ModularForms.QExpansion",
+        "Mathlib.NumberTheory.ModularForms.NormTrace"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.NumberTheory.ModularForms.QExpansion",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.NumberTheory.ModularForms.NormTrace",
+          "line": 7
+        }
+      ],
+      "lines": 63,
+      "sha256": "8e32032ce6010099b21044e9129a0688186921d4571bd10325c365afe7c88e88"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/FieldAction.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction",
+      "imports": [
+        "Mathlib.Analysis.Calculus.Deriv.Inverse",
+        "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Calculus.Deriv.Inverse",
+          "line": 6
+        },
+        {
+          "module": "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
+          "line": 7
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash",
+          "line": 9
+        }
+      ],
+      "lines": 228,
+      "sha256": "82f67ea8107e698772535608089c0f4de84f478941aa25604e63512f6285e41e"
+    },
+    {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Basic.lean",
       "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Basic",
       "imports": [
@@ -335,6 +955,26 @@
       "sha256": "debf04c3073b356d55b7c5347dcae5488f0d5b1f2734796cca20cb2a53c41496"
     },
     {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
+      "imports": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Basic",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Basic",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion",
+          "line": 7
+        }
+      ],
+      "lines": 40,
+      "sha256": "7b72c98196e3f67f550fcb121d595fc9a9f15fef2dec402fdc50df962ade15d3"
+    },
+    {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Properties.lean",
       "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties",
       "imports": [
@@ -381,28 +1021,28 @@
           "line": 11
         }
       ],
-      "lines": 372,
-      "sha256": "f053591fd18a1420d5af56d553ae563f8ab97a663523353af2db3e43e0447a54"
+      "lines": 373,
+      "sha256": "66a57248f41c4476344150826fdb70de2a948988431f7c8a50683f97f13e9021"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Algebra.lean",
       "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra",
       "imports": [
-        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic",
-        "Mathlib.RingTheory.PowerSeries.Expand"
+        "Mathlib.RingTheory.PowerSeries.Expand",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic"
       ],
       "importEntries": [
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic",
+          "module": "Mathlib.RingTheory.PowerSeries.Expand",
           "line": 6
         },
         {
-          "module": "Mathlib.RingTheory.PowerSeries.Expand",
-          "line": 7
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic",
+          "line": 8
         }
       ],
-      "lines": 457,
-      "sha256": "02aa9c5de2251d417500138aaca6b069bf7c130d8215c254aba95ae5a0cb14bc"
+      "lines": 378,
+      "sha256": "0feaca8aab45630d5aeb581ac06510151fce7016976701416b9522ba0ca181f8"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Basic.lean",
@@ -410,9 +1050,10 @@
       "imports": [
         "Mathlib.Analysis.Complex.OpenMapping",
         "Mathlib.Analysis.Complex.RemovableSingularity",
-        "Mathlib.Analysis.Meromorphic.TrailingCoefficient",
+        "Mathlib.Analysis.Meromorphic.Order",
         "Mathlib.NumberTheory.ModularForms.QExpansion",
-        "Mathlib.RingTheory.LaurentSeries"
+        "Mathlib.RingTheory.LaurentSeries",
+        "XYin.ForMathlib.Analysis.Meromorphic.Basic"
       ],
       "importEntries": [
         {
@@ -424,7 +1065,7 @@
           "line": 7
         },
         {
-          "module": "Mathlib.Analysis.Meromorphic.TrailingCoefficient",
+          "module": "Mathlib.Analysis.Meromorphic.Order",
           "line": 8
         },
         {
@@ -434,25 +1075,59 @@
         {
           "module": "Mathlib.RingTheory.LaurentSeries",
           "line": 10
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+          "line": 12
         }
       ],
-      "lines": 887,
-      "sha256": "888322457a7fc494fed4d2b2252169aa768b4320464c904f66ca51ad5bea5f84"
+      "lines": 792,
+      "sha256": "d2071bf0666b9ef0fa51a198f30df00d272166f54e69bab53f524c8167b54a4e"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean",
       "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence",
       "imports": [
+        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra"
       ],
       "importEntries": [
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra",
+          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
           "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra",
+          "line": 7
         }
       ],
-      "lines": 193,
-      "sha256": "9eae91f735d7bdbf176280950555ff638fca89633c2605affd3886f6e30d2c0c"
+      "lines": 145,
+      "sha256": "dc284e97a9f6415fe5ec8d56917600de94a45a20fe5761e5981d9b362d419343"
+    },
+    {
+      "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/NormalFormSlash.lean",
+      "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash",
+      "imports": [
+        "Mathlib.NumberTheory.ModularForms.SlashActions",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+        "XYin.ForMathlib.Analysis.Meromorphic.Complex"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.NumberTheory.ModularForms.SlashActions",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+          "line": 7
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Complex",
+          "line": 8
+        }
+      ],
+      "lines": 108,
+      "sha256": "87a9f0205b58002d43d5ee675bc09d1df091a3b73104015d5909c6e3c948d103"
     },
     {
       "path": "XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean",
@@ -473,36 +1148,76 @@
       "path": "XYin/ForMathlib.lean",
       "module": "XYin.ForMathlib",
       "imports": [
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+        "XYin.ForMathlib.Analysis.Meromorphic.Complex",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.OrderChart",
+        "XYin.ForMathlib.LinearAlgebra.LinearIndependent.AddSmul",
         "XYin.ForMathlib.LinearAlgebra.Matrix.HermiteNormalForm.Uniqueness",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.ModularForm",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Meromorphy",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.EllipticCurve",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties"
       ],
       "importEntries": [
         {
-          "module": "XYin.ForMathlib.LinearAlgebra.Matrix.HermiteNormalForm.Uniqueness",
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
           "line": 6
         },
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate",
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Complex",
           "line": 7
         },
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.ModularForm",
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.OrderChart",
           "line": 8
         },
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.EllipticCurve",
+          "module": "XYin.ForMathlib.LinearAlgebra.LinearIndependent.AddSmul",
           "line": 9
         },
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties",
+          "module": "XYin.ForMathlib.LinearAlgebra.Matrix.HermiteNormalForm.Uniqueness",
           "line": 10
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate",
+          "line": 11
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.ModularForm",
+          "line": 12
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+          "line": 13
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
+          "line": 14
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Meromorphy",
+          "line": 15
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.EllipticCurve",
+          "line": 16
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
+          "line": 17
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties",
+          "line": 18
         }
       ],
-      "lines": 12,
-      "sha256": "a6f95827a9790180c553b657c010dd5ee4756df20400a5d77530754cad412ed3"
+      "lines": 20,
+      "sha256": "31e2701628d382a80b613c8f33d28f9f1c45b19741d2715a5f7419515a4d5871"
     },
     {
       "path": "XYin/PhD/Analysis/ComplexLog.lean",
@@ -835,7 +1550,7 @@
       "imports": [
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice",
         "XYin.PhD.ModularForms.Cusps",
-        "XYin.PhD.ModularFunctions.JFunction.ModularFunction"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction"
       ],
       "importEntries": [
         {
@@ -847,12 +1562,12 @@
           "line": 7
         },
         {
-          "module": "XYin.PhD.ModularFunctions.JFunction.ModularFunction",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
           "line": 8
         }
       ],
       "lines": 375,
-      "sha256": "e66076fe3d6923d48f279db708e6f5be45b918ab3a44ef4c687d6439c8831ab9"
+      "sha256": "6fb1f148aadeea25fcc932f11bf8afebd8cc92797f9492a9817ef589be2d9dce"
     },
     {
       "path": "XYin/PhD/Cox/LaurentPolynomialEvaluation.lean",
@@ -984,7 +1699,8 @@
       "module": "XYin.PhD.Cox.ModularFunction.CuspData",
       "imports": [
         "Mathlib.Algebra.Polynomial.Bivariate",
-        "XYin.PhD.ModularFunctions.Congruence"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction"
       ],
       "importEntries": [
         {
@@ -992,12 +1708,16 @@
           "line": 6
         },
         {
-          "module": "XYin.PhD.ModularFunctions.Congruence",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
           "line": 7
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
+          "line": 8
         }
       ],
-      "lines": 176,
-      "sha256": "ba2725092812d25e38837cf4dc8a43e93e9fb4fca362885a921bd10b3e523ed6"
+      "lines": 180,
+      "sha256": "a58e22e5c2961321b5d502fb603b6545160e521f2180617130931973088c00b0"
     },
     {
       "path": "XYin/PhD/Cox/ModularFunction/LevelJ.lean",
@@ -1051,8 +1771,8 @@
           "line": 8
         }
       ],
-      "lines": 301,
-      "sha256": "3a2343ac807e7db8d47773e0ef3cdf7314ce517d3628be95961d0fa28eff8a4a"
+      "lines": 300,
+      "sha256": "fcb01172c85d221bc051b5ab149f72b66331d0b8851dc686f243c9b69014de17"
     },
     {
       "path": "XYin/PhD/Cox/ModularFunctionField.lean",
@@ -1060,7 +1780,7 @@
       "imports": [
         "Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra",
         "XYin.PhD.Cox.ModularPolynomial.Interpolation",
-        "XYin.PhD.ModularFunctions.Algebra"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra"
       ],
       "importEntries": [
         {
@@ -1072,12 +1792,12 @@
           "line": 7
         },
         {
-          "module": "XYin.PhD.ModularFunctions.Algebra",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
           "line": 8
         }
       ],
       "lines": 243,
-      "sha256": "4496c981950ac1e8e739e8d314c1a06fedfcbb7c9fc16de4fe70767b3c9ba9b8"
+      "sha256": "93a47e7a1b2540e540aaa591071e68c7086fcc351fc3ab666c6af4512007ce3d"
     },
     {
       "path": "XYin/PhD/Cox/ModularPolynomial/AnalyticSupport.lean",
@@ -1085,7 +1805,7 @@
       "imports": [
         "Mathlib.Algebra.Polynomial.Lifts",
         "XYin.PhD.Cox.CoxMatrices.Basic",
-        "XYin.PhD.ModularFunctions.FieldAction"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction"
       ],
       "importEntries": [
         {
@@ -1097,12 +1817,12 @@
           "line": 7
         },
         {
-          "module": "XYin.PhD.ModularFunctions.FieldAction",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction",
           "line": 8
         }
       ],
-      "lines": 125,
-      "sha256": "86d7e0f641bba47e64feb2a4444b9a71e24b5133f09f30a7728855f4b8462610"
+      "lines": 119,
+      "sha256": "bbb71167d83c8f9e93725037c9c9eb9c84681379e41b7b3d60c270e9c6c64c95"
     },
     {
       "path": "XYin/PhD/Cox/ModularPolynomial/Construction.lean",
@@ -1126,8 +1846,8 @@
           "line": 8
         }
       ],
-      "lines": 317,
-      "sha256": "a90fb6595cd1a450e81b4abbfcaf498c996978ac737c547fbff936e88e2bf12f"
+      "lines": 316,
+      "sha256": "6dcbe037e16dd615d578833171d7c23e61dcc5dcda74c4f99ff0034f8669ed8e"
     },
     {
       "path": "XYin/PhD/Cox/ModularPolynomial/IntegralDescent.lean",
@@ -1186,8 +1906,8 @@
           "line": 8
         }
       ],
-      "lines": 326,
-      "sha256": "13b8530331664670949c34430c819a0930fb50a4f74ab7ae8d80854a35b6ef38"
+      "lines": 320,
+      "sha256": "99ebd50daded78a854f4c651024d39101c9dda3db6647d887da0ba197dae5989"
     },
     {
       "path": "XYin/PhD/Cox/ModularPolynomial/Irreducibility.lean",
@@ -7735,156 +8455,6 @@
       "sha256": "b204cae836daade9c7d2f6808301f3163efa75c4ec974319858f52504e8d630e"
     },
     {
-      "path": "XYin/PhD/Meromorphic/Charts/Basic.lean",
-      "module": "XYin.PhD.Meromorphic.Charts.Basic",
-      "imports": [
-        "Mathlib.Analysis.Complex.Basic",
-        "Mathlib.Analysis.Meromorphic.NormalForm",
-        "Mathlib.Geometry.Manifold.IsManifold.ExtChartAt",
-        "Mathlib.Geometry.Manifold.Notation"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Complex.Basic",
-          "line": 6
-        },
-        {
-          "module": "Mathlib.Analysis.Meromorphic.NormalForm",
-          "line": 7
-        },
-        {
-          "module": "Mathlib.Geometry.Manifold.IsManifold.ExtChartAt",
-          "line": 8
-        },
-        {
-          "module": "Mathlib.Geometry.Manifold.Notation",
-          "line": 9
-        }
-      ],
-      "lines": 139,
-      "sha256": "fe173f9f062a4bb1691d2f38c000f5e3be4943be2a29451bd64350051731847d"
-    },
-    {
-      "path": "XYin/PhD/Meromorphic/Charts/Preferred.lean",
-      "module": "XYin.PhD.Meromorphic.Charts.Preferred",
-      "imports": [
-        "Mathlib.Analysis.Complex.CauchyIntegral",
-        "Mathlib.Analysis.Meromorphic.Basic",
-        "Mathlib.Geometry.Manifold.ContMDiff.Atlas",
-        "Mathlib.Geometry.Manifold.MFDeriv.FDeriv"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Complex.CauchyIntegral",
-          "line": 1
-        },
-        {
-          "module": "Mathlib.Analysis.Meromorphic.Basic",
-          "line": 2
-        },
-        {
-          "module": "Mathlib.Geometry.Manifold.ContMDiff.Atlas",
-          "line": 3
-        },
-        {
-          "module": "Mathlib.Geometry.Manifold.MFDeriv.FDeriv",
-          "line": 4
-        }
-      ],
-      "lines": 269,
-      "sha256": "fae9c0f9c36f2835194dd5d3ee297d868393a7abfa13bd8398222a80ae5cdbfb"
-    },
-    {
-      "path": "XYin/PhD/Meromorphic/Charts/UpperHalfPlane.lean",
-      "module": "XYin.PhD.Meromorphic.Charts.UpperHalfPlane",
-      "imports": [
-        "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-        "XYin.PhD.Meromorphic.Charts.Basic"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-          "line": 6
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Charts.Basic",
-          "line": 7
-        }
-      ],
-      "lines": 95,
-      "sha256": "8c0be33231ef969f4041e1e1e451bcba3714fcaeb549ba4dbeacf35df25ce9fa"
-    },
-    {
-      "path": "XYin/PhD/Meromorphic/Comparison/ChartsLocalFraction.lean",
-      "module": "XYin.PhD.Meromorphic.Comparison.ChartsLocalFraction",
-      "imports": [
-        "XYin.PhD.Meromorphic.LocalFraction.Basic",
-        "XYin.PhD.Meromorphic.Charts.Preferred"
-      ],
-      "importEntries": [
-        {
-          "module": "XYin.PhD.Meromorphic.LocalFraction.Basic",
-          "line": 1
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Charts.Preferred",
-          "line": 2
-        }
-      ],
-      "lines": 57,
-      "sha256": "cbf5a691636833cc2c0ba60aaf0216186b80276880decc0676506edb3f7a5213"
-    },
-    {
-      "path": "XYin/PhD/Meromorphic/Comparison/ChartsUpperHalfPlane.lean",
-      "module": "XYin.PhD.Meromorphic.Comparison.ChartsUpperHalfPlane",
-      "imports": [
-        "XYin.PhD.Meromorphic.Charts.Preferred",
-        "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-        "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
-        "XYin.PhD.Meromorphic.UpperHalfPlane.Basic"
-      ],
-      "importEntries": [
-        {
-          "module": "XYin.PhD.Meromorphic.Charts.Preferred",
-          "line": 1
-        },
-        {
-          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-          "line": 2
-        },
-        {
-          "module": "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
-          "line": 3
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
-          "line": 4
-        }
-      ],
-      "lines": 29,
-      "sha256": "271305f38d881b48717cf51e6708951ab96f29fb801756767e7e41eb8a7e39c5"
-    },
-    {
-      "path": "XYin/PhD/Meromorphic/Comparison/ExtendedCharts.lean",
-      "module": "XYin.PhD.Meromorphic.Comparison.ExtendedCharts",
-      "imports": [
-        "XYin.PhD.Meromorphic.Charts.UpperHalfPlane",
-        "XYin.PhD.Meromorphic.Charts.Preferred"
-      ],
-      "importEntries": [
-        {
-          "module": "XYin.PhD.Meromorphic.Charts.UpperHalfPlane",
-          "line": 1
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Charts.Preferred",
-          "line": 2
-        }
-      ],
-      "lines": 62,
-      "sha256": "b4bec19514c81c891a5f7eb1abd162f9d77741d8398782878d70dce56c0f1ae8"
-    },
-    {
       "path": "XYin/PhD/Meromorphic/Comparison/GermSheaf.lean",
       "module": "XYin.PhD.Meromorphic.Comparison.GermSheaf",
       "imports": [
@@ -7905,26 +8475,44 @@
       "sha256": "1aef2e44209e97cfea4a29b7f2f47721ca969e8bda9e9efb51ef5e01db263d04"
     },
     {
-      "path": "XYin/PhD/Meromorphic/Comparison/RiemannSurface.lean",
-      "module": "XYin.PhD.Meromorphic.Comparison.RiemannSurface",
+      "path": "XYin/PhD/Meromorphic/Comparison/LocalFraction.lean",
+      "module": "XYin.PhD.Meromorphic.Comparison.LocalFraction",
       "imports": [
-        "XYin.PhD.Meromorphic.Comparison.ChartsLocalFraction"
+        "XYin.PhD.Meromorphic.LocalFraction.Basic",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Meromorphic.Comparison.ChartsLocalFraction",
+          "module": "XYin.PhD.Meromorphic.LocalFraction.Basic",
+          "line": 1
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+          "line": 2
+        }
+      ],
+      "lines": 74,
+      "sha256": "763980bae4bfd3d54e8bf5be19bb923e156efbc0e93ea1ab5e89642e81b9259a"
+    },
+    {
+      "path": "XYin/PhD/Meromorphic/Comparison/RiemannSurface.lean",
+      "module": "XYin.PhD.Meromorphic.Comparison.RiemannSurface",
+      "imports": [
+        "XYin.PhD.Meromorphic.Comparison.LocalFraction"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.PhD.Meromorphic.Comparison.LocalFraction",
           "line": 1
         }
       ],
-      "lines": 103,
-      "sha256": "a50f9b78b35ced325ad38505a8ad584fd77bbbbbd4e41f8c552baf9dd3daa785"
+      "lines": 72,
+      "sha256": "8831c64cb2bb1307761c7e7066af2051dd7c310789ea69ff159175c2b6c79be6"
     },
     {
       "path": "XYin/PhD/Meromorphic/Comparison.lean",
       "module": "XYin.PhD.Meromorphic.Comparison",
       "imports": [
-        "XYin.PhD.Meromorphic.Comparison.ChartsUpperHalfPlane",
-        "XYin.PhD.Meromorphic.Comparison.ExtendedCharts",
         "XYin.PhD.Meromorphic.Comparison.RiemannSurface",
         "XYin.PhD.Meromorphic.Comparison.GermSheaf",
         "XYin.PhD.Meromorphic.Germ.BoundedNormalForm",
@@ -7932,52 +8520,24 @@
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Meromorphic.Comparison.ChartsUpperHalfPlane",
-          "line": 6
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Comparison.ExtendedCharts",
-          "line": 7
-        },
-        {
           "module": "XYin.PhD.Meromorphic.Comparison.RiemannSurface",
-          "line": 8
+          "line": 6
         },
         {
           "module": "XYin.PhD.Meromorphic.Comparison.GermSheaf",
-          "line": 9
+          "line": 7
         },
         {
           "module": "XYin.PhD.Meromorphic.Germ.BoundedNormalForm",
-          "line": 10
+          "line": 8
         },
         {
           "module": "XYin.PhD.Meromorphic.Sheaf.ComplexPlane",
-          "line": 11
+          "line": 9
         }
       ],
-      "lines": 13,
-      "sha256": "8e3fb796fbed6f43636bff0427046811b962a2189931f4db4c1de58906d7a81d"
-    },
-    {
-      "path": "XYin/PhD/Meromorphic/Germ/Basic.lean",
-      "module": "XYin.PhD.Meromorphic.Germ.Basic",
-      "imports": [
-        "Mathlib.Topology.Perfect",
-        "Mathlib.Analysis.Meromorphic.IsolatedZeros"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Topology.Perfect",
-          "line": 6
-        },
-        {
-          "module": "Mathlib.Analysis.Meromorphic.IsolatedZeros",
-          "line": 7
-        }
-      ],
-      "lines": 203,
-      "sha256": "614b9f938435b93a840d59c4d652a7e963a7519e2eac7567497c4483f9bd5eed"
+      "lines": 11,
+      "sha256": "5b08707b6436ad1944443c21d65f9f91cea5dbb1bc931d4b3b350afa12975966"
     },
     {
       "path": "XYin/PhD/Meromorphic/Germ/BoundedNormalForm.lean",
@@ -8005,7 +8565,7 @@
       "imports": [
         "Mathlib.Analysis.Meromorphic.Divisor",
         "Mathlib.RingTheory.Valuation.Basic",
-        "XYin.PhD.Meromorphic.Germ.Field"
+        "XYin.ForMathlib.Analysis.Meromorphic.Germ.Field"
       ],
       "importEntries": [
         {
@@ -8017,52 +8577,12 @@
           "line": 7
         },
         {
-          "module": "XYin.PhD.Meromorphic.Germ.Field",
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Germ.Field",
           "line": 8
         }
       ],
       "lines": 188,
-      "sha256": "c3099ce71c1745c20a72ac54f3f2ed737f2ad73996597e346b21c7bd76abaeb5"
-    },
-    {
-      "path": "XYin/PhD/Meromorphic/Germ/Field.lean",
-      "module": "XYin.PhD.Meromorphic.Germ.Field",
-      "imports": [
-        "Mathlib.Order.Filter.Germ.Basic",
-        "XYin.PhD.Meromorphic.Germ.Basic"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Order.Filter.Germ.Basic",
-          "line": 6
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Germ.Basic",
-          "line": 7
-        }
-      ],
-      "lines": 264,
-      "sha256": "399ac26d49c7cc9504a59b75bd730415320052290e39df6ea9b21b724c6b4d13"
-    },
-    {
-      "path": "XYin/PhD/Meromorphic/Germ/NormalForm.lean",
-      "module": "XYin.PhD.Meromorphic.Germ.NormalForm",
-      "imports": [
-        "Mathlib.Analysis.Meromorphic.NormalForm",
-        "XYin.PhD.Meromorphic.Germ.Field"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Meromorphic.NormalForm",
-          "line": 6
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Germ.Field",
-          "line": 7
-        }
-      ],
-      "lines": 80,
-      "sha256": "e89eb5e8b8078fbc70c33066808797f0e56a9ddc5d487ffb280aea7c0b84cca7"
+      "sha256": "3b25b415b21e395942816e854c423bb1f356d3ae9c226e847fa5cd857cff83ee"
     },
     {
       "path": "XYin/PhD/Meromorphic/Germ/NormalGluing.lean",
@@ -8120,31 +8640,6 @@
       "sha256": "99e01c73cfbc56ca21611979bd2ecd0763a3409ce07a647e4a1a976941c1af5b"
     },
     {
-      "path": "XYin/PhD/Meromorphic/Germ/UpperHalfPlane.lean",
-      "module": "XYin.PhD.Meromorphic.Germ.UpperHalfPlane",
-      "imports": [
-        "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-        "XYin.PhD.Meromorphic.Germ.Divisor",
-        "XYin.PhD.Meromorphic.Germ.NormalForm"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-          "line": 6
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Germ.Divisor",
-          "line": 7
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Germ.NormalForm",
-          "line": 8
-        }
-      ],
-      "lines": 296,
-      "sha256": "8aebbce6865cd8af853d67f2e1bd7c774eaccabec1b3c64e0ae9a565f791e473"
-    },
-    {
       "path": "XYin/PhD/Meromorphic/LocalFraction/Basic.lean",
       "module": "XYin.PhD.Meromorphic.LocalFraction.Basic",
       "imports": [
@@ -8152,7 +8647,6 @@
         "Mathlib.Geometry.Manifold.Algebra.Structures",
         "Mathlib.Geometry.Manifold.ContMDiff.NormedSpace",
         "Mathlib.Geometry.Manifold.ContMDiff.Atlas",
-        "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
         "Mathlib.Analysis.Complex.Basic",
         "Mathlib.Analysis.Meromorphic.Basic",
         "Mathlib.Analysis.Normed.Module.Connected",
@@ -8176,28 +8670,24 @@
           "line": 4
         },
         {
-          "module": "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
+          "module": "Mathlib.Analysis.Complex.Basic",
           "line": 5
         },
         {
-          "module": "Mathlib.Analysis.Complex.Basic",
+          "module": "Mathlib.Analysis.Meromorphic.Basic",
           "line": 6
         },
         {
-          "module": "Mathlib.Analysis.Meromorphic.Basic",
+          "module": "Mathlib.Analysis.Normed.Module.Connected",
           "line": 7
         },
         {
-          "module": "Mathlib.Analysis.Normed.Module.Connected",
-          "line": 8
-        },
-        {
           "module": "Mathlib.Tactic.FieldSimp",
-          "line": 9
+          "line": 8
         }
       ],
-      "lines": 423,
-      "sha256": "cb7a7e0224be1a51996c7cc42b84fe219f25247e118da762e9ca73e1fb875706"
+      "lines": 392,
+      "sha256": "a5c9fc4a9edf49194007388da22549c2eb33f1c69ad20cb6a879b98939dbda4f"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/ArithmeticBridge.lean",
@@ -8314,7 +8804,7 @@
       "module": "XYin.PhD.Meromorphic.Sheaf.OpenBridge",
       "imports": [
         "XYin.PhD.Meromorphic.Sheaf.GlobalBridge",
-        "XYin.PhD.Meromorphic.UpperHalfPlane.Basic"
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic"
       ],
       "importEntries": [
         {
@@ -8322,12 +8812,12 @@
           "line": 1
         },
         {
-          "module": "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
           "line": 2
         }
       ],
-      "lines": 118,
-      "sha256": "dc5ce19b090e92caf9ba6e791e64961b8a619d0a44713f1c894c2d2196068b8c"
+      "lines": 117,
+      "sha256": "32bf7a4ea9ef70d664a54f2e246984dd0076cc8719d94487522015c455ff812c"
     },
     {
       "path": "XYin/PhD/Meromorphic/Sheaf/OpenField.lean",
@@ -8560,44 +9050,29 @@
       "sha256": "0a067596d76a368816b09ad1b7c3c853bfb9e6c9f527e9c3ec877f0049e53d2e"
     },
     {
-      "path": "XYin/PhD/Meromorphic/UpperHalfPlane/Basic.lean",
-      "module": "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
-      "imports": [
-        "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-        "Mathlib.Analysis.Meromorphic.NormalForm"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-          "line": 1
-        },
-        {
-          "module": "Mathlib.Analysis.Meromorphic.NormalForm",
-          "line": 2
-        }
-      ],
-      "lines": 88,
-      "sha256": "60e3e919cb049f57f1097ed12bcd6653a3ac6999ef6ac26554a3b62dcb9f884b"
-    },
-    {
       "path": "XYin/PhD/Meromorphic.lean",
       "module": "XYin.PhD.Meromorphic",
       "imports": [
-        "XYin.PhD.Meromorphic.Charts.UpperHalfPlane",
-        "XYin.PhD.Meromorphic.Germ.UpperHalfPlane"
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField",
+        "XYin.PhD.Meromorphic.Germ.Divisor"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Meromorphic.Charts.UpperHalfPlane",
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
           "line": 6
         },
         {
-          "module": "XYin.PhD.Meromorphic.Germ.UpperHalfPlane",
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField",
           "line": 7
+        },
+        {
+          "module": "XYin.PhD.Meromorphic.Germ.Divisor",
+          "line": 8
         }
       ],
-      "lines": 9,
-      "sha256": "b9e6be58ad164ec206926cf9c99118647052e3a0024ddcb901bc63bdbeeb876b"
+      "lines": 10,
+      "sha256": "9f54f31b231b855feadba60f7a99e2e7d130ff78481bf6b6ba960fc6ac6ea48f"
     },
     {
       "path": "XYin/PhD/ModularCurves/LevelOne/AffineFunctionField.lean",
@@ -12209,7 +12684,7 @@
       "module": "XYin.PhD.ModularForms.Cusps",
       "imports": [
         "Mathlib.NumberTheory.ModularForms.BoundedAtCusp",
-        "Mathlib.NumberTheory.ModularForms.QExpansion"
+        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction"
       ],
       "importEntries": [
         {
@@ -12217,12 +12692,12 @@
           "line": 8
         },
         {
-          "module": "Mathlib.NumberTheory.ModularForms.QExpansion",
-          "line": 9
+          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
+          "line": 10
         }
       ],
-      "lines": 63,
-      "sha256": "0e82ac3ffefcd4d5359ce375ae7970d0acb924953d9d5f14a927ddec1c9507d5"
+      "lines": 55,
+      "sha256": "a28f9d1e8a37e4dcdffd2f2bf2490860aea8d900cdc519b84bca4b6732b68b8b"
     },
     {
       "path": "XYin/PhD/ModularForms/DimensionFormulas.lean",
@@ -12420,67 +12895,17 @@
       "sha256": "b749a10d9cdd96e675ed8f84807afc5c69a7a907ba1842ce628fb96a27febb93"
     },
     {
-      "path": "XYin/PhD/ModularFunctions/Algebra.lean",
-      "module": "XYin.PhD.ModularFunctions.Algebra",
-      "imports": [
-        "XYin.PhD.ModularFunctions.Basic",
-        "XYin.PhD.ModularFunctions.FieldAction"
-      ],
-      "importEntries": [
-        {
-          "module": "XYin.PhD.ModularFunctions.Basic",
-          "line": 6
-        },
-        {
-          "module": "XYin.PhD.ModularFunctions.FieldAction",
-          "line": 7
-        }
-      ],
-      "lines": 580,
-      "sha256": "3ee944b83aa2a79633a831bcbabfdc81ab8da6057ff843e1e986972b56fc51f6"
-    },
-    {
-      "path": "XYin/PhD/ModularFunctions/Basic.lean",
-      "module": "XYin.PhD.ModularFunctions.Basic",
-      "imports": [
-        "XYin.PhD.Meromorphic.Germ.UpperHalfPlane",
-        "XYin.PhD.Meromorphic.Charts.UpperHalfPlane",
-        "XYin.PhD.ModularFunctions.Cusps.Basic",
-        "Mathlib.NumberTheory.ModularForms.SlashInvariantForms"
-      ],
-      "importEntries": [
-        {
-          "module": "XYin.PhD.Meromorphic.Germ.UpperHalfPlane",
-          "line": 6
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Charts.UpperHalfPlane",
-          "line": 7
-        },
-        {
-          "module": "XYin.PhD.ModularFunctions.Cusps.Basic",
-          "line": 8
-        },
-        {
-          "module": "Mathlib.NumberTheory.ModularForms.SlashInvariantForms",
-          "line": 9
-        }
-      ],
-      "lines": 183,
-      "sha256": "1000a9bb1343fc537afd3c2bc117997e1164663295d23940adf25856b7fa9931"
-    },
-    {
       "path": "XYin/PhD/ModularFunctions/BundledClass.lean",
       "module": "XYin.PhD.ModularFunctions.BundledClass",
       "imports": [
-        "XYin.PhD.Meromorphic.Charts.UpperHalfPlane",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
         "Mathlib.NumberTheory.ModularForms.Basic",
-        "XYin.PhD.Meromorphic.Germ.UpperHalfPlane",
-        "XYin.PhD.ModularFunctions.Cusps.Basic"
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Meromorphic.Charts.UpperHalfPlane",
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
           "line": 6
         },
         {
@@ -12488,49 +12913,49 @@
           "line": 7
         },
         {
-          "module": "XYin.PhD.Meromorphic.Germ.UpperHalfPlane",
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField",
           "line": 8
         },
         {
-          "module": "XYin.PhD.ModularFunctions.Cusps.Basic",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic",
           "line": 9
         }
       ],
-      "lines": 231,
-      "sha256": "b1585b176153853c850b1ecf5034c2b8c56832388bc29831a28e2f1aa00c9cd3"
+      "lines": 194,
+      "sha256": "0f79447e8e1932b2420c90644e5e29abd6dc796b12f9b09d82f614993cc83d3b"
     },
     {
       "path": "XYin/PhD/ModularFunctions/Comparison/CuspQExpansion.lean",
       "module": "XYin.PhD.ModularFunctions.Comparison.CuspQExpansion",
       "imports": [
-        "XYin.PhD.ModularFunctions.Cusps.GrowthAtInfinity",
-        "XYin.PhD.ModularFunctions.Cusps.Basic"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.ModularFunctions.Cusps.GrowthAtInfinity",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity",
           "line": 1
         },
         {
-          "module": "XYin.PhD.ModularFunctions.Cusps.Basic",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic",
           "line": 2
         }
       ],
       "lines": 122,
-      "sha256": "71d6fb19433faecb5c7d58f179e22024bfa78dbed2fd0a4a3e96bb92296fb824"
+      "sha256": "7cd55da377c3afceebfc07d23d573f0a688a6d07e9814cdd75556e3a8b7b0057"
     },
     {
       "path": "XYin/PhD/ModularFunctions/Comparison/Sheaf.lean",
       "module": "XYin.PhD.ModularFunctions.Comparison.Sheaf",
       "imports": [
-        "XYin.PhD.Meromorphic.LocalFraction.Basic",
+        "XYin.PhD.Meromorphic.Comparison.LocalFraction",
         "XYin.PhD.Meromorphic.Sheaf.ComplexPlane",
         "XYin.PhD.Meromorphic.Comparison.GermSheaf",
         "XYin.PhD.ModularFunctions.CuspCoordinates.Basic"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Meromorphic.LocalFraction.Basic",
+          "module": "XYin.PhD.Meromorphic.Comparison.LocalFraction",
           "line": 1
         },
         {
@@ -12547,7 +12972,7 @@
         }
       ],
       "lines": 103,
-      "sha256": "4c6f4ab3d06c5dfb2f0d0cdab1d74d1fa9e366631055cb34f670af77570b7339"
+      "sha256": "79f3e29e26cff5e93aae6f3f5928ba7d115f75a40e8f0be34976573fa14982f7"
     },
     {
       "path": "XYin/PhD/ModularFunctions/Comparison.lean",
@@ -12585,25 +13010,10 @@
       "sha256": "63b1d52b492053db65953e58989014d68809c205f0055a4ecf7cb2211b0faa01"
     },
     {
-      "path": "XYin/PhD/ModularFunctions/Congruence.lean",
-      "module": "XYin.PhD.ModularFunctions.Congruence",
-      "imports": [
-        "XYin.PhD.ModularFunctions.JFunction.ModularFunction"
-      ],
-      "importEntries": [
-        {
-          "module": "XYin.PhD.ModularFunctions.JFunction.ModularFunction",
-          "line": 6
-        }
-      ],
-      "lines": 140,
-      "sha256": "fb04faba9077f2a6cf6bed26f210fe648d1a62b00c63a5b407bd3c8a1f30cca9"
-    },
-    {
       "path": "XYin/PhD/ModularFunctions/CuspCoordinates/Basic.lean",
       "module": "XYin.PhD.ModularFunctions.CuspCoordinates.Basic",
       "imports": [
-        "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
         "XYin.PhD.Meromorphic.Germ.PredicateField",
         "Mathlib.Analysis.Complex.UpperHalfPlane.Exp",
         "Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty",
@@ -12611,7 +13021,7 @@
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
           "line": 1
         },
         {
@@ -12631,8 +13041,8 @@
           "line": 5
         }
       ],
-      "lines": 181,
-      "sha256": "559d69f4b62bb8cc91c1de6e78118b3edc842df890707070265a519d856657ac"
+      "lines": 179,
+      "sha256": "2ae1425b2c4dc90bc33583c3eff1407f93cd10363ffab1096df3af2e0864111d"
     },
     {
       "path": "XYin/PhD/ModularFunctions/CuspCoordinates/SlashInvariant.lean",
@@ -12652,187 +13062,7 @@
         }
       ],
       "lines": 58,
-      "sha256": "7a30b49037b637325b57ca240413abb2df874f60b42df3a9d043b66e3b4f1597"
-    },
-    {
-      "path": "XYin/PhD/ModularFunctions/Cusps/Basic.lean",
-      "module": "XYin.PhD.ModularFunctions.Cusps.Basic",
-      "imports": [
-        "XYin.PhD.ModularFunctions.Cusps.GrowthAtCusps",
-        "XYin.PhD.ModularFunctions.Cusps.NormalFormGrowth",
-        "XYin.PhD.ModularFunctions.NormalFormSlash",
-        "XYin.PhD.ModularFunctions.Cusps.Period"
-      ],
-      "importEntries": [
-        {
-          "module": "XYin.PhD.ModularFunctions.Cusps.GrowthAtCusps",
-          "line": 6
-        },
-        {
-          "module": "XYin.PhD.ModularFunctions.Cusps.NormalFormGrowth",
-          "line": 7
-        },
-        {
-          "module": "XYin.PhD.ModularFunctions.NormalFormSlash",
-          "line": 8
-        },
-        {
-          "module": "XYin.PhD.ModularFunctions.Cusps.Period",
-          "line": 9
-        }
-      ],
-      "lines": 162,
-      "sha256": "c67b2136469ff8852f067bc0ce4b7b7f116826ee05fa4c7f82dafa9d95d6736d"
-    },
-    {
-      "path": "XYin/PhD/ModularFunctions/Cusps/GrowthAtCusps.lean",
-      "module": "XYin.PhD.ModularFunctions.Cusps.GrowthAtCusps",
-      "imports": [
-        "XYin.PhD.ModularFunctions.Cusps.GrowthAtInfinity",
-        "Mathlib.NumberTheory.ModularForms.BoundedAtCusp"
-      ],
-      "importEntries": [
-        {
-          "module": "XYin.PhD.ModularFunctions.Cusps.GrowthAtInfinity",
-          "line": 6
-        },
-        {
-          "module": "Mathlib.NumberTheory.ModularForms.BoundedAtCusp",
-          "line": 7
-        }
-      ],
-      "lines": 181,
-      "sha256": "7d3f34c1536eb3610c869641acd22be3de8009e56001198257c0995922a65ed6"
-    },
-    {
-      "path": "XYin/PhD/ModularFunctions/Cusps/GrowthAtInfinity.lean",
-      "module": "XYin.PhD.ModularFunctions.Cusps.GrowthAtInfinity",
-      "imports": [
-        "Mathlib.Analysis.Meromorphic.Basic",
-        "Mathlib.NumberTheory.ModularForms.QExpansion"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Meromorphic.Basic",
-          "line": 6
-        },
-        {
-          "module": "Mathlib.NumberTheory.ModularForms.QExpansion",
-          "line": 7
-        }
-      ],
-      "lines": 216,
-      "sha256": "a36864b5959677d55a3f5a03d3ca2338e681657660266009c37025c4d59faa45"
-    },
-    {
-      "path": "XYin/PhD/ModularFunctions/Cusps/Meromorphy.lean",
-      "module": "XYin.PhD.ModularFunctions.Cusps.Meromorphy",
-      "imports": [
-        "Mathlib.Analysis.Complex.RemovableSingularity",
-        "Mathlib.Analysis.Meromorphic.Basic",
-        "Mathlib.NumberTheory.ModularForms.QExpansion",
-        "Mathlib.Tactic.TFAE"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Complex.RemovableSingularity",
-          "line": 8
-        },
-        {
-          "module": "Mathlib.Analysis.Meromorphic.Basic",
-          "line": 9
-        },
-        {
-          "module": "Mathlib.NumberTheory.ModularForms.QExpansion",
-          "line": 10
-        },
-        {
-          "module": "Mathlib.Tactic.TFAE",
-          "line": 11
-        }
-      ],
-      "lines": 380,
-      "sha256": "82a7326467159a22a55bf9796dc445edd2ad2ab2fe6fda61017635ca226a73da"
-    },
-    {
-      "path": "XYin/PhD/ModularFunctions/Cusps/NormalFormGrowth.lean",
-      "module": "XYin.PhD.ModularFunctions.Cusps.NormalFormGrowth",
-      "imports": [
-        "Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty",
-        "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-        "Mathlib.Analysis.Meromorphic.NormalForm",
-        "XYin.PhD.ModularFunctions.Cusps.GrowthAtInfinity"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty",
-          "line": 6
-        },
-        {
-          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-          "line": 7
-        },
-        {
-          "module": "Mathlib.Analysis.Meromorphic.NormalForm",
-          "line": 8
-        },
-        {
-          "module": "XYin.PhD.ModularFunctions.Cusps.GrowthAtInfinity",
-          "line": 9
-        }
-      ],
-      "lines": 80,
-      "sha256": "099ed2b6cbc993ee6bd735989d11fa7af52f566b0624eeb1bf6a0681fc552999"
-    },
-    {
-      "path": "XYin/PhD/ModularFunctions/Cusps/Period.lean",
-      "module": "XYin.PhD.ModularFunctions.Cusps.Period",
-      "imports": [
-        "Mathlib.NumberTheory.ModularForms.QExpansion",
-        "Mathlib.NumberTheory.ModularForms.NormTrace"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.NumberTheory.ModularForms.QExpansion",
-          "line": 6
-        },
-        {
-          "module": "Mathlib.NumberTheory.ModularForms.NormTrace",
-          "line": 7
-        }
-      ],
-      "lines": 63,
-      "sha256": "8e32032ce6010099b21044e9129a0688186921d4571bd10325c365afe7c88e88"
-    },
-    {
-      "path": "XYin/PhD/ModularFunctions/FieldAction.lean",
-      "module": "XYin.PhD.ModularFunctions.FieldAction",
-      "imports": [
-        "Mathlib.Analysis.Calculus.Deriv.Inverse",
-        "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
-        "XYin.PhD.Meromorphic.Germ.UpperHalfPlane",
-        "XYin.PhD.ModularFunctions.NormalFormSlash"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Calculus.Deriv.Inverse",
-          "line": 6
-        },
-        {
-          "module": "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
-          "line": 7
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Germ.UpperHalfPlane",
-          "line": 8
-        },
-        {
-          "module": "XYin.PhD.ModularFunctions.NormalFormSlash",
-          "line": 9
-        }
-      ],
-      "lines": 231,
-      "sha256": "9f57ffa952db32ed041022bd422e01c640581f4402cf74c227ebfc1aa6cf1fa9"
+      "sha256": "c3a5015226ca163ca1b14464905b76331560d5ccdd4ea56cdae05793cabeebfe"
     },
     {
       "path": "XYin/PhD/ModularFunctions/JFunction/Coefficients.lean",
@@ -12925,26 +13155,6 @@
       "sha256": "2942b6387316f12850adf82ee885c9da453608e886e5493e58dc00f648e041b9"
     },
     {
-      "path": "XYin/PhD/ModularFunctions/JFunction/ModularFunction.lean",
-      "module": "XYin.PhD.ModularFunctions.JFunction.ModularFunction",
-      "imports": [
-        "XYin.PhD.ModularFunctions.Basic",
-        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion"
-      ],
-      "importEntries": [
-        {
-          "module": "XYin.PhD.ModularFunctions.Basic",
-          "line": 6
-        },
-        {
-          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion",
-          "line": 7
-        }
-      ],
-      "lines": 40,
-      "sha256": "e214e2f53d6903e4473833f6ac3bf56a7e94b94677a0d874a9d7a2630dcfb07a"
-    },
-    {
       "path": "XYin/PhD/ModularFunctions/JFunction/QExpansion.lean",
       "module": "XYin.PhD.ModularFunctions.JFunction.QExpansion",
       "imports": [
@@ -12960,42 +13170,13 @@
       "sha256": "18111fb6c7ab471fd2271c199b0185f078f0d79e5c332c286dea47ca7b302e64"
     },
     {
-      "path": "XYin/PhD/ModularFunctions/NormalFormSlash.lean",
-      "module": "XYin.PhD.ModularFunctions.NormalFormSlash",
-      "imports": [
-        "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-        "Mathlib.Analysis.Calculus.FDeriv.Star",
-        "Mathlib.Analysis.Meromorphic.NormalForm",
-        "Mathlib.NumberTheory.ModularForms.SlashActions"
-      ],
-      "importEntries": [
-        {
-          "module": "Mathlib.Analysis.Complex.UpperHalfPlane.Manifold",
-          "line": 6
-        },
-        {
-          "module": "Mathlib.Analysis.Calculus.FDeriv.Star",
-          "line": 7
-        },
-        {
-          "module": "Mathlib.Analysis.Meromorphic.NormalForm",
-          "line": 8
-        },
-        {
-          "module": "Mathlib.NumberTheory.ModularForms.SlashActions",
-          "line": 9
-        }
-      ],
-      "lines": 141,
-      "sha256": "652275613798e9541af487c9f7943568b880c52ea9171b68f46dcf41f051ed33"
-    },
-    {
       "path": "XYin/PhD/ModularFunctions.lean",
       "module": "XYin.PhD.ModularFunctions",
       "imports": [
-        "XYin.PhD.ModularFunctions.Algebra",
-        "XYin.PhD.ModularFunctions.Congruence",
-        "XYin.PhD.ModularFunctions.Cusps.Meromorphy",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Meromorphy",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
         "XYin.PhD.ModularFunctions.JFunction.Coefficients",
         "XYin.PhD.ModularFunctions.JFunction.Degenerate",
         "XYin.PhD.ModularFunctions.JFunction.LevelN",
@@ -13003,36 +13184,40 @@
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.ModularFunctions.Algebra",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
           "line": 6
         },
         {
-          "module": "XYin.PhD.ModularFunctions.Congruence",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
           "line": 7
         },
         {
-          "module": "XYin.PhD.ModularFunctions.Cusps.Meromorphy",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Meromorphy",
           "line": 8
         },
         {
-          "module": "XYin.PhD.ModularFunctions.JFunction.Coefficients",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
           "line": 9
         },
         {
-          "module": "XYin.PhD.ModularFunctions.JFunction.Degenerate",
+          "module": "XYin.PhD.ModularFunctions.JFunction.Coefficients",
           "line": 10
         },
         {
-          "module": "XYin.PhD.ModularFunctions.JFunction.LevelN",
+          "module": "XYin.PhD.ModularFunctions.JFunction.Degenerate",
           "line": 11
         },
         {
-          "module": "XYin.PhD.ModularFunctions.JFunction.QExpansion",
+          "module": "XYin.PhD.ModularFunctions.JFunction.LevelN",
           "line": 12
+        },
+        {
+          "module": "XYin.PhD.ModularFunctions.JFunction.QExpansion",
+          "line": 13
         }
       ],
-      "lines": 14,
-      "sha256": "c53f345ea68b21a9367db39a92d40402dc1e72be80d9bef0ad0d3039e3db2711"
+      "lines": 15,
+      "sha256": "e23a03040f58d2c664feaada58798bf37e3a19cac9ed81c8db74641075c77256"
     },
     {
       "path": "XYin/PhD/PowerSeries/BaseChange.lean",
@@ -13280,26 +13465,71 @@
       "sha256": "7486e2ce776ab78ee92121efaeb182a1ba207af66204b7e5483f9d1763feaac5"
     },
     {
-      "path": "XYinTest/Meromorphic/Charts.lean",
-      "module": "XYinTest.Meromorphic.Charts",
+      "path": "XYinTest/Meromorphic/Arithmetic.lean",
+      "module": "XYinTest.Meromorphic.Arithmetic",
       "imports": [
-        "XYin.PhD.Meromorphic.Comparison.ChartsUpperHalfPlane"
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Order"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Meromorphic.Comparison.ChartsUpperHalfPlane",
-          "line": 1
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Order",
+          "line": 9
         }
       ],
-      "lines": 82,
-      "sha256": "a63570cc24bb9d15e7537c17522b07d062a44d9c6ac25fc9ff25124e363afb3a"
+      "lines": 34,
+      "sha256": "b731961c92d335b314ea4d3c123f6bc8895664aea4af7f6e2875c75ee8f9e606"
+    },
+    {
+      "path": "XYinTest/Meromorphic/Charts.lean",
+      "module": "XYinTest.Meromorphic.Charts",
+      "imports": [
+        "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
+          "line": 3
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+          "line": 4
+        }
+      ],
+      "lines": 96,
+      "sha256": "9445d39dd21e5bf14f56ad95ab2bde033a1d4538734482a8db1bad55a33942e3"
+    },
+    {
+      "path": "XYinTest/Meromorphic/Composition.lean",
+      "module": "XYinTest.Meromorphic.Composition",
+      "imports": [
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.OrderChart",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.OrderChart",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+          "line": 9
+        }
+      ],
+      "lines": 45,
+      "sha256": "ac4e679cf6fecf714e0756dc72c8172ff32c4512935b921813f15133e21a9bc9"
     },
     {
       "path": "XYinTest/Meromorphic/Germ.lean",
       "module": "XYinTest.Meromorphic.Germ",
       "imports": [
         "XYin.PhD.Meromorphic.Germ.PredicateField",
-        "XYin.PhD.Meromorphic.UpperHalfPlane.Basic"
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic"
       ],
       "importEntries": [
         {
@@ -13307,42 +13537,57 @@
           "line": 1
         },
         {
-          "module": "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
           "line": 2
         }
       ],
-      "lines": 156,
-      "sha256": "42c6cdf7da1d9b37ebacd15cd857d476a8d7115f74befa255345eafa7d0502a1"
+      "lines": 157,
+      "sha256": "37c75da40f887bc2ae964164a6e1a766337b023fc7caa2b25338028f4d849a31"
     },
     {
       "path": "XYinTest/Meromorphic/LocalFraction.lean",
       "module": "XYinTest.Meromorphic.LocalFraction",
       "imports": [
-        "XYin.PhD.Meromorphic.LocalFraction.Basic",
-        "XYin.PhD.Meromorphic.Comparison.ChartsLocalFraction",
+        "XYin.PhD.Meromorphic.Comparison.RiemannSurface",
         "Mathlib.Topology.Instances.Complex",
         "Mathlib.Analysis.Calculus.FDeriv.RestrictScalars"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Meromorphic.LocalFraction.Basic",
+          "module": "XYin.PhD.Meromorphic.Comparison.RiemannSurface",
           "line": 1
         },
         {
-          "module": "XYin.PhD.Meromorphic.Comparison.ChartsLocalFraction",
+          "module": "Mathlib.Topology.Instances.Complex",
           "line": 2
         },
         {
-          "module": "Mathlib.Topology.Instances.Complex",
-          "line": 3
-        },
-        {
           "module": "Mathlib.Analysis.Calculus.FDeriv.RestrictScalars",
-          "line": 4
+          "line": 3
         }
       ],
-      "lines": 183,
-      "sha256": "4748600634ab153b88ba7462177696516b55180d5bcba55c02de872097216c9d"
+      "lines": 206,
+      "sha256": "a5936e73ec0c7b44d8a889b865bce77a53aa38e6047e7604d62b1bbd5c4229cd"
+    },
+    {
+      "path": "XYinTest/Meromorphic/NormalForm.lean",
+      "module": "XYinTest.Meromorphic.NormalForm",
+      "imports": [
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Normalization",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Normalization",
+          "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic",
+          "line": 9
+        }
+      ],
+      "lines": 80,
+      "sha256": "d7d6adb19ccbc7e3c29aa50307abb8b2cac8cd690f84dc7e9bb70f27364cc420"
     },
     {
       "path": "XYinTest/Meromorphic/Sheaf.lean",
@@ -13363,147 +13608,177 @@
       "path": "XYinTest/Meromorphic/UpperHalfPlane.lean",
       "module": "XYinTest.Meromorphic.UpperHalfPlane",
       "imports": [
-        "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
         "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.Meromorphic.UpperHalfPlane.Basic",
-          "line": 1
+          "module": "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic",
+          "line": 3
         },
         {
           "module": "Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions",
-          "line": 2
+          "line": 4
         }
       ],
-      "lines": 50,
-      "sha256": "7269f214d5c6fbd3fb17fa3f767d9e4ae40757c320b453c1b2c2e7479e337855"
+      "lines": 72,
+      "sha256": "078d6d534d669285ee1503e63b4d26076091985853a54e69d5b6dda1f8c3339f"
     },
     {
       "path": "XYinTest/Meromorphic.lean",
       "module": "XYinTest.Meromorphic",
       "imports": [
+        "XYinTest.Meromorphic.Arithmetic",
         "XYinTest.Meromorphic.Charts",
+        "XYinTest.Meromorphic.Composition",
         "XYinTest.Meromorphic.Germ",
         "XYinTest.Meromorphic.LocalFraction",
+        "XYinTest.Meromorphic.NormalForm",
         "XYinTest.Meromorphic.Sheaf",
         "XYinTest.Meromorphic.UpperHalfPlane"
       ],
       "importEntries": [
         {
-          "module": "XYinTest.Meromorphic.Charts",
+          "module": "XYinTest.Meromorphic.Arithmetic",
           "line": 6
         },
         {
-          "module": "XYinTest.Meromorphic.Germ",
+          "module": "XYinTest.Meromorphic.Charts",
           "line": 7
         },
         {
-          "module": "XYinTest.Meromorphic.LocalFraction",
+          "module": "XYinTest.Meromorphic.Composition",
           "line": 8
         },
         {
-          "module": "XYinTest.Meromorphic.Sheaf",
+          "module": "XYinTest.Meromorphic.Germ",
           "line": 9
         },
         {
-          "module": "XYinTest.Meromorphic.UpperHalfPlane",
+          "module": "XYinTest.Meromorphic.LocalFraction",
           "line": 10
+        },
+        {
+          "module": "XYinTest.Meromorphic.NormalForm",
+          "line": 11
+        },
+        {
+          "module": "XYinTest.Meromorphic.Sheaf",
+          "line": 12
+        },
+        {
+          "module": "XYinTest.Meromorphic.UpperHalfPlane",
+          "line": 13
         }
       ],
-      "lines": 12,
-      "sha256": "e5a4d3c1c0c92b16696ac6e5db50ffc9832eb26e718d917d11c2daf9d8198f02"
+      "lines": 15,
+      "sha256": "217c8b6f561bc6544189b564bd952275004b8768a44cca178537b1485d1209b7"
+    },
+    {
+      "path": "XYinTest/ModularFunctions/Arithmetic.lean",
+      "module": "XYinTest.ModularFunctions.Arithmetic",
+      "imports": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
+          "line": 7
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties",
+          "line": 8
+        }
+      ],
+      "lines": 65,
+      "sha256": "9a1da0634bf2c7ab08bd126cc13261834e4ace9228c8cd8f50cf3532f6f45f76"
     },
     {
       "path": "XYinTest/ModularFunctions/Comparison.lean",
       "module": "XYinTest.ModularFunctions.Comparison",
       "imports": [
-        "XYin.PhD.ModularFunctions.Comparison.Sheaf",
-        "XYin.PhD.Meromorphic.Comparison.ChartsUpperHalfPlane"
+        "XYin.PhD.ModularFunctions.Comparison.Sheaf"
       ],
       "importEntries": [
         {
           "module": "XYin.PhD.ModularFunctions.Comparison.Sheaf",
           "line": 1
-        },
-        {
-          "module": "XYin.PhD.Meromorphic.Comparison.ChartsUpperHalfPlane",
-          "line": 2
         }
       ],
-      "lines": 68,
-      "sha256": "bd658d59fad07d41cee3da03edb8890724dd0e0330cb016360eac04839e13d8e"
+      "lines": 66,
+      "sha256": "e6411e81ac80d51b1365f918030b4e75ea68bfe35ca707ff6008c9c898c2a945"
     },
     {
       "path": "XYinTest/ModularFunctions/CuspCoordinates.lean",
       "module": "XYinTest.ModularFunctions.CuspCoordinates",
       "imports": [
-        "XYin.PhD.ModularFunctions.CuspCoordinates.Basic",
-        "XYinTest.Meromorphic.Charts"
+        "XYin.PhD.ModularFunctions.CuspCoordinates.Basic"
       ],
       "importEntries": [
         {
           "module": "XYin.PhD.ModularFunctions.CuspCoordinates.Basic",
           "line": 1
-        },
-        {
-          "module": "XYinTest.Meromorphic.Charts",
-          "line": 2
         }
       ],
-      "lines": 66,
-      "sha256": "d8ccfd33bc37c932a3f3f21bcf2a6242e2f1fbcb0649c312e07c80183470a130"
+      "lines": 67,
+      "sha256": "33683d3bb055785bf09ebf7f522b3f08ac96048e0d43754d9f327c1590f6e220"
     },
     {
       "path": "XYinTest/ModularFunctions/CuspGrowth.lean",
       "module": "XYinTest.ModularFunctions.CuspGrowth",
       "imports": [
-        "XYin.PhD.ModularFunctions.Cusps.GrowthAtCusps"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.ModularFunctions.Cusps.GrowthAtCusps",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps",
           "line": 1
         }
       ],
       "lines": 39,
-      "sha256": "37853234c48c72db49740ccbc50c8ec1270f9114c8a28a1fe8ea1020f55ee766"
+      "sha256": "8503beba77541e20f17bd7de48c2cc6ed94b5e247dcc2f6ebc0dc5d83fb71842"
     },
     {
       "path": "XYinTest/ModularFunctions/CuspGrowthCoordinates.lean",
       "module": "XYinTest.ModularFunctions.CuspGrowthCoordinates",
       "imports": [
-        "XYin.PhD.ModularFunctions.Cusps.GrowthAtCusps"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.ModularFunctions.Cusps.GrowthAtCusps",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps",
           "line": 1
         }
       ],
       "lines": 41,
-      "sha256": "f954c4477ed9b5df1dda525a658c45f2dd4fd2874f5ff138f4955dc6fdb73ea4"
+      "sha256": "19db02fbe8ea2e092a3939d7b1df9a77dea4dea9c441e4884ac8a624bb1e0934"
     },
     {
       "path": "XYinTest/ModularFunctions/ExponentialGrowth.lean",
       "module": "XYinTest.ModularFunctions.ExponentialGrowth",
       "imports": [
-        "XYin.PhD.ModularFunctions.Algebra",
-        "XYin.PhD.ModularFunctions.Congruence",
-        "XYin.PhD.ModularFunctions.JFunction.ModularFunction",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
         "XYin.PhD.ModularFunctions.Comparison.CuspQExpansion"
       ],
       "importEntries": [
         {
-          "module": "XYin.PhD.ModularFunctions.Algebra",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
           "line": 1
         },
         {
-          "module": "XYin.PhD.ModularFunctions.Congruence",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
           "line": 2
         },
         {
-          "module": "XYin.PhD.ModularFunctions.JFunction.ModularFunction",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
           "line": 3
         },
         {
@@ -13512,7 +13787,7 @@
         }
       ],
       "lines": 57,
-      "sha256": "cfebc1af04e4fc2216e2b672d0024dc656fb24b0790a6f02060119c8174b0166"
+      "sha256": "f848351a9efb721ae6580815de1cf9dcc056c6e741ac9a97fa56740c6d972a31"
     },
     {
       "path": "XYinTest/ModularFunctions/SlashInvariant.lean",
@@ -13526,48 +13801,83 @@
           "line": 1
         }
       ],
-      "lines": 31,
-      "sha256": "778652bbab08c6fbbc8ddbbb554ed5ed0edf35c855f9601dee8d801b8c713950"
+      "lines": 33,
+      "sha256": "fcabbe572f18124cb026ce7578c2c7e26b46661fb5f3a78121382f0d1897285e"
+    },
+    {
+      "path": "XYinTest/ModularFunctions/SpecialValues.lean",
+      "module": "XYinTest.ModularFunctions.SpecialValues",
+      "imports": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+          "line": 6
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
+          "line": 7
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties",
+          "line": 8
+        }
+      ],
+      "lines": 66,
+      "sha256": "afc43c8714d14d7194a269115ad802aba7d0b773e57ce92205799749c0ae70d3"
     },
     {
       "path": "XYinTest/ModularFunctions.lean",
       "module": "XYinTest.ModularFunctions",
       "imports": [
+        "XYinTest.ModularFunctions.Arithmetic",
         "XYinTest.ModularFunctions.Comparison",
         "XYinTest.ModularFunctions.CuspCoordinates",
         "XYinTest.ModularFunctions.CuspGrowth",
         "XYinTest.ModularFunctions.CuspGrowthCoordinates",
         "XYinTest.ModularFunctions.ExponentialGrowth",
-        "XYinTest.ModularFunctions.SlashInvariant"
+        "XYinTest.ModularFunctions.SlashInvariant",
+        "XYinTest.ModularFunctions.SpecialValues"
       ],
       "importEntries": [
         {
-          "module": "XYinTest.ModularFunctions.Comparison",
+          "module": "XYinTest.ModularFunctions.Arithmetic",
           "line": 6
         },
         {
-          "module": "XYinTest.ModularFunctions.CuspCoordinates",
+          "module": "XYinTest.ModularFunctions.Comparison",
           "line": 7
         },
         {
-          "module": "XYinTest.ModularFunctions.CuspGrowth",
+          "module": "XYinTest.ModularFunctions.CuspCoordinates",
           "line": 8
         },
         {
-          "module": "XYinTest.ModularFunctions.CuspGrowthCoordinates",
+          "module": "XYinTest.ModularFunctions.CuspGrowth",
           "line": 9
         },
         {
-          "module": "XYinTest.ModularFunctions.ExponentialGrowth",
+          "module": "XYinTest.ModularFunctions.CuspGrowthCoordinates",
           "line": 10
         },
         {
-          "module": "XYinTest.ModularFunctions.SlashInvariant",
+          "module": "XYinTest.ModularFunctions.ExponentialGrowth",
           "line": 11
+        },
+        {
+          "module": "XYinTest.ModularFunctions.SlashInvariant",
+          "line": 12
+        },
+        {
+          "module": "XYinTest.ModularFunctions.SpecialValues",
+          "line": 13
         }
       ],
-      "lines": 13,
-      "sha256": "1a379ca0f2f197b4f00572cea301417cf4700819e2fe60b921c33fe50c4fd5b2"
+      "lines": 15,
+      "sha256": "dc13f9d4fe75509589731fe6abaf59d6cf286f322759c755bd4a1e62acec9cdb"
     },
     {
       "path": "XYinTest/Tactic/QExpansion/Examples.lean",
@@ -13588,16 +13898,16 @@
       "path": "XYinTest/Tactic/QExpansion/LaurentQExpSimpTests.lean",
       "module": "XYinTest.Tactic.QExpansion.LaurentQExpSimpTests",
       "imports": [
-        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence"
       ],
       "importEntries": [
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic",
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence",
           "line": 6
         }
       ],
-      "lines": 58,
-      "sha256": "de1fcaae3ebef2f596b878a8cce98f597a6770da21fef1071de5d008c8f373eb"
+      "lines": 88,
+      "sha256": "404b712814603877cf2eb6b39715e42527dccdfd7233d7c384f120625fc56fe2"
     },
     {
       "path": "XYinTest/Tactic/QExpansion/QExpSimpConditionTests.lean",
@@ -14105,7 +14415,7 @@
     "The Cox board header contains an old summary. This dashboard recalculates individual ticket statuses; task completion is separate from current build evidence."
   ],
   "forMathlibImportCheck": {
-    "checkedFiles": 23,
+    "checkedFiles": 53,
     "violations": []
   },
   "importResolution": {

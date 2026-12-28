@@ -28,14 +28,35 @@
       "categoryId": "formathlib",
       "parentId": null,
       "label": "Analysis",
-      "description": "Shared analysis results, including complex lattice uniqueness and Weierstrass elliptic functions."
+      "description": "Shared analysis results on meromorphy, complex lattices and Weierstrass elliptic functions."
+    },
+    {
+      "id": "fm-analysis-meromorphic",
+      "categoryId": "formathlib",
+      "parentId": "fm-analysis",
+      "label": "Meromorphic functions",
+      "description": "One-variable meromorphy, the codiscrete germ field and their upper half-plane specialisations."
+    },
+    {
+      "id": "fm-geometry",
+      "categoryId": "formathlib",
+      "parentId": null,
+      "label": "Geometry",
+      "description": "Shared results about charted spaces and manifolds."
+    },
+    {
+      "id": "fm-geometry-meromorphic",
+      "categoryId": "formathlib",
+      "parentId": "fm-geometry",
+      "label": "Meromorphy on manifolds",
+      "description": "Raw meromorphy and its normal form for vector-valued functions in charts modelled on a nontrivially normed field."
     },
     {
       "id": "fm-number-theory",
       "categoryId": "formathlib",
       "parentId": null,
       "label": "NumberTheory",
-      "description": "Candidate shared implementations of q-expansions, Laurent expansions and the j-function."
+      "description": "Shared q-expansions, Laurent expansions, modular functions and the j-function."
     },
     {
       "id": "fm-linear-algebra",
@@ -77,7 +98,7 @@
       "categoryId": "phd",
       "parentId": "foundation",
       "label": "Modular functions",
-      "description": "Modular functions, cusp conditions and comparisons of the available interfaces."
+      "description": "Applications of shared modular functions, explicit cusp coordinates and interface comparisons."
     },
     {
       "id": "foundation-integral",
@@ -91,7 +112,7 @@
       "categoryId": "phd",
       "parentId": "foundation",
       "label": "j-function",
-      "description": "The j-function, Delta expansions, special values and links to elliptic curves."
+      "description": "Explicit coefficients, level transforms and specialised q-expansion formulas."
     },
     {
       "id": "foundation-hnf",
@@ -164,11 +185,18 @@
       "description": "Shared Laurent q-expansion modules and their interfaces."
     },
     {
+      "id": "fm-number-theory-modular-functions",
+      "categoryId": "formathlib",
+      "parentId": "fm-number-theory",
+      "label": "Modular functions",
+      "description": "The ModularFunction bundle, field operations, slash action, cusp growth and congruence subgroups."
+    },
+    {
       "id": "fm-number-theory-j",
       "categoryId": "formathlib",
       "parentId": "fm-number-theory",
       "label": "j-function",
-      "description": "The j-function and its supporting Delta and Eisenstein q-expansions."
+      "description": "The analytic and bundled j-function and its supporting Delta and Eisenstein q-expansions."
     },
     {
       "id": "fm-linear-algebra-hnf",
@@ -192,18 +220,11 @@
       "description": "Alternative interfaces for the same bundled modular-function target, using the existing manifold and cusp predicates."
     },
     {
-      "id": "foundation-modular-uhp",
-      "categoryId": "phd",
-      "parentId": "foundation-meromorphic",
-      "label": "Upper half-plane interface",
-      "description": "The specialised upper half-plane meromorphy predicate and its checks."
-    },
-    {
       "id": "foundation-modular-meromorphy",
       "categoryId": "phd",
       "parentId": "foundation-meromorphic",
       "label": "Charts and local fractions",
-      "description": "Compare extended charts, preferred charts and local analytic fractions in their common one-dimensional setting."
+      "description": "Compare the shared chart predicate with local analytic fractions on one-dimensional complex manifolds."
     },
     {
       "id": "foundation-modular-sheaf",
@@ -280,14 +301,14 @@
       "categoryId": "phd",
       "parentId": "foundation",
       "label": "Meromorphy",
-      "description": "Cox uses extended charts and the codiscrete germ field. Independent predicates and comparisons are kept alongside them."
+      "description": "Divisors, the alternative germ field, local analytic fractions, the sheaf construction and their comparisons."
     },
     {
       "id": "foundation-germ",
       "categoryId": "phd",
       "parentId": "foundation-meromorphic",
       "label": "Meromorphic function fields",
-      "description": "The codiscrete quotient and the alternative field built from the meromorphy predicate."
+      "description": "Divisors of meromorphic germs and the alternative field built from the meromorphy predicate."
     },
     {
       "id": "foundation-cusp-coordinates",
@@ -344,10 +365,11 @@
       "id": "fm-qexp",
       "projectId": "fm-number-theory-qexp",
       "label": "Shared q-expansions",
-      "description": "Q-expansions at arbitrary cusp representatives and degenerate parameters.",
+      "description": "Limits at infinity from continuous cusp functions, q-expansions at arbitrary cusp representatives and degenerate parameters.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
+        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.ModularForm",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate"
       ],
@@ -368,15 +390,35 @@
       "targetId": null
     },
     {
+      "id": "fm-mf",
+      "projectId": "fm-number-theory-modular-functions",
+      "label": "Shared modular functions",
+      "description": "Normal-form representatives with weight-zero slash invariance and exponential growth at each cusp. Includes the field, subgroup restriction and Γ₀(N) constructors.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Basic",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Meromorphy",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
       "id": "fm-j",
       "projectId": "fm-number-theory-j",
       "label": "Shared j-function",
-      "description": "Lattice and analytic invariants, elliptic curves, Delta and Eisenstein expansions.",
+      "description": "Lattice and analytic invariants, elliptic curves, the level-one modular function j, Delta and Eisenstein expansions.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties",
-        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.EllipticCurve"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.EllipticCurve",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction"
       ],
       "kind": "library",
       "targetId": null
@@ -408,13 +450,78 @@
       "targetId": null
     },
     {
+      "id": "fm-mero-analysis",
+      "projectId": "fm-analysis-meromorphic",
+      "label": "One-variable meromorphy",
+      "description": "Polynomial evaluation, normal forms and complex conjugation.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+        "XYin.ForMathlib.Analysis.Meromorphic.NormalForm",
+        "XYin.ForMathlib.Analysis.Meromorphic.Complex"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
+      "id": "fm-mero-germ",
+      "projectId": "fm-analysis-meromorphic",
+      "label": "Meromorphic germs and their field",
+      "description": "The codiscrete quotient, the field of germs on a suitable domain and its canonical representatives on the upper half-plane.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.Analysis.Meromorphic.Germ.Basic",
+        "XYin.ForMathlib.Analysis.Meromorphic.Germ.Field",
+        "XYin.ForMathlib.Analysis.Meromorphic.Germ.NormalForm",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
+      "id": "fm-mero-uhp",
+      "projectId": "fm-analysis-meromorphic",
+      "label": "Upper half-plane",
+      "description": "Coordinate descriptions and positive-determinant changes of variable on the upper half-plane.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
+      "id": "fm-mero-manifold",
+      "projectId": "fm-geometry-meromorphic",
+      "label": "Manifold predicates",
+      "description": "MMeromorphic and MMeromorphicNF, arithmetic, order, composition and normalisation.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Order",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Composition",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.OrderChart",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Complex",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Normalization"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
       "id": "phd-qexp",
       "projectId": "foundation-qexp",
       "label": "ForMathlib reference",
-      "description": "The PhD project uses the shared shared q-expansions API.",
+      "description": "The PhD project uses the shared q-expansion and cusp limit results.",
       "environmentId": "xyin",
       "role": "reference",
       "entryModules": [
+        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.ModularForm",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate"
       ],
@@ -425,7 +532,7 @@
       "id": "phd-laurent",
       "projectId": "foundation-laurent",
       "label": "ForMathlib reference",
-      "description": "The PhD project uses the shared shared laurent q-expansions API.",
+      "description": "The PhD project uses the shared Laurent q-expansion API.",
       "environmentId": "xyin",
       "role": "reference",
       "entryModules": [
@@ -438,11 +545,14 @@
       "id": "mf-production",
       "projectId": "foundation-modular-api",
       "label": "Modular functions used in Cox",
-      "description": "Normal forms in extended charts, the codiscrete function field and exponential growth at cusps.",
+      "description": "Cox uses the shared ModularFunction bundle and its field structure, including j as a level-one modular function.",
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
-        "XYin.PhD.ModularFunctions"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Basic",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction"
       ],
       "kind": "approach",
       "targetId": "modular-function-api"
@@ -459,32 +569,6 @@
       ],
       "kind": "approach",
       "targetId": "modular-function-api"
-    },
-    {
-      "id": "mmero-uhp",
-      "projectId": "foundation-modular-uhp",
-      "label": "Upper half-plane predicate",
-      "description": "A minimal meromorphy wrapper specifically for the upper half-plane.",
-      "environmentId": "xyin",
-      "role": "alternative",
-      "entryModules": [
-        "XYin.PhD.Meromorphic.UpperHalfPlane.Basic"
-      ],
-      "kind": "implementation",
-      "targetId": null
-    },
-    {
-      "id": "mmero-charts",
-      "projectId": "foundation-modular-meromorphy",
-      "label": "Preferred-chart predicate",
-      "description": "A chart definition on one-dimensional complex manifolds. Its scope is recorded separately from the local-fraction approach.",
-      "environmentId": "xyin",
-      "role": "alternative",
-      "entryModules": [
-        "XYin.PhD.Meromorphic.Charts.Preferred"
-      ],
-      "kind": "approach",
-      "targetId": "scalar-one-dimensional-meromorphy"
     },
     {
       "id": "mmero-fraction",
@@ -649,12 +733,14 @@
     {
       "id": "mmero-extended",
       "projectId": "foundation-modular-meromorphy",
-      "label": "Extended charts used in Cox",
-      "description": "The raw and normal-form predicates in the modular function definition.",
+      "label": "Manifold charts used in Cox",
+      "description": "Cox uses the shared chart predicates. The comparison with local fractions concerns raw scalar meromorphy. Modular functions require normal form.",
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
-        "XYin.PhD.Meromorphic.Charts.UpperHalfPlane"
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic",
+        "XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm",
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic"
       ],
       "kind": "approach",
       "targetId": "scalar-one-dimensional-meromorphy"
@@ -663,11 +749,11 @@
       "id": "mmero-germ",
       "projectId": "foundation-germ",
       "label": "Germ field used in Cox",
-      "description": "The codiscrete quotient, divisors and canonical normal forms on the upper half-plane.",
+      "description": "The shared field uses the codiscrete quotient and canonical representatives. The divisor theory stays in PhD.",
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
-        "XYin.PhD.Meromorphic.Germ.UpperHalfPlane"
+        "XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField"
       ],
       "kind": "approach",
       "targetId": "meromorphic-germ-field"
@@ -760,10 +846,52 @@
       "approachId": null
     },
     {
+      "id": "fm-mero-analysis",
+      "pattern": "XYin/ForMathlib/Analysis/Meromorphic/**/*.lean",
+      "projectId": "fm-analysis-meromorphic",
+      "approachId": "fm-mero-analysis"
+    },
+    {
+      "id": "fm-mero-germ",
+      "pattern": "XYin/ForMathlib/Analysis/Meromorphic/Germ/**/*.lean",
+      "projectId": "fm-analysis-meromorphic",
+      "approachId": "fm-mero-germ"
+    },
+    {
+      "id": "fm-mero-uhp",
+      "pattern": "XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/Meromorphic.lean",
+      "projectId": "fm-analysis-meromorphic",
+      "approachId": "fm-mero-uhp"
+    },
+    {
+      "id": "fm-mero-uhp-field",
+      "pattern": "XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/MeromorphicField.lean",
+      "projectId": "fm-analysis-meromorphic",
+      "approachId": "fm-mero-germ"
+    },
+    {
+      "id": "fm-geometry",
+      "pattern": "XYin/ForMathlib/Geometry/**/*.lean",
+      "projectId": "fm-geometry",
+      "approachId": null
+    },
+    {
+      "id": "fm-mero-manifold",
+      "pattern": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/**/*.lean",
+      "projectId": "fm-geometry-meromorphic",
+      "approachId": "fm-mero-manifold"
+    },
+    {
       "id": "fm-nt",
       "pattern": "XYin/ForMathlib/NumberTheory/**/*.lean",
       "projectId": "fm-number-theory",
       "approachId": null
+    },
+    {
+      "id": "fm-mf",
+      "pattern": "XYin/ForMathlib/NumberTheory/ModularFunctions/**/*.lean",
+      "projectId": "fm-number-theory-modular-functions",
+      "approachId": "fm-mf"
     },
     {
       "id": "structure-fm-j-function",
@@ -928,24 +1056,6 @@
       "approachId": null
     },
     {
-      "id": "mmero-uhp",
-      "pattern": "XYin/PhD/Meromorphic/UpperHalfPlane/**/*.lean",
-      "projectId": "foundation-modular-uhp",
-      "approachId": "mmero-uhp"
-    },
-    {
-      "id": "mmero-extended",
-      "pattern": "XYin/PhD/Meromorphic/Charts/**/*.lean",
-      "projectId": "foundation-modular-meromorphy",
-      "approachId": "mmero-extended"
-    },
-    {
-      "id": "mmero-chart",
-      "pattern": "XYin/PhD/Meromorphic/Charts/Preferred.lean",
-      "projectId": "foundation-modular-meromorphy",
-      "approachId": "mmero-charts"
-    },
-    {
       "id": "mmero-fraction",
       "pattern": "XYin/PhD/Meromorphic/LocalFraction/**/*.lean",
       "projectId": "foundation-modular-meromorphy",
@@ -1014,8 +1124,8 @@
     {
       "id": "test-mmero-uhp",
       "pattern": "XYinTest/Meromorphic/UpperHalfPlane.lean",
-      "projectId": "foundation-modular-uhp",
-      "approachId": "mmero-uhp"
+      "projectId": "foundation-modular-meromorphy",
+      "approachId": "mmero-extended"
     },
     {
       "id": "test-mmero-fraction",
@@ -1027,7 +1137,25 @@
       "id": "test-mmero-charts",
       "pattern": "XYinTest/Meromorphic/Charts.lean",
       "projectId": "foundation-modular-meromorphy",
-      "approachId": "mmero-charts"
+      "approachId": "mmero-extended"
+    },
+    {
+      "id": "test-mmero-Arithmetic",
+      "pattern": "XYinTest/Meromorphic/Arithmetic.lean",
+      "projectId": "foundation-modular-meromorphy",
+      "approachId": "mmero-extended"
+    },
+    {
+      "id": "test-mmero-NormalForm",
+      "pattern": "XYinTest/Meromorphic/NormalForm.lean",
+      "projectId": "foundation-modular-meromorphy",
+      "approachId": "mmero-extended"
+    },
+    {
+      "id": "test-mmero-Composition",
+      "pattern": "XYinTest/Meromorphic/Composition.lean",
+      "projectId": "foundation-modular-meromorphy",
+      "approachId": "mmero-extended"
     },
     {
       "id": "test-mmero-predicate",
@@ -1086,6 +1214,18 @@
     {
       "id": "test-mf-ExponentialGrowth",
       "pattern": "XYinTest/ModularFunctions/ExponentialGrowth.lean",
+      "projectId": "foundation-modular-api",
+      "approachId": "mf-production"
+    },
+    {
+      "id": "test-mf-Arithmetic",
+      "pattern": "XYinTest/ModularFunctions/Arithmetic.lean",
+      "projectId": "foundation-modular-api",
+      "approachId": "mf-production"
+    },
+    {
+      "id": "test-mf-SpecialValues",
+      "pattern": "XYinTest/ModularFunctions/SpecialValues.lean",
       "projectId": "foundation-modular-api",
       "approachId": "mf-production"
     },
@@ -1231,9 +1371,9 @@
     {
       "id": "mmero-equivalence",
       "fromApproachId": "mmero-fraction",
-      "toApproachId": "mmero-charts",
+      "toApproachId": "mmero-extended",
       "kind": "equivalent_scope",
-      "note": "Comparison/ChartsLocalFraction.lean establishes equivalence of local fractions and chart predicates on one-dimensional analytic complex manifolds. The equivalence is restricted to those hypotheses."
+      "note": "Comparison/LocalFraction.lean identifies local analytic fractions with MMeromorphic for complex-valued functions on one-dimensional analytic complex manifolds. Normal form imposes a further condition on values."
     },
     {
       "id": "mmero-sheaf-comparison",
@@ -1255,13 +1395,6 @@
       "toApproachId": "curve-aintlib",
       "kind": "complementary",
       "note": "The two sides establish results about the plane model/function field and the actual modular curve respectively. The final comparison must connect them."
-    },
-    {
-      "id": "mmero-extended-comparison",
-      "fromApproachId": "mmero-extended",
-      "toApproachId": "mmero-charts",
-      "kind": "equivalent_scope",
-      "note": "Comparison/ExtendedCharts.lean compares extended and preferred charts in the complex line model."
     }
   ],
   "migrations": [
@@ -1293,7 +1426,7 @@
         "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean"
       ],
       "stage": "complete",
-      "notes": "Cox and j-function consumers now use ForMathlib. Extra transport lemmas live in XYin.PhD.ModularForms.CuspFunction.",
+      "notes": "Cox and Laurent convergence use the same continuity theorem in XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction. The two transport lemmas away from zero remain in XYin.PhD.ModularForms.CuspFunction.",
       "consumerProjectIds": [
         "foundation-j",
         "cox-11bc"
@@ -1324,10 +1457,123 @@
       "adoptedProjectIds": [
         "foundation-hnf-rank-two"
       ]
+    },
+    {
+      "id": "migration-manifold-meromorphy",
+      "title": "Shared meromorphy predicates and upper half-plane API",
+      "sourcePaths": [
+        "XYin/PhD/Meromorphic/Charts/Basic.lean",
+        "XYin/PhD/Meromorphic/Charts/Preferred.lean",
+        "XYin/PhD/Meromorphic/Charts/UpperHalfPlane.lean",
+        "XYin/PhD/Meromorphic/UpperHalfPlane/Basic.lean"
+      ],
+      "targetPaths": [
+        "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Basic.lean",
+        "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Arithmetic.lean",
+        "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Order.lean",
+        "XYin/ForMathlib/Geometry/Manifold/Meromorphic/OrderChart.lean",
+        "XYin/ForMathlib/Geometry/Manifold/Meromorphic/NormalForm.lean",
+        "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Composition.lean",
+        "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Complex.lean",
+        "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Normalization.lean",
+        "XYin/ForMathlib/Analysis/Meromorphic/Basic.lean",
+        "XYin/ForMathlib/Analysis/Meromorphic/NormalForm.lean",
+        "XYin/ForMathlib/Analysis/Meromorphic/Complex.lean",
+        "XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/Meromorphic.lean"
+      ],
+      "stage": "complete",
+      "notes": "The chart and upper half-plane predicates share an implementation in ForMathlib. Local analytic fractions, the alternative germ field and sheaf comparisons remain in PhD.",
+      "consumerProjectIds": [
+        "foundation-germ",
+        "foundation-modular-api",
+        "foundation-modular-bridges",
+        "foundation-modular-sheaf",
+        "foundation-cusp-coordinates",
+        "cox-11-1"
+      ],
+      "adoptedProjectIds": [
+        "foundation-germ",
+        "foundation-modular-api",
+        "foundation-modular-bridges",
+        "foundation-modular-sheaf",
+        "foundation-cusp-coordinates",
+        "cox-11-1"
+      ]
+    },
+    {
+      "id": "migration-meromorphic-field",
+      "title": "Shared meromorphic germ field",
+      "sourcePaths": [
+        "XYin/PhD/Meromorphic/Germ/Basic.lean",
+        "XYin/PhD/Meromorphic/Germ/Field.lean",
+        "XYin/PhD/Meromorphic/Germ/NormalForm.lean",
+        "XYin/PhD/Meromorphic/Germ/UpperHalfPlane.lean"
+      ],
+      "targetPaths": [
+        "XYin/ForMathlib/Analysis/Meromorphic/Germ/Basic.lean",
+        "XYin/ForMathlib/Analysis/Meromorphic/Germ/Field.lean",
+        "XYin/ForMathlib/Analysis/Meromorphic/Germ/NormalForm.lean",
+        "XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/MeromorphicField.lean"
+      ],
+      "stage": "complete",
+      "notes": "The shared upper half-plane field supports ModularFunction. Germ divisors and the alternative predicate-based field remain in PhD.",
+      "consumerProjectIds": [
+        "foundation-germ",
+        "foundation-modular-api"
+      ],
+      "adoptedProjectIds": [
+        "foundation-germ",
+        "foundation-modular-api"
+      ]
+    },
+    {
+      "id": "migration-modular-functions",
+      "title": "Shared modular functions and level-one j",
+      "sourcePaths": [
+        "XYin/PhD/ModularFunctions/Basic.lean",
+        "XYin/PhD/ModularFunctions/Algebra.lean",
+        "XYin/PhD/ModularFunctions/Congruence.lean",
+        "XYin/PhD/ModularFunctions/FieldAction.lean",
+        "XYin/PhD/ModularFunctions/NormalFormSlash.lean",
+        "XYin/PhD/ModularFunctions/Cusps/Basic.lean",
+        "XYin/PhD/ModularFunctions/Cusps/GrowthAtCusps.lean",
+        "XYin/PhD/ModularFunctions/Cusps/GrowthAtInfinity.lean",
+        "XYin/PhD/ModularFunctions/Cusps/Meromorphy.lean",
+        "XYin/PhD/ModularFunctions/Cusps/NormalFormGrowth.lean",
+        "XYin/PhD/ModularFunctions/Cusps/Period.lean",
+        "XYin/PhD/ModularFunctions/JFunction/ModularFunction.lean"
+      ],
+      "targetPaths": [
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/Basic.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/Algebra.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/Congruence.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/FieldAction.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/NormalFormSlash.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/Basic.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/GrowthAtCusps.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/GrowthAtInfinity.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/Meromorphy.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/NormalFormGrowth.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/Period.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean"
+      ],
+      "stage": "complete",
+      "notes": "Cox imports the shared modular-function API and jModularFunction. The bundled-class experiment, explicit cusp coordinates and specialised j results remain in PhD.",
+      "consumerProjectIds": [
+        "foundation-modular-api",
+        "foundation-mf-comparisons",
+        "cox-11bc"
+      ],
+      "adoptedProjectIds": [
+        "foundation-modular-api",
+        "foundation-mf-comparisons",
+        "cox-11bc"
+      ]
     }
   ],
   "discoveredForMathlibDirectories": [
     "Analysis",
+    "Geometry",
     "LinearAlgebra",
     "NumberTheory",
     "RingTheory"
@@ -1337,13 +1583,13 @@
       "id": "modular-function-api",
       "projectId": "foundation-modular-api",
       "label": "Bundled modular-function API",
-      "description": "Implement the bundled modular-function interface with the same manifold meromorphy and cusp-growth conditions; compare the production bundle and the bundled-class experiment. Recorded aggregate entry modules may also include supporting work outside this target."
+      "description": "Compare the shared ModularFunction bundle with the bundled-class experiment under the same normal-form and cusp-growth conditions."
     },
     {
       "id": "scalar-one-dimensional-meromorphy",
       "projectId": "foundation-modular-meromorphy",
       "label": "Scalar meromorphy on one-dimensional complex manifolds",
-      "description": "Compare preferred charts and local analytic fractions for scalar-valued functions on one-dimensional analytic complex manifolds. Their additional vector-valued or higher-dimensional APIs are outside this shared target; the recorded equivalence retains its stated hypotheses. Recorded aggregate entry modules may also include supporting work outside this target."
+      "description": "Compare MMeromorphic with local analytic fractions for scalar-valued functions on one-dimensional analytic complex manifolds. The comparison excludes normal form, vector-valued functions and higher-dimensional sources."
     },
     {
       "id": "cox-theorem-11-1-i",

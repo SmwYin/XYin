@@ -86,7 +86,7 @@ private lemma deltaOverQ_vadd_one_aux (τ : ℍ) : deltaOverQ ((1 : ℝ) +ᵥ τ
     discriminant_vadd_one_aux]
 
 private lemma deltaOverQ_periodic_aux : Periodic (deltaOverQ ∘ UpperHalfPlane.ofComplex) 1 :=
-  periodic_comp_ofComplex_of_vadd deltaOverQ_vadd_one_aux
+  UpperHalfPlane.periodic_comp_ofComplex deltaOverQ_vadd_one_aux
 
 private lemma deltaOverQ_mdifferentiable_aux : MDiff deltaOverQ := by
   rw [deltaOverQ_eq_qParam_inv_mul_discriminant]
@@ -181,7 +181,8 @@ lemma qOverDelta_tendsto_atImInfty : Tendsto qOverDelta atImInfty (𝓝 (1 : ℂ
 /-- The cusp function of `qOverDelta` is analytic at `q = 0`. -/
 lemma qOverDelta_cuspFunction_analyticAt : AnalyticAt ℂ (cuspFunction 1 qOverDelta) 0 :=
   analyticAt_cuspFunction_zero one_pos
-    (periodic_comp_ofComplex_of_vadd fun τ ↦ by simp only [qOverDelta, deltaOverQ_vadd_one_aux])
+    (UpperHalfPlane.periodic_comp_ofComplex fun τ ↦ by
+      simp only [qOverDelta, deltaOverQ_vadd_one_aux])
     (mdifferentiable_const.div deltaOverQ_mdifferentiable_aux deltaOverQ_ne_zero)
     (by simpa only [IsBoundedAtImInfty, BoundedAtFilter, Pi.one_def] using
         qOverDelta_tendsto_atImInfty.isBigO_one ℝ)
@@ -230,7 +231,7 @@ private lemma qj_vadd_one_aux (τ : ℍ) : qj ((1 : ℝ) +ᵥ τ) = qj τ := by
 
 /-- The complex extension of `qj` is one-periodic. -/
 lemma qj_periodic : Periodic (qj ∘ UpperHalfPlane.ofComplex) 1 :=
-  periodic_comp_ofComplex_of_vadd qj_vadd_one_aux
+  UpperHalfPlane.periodic_comp_ofComplex qj_vadd_one_aux
 
 /-- The regularized modular invariant `qj` is differentiable on the upper half-plane. -/
 lemma qj_mdifferentiable : MDiff qj :=

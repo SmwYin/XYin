@@ -1,12 +1,14 @@
 # MMeromorphic：独立定义、一般性与 field 的实验
 
-> 本文是早期设计与验证记录。当前 Cox 使用的定义和其他实现见
-> [目录说明](README.md)。下文的文件链接指向迁移后的位置，历史测试次数和版本仍按原记录保留。
+> 本文保留早期设计、验证次数和版本记录。现行方案 E 在 ForMathlib 中统一了版本 1 和 2，
+> 同时支持普通亚纯性和正规形。Cox 的模函数使用 `MMeromorphicNF ℂ`，逐点计算使用
+> `MMeromorphic ℂ`。版本 3 的局部解析分式保留为高维研究方案。
+> [目录说明](README.md) 列出了现行导入路径和用例。
 
-## 建议与已验证的范围
+## 早期设计建议与已验证的范围
 
-最终的通用设计建议采用 **局部全纯分式**，以 `MMeromorphicAt I f x`、
-`MMeromorphicOn I f s`、`MMeromorphic I f` 提供直接作用于原始函数的接口。
+早期实验建议采用 **局部全纯分式**。当前在 `Meromorphy.LocalFraction` 命名空间中，
+`MMeromorphicAt I f x`、`MMeromorphicOn I f s`、`MMeromorphic I f` 直接作用于原函数。
 普通复解析流形足以覆盖上半平面，又可以推广到高维乃至无限维复赋范模型。
 一维 preferred-chart 版本应保留为与现有 `MeromorphicAt` 对接的简单刻画。
 最初的独立设计保留在实验命名空间中。本次 cusp 条件跟进另外修改了 production 的
@@ -17,10 +19,10 @@ mathlib、指定 Zulip 讨论和其中的外部 sheaf 实现验证。
 
 | 文件 | 定义/目的 | 已证明的主要结果 | 主要取舍 |
 | --- | --- | --- | --- |
-| [`UpperHalfPlane/Basic.lean`](UpperHalfPlane/Basic.lean) | 最小上半平面 predicate | MDiff 蕴涵、算术、逆、全纯复合、正行列式群作用 | 容易接 modular forms，但限定 ℍ |
-| [`Charts/Preferred.lean`](Charts/Preferred.lean) | 复直线模型上的 preferred-chart predicate | chart independence、算术、全纯复合；向量值也适用 | 坐标兼容只需复 C¹；仅一维 |
+| [上半平面特化](../../ForMathlib/Analysis/Complex/UpperHalfPlane/Meromorphic.lean) | 通用谓词在 ℍ 上的刻画 | MDiff 蕴涵、算术、逆、全纯复合、正行列式群作用 | 容易接 modular forms，但限定 ℍ |
+| [一维复流形](../../ForMathlib/Geometry/Manifold/Meromorphic/Complex.lean) | 通用坐标图谓词的复数情形 | chart independence、算术、全纯复合；向量值也适用 | 坐标兼容只需复 C¹；仅一维 |
 | [`LocalFraction/Basic.lean`](LocalFraction/Basic.lean) | 任意复模型上的局部解析分式 | 算术、开放解析 pullback、局部解析坐标变换；一般解析流形上的逆 | scalar-valued；高维一般 pullback 不成立 |
-| [`Comparison/ChartsLocalFraction.lean`](Comparison/ChartsLocalFraction.lean) | 局部分式与 chart predicate 的比较 | 一维解析复流形上 At/On/global 的 chart ↔ fraction 等价 | 通过下一文件进一步取得 C¹ corollaries |
+| [`Comparison/LocalFraction.lean`](Comparison/LocalFraction.lean) | 局部分式与 chart predicate 的比较 | 一维解析复流形上 At/On/global 的 chart ↔ fraction 等价 | 通过下一文件进一步取得 C¹ corollaries |
 | [`Comparison/RiemannSurface.lean`](Comparison/RiemannSurface.lean) | 一维 C¹→解析的 named theorem | C¹ Riemann surfaces 上 LF↔Charts、inverse、MDiff implication 与 pullback | 没有新增自动全局 instance，也未泛化到任意 incomplete 模型 |
 | [`Germ/PredicateField.lean`](Germ/PredicateField.lean) | 先由 predicate 构造 classes，再证明 field | 连通域上 classes 的 Field；normal forms 的 Field；二者 `RingEquiv` | 这里的 codiscrete quotient 是一变量构造 |
 | [`../ModularFunctions/CuspCoordinates/Basic.lean`](../ModularFunctions/CuspCoordinates/Basic.lean) | 内部 meromorphy、weight-zero invariance、cusp q-meromorphy | 原始条件的闭合性，以及所得 classes 的 `Subfield`/`Field` | cusp 坐标族是显式输入，未替特定 Γ 枚举 cusps |
@@ -34,7 +36,7 @@ mathlib、指定 Zulip 讨论和其中的外部 sheaf 实现验证。
 | [`Sheaf/FractionEquality.lean`](Sheaf/FractionEquality.lean)、[`Sheaf/OpenInjective.lean`](Sheaf/OpenInjective.lean) | comparison 的 equality | sheaf equality ↔ codiscrete equality；任意复开集上 injectivity | 包括空集与不连通域 |
 | [`Sheaf/ReverseBridge.lean`](Sheaf/ReverseBridge.lean)、[`Sheaf/LiftData.lean`](Sheaf/LiftData.lean)、[`Germ/NormalGluing.lean`](Germ/NormalGluing.lean)、[`Sheaf/Surjective.lean`](Sheaf/Surjective.lean) | 从 sheaf section 恢复 analytic representative | 局部分式 lift、punctured compatibility、NF 粘合、恢复原 section | 没有假设全局 section 是全局 quotient |
 | [`Comparison/GermSheaf.lean`](Comparison/GermSheaf.lean) | 完整的构造比较 | 任意复开集上 quotient↔sheaf `RingEquiv`；connected nonempty 上 NF↔sheaf `RingEquiv` | 一维复开集比较，未声称适用于所有 LRS |
-| 各 `*Checks.lean`、[`../../../XYinTest/ModularFunctions/Comparison.lean`](../../../XYinTest/ModularFunctions/Comparison.lean) | 证明调用方式和排除错误设计 | 算术/复合 API、多个反例、predicate→field、不同版本的桥接 | 都是编译过的定理与例子，未以公理代替分析结论 |
+| [亚纯性测试](../../../XYinTest/Meromorphic)、[`../../../XYinTest/ModularFunctions/Comparison.lean`](../../../XYinTest/ModularFunctions/Comparison.lean) | 证明调用方式和排除错误设计 | 算术/复合 API、多个反例、predicate→field、不同版本的桥接 | 都是编译过的定理与例子，未以公理代替分析结论 |
 
 ## 为什么用 MDifferentiable：用户原判断的核实
 
@@ -59,7 +61,8 @@ example (hf : DifferentiableOn ℂ (f ∘ ofComplex) U)
 
 ## 版本 1：只服务 modular functions 的最小定义
 
-`UHP.Meromorphic f` 定义为
+原先的 `UHP.Meromorphic f` 已合并进 `MMeromorphic ℂ f`。由
+`UpperHalfPlane.mmeromorphic_iff` 可恢复其坐标表述。
 
 ```lean
 MeromorphicOn (f ∘ UpperHalfPlane.ofComplex) {z : ℂ | 0 < z.im}
@@ -71,6 +74,9 @@ MeromorphicOn (f ∘ UpperHalfPlane.ofComplex) {z : ℂ | 0 < z.im}
 普通加乘并不需要新的数学；composition 的坐标转换集中在一次封装证明中。
 
 ## 版本 2：一维流形上的 chart predicate
+
+以下是当时的定义。现行 [Basic](../../ForMathlib/Geometry/Manifold/Meromorphic/Basic.lean)
+将标量域 `𝕜` 设为显式参数，并使用 `extChartAt 𝓘(𝕜)`。
 
 ```lean
 def MMeromorphicAt (f : M → E) (x : M) : Prop :=
@@ -86,12 +92,12 @@ connectedness。若要使用这些词的传统几何定义，可另加相应全�
 向量值 `f : M → E` 可用；已有 add/neg/sub 与复标量 smul，mul/inv/div API 当前限于 scalar ℂ。
 MDifferentiable→meromorphic 的 Banach-valued theorem 要求 `CompleteSpace E`。
 例如 API checks 的 `(hf.add hg).div hh` 和 `hf.comp_mdifferentiable hg` 都直接作用于原函数。
-在 ℍ 上 preferred chart 恰好是 `ofComplex`，At 比较甚至是 `Iff.rfl`。
+在 ℍ 上 preferred chart 的逆映射恰好是 `ofComplex`，At 比较甚至是 `Iff.rfl`。
 
 缺点是现有 `MeromorphicAt` 表示的是一变量 isolated-pole 性质，不能把模型 ℂ
 机械替换成 ℂⁿ。`z₁/z₂` 的 exceptional set 是 hypersurface，要求 codiscrete 已经不合适。
 
-## 版本 3：推荐的局部解析分式
+## 版本 3：局部解析分式
 
 当前 scalar-valued 定义的内容是：存在包含 x 的开集 U 和 `a b : M → ℂ`，使得
 
@@ -333,12 +339,12 @@ sets 的 equality，不能直接复制一变量的 codiscrete quotient。
 `ModularFunction` 的结构改成：
 
 ```lean
-meromorphic' : MMeromorphicNF toFun
+meromorphic' : MMeromorphicNF ℂ toFun
 bdd_at_cusps' {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsExpBoundedAt toFun 0
 ```
 
-`MMeromorphicNF` 在独立的 [`Charts/Basic.lean`](Charts/Basic.lean) 中定义，只依赖
-mathlib。它作用于 f 本身，不是 field membership。`toMeromorphicField` 随后由该
+`MMeromorphicNF` 在 [NormalForm](../../ForMathlib/Geometry/Manifold/Meromorphic/NormalForm.lean)
+中定义，直接作用于 f 本身。`toMeromorphicField` 随后由该
 predicate 构造；`toFun_toMeromorphicField`、injectivity 和 field transport 均是证明。
 
 normal representative 的选择沿用此前生产版本的约定；现在用独立 analytic predicate
@@ -362,7 +368,7 @@ condition 偷换一个名字。与常规 q-meromorphic cusp 条件的等价性�
 | [`../ModularFunctions/Comparison/CuspQExpansion.lean`](../ModularFunctions/Comparison/CuspQExpansion.lean) | 直接存在 exact meromorphic q-germ ↔ canonical cuspFunction meromorphic；raw eventual-holomorphy 和 NF 两个增长 iff |
 | [`Germ/BoundedNormalForm.lean`](Germ/BoundedNormalForm.lean) | punctured bound ⇒ NF analytic；normalize 后的 continuous bound 保留 |
 | [`../../../XYinTest/ModularFunctions/ExponentialGrowth.lean`](../../../XYinTest/ModularFunctions/ExponentialGrowth.lean) | production 的独立 predicate 与 cusp 结构字段、之后才构造 field element、Field/ℂ-algebra/逆律 |
-| [`Comparison/ExtendedCharts.lean`](Comparison/ExtendedCharts.lean) | production ↔ 原 independent chart predicate；C¹ 坐标独立性/复合、算术与 NF inverse |
+| [坐标图测试](../../../XYinTest/Meromorphic/Charts.lean) | 合并两套坐标图定义后验证复 C¹ 坐标独立性、复合、算术与 NF inverse |
 | [`../ModularCurves/LevelOne/OrbitCoordinate.lean`](../ModularCurves/LevelOne/OrbitCoordinate.lean)、[`../ModularCurves/LevelOne/Orbit.lean`](../ModularCurves/LevelOne/Orbit.lean) | abstract bridge 及本地 j 实际实例化的 orbit quotient ≃ ℂ；明确只是集合层次 |
 | [`../Cox/LevelOneField.lean`](../Cox/LevelOneField.lean) | 实际 `RatFunc ℂ ≃ₐ[ℂ] ModularFunction 𝒮ℒ`，保持常数并将 X 映到 j |
 | [`../ModularCurves/LevelOne/AffineFunctionField.lean`](../ModularCurves/LevelOne/AffineFunctionField.lean)、[`../ModularCurves/LevelOne/GeometricFunctionField.lean`](../ModularCurves/LevelOne/GeometricFunctionField.lean) | 独立 integral scheme 的 polynomial affine chart ⇒ function field 与 level-one modular field 同构；chart 为显式假设 |

@@ -1,5 +1,4 @@
-import XYin.PhD.Meromorphic.LocalFraction.Basic
-import XYin.PhD.Meromorphic.Comparison.ChartsLocalFraction
+import XYin.PhD.Meromorphic.Comparison.RiemannSurface
 import Mathlib.Topology.Instances.Complex
 import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 
@@ -111,25 +110,25 @@ example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   hf.inv_manifold
 
 example {f : ℍ → ℂ} :
-    MMeromorphic 𝓘(ℂ) f ↔ Meromorphy.UpperHalfPlane.Meromorphic f :=
+    MMeromorphic 𝓘(ℂ) f ↔ _root_.MMeromorphic ℂ f :=
   mmeromorphic_upperHalfPlane_iff
 
 example {f : ℍ → ℂ} (hf : MDiff f) : MMeromorphic 𝓘(ℂ) f :=
-  mmeromorphic_upperHalfPlane_iff.mpr (Meromorphy.UpperHalfPlane.of_mdifferentiable hf)
+  mmeromorphic_upperHalfPlane_iff.mpr hf.mmeromorphic
 
 example {f : ℍ → ℂ} {h : ℍ → ℍ} (hf : MMeromorphic 𝓘(ℂ) f) (hh : MDiff h) :
     MMeromorphic 𝓘(ℂ) (f ∘ h) :=
   mmeromorphic_upperHalfPlane_iff.mpr
-    (Meromorphy.UpperHalfPlane.comp (mmeromorphic_upperHalfPlane_iff.mp hf) hh)
+    ((mmeromorphic_upperHalfPlane_iff.mp hf).comp_mdifferentiable hh)
 
 example {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
     [IsManifold 𝓘(ℂ) ω M] {f : M → ℂ} {x : M} :
-    MMeromorphicAt 𝓘(ℂ) f x ↔ Meromorphy.PreferredCharts.MMeromorphicAt f x :=
+    MMeromorphicAt 𝓘(ℂ) f x ↔ _root_.MMeromorphicAt ℂ f x :=
   Meromorphy.Comparison.localFractionAt_iff_chartsAt
 
 example {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
     [IsManifold 𝓘(ℂ) ω M] {f : M → ℂ} :
-    MMeromorphic 𝓘(ℂ) f ↔ Meromorphy.PreferredCharts.MMeromorphic f :=
+    MMeromorphic 𝓘(ℂ) f ↔ _root_.MMeromorphic ℂ f :=
   Meromorphy.Comparison.localFraction_iff_charts
 
 private theorem conj_not_differentiableAt (z : ℂ) :
@@ -181,3 +180,27 @@ theorem unrestricted_holomorphic_pullback_fails :
 #print axioms Meromorphy.Comparison.localFractionAt_iff_chartsAt
 
 end Meromorphy.LocalFraction.Examples
+
+namespace Meromorphy.RiemannSurface.Examples
+
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M] [IsManifold 𝓘(ℂ) 1 M]
+
+example : IsManifold 𝓘(ℂ) ω M := isManifold_analytic
+
+example {f : M → ℂ} (hf : LocalFraction.MMeromorphic 𝓘(ℂ) f) :
+    LocalFraction.MMeromorphic 𝓘(ℂ) f⁻¹ := localFraction_inv hf
+
+example {f : M → ℂ} (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) :
+    LocalFraction.MMeromorphic 𝓘(ℂ) f := localFraction_of_mdifferentiable hf
+
+example {N : Type*} [TopologicalSpace N] [ChartedSpace ℂ N] [IsManifold 𝓘(ℂ) 1 N]
+    {f : N → ℂ} {g : M → N} (hf : LocalFraction.MMeromorphic 𝓘(ℂ) f)
+    (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) :
+    LocalFraction.MMeromorphic 𝓘(ℂ) (f ∘ g) := localFraction_comp_mdifferentiable hf hg
+
+#print axioms isManifold_analytic
+#print axioms localFractionAt_iff_chartsAt
+#print axioms localFraction_inv
+#print axioms localFraction_comp_mdifferentiable
+
+end Meromorphy.RiemannSurface.Examples

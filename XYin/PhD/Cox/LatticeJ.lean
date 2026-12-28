@@ -5,7 +5,7 @@ Authors: Xiangmiao Yin
 -/
 import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice
 import XYin.PhD.ModularForms.Cusps
-import XYin.PhD.ModularFunctions.JFunction.ModularFunction
+import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction
 
 /-!
 # The analytic and lattice `j`-invariants

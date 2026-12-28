@@ -5,7 +5,7 @@ Authors: Xiangmiao Yin
 -/
 import Mathlib.Algebra.Polynomial.Lifts
 import XYin.PhD.Cox.CoxMatrices.Basic
-import XYin.PhD.ModularFunctions.FieldAction
+import XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction
 
 /-!
 # Analytic support for Cox modular polynomials
@@ -67,12 +67,6 @@ def cuspMeromorphicSubring (h : ℝ) : Subring (ℍ → ℂ) where
 theorem mem_cuspMeromorphicSubring {h : ℝ} {f : ℍ → ℂ} :
     f ∈ cuspMeromorphicSubring h ↔ MeromorphicAt (cuspFunction h f) 0 :=
   Iff.rfl
-
-/-- A holomorphic function on `ℍ` is meromorphic at every point of the upper half-plane. -/
-theorem meromorphicAt_comp_ofComplex_of_mdifferentiable {f : ℍ → ℂ} (hf : MDiff f) {z : ℂ}
-    (hz : 0 < z.im) : MeromorphicAt (f ∘ UpperHalfPlane.ofComplex) z :=
-  ((UpperHalfPlane.mdifferentiable_iff.1 hf).analyticAt
-    (isOpen_upperHalfPlaneSet.mem_nhds hz)).meromorphicAt
 
 /-- A right-coset translate of raw cusp data has a meromorphic width-`m` cusp expansion. -/
 theorem rightCosetTranslate_cuspMeromorphicAt (m : ℕ+) {f : ℍ → ℂ} (hf : CuspData m f)

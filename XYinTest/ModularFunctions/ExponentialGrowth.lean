@@ -1,6 +1,6 @@
-import XYin.PhD.ModularFunctions.Algebra
-import XYin.PhD.ModularFunctions.Congruence
-import XYin.PhD.ModularFunctions.JFunction.ModularFunction
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Congruence
+import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction
 import XYin.PhD.ModularFunctions.Comparison.CuspQExpansion
 
 /-!
@@ -19,7 +19,7 @@ namespace XYinTest.ModularFunctions.Exponential
 
 variable {Γ : Subgroup (GL (Fin 2) ℝ)}
 
-example (f : ModularFunction Γ) : MMeromorphicNF (f : ℍ → ℂ) := f.meromorphic'
+example (f : ModularFunction Γ) : MMeromorphicNF ℂ (f : ℍ → ℂ) := f.meromorphic'
 
 example (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c Γ) :
     c.IsExpBoundedAt f 0 := f.bdd_at_cusps' hc
@@ -30,10 +30,10 @@ example (f : ModularFunction Γ) :
   ⟨f.toMeromorphicField, f.toFun_toMeromorphicField⟩
 
 example [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0)
-    (hf : MMeromorphicNF (f : ℍ → ℂ)) :
+    (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
     (∀ c, IsCusp c Γ → c.IsExpBoundedAt f 0) ↔
       ∀ c, IsCusp c Γ → c.IsMeromorphicAt f :=
-  f.exp_bounded_at_cusps_zero_iff (mmeromorphicNF_iff.1 hf)
+  f.exp_bounded_at_cusps_zero_iff hf
 
 example [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] : Field (ModularFunction Γ) :=
   inferInstance

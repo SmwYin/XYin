@@ -1,4 +1,4 @@
-import XYin.PhD.ModularFunctions.Cusps.GrowthAtCusps
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps
 
 /-!
 # Checks for the weighted exponential cusp condition

@@ -1,0 +1,80 @@
+/-
+Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiangmiao Yin
+-/
+module
+
+public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Normalization
+public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic
+
+/-! # Normalisation and the limitations of pointwise operations -/
+
+public section
+
+open Filter Topology
+
+namespace NormalFormExamples
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace 𝕜 M]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+
+example (f : M → E) (hf : MMeromorphic 𝕜 f) :
+    ∃! g : M → E, MMeromorphicNF 𝕜 g ∧ f =ᶠ[codiscrete M] g :=
+  (mmeromorphic_iff_existsUnique_mmeromorphicNF 𝕜 f).mp hf
+
+example (f : M → E) (hf : MMeromorphic 𝕜 f) (x : M) :
+    mmeromorphicOrderAt 𝕜 (toMMeromorphicNF 𝕜 f) x = mmeromorphicOrderAt 𝕜 f x :=
+  hf.mmeromorphicOrderAt_toMMeromorphicNF x
+
+example : MMeromorphic 𝕜 (fun z : 𝕜 ↦ z / z) :=
+  fun _ ↦ MeromorphicAt.div analyticAt_id.meromorphicAt analyticAt_id.meromorphicAt
+
+example : ¬ MMeromorphicNFAt 𝕜 (fun z : 𝕜 ↦ z / z) 0 := by
+  intro h
+  have he : (fun _ : 𝕜 ↦ (1 : 𝕜)) =ᶠ[𝓝[≠] (0 : 𝕜)] fun z ↦ z / z :=
+    eventually_nhdsWithin_of_forall fun _ hz ↦ (div_self (show _ ≠ 0 from hz)).symm
+  have := ((MMeromorphicNFAt.const 𝕜 1 0).apply_eq_iff_mmeromorphicNFAt he).mpr h
+  simp at this
+
+example : ¬ MMeromorphicNFAt 𝕜 (fun z : 𝕜 ↦ z⁻¹ + 1) 0 := by
+  intro h
+  have hn : MMeromorphicNFAt 𝕜 (fun z : 𝕜 ↦ z⁻¹ * (z + 1)) 0 :=
+    (meromorphicNFAt_mul_iff_left (f := fun z : 𝕜 ↦ z⁻¹) (g := fun z ↦ z + 1)
+      (x := 0) (by fun_prop) (by simp)).mpr analyticAt_id.meromorphicNFAt.inv
+  have he : (fun z : 𝕜 ↦ z⁻¹ * (z + 1)) =ᶠ[𝓝[≠] (0 : 𝕜)] fun z ↦ z⁻¹ + 1 := by
+    filter_upwards [self_mem_nhdsWithin] with z hz
+    rw [mul_add, inv_mul_cancel₀ (show z ≠ 0 from hz), mul_one, add_comm]
+  have := (hn.apply_eq_iff_mmeromorphicNFAt he).mpr h
+  simp at this
+
+variable (𝕜)
+
+/-- A vector with components 1/z and 1 off the origin. -/
+noncomputable def pole (z : 𝕜) : 𝕜 × 𝕜 := z⁻¹ • ((1 : 𝕜), z)
+
+theorem pole_nf : MMeromorphicNFAt 𝕜 (pole 𝕜) 0 := by
+  rw [mmeromorphicNFAt_iff_meromorphicNFAt]
+  refine Or.inr ⟨-1, fun z ↦ (1, z), analyticAt_const.prod analyticAt_id, ?_, ?_⟩
+  · simp
+  · filter_upwards with z
+    simp [pole]
+
+example : ¬ MMeromorphicNFAt 𝕜 (Prod.snd ∘ pole 𝕜) 0 := by
+  intro h
+  have he : Prod.snd ∘ pole 𝕜 =ᶠ[𝓝[≠] (0 : 𝕜)] fun _ ↦ (1 : 𝕜) := by
+    filter_upwards [self_mem_nhdsWithin] with z hz
+    simp [pole, show z ≠ 0 from hz]
+  have := (h.apply_eq_iff_mmeromorphicNFAt he).mpr (MMeromorphicNFAt.const 𝕜 1 0)
+  simp [pole] at this
+
+example : ¬ MMeromorphicNFAt 𝕜 (fun z : 𝕜 ↦ (z⁻¹, (1 : 𝕜))) 0 := by
+  intro h
+  have he : (fun z : 𝕜 ↦ (z⁻¹, (1 : 𝕜))) =ᶠ[𝓝[≠] (0 : 𝕜)] pole 𝕜 := by
+    filter_upwards [self_mem_nhdsWithin] with z hz
+    apply Prod.ext <;> simp [pole, show z ≠ 0 from hz]
+  have := (h.apply_eq_iff_mmeromorphicNFAt he).mpr (pole_nf 𝕜)
+  simpa [pole] using congrArg Prod.snd this
+
+end NormalFormExamples

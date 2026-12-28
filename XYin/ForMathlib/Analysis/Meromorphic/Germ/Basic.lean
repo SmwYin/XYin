@@ -16,9 +16,9 @@ gives a field in which changing values on a discrete exceptional set preserves e
 ## Guide to the germ modules
 
 * `Field` constructs `MeromorphicOn.germRing 𝕜 U` and its conditional field instance.
-* `Divisor` defines the order, its associated additive valuation and the divisor of a germ.
+* The separate `XYin.PhD.Meromorphic.Germ.Divisor` develops orders, valuations and divisors.
 * `NormalForm` constructs the canonical representative `MeromorphicOn.GermRing.toNF`.
-* `UpperHalfPlane` specializes these results to `UpperHalfPlane.MeromorphicField` and
+* `Analysis.Complex.UpperHalfPlane.MeromorphicField` specialises this construction to `ℍ` and
   provides the maps `toFun` and `ofMeromorphic`.
 
 ## Implementation notes

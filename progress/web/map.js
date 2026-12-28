@@ -451,7 +451,7 @@
           url:'https://math.berkeley.edu/~reb/papers/monster/monster.pdf',link:'Author’s paper · PDF',
           files:[]},
       ],
-      supplies:[['XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/QExpansion.lean','Integral Laurent q-expansion of j'],['XYin/PhD/ModularFunctions/JFunction/ModularFunction.lean','The j-invariant as a modular function']],
+      supplies:[['XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/QExpansion.lean','Integral Laurent q-expansion of j'],['XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean','The j-invariant as a modular function']],
     },
     {
       id:'cox-11-1-ii',label:'Cox 11.1(ii)',lines:['Cox 11.1(ii)'],x:1450,y:80,

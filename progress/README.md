@@ -27,9 +27,20 @@ This refreshes `snapshot.json` and the self-contained `index.html`. While the se
 - **PhD → Cox → Theorem 11.1** groups integrality, orders, class field theory,
   Chebotarev and ring class fields. The main proof uses singular moduli. The alternative
   nonsquare-norm argument is in `Integrality.lean`.
-- **PhD → Foundation → Meromorphy** shows the extended charts and germ field used by
-  Cox alongside the other predicates, the sheaf construction and their comparisons.
-  **Modular functions** groups the bundled API, explicit cusp coordinates and comparison results.
+- **ForMathlib → Geometry → Meromorphy on manifolds** contains the shared chart
+  predicates `MMeromorphic` and `MMeromorphicNF`, their arithmetic, order, composition
+  and normalisation. **ForMathlib → Analysis → Meromorphic functions** contains the
+  one-variable results, the codiscrete germ field and their upper half-plane specialisations.
+- **ForMathlib → NumberTheory → Modular functions** contains `ModularFunction`, the
+  field operations, slash action, cusp-growth criteria and congruence subgroup API.
+  The [level-one modular function j](../XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean)
+  lives under **NumberTheory → j-function**.
+- **PhD → Foundation → Meromorphy** groups divisors, the alternative germ field,
+  local analytic fractions, the sheaf construction and their comparisons.
+  The local-fraction comparison concerns raw scalar meromorphy on complex curves.
+  **Modular functions** compares the shared bundle with the bundled-class experiment
+  and retains explicit cusp coordinates. **j-function** covers explicit coefficients
+  and level transforms.
 - **PhD → Modular curves** contains level-one geometry, the projective line, the plane
   model and the separately pinned AINTLIB sources. The [build guide](../README.md#build)
   explains the independent targets.

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stefan Kebekus, Xiangmiao Yin
 -/
 import Mathlib.Order.Filter.Germ.Basic
-import XYin.PhD.Meromorphic.Germ.Basic
+import XYin.ForMathlib.Analysis.Meromorphic.Germ.Basic
 
 /-!
 # The field of meromorphic functions on a connected set

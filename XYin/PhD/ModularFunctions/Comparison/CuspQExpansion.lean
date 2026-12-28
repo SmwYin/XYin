@@ -1,5 +1,5 @@
-import XYin.PhD.ModularFunctions.Cusps.GrowthAtInfinity
-import XYin.PhD.ModularFunctions.Cusps.Basic
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic
 
 /-!
 # Exact meromorphic q-germs and the existing cusp function

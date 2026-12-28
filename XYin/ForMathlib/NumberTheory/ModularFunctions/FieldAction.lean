@@ -5,8 +5,8 @@ Authors: Xiangmiao Yin
 -/
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
-import XYin.PhD.Meromorphic.Germ.UpperHalfPlane
-import XYin.PhD.ModularFunctions.NormalFormSlash
+import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField
+import XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash
 
 /-!
 # Holomorphic functions and the modular group action on meromorphic functions
@@ -133,10 +133,8 @@ private theorem meromorphicOn_comp_smulComplex {f : ℂ → ℂ}
 /-- Precomposition by an integral matrix preserves meromorphy on the upper half-plane. -/
 theorem meromorphicOn_comp_sl2_smul {f : ℍ → ℂ}
     (hf : MeromorphicOn (f ∘ ofComplex) upperHalfPlaneSet) (delta : SL(2, ℤ)) :
-    MeromorphicOn ((fun τ ↦ f (delta • τ)) ∘ ofComplex) upperHalfPlaneSet := by
-  convert meromorphicOn_comp_smulComplex hf delta using 1
-  funext z
-  simp [smulComplex]
+    MeromorphicOn ((fun τ ↦ f (delta • τ)) ∘ ofComplex) upperHalfPlaneSet :=
+  mmeromorphic_iff.mp ((mmeromorphic_iff.mpr hf).comp_mdifferentiable (sl2_mdifferentiable delta))
 
 private def precompGerm (delta : SL(2, ℤ)) :
     Filter.Germ (Filter.codiscreteWithin upperHalfPlaneSet) ℂ →+*
@@ -192,10 +190,9 @@ representatives. -/
 @[simp]
 theorem toFun_precomp (delta : SL(2, ℤ)) (a : MeromorphicField) :
     toFun (precomp delta a) = fun τ ↦ toFun a (delta • τ) := by
-  have hNF := meromorphicNFOn_slash_zero (meromorphicNFOn_toFun a) delta
-  rw [← ModularForm.SL_slash, ModularForm.SL_slash_zero_eq] at hNF
   conv_lhs => rw [← ofMeromorphic_toFun a, precomp_ofMeromorphic]
-  exact toFun_ofMeromorphic hNF
+  exact toFun_ofMeromorphic (mmeromorphicNF_iff.mp
+    ((mmeromorphicNF_toFun a).comp_mdifferentiable (sl2_mdifferentiable delta)))
 
 @[simp]
 theorem precomp_one : precomp 1 = RingEquiv.refl MeromorphicField :=

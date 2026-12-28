@@ -12,8 +12,13 @@ modular forms repository. The current focus is **Cox Theorem 11.1**.
   `XYin.PhD.Cox.Theorem11_1.Main`.
 - [Sections 11.B–C](XYin/PhD/Cox/Section11BC.lean) cover modular function fields,
   modular polynomials, lattices and singular moduli.
-- [Meromorphy](XYin/PhD/Meromorphic/README.md) explains which predicates and field
-  Cox uses and where to compare the other constructions.
+- [Meromorphy](XYin/PhD/Meromorphic/README.md) explains how to use the shared
+  predicates. A [modular function](XYin/ForMathlib/NumberTheory/ModularFunctions/Basic.lean) satisfies
+  `MMeromorphicNF ℂ`. Cox uses `MMeromorphic ℂ` for pointwise calculations such as
+  [interpolation](XYin/PhD/Cox/ModularPolynomial/Interpolation.lean).
+  The [modular function field](XYin/ForMathlib/NumberTheory/ModularFunctions/Algebra.lean)
+  and [j as a modular function](XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean)
+  can both be imported without Cox.
 - The [Dashboard](progress/index.html) shows the import graph, alternative implementations
   and historical records. See the [Dashboard guide](progress/README.md) to refresh it.
 
@@ -52,11 +57,11 @@ has a separate build, including instructions for its external AINTLIB sources.
 
 | Directory | Contents |
 | --- | --- |
-| [ForMathlib](XYin/ForMathlib) | Shared q-expansions, Laurent series, the j-function, coefficient rings and Hermite normal form |
+| [ForMathlib](XYin/ForMathlib) | [Meromorphy in one local coordinate](XYin/ForMathlib/Geometry/Manifold/Meromorphic), its [upper half-plane specialisation](XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/Meromorphic.lean), q-expansions, Laurent series, modular functions, the j-function, coefficient rings and linear algebra |
 | [Cox](XYin/PhD/Cox) | Chapter 11 and the [Theorem 11.1 prerequisites](XYin/PhD/Cox/Theorem11_1/README.md) |
-| [Meromorphic](XYin/PhD/Meromorphic) | Chart predicates, local fractions, germ fields, sheaf sections and comparisons |
+| [Meromorphic](XYin/PhD/Meromorphic) | Divisors of germs, alternative germ fields, local fractions, sheaf sections and comparisons |
 | [ModularForms](XYin/PhD/ModularForms) | Modular forms, cusps, dimension formulas and the Sturm bound |
-| [ModularFunctions](XYin/PhD/ModularFunctions) | Modular functions, field operations, cusp growth and applications of j |
+| [ModularFunctions](XYin/PhD/ModularFunctions) | Explicit j-coefficients and level transforms, alternate bundles, cusp coordinates and comparisons |
 | [Analysis](XYin/PhD/Analysis), [PowerSeries](XYin/PhD/PowerSeries), [HermiteNormalForm](XYin/PhD/HermiteNormalForm) | Specialised extensions of the shared foundations |
 | [Tactic/QExpansion](XYin/PhD/Tactic/QExpansion) | Computation, simplification and proofs about q-expansions |
 | [XYinTest](XYinTest) | Examples, counterexamples and interface checks |

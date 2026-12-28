@@ -3,7 +3,7 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic
+import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence
 
 /-!
 # Tests for the Laurent q-expansion coefficient API
@@ -54,5 +54,35 @@ example (h1 : poleOrder h f = 1) (hpr : poleRemoved h f = g)
     (hcoeff2 : (qExpansion h g).coeff 2 = c2) :
     (laurentqExpansion h f).coeff 1 = c2 := by
   simpa [toQExpansion, hpr, hcoeff2] using laurentqExpansion.coeff_neg_poleOrder_add' h1 2
+
+end
+
+section
+
+variable {h : ℝ} {f : ℍ → ℂ}
+
+-- A pole order alone suffices to identify the first nonzero coefficient and its index.
+example (hp : poleOrder h f ≠ 0) : (laurentqExpansion h f).coeff (-(poleOrder h f : ℤ)) ≠ 0 := by
+  rw [laurentqExpansion.coeff_neg_poleOrder]
+  exact toQExpansion_coeff_zero_ne hp
+
+example (h1 : poleOrder h f = 1) : (laurentqExpansion h f).order = -1 := by
+  have hp : poleOrder h f ≠ 0 := by simp [h1]
+  simp [laurentqExpansion.order_eq_neg_poleOrder hp, h1]
+
+-- Without meromorphy, the two formal series agree by the default order convention.
+example (hf : ¬ MeromorphicAt (cuspFunction h f) 0) :
+    laurentqExpansion h f = qExpansion h f := by
+  rw [laurentqExpansion.eq_qExpansion_iff]
+  exact poleOrder_eq_zero_of_meromorphicOrderAt_nonneg
+    (meromorphicOrderAt_of_not_meromorphicAt hf).ge
+
+example (hf : Function.Periodic (f ∘ ofComplex) h) :
+    Function.Periodic (poleRemoved h f ∘ ofComplex) h :=
+  periodic_comp_ofComplex_qpow_mul hf (poleOrder h f)
+
+example (hh : 0 < h) (hf : Function.Periodic (f ∘ ofComplex) h)
+    (hc : ContinuousAt (cuspFunction h f) 0) : IsBoundedAtImInfty f :=
+  (tendsto_atImInfty_of_continuousAt_cuspFunction hh hf hc).isBigO_one ℝ
 
 end

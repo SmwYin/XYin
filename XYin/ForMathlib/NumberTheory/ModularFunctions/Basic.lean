@@ -3,9 +3,9 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.Meromorphic.Germ.UpperHalfPlane
-import XYin.PhD.Meromorphic.Charts.UpperHalfPlane
-import XYin.PhD.ModularFunctions.Cusps.Basic
+import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField
+import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic
 import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
 
 /-!
@@ -32,7 +32,7 @@ their canonical representatives need not be pointwise sums or products at poles.
   level-one modular functions from invariance and meromorphy of the period-one cusp expansion.
 
 The ring and field structures on `ModularFunction Γ` are in
-`XYin.PhD.ModularFunctions.Algebra`.
+`XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra`.
 -/
 
 open UpperHalfPlane
@@ -44,7 +44,7 @@ noncomputable section
 at most exponential growth at all cusps. -/
 structure ModularFunction (Γ : Subgroup (GL (Fin 2) ℝ)) extends SlashInvariantForm Γ 0 where
   /-- The underlying function is meromorphic in normal form in manifold charts. -/
-  meromorphic' : MMeromorphicNF toFun
+  meromorphic' : MMeromorphicNF ℂ toFun
   /-- Every cusp transform grows at most exponentially, uniformly in its real part. -/
   bdd_at_cusps' {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsExpBoundedAt toFun 0
 
@@ -81,7 +81,13 @@ theorem toFun_toMeromorphicField (f : ModularFunction Γ) :
   MeromorphicField.toFun_ofMeromorphic (mmeromorphicNF_iff.1 f.meromorphic')
 
 /-- The analytic predicate is imposed directly on the underlying function. -/
-theorem meromorphicNF (f : ModularFunction Γ) : MMeromorphicNF f := f.meromorphic'
+theorem meromorphicNF (f : ModularFunction Γ) : MMeromorphicNF ℂ f := f.meromorphic'
+
+/-- The manifold predicate in normal form, with explicit scalar field. -/
+theorem mmeromorphicNF (f : ModularFunction Γ) : MMeromorphicNF ℂ f := f.meromorphicNF
+
+/-- Forget the choice of point values when applying pointwise meromorphic arithmetic. -/
+theorem mmeromorphic (f : ModularFunction Γ) : MMeromorphic ℂ f := f.meromorphicNF.mmeromorphic
 
 /-- Modular functions have meromorphic normal form throughout the upper half-plane. -/
 theorem meromorphicNFOn (f : ModularFunction Γ) :
@@ -116,7 +122,7 @@ theorem bdd_at_cusps (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c 
 theorem meromorphic_at_cusps [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
     (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsMeromorphicAt f :=
   (OnePoint.isExpBoundedAt_zero_iff_isMeromorphicAt f.toSlashInvariantForm
-    f.meromorphicNFOn hc).mp (f.bdd_at_cusps hc)
+    f.mmeromorphicNF hc).mp (f.bdd_at_cusps hc)
 
 /-- Meromorphy in any chosen positive-period chart of a cusp. -/
 theorem meromorphicAt_cuspFunction (f : ModularFunction Γ) {c : OnePoint ℝ}
@@ -124,7 +130,7 @@ theorem meromorphicAt_cuspFunction (f : ModularFunction Γ) {c : OnePoint ℝ}
     {h : ℝ} (hh : 0 < h) (hper : Function.Periodic ((f ∣[(0 : ℤ)] g) ∘ ofComplex) h) :
     MeromorphicAt (cuspFunction h (f ∣[(0 : ℤ)] g)) 0 :=
   (OnePoint.isExpBoundedAt_zero_iff_meromorphicAt_cuspFunction
-    f.meromorphicNFOn hg hh hper).mp (f.bdd_at_cusps hc)
+    f.mmeromorphicNF hg hh hper).mp (f.bdd_at_cusps hc)
 
 end ModularFunction
 
@@ -142,14 +148,14 @@ namespace ModularFunction
 
 /-- Construct a level-one modular function from its canonical meromorphic representative,
 invariance, and meromorphy of its period-one cusp expansion. -/
-def ofLevelOneCuspData (f : ℍ → ℂ) (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
+def ofLevelOneCuspData (f : ℍ → ℂ) (hf : MMeromorphicNF ℂ f)
     (hinv : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f) (hcusp : MeromorphicAt (cuspFunction 1 f) 0) :
     ModularFunction 𝒮ℒ where
   toFun := f
   slash_action_eq' := by
     rintro _ ⟨γ, rfl⟩
     exact hinv γ
-  meromorphic' := mmeromorphicNF_iff.2 hf
+  meromorphic' := hf
   bdd_at_cusps' hc := OnePoint.isOfExponentialGrowthAt_of_forall_SL2Z (fun γ ↦ by
     rw [hinv γ]
     exact isOfExponentialGrowth_of_meromorphicAt_cuspFunction one_pos
@@ -157,7 +163,7 @@ def ofLevelOneCuspData (f : ℍ → ℂ) (hf : MeromorphicNFOn (f ∘ ofComplex)
 
 @[simp]
 theorem coe_ofLevelOneCuspData (f : ℍ → ℂ)
-    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
+    (hf : MMeromorphicNF ℂ f)
     (hinv : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f) (hcusp : MeromorphicAt (cuspFunction 1 f) 0) :
     (ofLevelOneCuspData f hf hinv hcusp : ℍ → ℂ) = f := rfl
 
@@ -166,7 +172,7 @@ period-one cusp expansion is meromorphic. -/
 def ofLevelOneHolomorphic (f : ℍ → ℂ) (hf : MDiff f)
     (hinv : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f) (hcusp : MeromorphicAt (cuspFunction 1 f) 0) :
     ModularFunction 𝒮ℒ :=
-  ofLevelOneCuspData f hf.meromorphicNFOn_comp_ofComplex hinv hcusp
+  ofLevelOneCuspData f hf.mmeromorphicNF hinv hcusp
 
 @[simp]
 theorem coe_ofLevelOneHolomorphic (f : ℍ → ℂ) (hf : MDiff f)

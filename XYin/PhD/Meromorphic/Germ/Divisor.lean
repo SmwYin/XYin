@@ -5,7 +5,7 @@ Authors: Stefan Kebekus, Xiangmiao Yin
 -/
 import Mathlib.Analysis.Meromorphic.Divisor
 import Mathlib.RingTheory.Valuation.Basic
-import XYin.PhD.Meromorphic.Germ.Field
+import XYin.ForMathlib.Analysis.Meromorphic.Germ.Field
 
 /-! # Orders, valuations and divisors of meromorphic germs -/
 

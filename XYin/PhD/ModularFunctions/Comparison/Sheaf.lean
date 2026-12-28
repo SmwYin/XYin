@@ -1,4 +1,4 @@
-import XYin.PhD.Meromorphic.LocalFraction.Basic
+import XYin.PhD.Meromorphic.Comparison.LocalFraction
 import XYin.PhD.Meromorphic.Sheaf.ComplexPlane
 import XYin.PhD.Meromorphic.Comparison.GermSheaf
 import XYin.PhD.ModularFunctions.CuspCoordinates.Basic
@@ -60,7 +60,7 @@ def upperHalfPlaneComparison : CuspCoordinates.Ambient ≃+*
     upperHalfPlaneComparison (fractionToAmbient hf) = fractionToUpperHalfPlaneSheaf hf :=
   SheafLocalBridge.toSheafRingEquivOn_toGerm
     (U := SheafLocalBridge.upperHalfPlaneOpen) (f := f ∘ UpperHalfPlane.ofComplex)
-    (LocalFraction.mmeromorphic_upperHalfPlane_iff.mp hf)
+    (mmeromorphic_iff.mp (LocalFraction.mmeromorphic_upperHalfPlane_iff.mp hf))
 
 @[simp] theorem upperHalfPlaneComparison_modular {ι : Type*}
     {Γ : Subgroup (GL (Fin 2) ℝ)} {c : ι → CuspCoordinates.CuspCoordinate} {f : ℍ → ℂ}
@@ -68,7 +68,7 @@ def upperHalfPlaneComparison : CuspCoordinates.Ambient ≃+*
     upperHalfPlaneComparison (CuspCoordinates.toAmbient hf.meromorphic) = modularToSheaf hf :=
   SheafLocalBridge.toSheafRingEquivOn_toGerm
     (U := SheafLocalBridge.upperHalfPlaneOpen) (f := f ∘ UpperHalfPlane.ofComplex)
-    hf.meromorphic
+    (mmeromorphic_iff.mp hf.meromorphic)
 
 /-- The modular subfield can also be realized inside the independently constructed sheaf field. -/
 def modularSheafSubfield {ι : Type*} (Γ : Subgroup (GL (Fin 2) ℝ))

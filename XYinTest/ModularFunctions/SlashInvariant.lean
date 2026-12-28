@@ -1,5 +1,7 @@
 import XYin.PhD.ModularFunctions.CuspCoordinates.SlashInvariant
 
+/-! # Cusp coordinates and invariance under the slash action -/
+
 open UpperHalfPlane
 open scoped MatrixGroups ModularForm
 
@@ -13,7 +15,7 @@ variable {ι : Type*} {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetOne]
 example {f : ℍ → ℂ} (hf : IsModularFunction Γ c f) : SlashInvariantForm Γ 0 :=
   hf.toSlashInvariantForm
 
-example (f : SlashInvariantForm Γ 0) (hf : UpperHalfPlane.Meromorphic f)
+example (f : SlashInvariantForm Γ 0) (hf : MMeromorphic ℂ f)
     (hc : ∀ i, MeromorphicAtCusp (c i) f) : ModularFunctionField Γ c :=
   (isModularFunction_of_slashInvariantForm f hf hc).toField Γ c
 

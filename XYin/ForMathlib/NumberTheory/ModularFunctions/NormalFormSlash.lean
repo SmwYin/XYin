@@ -3,10 +3,9 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.Analysis.Calculus.FDeriv.Star
-import Mathlib.Analysis.Meromorphic.NormalForm
 import Mathlib.NumberTheory.ModularForms.SlashActions
+import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
+import XYin.ForMathlib.Analysis.Meromorphic.Complex
 
 /-!
 # Normal forms and the slash action
@@ -24,36 +23,6 @@ neighborhoods (`UpperHalfPlane.slash_eventuallyEq_nhdsNE`).
 open Filter Complex UpperHalfPlane ModularForm
 
 open scoped Topology UpperHalfPlane Manifold MatrixGroups ComplexConjugate
-
-/-- Analytic changes of coordinate with nonzero derivative preserve meromorphic normal form. -/
-lemma MeromorphicNFAt.comp_analyticAt_of_deriv_ne_zero {f g : ℂ → ℂ} {x : ℂ}
-    (hf : MeromorphicNFAt f (g x)) (hg : AnalyticAt ℂ g x) (hg' : deriv g x ≠ 0) :
-    MeromorphicNFAt (f ∘ g) x := by
-  rw [meromorphicNFAt_iff_analyticAt_or] at hf ⊢
-  rcases hf with hf | ⟨hf, horder, hzero⟩
-  · exact Or.inl (hf.comp hg)
-  · exact Or.inr ⟨hf.comp_analyticAt hg,
-      (meromorphicOrderAt_comp_of_deriv_ne_zero (f := f) hg hg').symm ▸ horder, hzero⟩
-
-/-- Conjugating the source and target preserves complex analyticity. -/
-lemma AnalyticAt.conj_conj {f : ℂ → ℂ} {x : ℂ} (hf : AnalyticAt ℂ f (conj x)) :
-    AnalyticAt ℂ (fun z ↦ conj (f (conj z))) x := by
-  rw [analyticAt_iff_eventually_differentiableAt]
-  filter_upwards [continuous_conj.continuousAt.eventually hf.eventually_analyticAt] with z hz
-  simpa using! hz.differentiableAt.star_star
-
-/-- Conjugating the source and target preserves meromorphic normal form. -/
-lemma MeromorphicNFAt.conj_conj {f : ℂ → ℂ} {x : ℂ}
-    (hf : MeromorphicNFAt f (conj x)) :
-    MeromorphicNFAt (fun z ↦ conj (f (conj z))) x := by
-  rcases hf with hf | ⟨n, g, hg, hgzero, heq⟩
-  · left
-    filter_upwards [hf.comp_tendsto continuous_conj.continuousAt] with z hz
-    simpa using congrArg conj hz
-  · right
-    refine ⟨n, fun z ↦ conj (g (conj z)), hg.conj_conj, by simpa using hgzero, ?_⟩
-    filter_upwards [heq.comp_tendsto continuous_conj.continuousAt] with z hz
-    simpa using congrArg conj hz
 
 /-- The weight-zero slash action of `SL₂(ℤ)` is composition with the Möbius action. -/
 theorem ModularForm.SL_slash_zero_eq (f : ℍ → ℂ) (γ : SL(2, ℤ)) :
@@ -95,25 +64,19 @@ theorem slash_eventuallyEq_nhdsNE {f g : ℍ → ℂ} (k : ℤ) (γ : GL (Fin 2)
     with w (hw : f (γ • w) = g (γ • w))
   simp only [slash_apply, hw]
 
-private lemma meromorphicNFOn_slash_zero_of_pos {f : ℍ → ℂ}
-    (hf : MeromorphicNFOn (f ∘ ofComplex) {z : ℂ | 0 < z.im})
+private lemma mmeromorphicNF_slash_zero_of_pos {f : ℍ → ℂ}
+    (hf : MMeromorphicNF ℂ f)
     {g : GL (Fin 2) ℝ} (hg : 0 < g.det.val) :
-    MeromorphicNFOn ((f ∣[(0 : ℤ)] g) ∘ ofComplex) {z : ℂ | 0 < z.im} := by
-  intro z hz
-  let τ : ℍ := ⟨z, hz⟩
-  have hf' : MeromorphicNFAt (f ∘ ofComplex) (↑(g • ofComplex (τ : ℂ)) : ℂ) := by
-    simpa only [ofComplex_apply] using hf (g • τ).im_pos
-  have hcomp := hf'.comp_analyticAt_of_deriv_ne_zero
-    (g := fun z : ℂ ↦ (↑(g • ofComplex z) : ℂ))
-    (τ.analyticAt_smul hg) (τ.deriv_smul_ne_zero hg)
-  have hnf : MeromorphicNFAt (fun z ↦ f (g • ofComplex z)) z := by
-    simpa [Function.comp_def, τ] using hcomp
-  have hconst : ((|g.det.val| : ℝ) : ℂ) ^ (-1 : ℤ) ≠ 0 := by
-    exact zpow_ne_zero _ (by exact_mod_cast abs_ne_zero.mpr g.det_ne_zero)
-  convert (meromorphicNFAt_mul_iff_left analyticAt_const hconst).mpr hnf using 1
-  ext w
-  simp only [Function.comp_apply, slash_apply, σ, hg, ↓reduceIte,
-    ContinuousAlgEquiv.refl_apply, zero_sub, neg_zero, zpow_zero, mul_one, Pi.mul_apply]
+    MMeromorphicNF ℂ (f ∣[(0 : ℤ)] g) := by
+  have h := hf.comp_smul hg
+  have he : f ∣[(0 : ℤ)] g =
+      ((|g.det.val| : ℝ) : ℂ) ^ (-1 : ℤ) • (fun τ : ℍ ↦ f (g • τ)) := by
+    ext τ
+    simp only [slash_apply, σ, hg, ↓reduceIte, ContinuousAlgEquiv.refl_apply, zero_sub,
+      neg_zero, zpow_zero, mul_one, Pi.smul_apply, smul_eq_mul]
+    exact mul_comm _ _
+  rw [he]
+  exact h.const_smul _
 
 private lemma meromorphicNFOn_slash_zero_J {f : ℍ → ℂ}
     (hf : MeromorphicNFOn (f ∘ ofComplex) {z : ℂ | 0 < z.im}) :
@@ -121,21 +84,25 @@ private lemma meromorphicNFOn_slash_zero_J {f : ℍ → ℂ}
   intro z hz
   have hpos : 0 < (-conj z).im := by simpa using hz
   have hneg : MeromorphicNFAt ((f ∘ ofComplex) ∘ Neg.neg) (conj z) :=
-    (hf hpos).comp_analyticAt_of_deriv_ne_zero (by fun_prop) (by simp)
+    (hf hpos).comp_analyticAt (by fun_prop)
   have hnf := hneg.conj_conj
   apply (meromorphicNFAt_congr ?_).mpr hnf
   filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds hz] with w hw
   norm_num [Function.comp_def, slash_apply, σ, J_smul, ofComplex_apply_of_im_pos hw]
 
-/-- The weight-zero slash action preserves meromorphic normal form on the upper half-plane. -/
-lemma meromorphicNFOn_slash_zero {f : ℍ → ℂ}
-    (hf : MeromorphicNFOn (f ∘ ofComplex) {z : ℂ | 0 < z.im})
-    (g : GL (Fin 2) ℝ) :
-    MeromorphicNFOn ((f ∣[(0 : ℤ)] g) ∘ ofComplex) {z : ℂ | 0 < z.im} := by
+/-- The weight-zero slash action preserves normal form for either sign of the determinant. -/
+theorem _root_.MMeromorphicNF.slash_zero {f : ℍ → ℂ} (hf : MMeromorphicNF ℂ f)
+    (g : GL (Fin 2) ℝ) : MMeromorphicNF ℂ (f ∣[(0 : ℤ)] g) := by
   rcases g.det_ne_zero.lt_or_gt with hg | hg
   · rw [show g = J * (J * g) by simp [← mul_assoc, ← sq], SlashAction.slash_mul]
-    exact meromorphicNFOn_slash_zero_of_pos (meromorphicNFOn_slash_zero_J hf)
-      (by simpa using hg)
-  · exact meromorphicNFOn_slash_zero_of_pos hf hg
+    have hJ := mmeromorphicNF_iff.mpr (meromorphicNFOn_slash_zero_J (mmeromorphicNF_iff.mp hf))
+    exact mmeromorphicNF_slash_zero_of_pos hJ (by simpa using hg)
+  · exact mmeromorphicNF_slash_zero_of_pos hf hg
+
+/-- The coordinate form of `MMeromorphicNF.slash_zero`. -/
+lemma meromorphicNFOn_slash_zero {f : ℍ → ℂ}
+    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet) (g : GL (Fin 2) ℝ) :
+    MeromorphicNFOn ((f ∣[(0 : ℤ)] g) ∘ ofComplex) upperHalfPlaneSet :=
+  mmeromorphicNF_iff.mp ((mmeromorphicNF_iff.mpr hf).slash_zero g)
 
 end UpperHalfPlane

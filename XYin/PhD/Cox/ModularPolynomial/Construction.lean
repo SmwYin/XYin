@@ -185,8 +185,7 @@ theorem coxPhiFunction_coeff_widthM_cuspMeromorphicAt (m : ℕ+) (n : ℕ) :
 theorem coxPhiFunction_coeff_cuspData (m : ℕ+) (n : ℕ) :
     LevelOneCuspData ((coxPhiFunction m).coeff n) :=
   .of_widthM (m := m)
-    (fun _ hz ↦ meromorphicAt_comp_ofComplex_of_mdifferentiable
-      (coxPhiFunction_coeff_mdifferentiable m n) hz)
+    (coxPhiFunction_coeff_mdifferentiable m n).mmeromorphic
     (coxPhiFunction_coeff_slashInvariant m n) (coxPhiFunction_coeff_widthM_cuspMeromorphicAt m n)
 
 /-- Every Cox-product coefficient is meromorphic in the ordinary width-one cusp parameter. -/

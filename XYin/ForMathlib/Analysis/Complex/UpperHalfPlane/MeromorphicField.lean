@@ -3,9 +3,8 @@ Copyright (c) 2026 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stefan Kebekus, Xiangmiao Yin
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import XYin.PhD.Meromorphic.Germ.Divisor
-import XYin.PhD.Meromorphic.Germ.NormalForm
+import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
+import XYin.ForMathlib.Analysis.Meromorphic.Germ.NormalForm
 
 /-!
 # Canonical representatives on the upper half-plane
@@ -26,39 +25,6 @@ instance instFactNontrivialUpperHalfPlaneSet : Fact upperHalfPlaneSet.Nontrivial
   have := congrArg Complex.im h
   norm_num at this
 
-/-- Punctured neighborhoods in `ℍ` correspond to punctured neighborhoods in `ℂ` under
-`ofComplex`. -/
-theorem eventually_nhdsNE_comp_ofComplex_iff {p : ℍ → Prop} {τ : ℍ} :
-    (∀ᶠ z in 𝓝[≠] (τ : ℂ), p (ofComplex z)) ↔ ∀ᶠ w in 𝓝[≠] τ, p w := by
-  have h := isOpenEmbedding_coe.map_nhdsWithin_preimage_eq {(τ : ℂ)}ᶜ τ
-  rw [show ((↑) : ℍ → ℂ) ⁻¹' {(τ : ℂ)}ᶜ = {τ}ᶜ by ext; simp] at h
-  rw [← h, eventually_map]
-  simp only [ofComplex_apply]
-
-/-- The filter `codiscreteWithin upperHalfPlaneSet` on `ℂ` corresponds to the filter
-`codiscrete ℍ` under `ofComplex`. -/
-theorem eventually_codiscreteWithin_comp_ofComplex_iff {p : ℍ → Prop} :
-    (∀ᶠ z in codiscreteWithin upperHalfPlaneSet, p (ofComplex z)) ↔
-      ∀ᶠ τ in codiscrete ℍ, p τ := by
-  rw [eventually_codiscreteWithin_iff_forall_eventually_nhdsNE isOpen_upperHalfPlaneSet,
-    Filter.eventually_codiscrete_iff_forall_eventually_nhdsNE]
-  refine ⟨fun h τ ↦ eventually_nhdsNE_comp_ofComplex_iff.1 (h τ τ.im_pos), fun h z hz ↦ ?_⟩
-  simpa using eventually_nhdsNE_comp_ofComplex_iff.2 (h ⟨z, hz⟩)
-
-/-- Two functions on `ℍ` in meromorphic normal form which agree on a punctured neighborhood of a
-point agree at that point. -/
-theorem apply_eq_of_eventuallyEq_nhdsNE {f g : ℍ → ℂ} {τ : ℍ}
-    (hf : MeromorphicNFAt (f ∘ ofComplex) τ) (hg : MeromorphicNFAt (g ∘ ofComplex) τ)
-    (h : ∀ᶠ w in 𝓝[≠] τ, f w = g w) : f τ = g τ := by
-  have h' : f ∘ ofComplex =ᶠ[𝓝[≠] (τ : ℂ)] g ∘ ofComplex :=
-    eventually_nhdsNE_comp_ofComplex_iff.2 h
-  simpa using ((hf.eventuallyEq_nhdsNE_iff_eventuallyEq_nhds hg).1 h').eq_of_nhds
-
-/-- A holomorphic function on `ℍ` has meromorphic normal form. -/
-theorem _root_.MDifferentiable.meromorphicNFOn_comp_ofComplex {f : ℍ → ℂ} (hf : MDiff f) :
-    MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet :=
-  ((mdifferentiable_iff.1 hf).analyticOnNhd isOpen_upperHalfPlaneSet).meromorphicNFOn
-
 /-- The field of meromorphic functions on the upper half-plane, modulo agreement away from
 discrete sets. Its representatives use the canonical meromorphic normal form. -/
 noncomputable abbrev MeromorphicField := MeromorphicOn.germRing ℂ upperHalfPlaneSet
@@ -77,6 +43,10 @@ theorem meromorphicNFOn_toFun (a : MeromorphicField) :
   apply (meromorphicNFAt_congr ?_).1 (meromorphicNFOn_toNF a hz)
   filter_upwards [eventuallyEq_coe_comp_ofComplex hz] with w hw
   exact congrArg (toNF a) hw.symm
+
+/-- The canonical representative satisfies the manifold normal-form predicate. -/
+theorem mmeromorphicNF_toFun (a : MeromorphicField) : MMeromorphicNF ℂ (toFun a) :=
+  mmeromorphicNF_iff.mpr (meromorphicNFOn_toFun a)
 
 /-- A meromorphic function on `ℍ` determines its codiscrete germ. Values at isolated points
 need not be preserved by the canonical representative unless the input has normal form. -/
@@ -182,14 +152,6 @@ theorem eq_iff_toFun_eventuallyEq {a b : MeromorphicField} :
     a = b ↔ toFun a =ᶠ[codiscrete ℍ] toFun b := by
   conv_lhs => rw [← ofMeromorphic_toFun a, ← ofMeromorphic_toFun b]
   exact ofMeromorphic_eq_iff _ _
-
-/-- Two functions on `ℍ` in meromorphic normal form which agree away from a discrete subset of
-`ℍ` are equal. -/
-theorem _root_.UpperHalfPlane.eq_of_meromorphicNFOn_of_eventuallyEq
-    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
-    (hg : MeromorphicNFOn (g ∘ ofComplex) upperHalfPlaneSet) (h : f =ᶠ[codiscrete ℍ] g) :
-    f = g := by
-  rw [← toFun_ofMeromorphic hf, ← toFun_ofMeromorphic hg, (ofMeromorphic_eq_iff _ _).2 h]
 
 theorem ofMeromorphic_zero : ofMeromorphic 0 (MeromorphicOn.const 0) = 0 :=
   rfl

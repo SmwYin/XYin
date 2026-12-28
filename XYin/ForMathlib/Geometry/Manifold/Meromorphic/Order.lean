@@ -1,0 +1,88 @@
+/-
+Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiangmiao Yin
+-/
+module
+
+public import Mathlib.Analysis.Meromorphic.Order
+public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic
+
+/-! # Order of a meromorphic function in one local coordinate -/
+
+@[expose] public section
+
+open Filter
+open scoped Manifold Topology
+
+variable (𝕜 : Type*) [NontriviallyNormedField 𝕜]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace 𝕜 M]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+
+/-- Order in the preferred chart. It is infinite for a locally vanishing germ. -/
+noncomputable def mmeromorphicOrderAt (f : M → E) (x : M) : WithTop ℤ :=
+  meromorphicOrderAt (f ∘ (extChartAt 𝓘(𝕜) x).symm) (extChartAt 𝓘(𝕜) x x)
+
+theorem mmeromorphicOrderAt_const (x : M) (c : E) [Decidable (c = 0)] :
+    mmeromorphicOrderAt 𝕜 (fun _ ↦ c) x = if c = 0 then ⊤ else 0 :=
+  meromorphicOrderAt_const _ _
+
+variable {𝕜} {f g : M → E} {x : M}
+
+@[simp] theorem mmeromorphicOrderAt_eq_meromorphicOrderAt (f : 𝕜 → E) (x : 𝕜) :
+    mmeromorphicOrderAt 𝕜 f x = meromorphicOrderAt f x := rfl
+
+theorem mmeromorphicOrderAt_congr (h : f =ᶠ[𝓝[≠] x] g) :
+    mmeromorphicOrderAt 𝕜 f x = mmeromorphicOrderAt 𝕜 g x :=
+  meromorphicOrderAt_congr ((eventuallyEq_comp_chart_symm_nhdsNE_iff 𝕜).mpr h)
+
+theorem mmeromorphicOrderAt_eq_top_iff :
+    mmeromorphicOrderAt 𝕜 f x = ⊤ ↔ ∀ᶠ y in 𝓝[≠] x, f y = 0 :=
+  meromorphicOrderAt_eq_top_iff.trans
+    (eventuallyEq_comp_chart_symm_nhdsNE_iff 𝕜 (f := f) (g := 0))
+
+theorem mmeromorphicAt_of_mmeromorphicOrderAt_ne_zero (h : mmeromorphicOrderAt 𝕜 f x ≠ 0) :
+    MMeromorphicAt 𝕜 f x :=
+  meromorphicAt_of_meromorphicOrderAt_ne_zero h
+
+@[simp] theorem mmeromorphicOrderAt_neg :
+    mmeromorphicOrderAt 𝕜 (-f) x = mmeromorphicOrderAt 𝕜 f x :=
+  meromorphicOrderAt_neg (f := f ∘ (extChartAt 𝓘(𝕜) x).symm) |>.symm
+
+theorem mmeromorphicOrderAt_add (hf : MMeromorphicAt 𝕜 f x) (hg : MMeromorphicAt 𝕜 g x) :
+    min (mmeromorphicOrderAt 𝕜 f x) (mmeromorphicOrderAt 𝕜 g x) ≤
+      mmeromorphicOrderAt 𝕜 (f + g) x :=
+  meromorphicOrderAt_add hf hg
+
+theorem mmeromorphicOrderAt_sub (hf : MMeromorphicAt 𝕜 f x) (hg : MMeromorphicAt 𝕜 g x) :
+    min (mmeromorphicOrderAt 𝕜 f x) (mmeromorphicOrderAt 𝕜 g x) ≤
+      mmeromorphicOrderAt 𝕜 (f - g) x := by
+  have hn : MMeromorphicAt 𝕜 (-g) x := MeromorphicAt.neg hg
+  simpa only [sub_eq_add_neg, mmeromorphicOrderAt_neg] using mmeromorphicOrderAt_add hf hn
+
+theorem mmeromorphicOrderAt_smul {a : M → 𝕜} (ha : MMeromorphicAt 𝕜 a x)
+    (hf : MMeromorphicAt 𝕜 f x) :
+    mmeromorphicOrderAt 𝕜 (a • f) x = mmeromorphicOrderAt 𝕜 a x + mmeromorphicOrderAt 𝕜 f x :=
+  meromorphicOrderAt_smul ha hf
+
+variable {u v : M → 𝕜}
+
+theorem mmeromorphicOrderAt_mul (hu : MMeromorphicAt 𝕜 u x) (hv : MMeromorphicAt 𝕜 v x) :
+    mmeromorphicOrderAt 𝕜 (u * v) x = mmeromorphicOrderAt 𝕜 u x + mmeromorphicOrderAt 𝕜 v x :=
+  meromorphicOrderAt_mul hu hv
+
+theorem mmeromorphicOrderAt_div (hu : MMeromorphicAt 𝕜 u x) (hv : MMeromorphicAt 𝕜 v x) :
+    mmeromorphicOrderAt 𝕜 (u / v) x = mmeromorphicOrderAt 𝕜 u x - mmeromorphicOrderAt 𝕜 v x :=
+  meromorphicOrderAt_div hu hv
+
+theorem mmeromorphicOrderAt_inv :
+    mmeromorphicOrderAt 𝕜 u⁻¹ x = -mmeromorphicOrderAt 𝕜 u x :=
+  meromorphicOrderAt_inv (f := u ∘ (extChartAt 𝓘(𝕜) x).symm)
+
+theorem mmeromorphicOrderAt_pow (hu : MMeromorphicAt 𝕜 u x) (n : ℕ) :
+    mmeromorphicOrderAt 𝕜 (u ^ n) x = n * mmeromorphicOrderAt 𝕜 u x :=
+  meromorphicOrderAt_pow hu
+
+theorem mmeromorphicOrderAt_zpow (hu : MMeromorphicAt 𝕜 u x) (n : ℤ) :
+    mmeromorphicOrderAt 𝕜 (u ^ n) x = n * mmeromorphicOrderAt 𝕜 u x :=
+  meromorphicOrderAt_zpow hu

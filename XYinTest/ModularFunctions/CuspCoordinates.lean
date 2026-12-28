@@ -1,5 +1,4 @@
 import XYin.PhD.ModularFunctions.CuspCoordinates.Basic
-import XYinTest.Meromorphic.Charts
 
 /-! Tests of predicate-first modular field construction, including a pole at the cusp. -/
 
@@ -13,15 +12,16 @@ noncomputable section
 variable {ι : Type*} {Γ : Subgroup (GL (Fin 2) ℝ)} {c : ι → CuspCoordinate}
   {f g : ℍ → ℂ}
 
--- The more general chart predicate gives an ambient field element by a theorem.
-example (hf : Meromorphy.PreferredCharts.MMeromorphic f) : Ambient :=
-  toAmbient (Meromorphy.PreferredCharts.mMeromorphic_upperHalfPlane_iff.mp hf)
+-- The chart predicate gives an ambient field element.
+example (hf : MMeromorphic ℂ f) : Ambient := toAmbient hf
 
 -- The raw modular definition is checked before the field element is constructed.
 example (hf : IsModularFunction Γ c f) : ModularFunctionField Γ c := hf.toField Γ c
 
 example (hf : IsModularFunction Γ c f) (hg : IsModularFunction Γ c g) :
     IsModularFunction Γ c ((f + g) * f⁻¹) := (hf.add hg).mul hf.inv
+
+example : Field (ModularFunctionField Γ c) := inferInstance
 
 example (a : ModularFunctionField Γ c) (ha : a ≠ 0) : a * a⁻¹ = 1 := mul_inv_cancel₀ ha
 
@@ -35,9 +35,9 @@ def infinityCoordinate : CuspCoordinate where
 /-- A test function with a simple pole in its q-coordinate at infinity. -/
 def inverseQ (τ : ℍ) : ℂ := (Function.Periodic.qParam 1 (τ : ℂ))⁻¹
 
-theorem inverseQ_meromorphic : UpperHalfPlane.Meromorphic inverseQ := by
-  apply UpperHalfPlane.inv
-  apply UpperHalfPlane.of_mdifferentiable
+theorem inverseQ_meromorphic : MMeromorphic ℂ inverseQ := by
+  apply MMeromorphic.inv
+  apply MDifferentiable.mmeromorphic
   exact (Function.Periodic.differentiable_qParam.mdifferentiable).comp
     UpperHalfPlane.mdifferentiable_coe
 
@@ -60,6 +60,7 @@ example : ModularFunctionField (⊥ : Subgroup (GL (Fin 2) ℝ))
 
 #print axioms inverseQ_isModular
 #print axioms modularSubfield
+#print axioms toAmbient_inv
 
 end
 

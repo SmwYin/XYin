@@ -2,7 +2,6 @@ import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-import XYin.PhD.Meromorphic.UpperHalfPlane.Basic
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Meromorphic.Basic
 import Mathlib.Analysis.Normed.Module.Connected
@@ -234,7 +233,7 @@ theorem MMeromorphicAt.comp_partialHomeomorph {f : M → ℂ}
     have hyc : y ∈ e.source ∩ closure (e ⁻¹' (U ∩ {z | b z ≠ 0})) := by
       rw [← e.preimage_closure]
       exact ⟨hy.1, hd hy.2⟩
-    simpa only [V, preimage_inter, ← inter_assoc, preimage_setOf_eq, Function.comp_apply] using
+    simpa only [V, preimage_inter, ← inter_assoc, preimage_ofPred_eq, Function.comp_apply] using
       e.open_source.inter_closure hyc
   · intro y hy
     exact heq ⟨hy.1.2, hy.2⟩
@@ -376,35 +375,6 @@ theorem MMeromorphic.inv_manifold {f : A → ℂ} (hf : MMeromorphic 𝓘(ℂ, E
 
 end AnalyticManifold
 
-section UpperHalfPlane
-
-open _root_.UpperHalfPlane
-
-/-- The direct local holomorphic fraction predicate gives exactly the upper half-plane
-condition used by the modular-function experiment. -/
-theorem mmeromorphicAt_upperHalfPlane_iff {f : ℍ → ℂ} {τ : ℍ} :
-    MMeromorphicAt 𝓘(ℂ) f τ ↔ MeromorphicAt (f ∘ ofComplex) (τ : ℂ) := by
-  constructor
-  · intro hf
-    have hf' : MMeromorphicAt 𝓘(ℂ) f (ofComplex (τ : ℂ)) := by
-      simpa only [ofComplex_apply] using hf
-    apply mmeromorphicAt_iff_meromorphicAt.mp
-    apply hf'.comp_partialHomeomorph (by simpa [ofComplex, range_coe] using τ.im_pos)
-    intro z hz
-    have hz' : 0 < z.im := by simpa [ofComplex, range_coe] using hz
-    exact (contMDiffAt_ofComplex hz').contMDiffWithinAt
-  · intro hf
-    have hc := (mmeromorphicAt_iff_meromorphicAt.mpr hf).comp_open
-      (contMDiff_coe (n := ω)) isOpenEmbedding_coe.isOpenMap
-    simpa only [Function.comp_def, ofComplex_apply] using hc
-
-theorem mmeromorphic_upperHalfPlane_iff {f : ℍ → ℂ} :
-    MMeromorphic 𝓘(ℂ) f ↔ Meromorphy.UpperHalfPlane.Meromorphic f := by
-  rw [Meromorphy.UpperHalfPlane.iff_forall]
-  exact forall_congr' fun τ ↦ mmeromorphicAt_upperHalfPlane_iff
-
-end UpperHalfPlane
-
 end Meromorphy.LocalFraction
 
 -- Compatibility with the original namespace.
@@ -418,6 +388,5 @@ export Meromorphy.LocalFraction
    MMeromorphicAt.inv_manifold MMeromorphicAt.inv_normed MMeromorphicAt.mul MMeromorphicAt.neg
    MMeromorphicOn RegularDenominator RegularDenominator.mono_open mmeromorphicAt_iff_meromorphicAt
    mmeromorphicAt_inv_of_regularFraction mmeromorphicAt_inv_of_zeroFraction
-   mmeromorphicAt_upperHalfPlane_iff mmeromorphic_const mmeromorphic_iff_meromorphicOn
-   mmeromorphic_of_globalFraction mmeromorphic_upperHalfPlane_iff)
+   mmeromorphic_const mmeromorphic_iff_meromorphicOn mmeromorphic_of_globalFraction)
 end MMeromorphicTest.LocalFraction
