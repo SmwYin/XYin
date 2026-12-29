@@ -41,6 +41,13 @@ example : ⇑(f * g) = toMMeromorphicNF ℂ (fun τ ↦ f τ * g τ) :=
 example (τ : ℍ) : (f * g) τ = f τ * g τ ↔ MMeromorphicNFAt ℂ (⇑f * ⇑g) τ :=
   f.mul_apply_eq_iff_meromorphicNFAt g τ
 
+-- At regular points the three evaluation rules combine without chart calculations.
+example [DiscreteTopology Γ] {τ : ℍ} (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : g τ ≠ 0) :
+    (f + g) τ + (f * g) τ + (f / g) τ = (f τ + g τ) + f τ * g τ + f τ / g τ := by
+  have h := (g.mmeromorphicNF τ).mmeromorphicOrderAt_nonneg_of_ne_zero hg
+  rw [f.add_apply_of_order_nonneg g hf h, f.mul_apply_of_order_nonneg g hf h,
+    f.div_apply_of_order_nonneg g hf hg]
+
 end
 
 example {R : ℂ → ℂ} (hR : MMeromorphicNF ℂ R) (γ : SL(2, ℤ)) :

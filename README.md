@@ -19,6 +19,11 @@ modular forms repository. The current focus is **Cox Theorem 11.1**.
   The [modular function field](XYin/ForMathlib/NumberTheory/ModularFunctions/Algebra.lean)
   and [j as a modular function](XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean)
   can both be imported without Cox.
+- [CuspFunction](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspFunction.lean)
+  covers changes of q-parameter and operations near the cusp.
+  [Coefficients](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Coefficients.lean)
+  provides the linear q-expansion map and coefficient submodules. For power series alone,
+  import [HasCoeffsIn](XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean).
 - The [Dashboard](progress/index.html) shows the import graph, alternative implementations
   and historical records. See the [Dashboard guide](progress/README.md) to refresh it.
 
@@ -28,11 +33,13 @@ Run these commands from the repository root with the pinned Lean toolchain.
 
 ```sh
 lake build
+lake --wfail build XYin.ForMathlib
 lake build XYin.PhD.Cox.Theorem11_1.Main
 ```
 
 The first command builds the main library and tests, including Theorem 11.1.
-The second targets the theorem directly. To inspect its axiom dependencies, run
+The second treats warnings in the shared build as errors. The third targets the theorem
+directly. To inspect its axiom dependencies, run
 
 ```sh
 lake env lean --stdin <<'LEAN'

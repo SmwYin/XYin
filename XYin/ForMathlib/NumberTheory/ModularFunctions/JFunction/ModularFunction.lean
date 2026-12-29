@@ -3,8 +3,10 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.ForMathlib.NumberTheory.ModularFunctions.Basic
-import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
+module
+
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.Basic
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
 
 /-!
 # The modular invariant as a modular function
@@ -16,7 +18,7 @@ meromorphic cusp expansion supplies the exponential growth condition at every cu
 open Function UpperHalfPlane
 open scoped Manifold MatrixGroups
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace ModularFunction
 

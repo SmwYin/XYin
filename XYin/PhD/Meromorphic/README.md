@@ -40,8 +40,17 @@ example [Γ.HasDetPlusMinusOne] : MMeromorphicNF ℂ ⇑(f * g) :=
 `mul_apply_eq_iff_meromorphicNFAt` 与 `add_apply_eq_iff_meromorphicNFAt`
 给出逐点取值与运算可交换的充要条件，即对应的逐点表达式在该点已是正规形。
 
+若已有 `hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ` 和相应的 `hg`，
+可直接使用 `f.add_apply_of_order_nonneg g hf hg` 与 `f.mul_apply_of_order_nonneg g hf hg`。
+除法使用 `f.div_apply_of_order_nonneg g hf hne`，其中 `hne : g τ ≠ 0`。
+由于正规形在极点取零，`hne` 也排除了分母在该点有极点。
+
 [一级模函数构造器](../../ForMathlib/NumberTheory/ModularFunctions/Basic.lean) `ModularFunction.ofLevelOneCuspData`
-和[尖点增长判据](../../ForMathlib/NumberTheory/ModularFunctions/Cusps/Basic.lean)直接接收 `MMeromorphicNF ℂ f`。
+和 [Γ₀(N) 构造器](../../ForMathlib/NumberTheory/ModularFunctions/Congruence.lean)
+`ModularFunction.ofGamma0CuspData` 都直接接收 `MMeromorphicNF ℂ f`。
+已有 `MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet` 的调用可改用
+`ModularFunction.ofGamma0CuspDataOfComplex`，其余参数不变。
+[尖点增长判据](../../ForMathlib/NumberTheory/ModularFunctions/Cusps/Basic.lean)也使用 `MMeromorphicNF ℂ f`。
 对于正负两种行列式，[权零 slash 作用](../../ForMathlib/NumberTheory/ModularFunctions/NormalFormSlash.lean)
 均保持正规形，可用 `hf.slash_zero γ`。
 
@@ -75,6 +84,8 @@ Cox 的 [CuspData](../Cox/ModularFunction/CuspData.lean) 用 `MMeromorphic ℂ f
 分别转到 `f ∘ ofComplex` 的一元条件。原先的上半平面专用谓词和两套坐标图定义已合并。
 一般流形上的定义从 `XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic` 和
 `XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm` 导入。
+对 `hf : MMeromorphicNFOn 𝕜 f s`，`hf.neg`、`hf.const_smul c` 保留集合上的正规形。
+当函数取值于 `𝕜` 时，还可使用 `hf.inv`、`hf.pow n` 和 `hf.zpow m`。
 
 `mmeromorphic_iff_existsUnique_mmeromorphicNF` 说明，给定亚纯函数 `f`，
 恰有一个正规代表 `g` 在 `codiscrete M` 下与 `f` 最终相等。

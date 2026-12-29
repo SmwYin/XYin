@@ -10,6 +10,8 @@ public import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.NormalFormGrow
 public import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Period
 public import XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash
 
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
+
 /-!
 # Meromorphy at cusps and exponential growth
 
@@ -43,10 +45,8 @@ theorem IsOfExponentialGrowth.inv {f : ℍ → ℂ} (hf : IsOfExponentialGrowth 
     IsOfExponentialGrowth f⁻¹ := by
   rw [isOfExponentialGrowth_iff_meromorphicAt_cuspFunction_of_meromorphicNFOn
     (mmeromorphicNF_iff.mp hNF) hh hper] at hf
-  refine isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh (hper.comp Inv.inv)
-    (hf.inv.congr ?_)
-  filter_upwards [self_mem_nhdsWithin] with q (hq : q ≠ 0)
-  simp [cuspFunction, Periodic.cuspFunction_eq_of_nonzero _ _ hq]
+  exact isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh (hper.comp Inv.inv)
+    (meromorphicAt_cuspFunction_inv hf)
 
 end UpperHalfPlane
 

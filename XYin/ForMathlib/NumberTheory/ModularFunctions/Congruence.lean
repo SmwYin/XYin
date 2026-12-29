@@ -83,7 +83,7 @@ theorem cuspFunction_gamma0 (N : ℕ+) (f : ModularFunction (CongruenceSubgroup.
 
 /-- Construct a `Γ₀(N)` modular function from its canonical meromorphic representative,
 invariance, and meromorphic period-`N` expansions at every integral cusp. -/
-def ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ) (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
+def ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ) (hf : MMeromorphicNF ℂ f)
     (hinv : ∀ γ : CongruenceSubgroup.Gamma0 (N : ℕ), f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f)
     (hcusp : ∀ γ : SL(2, ℤ),
       MeromorphicAt (cuspFunction (N : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0) :
@@ -92,7 +92,7 @@ def ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ) (hf : MeromorphicNFOn (f ∘ o
   slash_action_eq' := by
     rintro _ ⟨γ, hγ, rfl⟩
     exact hinv ⟨γ, hγ⟩
-  meromorphic' := mmeromorphicNF_iff.2 hf
+  meromorphic' := hf
   bdd_at_cusps' hc := OnePoint.isOfExponentialGrowthAt_of_forall_sl2 (fun γ ↦ by
     refine ⟨N, Nat.cast_pos.mpr N.pos, ?_, hcusp γ⟩
     simpa only [Function.comp_def, ofReal_natCast] using
@@ -101,11 +101,29 @@ def ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ) (hf : MeromorphicNFOn (f ∘ o
 /-- The construction from period-`N` cusp data preserves the normal representative. -/
 @[simp]
 theorem coe_ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ)
-    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
+    (hf : MMeromorphicNF ℂ f)
     (hinv : ∀ γ : CongruenceSubgroup.Gamma0 (N : ℕ), f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f)
     (hcusp : ∀ γ : SL(2, ℤ),
       MeromorphicAt (cuspFunction (N : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0) :
     (ofGamma0CuspData N f hf hinv hcusp : ℍ → ℂ) = f := rfl
+
+/-- Coordinate version of `ofGamma0CuspData` for a proof on the open upper half-plane in `ℂ`. -/
+def ofGamma0CuspDataOfComplex (N : ℕ+) (f : ℍ → ℂ)
+    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
+    (hinv : ∀ γ : CongruenceSubgroup.Gamma0 (N : ℕ), f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f)
+    (hcusp : ∀ γ : SL(2, ℤ),
+      MeromorphicAt (cuspFunction (N : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0) :
+    ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ)) :=
+  ofGamma0CuspData N f (mmeromorphicNF_iff.mpr hf) hinv hcusp
+
+/-- Switching from the coordinate proof to the intrinsic predicate preserves the function. -/
+@[simp]
+theorem coe_ofGamma0CuspDataOfComplex (N : ℕ+) (f : ℍ → ℂ)
+    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
+    (hinv : ∀ γ : CongruenceSubgroup.Gamma0 (N : ℕ), f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f)
+    (hcusp : ∀ γ : SL(2, ℤ),
+      MeromorphicAt (cuspFunction (N : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0) :
+    (ofGamma0CuspDataOfComplex N f hf hinv hcusp : ℍ → ℂ) = f := rfl
 
 /-- Construct a `Γ₀(N)` modular function from a holomorphic invariant function whose
 period-`N` expansions at every integral cusp are meromorphic. -/
@@ -114,7 +132,7 @@ def ofGamma0Holomorphic (N : ℕ+) (f : ℍ → ℂ) (hf : MDiff f)
     (hcusp : ∀ γ : SL(2, ℤ),
       MeromorphicAt (cuspFunction (N : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0) :
     ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ)) :=
-  ofGamma0CuspData N f hf.meromorphicNFOn_comp_ofComplex hinv hcusp
+  ofGamma0CuspData N f hf.mmeromorphicNF hinv hcusp
 
 /-- The holomorphic construction at level `Γ₀(N)` preserves the original function. -/
 @[simp]

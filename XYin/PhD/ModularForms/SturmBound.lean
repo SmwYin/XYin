@@ -7,6 +7,7 @@ module
 
 public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
 public import Mathlib.NumberTheory.ModularForms.NormTrace
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients
 
 /-!
 # The Sturm bound for arithmetic subgroups
@@ -91,7 +92,7 @@ theorem qExpansion_coeff_eq_zero_of_exp_decay (hh : 0 < h) (hfper : Periodic (f 
       (le_of_eq ?_)
     · have hτ := hA ⟨u + t * I, by simpa using ht0⟩ (by simpa using le_of_max_le_left ht)
       rw [norm_mul, norm_div, norm_one, norm_pow, Periodic.norm_qParam]
-      simp only [Set.mem_setOf_eq, Real.norm_of_nonneg (Real.exp_pos _).le, mk_im, coe_I, add_im,
+      simp only [Set.mem_ofPred_eq, Real.norm_of_nonneg (Real.exp_pos _).le, mk_im, coe_I, add_im,
         ofReal_im, mul_im, ofReal_re, Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero,
         zero_add] at hτ ⊢
       calc 1 / Real.exp (-2 * π * t / h) ^ j * ‖f ⟨u + t * I, _⟩‖
@@ -219,7 +220,7 @@ If the `q`-expansion of `f` with respect to `h` vanishes to order `n > h * ⌊k 
 theorem ModularForm.sturm_bound [Γ.IsArithmetic] (hh : 0 < h) (hΓ : h ∈ Γ.strictPeriods)
     (f : ModularForm Γ k) {n : ℕ} (hn : ((k * Γ.relIndex 𝒮ℒ).toNat / 12 : ℕ) * h < n)
     (hf : (n : ℕ∞) ≤ (qExpansion h f).order) : f = 0 :=
-  (coe_eq_zero_iff f).mp (ModularFormClass.sturm_bound hh hΓ f hn hf)
+  (FunLike.coe_zero_iff f).mp (ModularFormClass.sturm_bound hh hΓ f hn hf)
 
 open Matrix.SpecialLinearGroup in
 /-- The index of (the image of) a subgroup `Γ` of `SL(2, ℤ)` in `𝒮ℒ` is the index of `Γ`. -/
@@ -250,9 +251,8 @@ instance ModularForm.instFiniteDimensional [Γ.IsArithmetic] [Γ.HasDetOne] :
     (((k * Γ.relIndex 𝒮ℒ).toNat / 12 : ℕ) * Γ.strictWidthInfty : ℝ)
   -- The first `n` coefficients of the `q`-expansion, as a `ℂ`-linear map.
   let L : ModularForm Γ k →ₗ[ℂ] Fin n → ℂ :=
-    { toFun f j := (qExpansion Γ.strictWidthInfty f).coeff j
-      map_add' f g := by ext j; simp [ModularForm.qExpansion_add hh hΓ f g]
-      map_smul' a f := by ext j; simp [ModularForm.qExpansion_smul hh hΓ a f] }
+    LinearMap.pi fun j ↦
+      (PowerSeries.coeff j.val).comp (ModularForm.qExpansionLinearMap hh hΓ k)
   refine .of_injective L <| (injective_iff_map_eq_zero L).mpr fun f hf ↦
     sturm_bound hh hΓ f hn <| PowerSeries.nat_le_order _ _ fun j hj ↦ ?_
   simpa [L] using congr_fun hf ⟨j, hj⟩

@@ -20,6 +20,19 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace 𝕜 M]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
+-- A scalar multiple of a vector-valued map restricts to any subset.
+example {f : M → E} {s t : Set M} (hf : MMeromorphicNFOn 𝕜 f s) (hts : t ⊆ s) (c : 𝕜) :
+    MMeromorphicNFOn 𝕜 (-(c • f)) t :=
+  ((hf.mono hts).const_smul c).neg
+
+-- The pole at the left endpoint does not require shrinking the closed interval.
+example (n : ℕ) :
+    MMeromorphicNFOn ℝ (fun x : ℝ ↦ (x⁻¹) ^ n) (Icc 0 1) ∧
+    MMeromorphicNFOn ℝ (fun x : ℝ ↦ x ^ (-(n : ℤ))) (Icc 0 1) := by
+  have h : MMeromorphicNFOn ℝ (id : ℝ → ℝ) (Icc 0 1) :=
+    fun _ _ ↦ analyticAt_id.meromorphicNFAt
+  exact ⟨h.inv.pow n, h.zpow (-(n : ℤ))⟩
+
 -- Codiscrete agreement determines the value even at the endpoint of a closed interval.
 example {f g : ℝ → ℝ × ℝ} (hf : MeromorphicNFOn f (Icc 0 1))
     (hg : MeromorphicNFOn g (Icc 0 1)) (he : f =ᶠ[codiscreteWithin (Icc 0 1)] g) :

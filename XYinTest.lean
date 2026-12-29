@@ -5,6 +5,7 @@ Authors: Xiangmiao Yin
 -/
 import XYinTest.Comparison
 import XYinTest.HermiteNormalForm
+import XYinTest.ModularForms.QExpansion
 import XYinTest.Tactic.QExpansion.Examples
 import XYinTest.Tactic.QExpansion.LaurentQExpSimpTests
 import XYinTest.Tactic.QExpansion.QExpSimpConditionTests

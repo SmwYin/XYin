@@ -356,6 +356,14 @@ theorem add_apply_eq_iff_meromorphicNFAt (f g : ModularFunction Γ) (τ : ℍ) :
   ((f + g).mmeromorphicNF τ).apply_eq_iff_mmeromorphicNFAt
     ((coe_add_eventuallyEq f g).filter_mono (nhdsNE_le_codiscrete τ))
 
+/-- The sum can be evaluated pointwise at a common regular point. -/
+theorem add_apply_of_order_nonneg (f g : ModularFunction Γ) {τ : ℍ}
+    (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : 0 ≤ mmeromorphicOrderAt ℂ ⇑g τ) :
+    (f + g) τ = f τ + g τ :=
+  (f.add_apply_eq_iff_meromorphicNFAt g τ).mpr <|
+    ((f.mmeromorphic.add g.mmeromorphic) τ).mmeromorphicNFAt_of_continuousAt
+      ((f.continuousAt_of_order_nonneg hf).add (g.continuousAt_of_order_nonneg hg))
+
 /-!
 ### The ring structure
 -/
@@ -434,6 +442,14 @@ theorem mul_apply_eq_iff_meromorphicNFAt (f g : ModularFunction Γ) (τ : ℍ) :
     (f * g) τ = f τ * g τ ↔ MMeromorphicNFAt ℂ (fun z : ℍ ↦ f z * g z) τ :=
   ((f * g).mmeromorphicNF τ).apply_eq_iff_mmeromorphicNFAt
     ((coe_mul_eventuallyEq f g).filter_mono (nhdsNE_le_codiscrete τ))
+
+/-- The product can be evaluated pointwise at a common regular point. -/
+theorem mul_apply_of_order_nonneg (f g : ModularFunction Γ) {τ : ℍ}
+    (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : 0 ≤ mmeromorphicOrderAt ℂ ⇑g τ) :
+    (f * g) τ = f τ * g τ :=
+  (f.mul_apply_eq_iff_meromorphicNFAt g τ).mpr <|
+    ((f.mmeromorphic.mul g.mmeromorphic) τ).mmeromorphicNFAt_of_continuousAt
+      ((f.continuousAt_of_order_nonneg hf).mul (g.continuousAt_of_order_nonneg hg))
 
 variable (Γ) in
 /-- The field element of a modular function, as a ring homomorphism. -/
@@ -544,6 +560,16 @@ instance : Field (ModularFunction Γ) :=
 @[simp]
 theorem coe_inv (f : ModularFunction Γ) : ⇑f⁻¹ = (⇑f)⁻¹ := by
   simpa only [toFun_toMeromorphicField] using! toFun_inv f.toMeromorphicField
+
+/-- Division is pointwise at a regular point of the numerator where the denominator is
+nonzero. A nonzero value of the normal representative already rules out a pole. -/
+theorem div_apply_of_order_nonneg (f g : ModularFunction Γ) {τ : ℍ}
+    (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : g τ ≠ 0) :
+    (f / g) τ = f τ / g τ := by
+  have hi : g⁻¹ τ ≠ 0 := by simp [coe_inv, hg]
+  rw [div_eq_mul_inv, div_eq_mul_inv,
+    f.mul_apply_of_order_nonneg g⁻¹ hf
+      (((g⁻¹).mmeromorphicNF τ).mmeromorphicOrderAt_nonneg_of_ne_zero hi), coe_inv, Pi.inv_apply]
 
 /-- For a discrete group the field image is the subfield of modular elements. -/
 theorem fieldRange_toMeromorphicFieldRingHom :

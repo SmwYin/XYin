@@ -96,6 +96,11 @@ alias meromorphicNF := mmeromorphicNF
 /-- Forget the choice of point values when applying pointwise meromorphic arithmetic. -/
 theorem mmeromorphic (f : ModularFunction Γ) : MMeromorphic ℂ f := f.mmeromorphicNF.mmeromorphic
 
+/-- A modular function is continuous at every point where it has no pole. -/
+theorem continuousAt_of_order_nonneg (f : ModularFunction Γ) {τ : ℍ}
+    (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) : ContinuousAt (⇑f) τ :=
+  ((f.mmeromorphicNF τ).mdifferentiableAt_of_order_nonneg hf).continuousAt
+
 /-- Modular functions have meromorphic normal form throughout the upper half-plane. -/
 theorem meromorphicNFOn (f : ModularFunction Γ) :
     MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet :=

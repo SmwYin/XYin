@@ -290,6 +290,26 @@ test('Cox uses the active meromorphy modules independently of tests and modular 
   }
 });
 
+test('shared cusp functions, coefficient conditions and lattice j have the correct owners', () => {
+  const config = require('./config.json'), snapshot = require('./snapshot.json');
+  const modules = new Map(snapshot.files.map(file => [file.module, file]));
+  const q = 'XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.';
+  const j = 'XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.';
+  const series = 'XYin.ForMathlib.RingTheory.PowerSeries.HasCoeffsIn';
+  for (const [name, owner] of [
+    [q + 'CuspFunction', 'fm-qexp'], [q + 'Coefficients', 'fm-qexp'],
+    [series, 'fm-coeffs'], [j + 'Lattice', 'fm-j'],
+    ['XYinTest.ModularForms.QExpansion', 'phd-qexp'],
+  ]) {
+    assert.ok(modules.has(name), name);
+    assert.equal(Model.assignment(config, modules.get(name).path).approachId, owner, name);
+  }
+  assert.ok(modules.get(q + 'Coefficients').imports.includes(series));
+  for (const dep of modules.get(series).imports) assert.doesNotMatch(dep, /\.ModularForms\./);
+  const removed = config.migrations.find(m => m.id === 'migration-qexp-basic').sourcePaths;
+  for (const file of snapshot.files) assert.ok(!removed.includes(file.path), file.path);
+});
+
 test('shared modular functions and the germ field retain their research comparisons', () => {
   const config = require('./config.json'), snapshot = require('./snapshot.json');
   const files = new Set(snapshot.files.map(file => file.path));

@@ -3,9 +3,11 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
+module
 
-import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice
+public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
+
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice
 
 /-!
 # The analytic, lattice, and elliptic-curve `j`-invariants
@@ -25,7 +27,7 @@ this also identifies Mathlib's invariant with the analytic modular function `j(Ï
 * `UpperHalfPlane.ellipticCurve_j`: the normalized model's invariant is the analytic `j`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace PeriodPair
 

@@ -11,7 +11,7 @@ import Mathlib.Analysis.Complex.SqrtDeriv
 
 import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate
 import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties
-import XYin.PhD.ModularForms.CuspFunction
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 
 /-!
 # Values of q-expansions outside their analytic hypotheses

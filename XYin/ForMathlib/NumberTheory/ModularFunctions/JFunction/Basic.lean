@@ -3,9 +3,11 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+module
+
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
 
 /-!
 # The modular j-function
@@ -21,7 +23,7 @@ open Complex Function MatrixGroups ModularForm ModularFormClass SlashInvariantFo
   UpperHalfPlane
 open scoped Manifold
 
-noncomputable section
+@[expose] public noncomputable section
 
 /-- The classical modular invariant `j = E₄ ^ 3 / Δ`. -/
 def j : ℍ → ℂ := fun τ ↦ E₄ τ ^ 3 / discriminant τ

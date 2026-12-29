@@ -5,7 +5,7 @@ Authors: Xiangmiao Yin
 -/
 module
 
-public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Basic.Complex.Basic
 public import XYin.ForMathlib.RingTheory.PowerSeries.Basic
 
 /-!
@@ -23,8 +23,6 @@ coefficients used throughout the q-expansion development.
 * `toHasCoeffsInPowerSeries`: a lift to `R⟦X⟧` of a power series with coefficients in `R`.
 * `IntegralPowerSeries.IsIntegralPowerSeries`, `IntegralPowerSeries.toIntegralPowerSeries`:
   complex power series with integer coefficients, and their integer lifts.
-* `IntegralPowerSeries.modularFormQExpansionSubmodule`: the `R`-submodule of modular forms whose
-  `q`-expansion has all coefficients in `R`.
 
 ## Main results
 
@@ -182,27 +180,5 @@ lemma map_toIntegralPowerSeries {f : PowerSeries ℂ} (hf : IsIntegralPowerSerie
 lemma coeff_toIntegralPowerSeries_cast {f : PowerSeries ℂ} (hf : IsIntegralPowerSeries f) (n : ℕ) :
     ((toIntegralPowerSeries hf).coeff n : ℂ) = f.coeff n :=
   coeff_toHasCoeffsInPowerSeries ℤ ℂ hf n
-
-section ModularForms
-
-/-- The `R`-module structure on modular forms obtained by restricting the `ℂ`-action along a
-scalar tower `R → ℂ`.  Scoped: at `R = ℕ, ℤ, ℝ, ℂ` it would form non-defeq diamonds with the
-module instances provided by mathlib. -/
-noncomputable scoped instance (R : Type*) [Semiring R] [Module R ℂ] [IsScalarTower R ℂ ℂ]
-    {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ} [Γ.HasDetOne] : Module R (ModularForm Γ k) :=
-  FunLike.module
-
-/-- The `R`-submodule of modular forms of weight `k` whose `q`-expansion with period `h` has all
-coefficients in `R`. -/
-noncomputable def modularFormQExpansionSubmodule (R : Type*) [CommSemiring R] [Algebra R ℂ]
-    {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetOne] (k : ℤ) (h : ℝ) (hh : 0 < h)
-    (hΓ : h ∈ Γ.strictPeriods) : Submodule R (ModularForm Γ k) :=
-  have : IsScalarTower R ℂ (ModularForm Γ k) := FunLike.isScalarTower
-  let q : ModularForm Γ k →ₗ[ℂ] PowerSeries ℂ :=
-    { ModularForm.qExpansionAddHom hh hΓ k with
-      map_smul' c f := ModularForm.qExpansion_smul hh hΓ c f }
-  (powerSeriesMapSubalgebra R ℂ).toSubmodule.comap (q.restrictScalars R)
-
-end ModularForms
 
 end IntegralPowerSeries

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import XYin.PhD.ModularForms.CuspFunction
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 import XYin.PhD.Cox.CoxMatrices.Basic
 import XYin.PhD.Cox.LaurentSeriesAux
 import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra
@@ -248,37 +248,14 @@ private def coxPhaseAux (m : ℕ+) (σ : CoxMatrix m) : ℂ :=
 private theorem qParam_coxAction_aux (m : ℕ+) (σ : CoxMatrix m) (τ : ℍ) :
     Periodic.qParam 1 (σ.act τ) =
       coxPhaseAux m σ * Periodic.qParam ((m : ℕ) : ℝ) τ ^ (σ.a ^ 2) := by
-  rw [Periodic.qParam, Periodic.qParam, CoxMatrix.coe_act, coxPhaseAux, zeta]
-  simp only [Complex.ofReal_one, div_one]
-  rw [← Complex.exp_nat_mul, ← Complex.exp_nat_mul, ← Complex.exp_add]
+  rw [← σ.affineUpperHalfPlane_eq_act, qParam_affineUpperHalfPlane, σ.determinant, sq]
   congr 1
-  have hm : (m : ℂ) = σ.a * σ.d := by
-    exact_mod_cast σ.determinant.symm
-  rw [hm]
+  rw [coxPhaseAux, zeta, ← Complex.exp_nat_mul]
+  congr 1
+  rw [show (m : ℂ) = σ.a * σ.d by exact_mod_cast σ.determinant.symm]
+  push_cast
   field_simp [show (σ.a : ℂ) ≠ 0 by exact_mod_cast σ.a_pos.ne',
     show (σ.d : ℂ) ≠ 0 by exact_mod_cast σ.d_pos.ne']
-  push_cast
-  rw [hm]
-  ring
-
-private theorem cuspFunction_coxCompose_aux (m : ℕ+) (σ : CoxMatrix m) (f : ℍ → ℂ)
-    (hfper : Periodic (f ∘ UpperHalfPlane.ofComplex) 1) {q : ℂ}
-    (hq0 : q ≠ 0) (hqnorm : ‖q‖ < 1) :
-    cuspFunction ((m : ℕ) : ℝ) (fun τ : ℍ ↦ f (σ.act τ)) q =
-      cuspFunction 1 f (coxPhaseAux m σ * q ^ (σ.a ^ 2)) := by
-  have hmpos : (0 : ℝ) < (m : ℕ) := by exact_mod_cast PNat.pos m
-  have him := Periodic.im_invQParam_pos_of_norm_lt_one hmpos hqnorm hq0
-  let τ : ℍ := ⟨Periodic.invQParam ((m : ℕ) : ℝ) q, him⟩
-  let w : ℍ := σ.act τ
-  have hleft : cuspFunction ((m : ℕ) : ℝ) (fun z : ℍ ↦ f (σ.act z)) q = f w := by
-    rw [cuspFunction_apply_of_ne_zero _ _ hq0, UpperHalfPlane.ofComplex_apply_of_im_pos him]
-  have hqparam : Periodic.qParam 1 w = coxPhaseAux m σ * q ^ (σ.a ^ 2) := by
-    rw [show w = σ.act τ from rfl, qParam_coxAction_aux]
-    rw [show Periodic.qParam ((m : ℕ) : ℝ) τ = q by
-      simpa [τ] using Periodic.qParam_right_inv
-        (show (((m : ℕ) : ℝ)) ≠ 0 by positivity) hq0]
-  rw [hleft, ← hqparam]
-  exact (UpperHalfPlane.eq_cuspFunction w one_ne_zero hfper).symm
 
 private theorem coxPhase_ne_zero_aux (m : ℕ+) (σ : CoxMatrix m) :
     coxPhaseAux m σ ≠ 0 :=
@@ -287,17 +264,16 @@ private theorem coxPhase_ne_zero_aux (m : ℕ+) (σ : CoxMatrix m) :
 private theorem cuspFunction_coxAction_eventuallyEq_aux (m : ℕ+) (σ : CoxMatrix m) :
     cuspFunction ((m : ℕ) : ℝ) (fun τ : ℍ ↦ j (σ.act τ)) =ᶠ[nhdsWithin 0 ({0}ᶜ)]
       cuspFunction 1 j ∘ fun q ↦ coxPhaseAux m σ * q ^ (σ.a ^ 2) := by
-  filter_upwards [eventually_ne_zero_and_norm_lt_one] with q hq
-  exact cuspFunction_coxCompose_aux m σ j ModularFunction.j_periodic hq.1 hq.2
+  exact cuspFunction_comp_eventuallyEq_of_qParam (f := j) (T := σ.act)
+    (φ := fun q ↦ coxPhaseAux m σ * q ^ (σ.a ^ 2)) (Nat.cast_pos.mpr m.pos) one_ne_zero
+    (by simpa using j_periodic) (qParam_coxAction_aux m σ)
 
 private theorem cuspFunction_coxAction_meromorphicAt_aux (m : ℕ+) (σ : CoxMatrix m) :
-    MeromorphicAt (cuspFunction ((m : ℕ) : ℝ) (fun τ : ℍ ↦ j (σ.act τ))) 0 := by
-  have hbase : MeromorphicAt (cuspFunction 1 j)
-      (coxPhaseAux m σ * (0 : ℂ) ^ (σ.a ^ 2)) := by
-    simpa [σ.a_pos.ne'] using j_cuspFunction_meromorphicAt
-  exact (MeromorphicAt.comp_analyticAt
-    (g := fun q : ℂ ↦ coxPhaseAux m σ * q ^ (σ.a ^ 2)) hbase (by fun_prop)).congr
-    (cuspFunction_coxAction_eventuallyEq_aux m σ).symm
+    MeromorphicAt (cuspFunction ((m : ℕ) : ℝ) (fun τ : ℍ ↦ j (σ.act τ))) 0 :=
+  meromorphicAt_cuspFunction_comp_of_qParam (f := j) (T := σ.act)
+    (φ := fun q ↦ coxPhaseAux m σ * q ^ (σ.a ^ 2)) (Nat.cast_pos.mpr m.pos) one_ne_zero
+    (by simpa using j_periodic) (qParam_coxAction_aux m σ) (by fun_prop)
+    (by simp [σ.a_pos.ne']) j_cuspFunction_meromorphicAt
 
 private theorem poleOrder_coxAction_aux (m : ℕ+) (σ : CoxMatrix m) :
     poleOrder ((m : ℕ) : ℝ) (fun τ : ℍ ↦ j (σ.act τ)) = σ.a ^ 2 := by

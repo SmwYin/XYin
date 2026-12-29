@@ -106,9 +106,19 @@ theorem MMeromorphicNFAt.mmeromorphicOrderAt_nonneg_iff_analyticAt (hf : MMeromo
       AnalyticAt 𝕜 (f ∘ (extChartAt 𝓘(𝕜) x).symm) (extChartAt 𝓘(𝕜) x x) :=
   MeromorphicNFAt.meromorphicOrderAt_nonneg_iff_analyticAt hf
 
+/-- A nonzero value of the normal representative excludes a pole. -/
+theorem MMeromorphicNFAt.mmeromorphicOrderAt_nonneg_of_ne_zero (hf : MMeromorphicNFAt 𝕜 f x)
+    (hx : f x ≠ 0) : 0 ≤ mmeromorphicOrderAt 𝕜 f x :=
+  hf.mmeromorphicOrderAt_nonneg_iff_analyticAt.mpr
+    ((mmeromorphicNFAt_iff_analyticAt_or.mp hf).resolve_right fun hp ↦ hx hp.2.2)
+
 /-- Negation preserves the prescribed value at a removable singularity or pole. -/
 theorem MMeromorphicNFAt.neg (hf : MMeromorphicNFAt 𝕜 f x) : MMeromorphicNFAt 𝕜 (-f) x :=
   MeromorphicNFAt.neg hf
+
+/-- Negation preserves normal form on any set. -/
+theorem MMeromorphicNFOn.neg (hf : MMeromorphicNFOn 𝕜 f s) : MMeromorphicNFOn 𝕜 (-f) s :=
+  fun x hx ↦ (hf x hx).neg
 
 /-- The pointwise negative of a map in normal form is again in normal form. -/
 theorem MMeromorphicNF.neg (hf : MMeromorphicNF 𝕜 f) : MMeromorphicNF 𝕜 (-f) := fun x ↦ (hf x).neg
@@ -116,6 +126,10 @@ theorem MMeromorphicNF.neg (hf : MMeromorphicNF 𝕜 f) : MMeromorphicNF 𝕜 (-
 /-- Multiplication by a constant scalar preserves normal form at `x`, even for scalar zero. -/
 theorem MMeromorphicNFAt.const_smul (hf : MMeromorphicNFAt 𝕜 f x) (c : 𝕜) :
     MMeromorphicNFAt 𝕜 (c • f) x := MeromorphicNFAt.smul_const (s := c) hf
+
+/-- Multiplication by a constant scalar preserves normal form on a set. -/
+theorem MMeromorphicNFOn.const_smul (hf : MMeromorphicNFOn 𝕜 f s) (c : 𝕜) :
+    MMeromorphicNFOn 𝕜 (c • f) s := fun x hx ↦ (hf x hx).const_smul c
 
 /-- A constant scalar multiple needs no further normalization. -/
 theorem MMeromorphicNF.const_smul (hf : MMeromorphicNF 𝕜 f) (c : 𝕜) : MMeromorphicNF 𝕜 (c • f) :=
@@ -127,12 +141,20 @@ variable {u : M → 𝕜}
 theorem MMeromorphicNFAt.inv (hu : MMeromorphicNFAt 𝕜 u x) : MMeromorphicNFAt 𝕜 u⁻¹ x :=
   MeromorphicNFAt.inv hu
 
+/-- A reciprocal stays in normal form on the same set, including at zeros and poles. -/
+theorem MMeromorphicNFOn.inv (hu : MMeromorphicNFOn 𝕜 u s) : MMeromorphicNFOn 𝕜 u⁻¹ s :=
+  fun x hx ↦ (hu x hx).inv
+
 /-- Pointwise inversion preserves global normal form with the convention `0⁻¹ = 0`. -/
 theorem MMeromorphicNF.inv (hu : MMeromorphicNF 𝕜 u) : MMeromorphicNF 𝕜 u⁻¹ := fun x ↦ (hu x).inv
 
 /-- An integer power preserves normal form at `x`, including for negative exponents. -/
 theorem MMeromorphicNFAt.zpow (hu : MMeromorphicNFAt 𝕜 u x) (n : ℤ) :
     MMeromorphicNFAt 𝕜 (u ^ n) x := MeromorphicNFAt.zpow (n := n) hu
+
+/-- Integer powers preserve normal form on a set. -/
+theorem MMeromorphicNFOn.zpow (hu : MMeromorphicNFOn 𝕜 u s) (n : ℤ) :
+    MMeromorphicNFOn 𝕜 (u ^ n) s := fun x hx ↦ (hu x hx).zpow n
 
 /-- Pointwise integer powers of a scalar function in normal form stay in normal form. -/
 theorem MMeromorphicNF.zpow (hu : MMeromorphicNF 𝕜 u) (n : ℤ) : MMeromorphicNF 𝕜 (u ^ n) :=
@@ -141,6 +163,10 @@ theorem MMeromorphicNF.zpow (hu : MMeromorphicNF 𝕜 u) (n : ℤ) : MMeromorphi
 /-- Use the natural power directly when the exponent is a natural number. -/
 theorem MMeromorphicNFAt.pow (hu : MMeromorphicNFAt 𝕜 u x) (n : ℕ) :
     MMeromorphicNFAt 𝕜 (u ^ n) x := by simpa only [zpow_natCast] using hu.zpow (n : ℤ)
+
+/-- Natural powers preserve normal form on a set. -/
+theorem MMeromorphicNFOn.pow (hu : MMeromorphicNFOn 𝕜 u s) (n : ℕ) :
+    MMeromorphicNFOn 𝕜 (u ^ n) s := fun x hx ↦ (hu x hx).pow n
 
 /-- All pointwise natural powers preserve global normal form. -/
 theorem MMeromorphicNF.pow (hu : MMeromorphicNF 𝕜 u) (n : ℕ) : MMeromorphicNF 𝕜 (u ^ n) :=

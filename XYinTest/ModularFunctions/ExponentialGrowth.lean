@@ -32,6 +32,13 @@ example (f : ModularFunction Γ) : MMeromorphicNF ℂ (f : ℍ → ℂ) := f.mer
 example (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c Γ) :
     c.IsExpBoundedAt f 0 := f.bdd_at_cusps' hc
 
+-- The two interfaces for Γ₀(N) yield definitionally equal modular functions.
+example (N : ℕ+) (f : ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ))) :
+    ModularFunction.ofGamma0CuspData N f f.mmeromorphicNF
+        (fun γ ↦ f.slash_action_eq' _ ⟨γ, γ.property, rfl⟩) (f.cuspFunction_gamma0 N) =
+      ModularFunction.ofGamma0CuspDataOfComplex N f f.meromorphicNFOn
+        (fun γ ↦ f.slash_action_eq' _ ⟨γ, γ.property, rfl⟩) (f.cuspFunction_gamma0 N) := rfl
+
 -- Membership follows from the analytic predicate; it is not the analytic structure field.
 example (f : ModularFunction Γ) :
     ∃ a : MeromorphicField, MeromorphicField.toFun a = f :=

@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.Meromorphic.Basic
 public import Mathlib.NumberTheory.ModularForms.QExpansion
 
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
+
 /-!
 # Exponential growth and meromorphy at a cusp
 
@@ -195,11 +197,7 @@ private lemma bounded_pow_cuspFunction {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ} 
     BoundedAtFilter (𝓝[≠] 0) (fun q ↦ q ^ n * cuspFunction h f q) := by
   refine (hb.comp_tendsto (tendsto_comap_im_ofComplex.comp
     (Periodic.invQParam_tendsto hh))).congr' ?_ (by simp)
-  filter_upwards [self_mem_nhdsWithin,
-    mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds (0 : ℂ) zero_lt_one)] with q (hq : q ≠ 0) hq1
-  simp only [Function.comp_apply, ofComplex_apply_of_im_pos
-    (Periodic.im_invQParam_pos_of_norm_lt_one hh (mem_ball_zero_iff.mp hq1) hq),
-    cuspFunction, Periodic.cuspFunction_eq_of_nonzero _ _ hq, Periodic.qParam_right_inv hh.ne' hq]
+  exact (cuspFunction_eventuallyEq_comp h _).symm.trans (cuspFunction_qpow_mul_eventuallyEq hh f n)
 
 /-- Meromorphy of the cusp function gives a period-independent exponential growth bound. -/
 theorem isOfExponentialGrowth_of_meromorphicAt_cuspFunction {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}

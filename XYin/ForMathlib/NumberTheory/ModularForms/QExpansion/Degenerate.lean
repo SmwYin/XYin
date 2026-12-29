@@ -5,9 +5,9 @@ Authors: Xiangmiao Yin
 -/
 module
 
-public import Mathlib.NumberTheory.ModularForms.QExpansion
 public import XYin.ForMathlib.Analysis.Complex.Periodic
 public import XYin.ForMathlib.Analysis.Meromorphic.Deriv
+public import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
@@ -31,27 +31,6 @@ open Filter Function
 open scoped Topology
 
 namespace UpperHalfPlane
-
-/-- For a nonpositive period, the cusp function is locally the value at the fallback point. -/
-lemma cuspFunction_eventuallyEq_const_of_nonpos {h : ℝ} (hh : h ≤ 0) (f : ℍ → ℂ) :
-    cuspFunction h f =ᶠ[𝓝 (0 : ℂ)] fun _ ↦ f (ofComplex 0) := by
-  have hnorm : ∀ᶠ q : ℂ in 𝓝[≠] 0, ‖q‖ < 1 :=
-    nhdsWithin_le_nhds (continuous_norm.continuousAt.eventually (gt_mem_nhds (by simp)))
-  have hEq : cuspFunction h f =ᶠ[𝓝[≠] (0 : ℂ)] fun _ ↦ f (ofComplex 0) := by
-    filter_upwards [self_mem_nhdsWithin, hnorm] with q hq hqn
-    have him : (Periodic.invQParam h q).im ≤ 0 := by
-      rw [Periodic.im_invQParam]
-      exact mul_nonpos_of_nonneg_of_nonpos
-        (div_nonneg (neg_nonneg.mpr hh) (by positivity))
-        (Real.log_nonpos (norm_nonneg _) hqn.le)
-    change Periodic.cuspFunction h (f ∘ ofComplex) q = _
-    rw [Periodic.cuspFunction_eq_of_nonzero h (f ∘ ofComplex) hq, comp_apply,
-      ofComplex_apply_eq_of_im_nonpos (w' := (0 : ℂ)) him (by simp)]
-  have hzero : cuspFunction h f 0 = f (ofComplex 0) := by
-    change Periodic.cuspFunction h (f ∘ ofComplex) 0 = _
-    rw [Periodic.cuspFunction_zero_eq_limUnder_nhds_ne]
-    exact (tendsto_const_nhds.congr' hEq.symm).limUnder_eq
-  exact eventuallyEq_nhds_of_eventuallyEq_nhdsNE hEq hzero
 
 /-- At a nonpositive parameter, the q-expansion of any function is the constant series given by
 its value at the fallback point of `ofComplex`. -/

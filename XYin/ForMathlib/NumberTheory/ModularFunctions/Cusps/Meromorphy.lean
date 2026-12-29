@@ -9,6 +9,8 @@ public import Mathlib.Tactic.TFAE
 
 public import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity
 
+import XYin.ForMathlib.NumberTheory.ModularForms.SlashActions
+
 /-!
 # Meromorphy at a cusp via at most exponential growth
 
@@ -165,18 +167,14 @@ section RepresentativeIndependence
 /-- The automorphy factor for `T ^ n` is trivial, so slashing translates horizontally by `n`. -/
 lemma slash_T_zpow (g : ℍ → ℂ) (k n : ℤ) :
     g ∣[k] (ModularGroup.T ^ n : SL(2, ℤ)) = fun τ ↦ g (ModularGroup.T ^ n • τ) := by
-  funext τ
-  rw [SL_slash_apply, ModularGroup.denom_apply]
-  simp [ModularGroup.coe_T_zpow]
+  simpa only [modular_T_zpow_smul] using SL_slash_T_zpow g k n
 
 /-- Slashing by `-T ^ n` is horizontal translation by `n` up to the nonzero constant
 `(-1) ^ k`. -/
 lemma slash_neg_T_zpow (g : ℍ → ℂ) (k n : ℤ) :
     g ∣[k] (-ModularGroup.T ^ n : SL(2, ℤ)) = fun τ ↦ (-1) ^ k * g (ModularGroup.T ^ n • τ) := by
-  funext τ
-  rw [SL_slash_apply, ModularGroup.SL_neg_smul, ModularGroup.denom_apply, mul_comm, zpow_neg,
-    ← inv_zpow]
-  simp [Matrix.SpecialLinearGroup.coe_neg, Matrix.neg_apply, ModularGroup.coe_T_zpow]
+  rw [SL_slash_neg_matrix, slash_T_zpow]
+  rfl
 
 /-- At most exponential growth at `∞` is preserved by multiplication by a constant. -/
 lemma HasAtMostExpGrowthAtImInfty.const_mul {g : ℍ → ℂ} (hg : HasAtMostExpGrowthAtImInfty g)

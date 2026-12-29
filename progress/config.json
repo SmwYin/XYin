@@ -84,7 +84,7 @@
       "categoryId": "phd",
       "parentId": "foundation",
       "label": "q-expansion",
-      "description": "The q-expansion API at arbitrary cusp representatives."
+      "description": "Expansions at arbitrary cusp representatives, changes of q-parameter and coefficient restrictions."
     },
     {
       "id": "foundation-laurent",
@@ -175,7 +175,7 @@
       "categoryId": "formathlib",
       "parentId": "fm-number-theory",
       "label": "q-expansion",
-      "description": "Slash actions, cusp limits, q-expansions at arbitrary cusps and constant series at nonpositive widths or poles."
+      "description": "Slash actions, cusp functions, changes of q-parameter, coefficient submodules and expansions at arbitrary cusps."
     },
     {
       "id": "fm-number-theory-laurent",
@@ -365,12 +365,13 @@
       "id": "fm-qexp",
       "projectId": "fm-number-theory-qexp",
       "label": "Shared q-expansions",
-      "description": "Slash actions of translations and negated matrices, limits from continuous cusp functions, q-expansions at arbitrary cusps and the behaviour at nonpositive widths or poles.",
+      "description": "Cusp limits and changes of q-parameter, slash actions, q-expansions at arbitrary cusps, linearity in a fixed weight and coefficient restrictions. Degenerate expansions cover poles and nonpositive widths.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
         "XYin.ForMathlib.NumberTheory.ModularForms.SlashActions",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
+        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.ModularForm",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate"
       ],
@@ -394,7 +395,7 @@
       "id": "fm-mf",
       "projectId": "fm-number-theory-modular-functions",
       "label": "Shared modular functions",
-      "description": "Normal-form representatives with weight-zero slash invariance and exponential growth at each cusp. Integral transforms may use different positive periods. The Γ₀(N) constructor uses the common period N.",
+      "description": "Weight-zero slash invariance, normal form and exponential growth at cusps. The level-one and Γ₀(N) constructors take MMeromorphicNF. Evaluation commutes with field operations at regular points, with nonzero denominator for division.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -413,11 +414,12 @@
       "id": "fm-j",
       "projectId": "fm-number-theory-j",
       "label": "Shared j-function",
-      "description": "Lattice and analytic invariants, elliptic curves, the level-one modular function j, Delta and Eisenstein expansions.",
+      "description": "The lattice invariant is unchanged by scaling and change of basis. It agrees with the analytic j-function, which is bundled as a level-one modular function. This library also covers elliptic curves and expansions of Δ and Eisenstein series.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.EllipticCurve",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction"
       ],
@@ -441,7 +443,7 @@
       "id": "fm-coeffs",
       "projectId": "fm-ring-theory-coeffs",
       "label": "Power series and HasCoeffsIn",
-      "description": "Basic gives coefficientwise criteria for the image of a semiring map and divisibility by a constant. HasCoeffsIn proves uniqueness of lifts under injective maps and allows division by a common factor of the coefficients.",
+      "description": "Coefficientwise criteria for images and divisibility, lifts of power series and common factors. HasCoeffsIn is independent of modular forms.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -500,7 +502,7 @@
       "id": "fm-mero-manifold",
       "projectId": "fm-geometry-meromorphic",
       "label": "Manifold predicates",
-      "description": "MMeromorphic and MMeromorphicNF, arithmetic, order, local and global pullback, and normalisation.",
+      "description": "MMeromorphic and MMeromorphicNF, order, local and global pullback, and normalisation. On any set, negation, scalar multiplication, reciprocals and powers preserve normal form.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -520,11 +522,12 @@
       "id": "phd-qexp",
       "projectId": "foundation-qexp",
       "label": "ForMathlib reference",
-      "description": "The PhD project uses the shared q-expansion and cusp limit results.",
+      "description": "Cox uses the shared change of q-parameter theorem. The Sturm bound uses the shared linear q-expansion map.",
       "environmentId": "xyin",
       "role": "reference",
       "entryModules": [
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
+        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.ModularForm",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate"
       ],
@@ -671,7 +674,7 @@
       "id": "cox-core",
       "projectId": "cox-11bc",
       "label": "Existing Cox foundation chain",
-      "description": "Current implementations of the Cox product, modular polynomials and modular function fields.",
+      "description": "The Cox product, modular polynomials and modular function fields. LatticeJ classifies lattices up to homothety using the shared scaling and basis invariance of j.",
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
@@ -1052,6 +1055,12 @@
       "approachId": null
     },
     {
+      "id": "test-modular-forms-qexp",
+      "pattern": "XYinTest/ModularForms/QExpansion.lean",
+      "projectId": "foundation-qexp",
+      "approachId": "phd-qexp"
+    },
+    {
       "id": "test-hnf",
       "pattern": "XYinTest/HermiteNormalForm.lean",
       "projectId": "foundation-hnf-rank-two",
@@ -1404,20 +1413,27 @@
       "id": "migration-qexp-basic",
       "title": "Shared q-expansion API",
       "sourcePaths": [
-        "XYin/PhD/NewQExpansion/Basic.lean"
+        "XYin/PhD/NewQExpansion/Basic.lean",
+        "XYin/PhD/ModularForms/CuspFunction.lean"
       ],
       "targetPaths": [
         "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Basic.lean",
         "XYin/ForMathlib/NumberTheory/ModularForms/SlashActions.lean",
-        "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/ChangeRepresentative.lean"
+        "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/ChangeRepresentative.lean",
+        "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspFunction.lean",
+        "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Coefficients.lean"
       ],
       "stage": "complete",
-      "notes": "The six NewQExpansion files were removed. Changes of cusp representative and the Γ(2) generators now share the integral translation formula in SlashActions.",
+      "notes": "SlashActions supplies the translation formula for cusp representatives and Γ(2). CuspFunction collects the punctured-disc identities and change of q-parameter used by LevelJ and Cox matrices. Coefficients provides the linear map used by the Sturm bound and the submodule of forms with prescribed coefficients.",
       "consumerProjectIds": [
-        "foundation-modularforms"
+        "foundation-modularforms",
+        "foundation-j",
+        "cox-11bc"
       ],
       "adoptedProjectIds": [
-        "foundation-modularforms"
+        "foundation-modularforms",
+        "foundation-j",
+        "cox-11bc"
       ]
     },
     {
@@ -1452,7 +1468,7 @@
         "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean"
       ],
       "stage": "complete",
-      "notes": "Cox and Laurent convergence use the same continuity theorem in XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction. The two transport lemmas away from zero remain in XYin.PhD.ModularForms.CuspFunction.",
+      "notes": "Laurent expansions use the shared CuspFunction module for pointwise operations on punctured neighbourhoods, removal of powers of q and limits at infinity. Cox uses the same change of q-parameter results.",
       "consumerProjectIds": [
         "foundation-j",
         "cox-11bc"
@@ -1589,7 +1605,7 @@
         "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean"
       ],
       "stage": "complete",
-      "notes": "Cox uses the shared modular-function API, jModularFunction and eventual differentiability from meromorphy at the cusp. The bundled-class experiment, explicit cusp coordinates and specialised j results remain in PhD.",
+      "notes": "Cox uses the shared modular-function field, jModularFunction, eventual differentiability at cusps and lattice invariance of j. The homothety classification, alternative bundles and cusp coordinates remain in PhD.",
       "consumerProjectIds": [
         "foundation-modular-api",
         "foundation-mf-comparisons",
@@ -1598,6 +1614,22 @@
       "adoptedProjectIds": [
         "foundation-modular-api",
         "foundation-mf-comparisons",
+        "cox-11bc"
+      ]
+    },
+    {
+      "id": "migration-lattice-j",
+      "title": "Scaling and basis invariance of the lattice j-invariant",
+      "sourcePaths": [],
+      "targetPaths": [
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Lattice.lean"
+      ],
+      "stage": "complete",
+      "notes": "The two scaling equivalence formulas, PeriodPair.j_smul and PeriodPair.j_congr moved from XYin/PhD/Cox/LatticeJ.lean. That file still proves the classification up to homothety, the orbit criterion and surjectivity.",
+      "consumerProjectIds": [
+        "cox-11bc"
+      ],
+      "adoptedProjectIds": [
         "cox-11bc"
       ]
     }

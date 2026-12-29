@@ -3,7 +3,7 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.ModularForms.CuspFunction
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 import XYin.PhD.HermiteNormalForm.RankTwo
 import XYin.PhD.Cox.ModularFunction.CuspData
 import XYin.PhD.ModularFunctions.JFunction.LevelN
@@ -37,7 +37,8 @@ lemma coe_affineUpperHalfPlane (g s : ℕ) (hg : 0 < g) (hs : 0 < s)
       ((r : ℝ) / s : ℂ) + ((g : ℝ) / s : ℂ) * (τ : ℂ) := by
   simp [affineUpperHalfPlane]
 
-private lemma qParam_affineUpperHalfPlane (g s : ℕ) (hg : 0 < g) (hs : 0 < s)
+/-- The affine map has a monomial q-parameter with an explicit phase. -/
+lemma qParam_affineUpperHalfPlane (g s : ℕ) (hg : 0 < g) (hs : 0 < s)
     (r : ℤ) (τ : ℍ) :
     Periodic.qParam 1 (affineUpperHalfPlane g s hg hs r τ) =
       Complex.exp (2 * Real.pi * Complex.I * ((r : ℝ) / s)) *
@@ -108,31 +109,6 @@ theorem levelJ_smul_eq_j_affine
     levelJ N (γ • τ) = j (affineUpperHalfPlane g s hg hs r τ) := by
   rw [levelJ_apply, ← j_modularGroup_smul δ, smul_natScale_smul_eq_affine N γ δ g s hg hs r hmat]
 
-private lemma cuspFunction_affine_j_eq (g s : ℕ) (hg : 0 < g) (hs : 0 < s)
-    (r : ℤ) {q : ℂ} (hq0 : q ≠ 0) (hqnorm : ‖q‖ < 1) :
-    cuspFunction (((g * s : ℕ) : ℝ))
-        (fun τ : ℍ ↦ j (affineUpperHalfPlane g s hg hs r τ)) q =
-      cuspFunction 1 j
-        (Complex.exp (2 * Real.pi * Complex.I * ((r : ℝ) / s)) * q ^ (g * g)) := by
-  have hgs : (0 : ℝ) < (g * s : ℕ) := by positivity
-  have him := Periodic.im_invQParam_pos_of_norm_lt_one hgs hqnorm hq0
-  let τ : ℍ := ⟨Periodic.invQParam ((g * s : ℕ) : ℝ) q, him⟩
-  let w : ℍ := affineUpperHalfPlane g s hg hs r τ
-  have hleft :
-      cuspFunction (((g * s : ℕ) : ℝ))
-          (fun z : ℍ ↦ j (affineUpperHalfPlane g s hg hs r z)) q = j w := by
-    rw [cuspFunction_apply_of_ne_zero _ _ hq0, UpperHalfPlane.ofComplex_apply_of_im_pos him]
-  have hqparam :
-      Periodic.qParam 1 w =
-        Complex.exp (2 * Real.pi * Complex.I * ((r : ℝ) / s)) * q ^ (g * g) := by
-    rw [show w = affineUpperHalfPlane g s hg hs r τ from rfl,
-      qParam_affineUpperHalfPlane]
-    rw [show Periodic.qParam ((g * s : ℕ) : ℝ) τ = q by
-      simpa [τ] using Periodic.qParam_right_inv
-        (show (((g * s : ℕ) : ℝ)) ≠ 0 by positivity) hq0]
-  rw [hleft, ← hqparam]
-  exact (UpperHalfPlane.eq_cuspFunction w one_ne_zero ModularFunction.j_periodic).symm
-
 /-- Left `SL₂(ℤ)`-triangularization of `diag(N, 1) · γ`, used to describe `j(Nτ)` at each
 cusp. -/
 private lemma exists_levelJ_cusp_normalization (N : ℕ+) (γ : SL(2, ℤ)) :
@@ -163,20 +139,12 @@ private lemma affine_j_cuspFunction_meromorphicAt
     MeromorphicAt
       (cuspFunction (((g * s : ℕ) : ℝ))
         (fun τ : ℍ ↦ j (affineUpperHalfPlane g s hg hs r τ))) 0 := by
-  let ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I * ((r : ℝ) / s))
-  let φ : ℂ → ℂ := fun q ↦ ζ * q ^ (g * g)
-  have hgg : g * g ≠ 0 := mul_ne_zero hg.ne' hg.ne'
-  have hφ0 : φ 0 = 0 := by simp [φ, hgg]
-  have hφan : AnalyticAt ℂ φ 0 := by
-    exact analyticAt_const.mul (analyticAt_id.pow (g * g))
-  have hbase : MeromorphicAt (cuspFunction 1 j) (φ 0) := by
-    simpa [hφ0] using j_cuspFunction_meromorphicAt
-  have hcomp : MeromorphicAt ((cuspFunction 1 j) ∘ φ) 0 :=
-    hbase.comp_analyticAt hφan
-  refine hcomp.congr ?_
-  filter_upwards [eventually_ne_zero_and_norm_lt_one] with q ⟨hq0, hqnorm⟩
-  simpa [Function.comp_apply, φ, ζ] using
-    (cuspFunction_affine_j_eq g s hg hs r hq0 hqnorm).symm
+  apply meromorphicAt_cuspFunction_comp_of_qParam
+    (T := affineUpperHalfPlane g s hg hs r)
+    (φ := fun q ↦ Complex.exp (2 * Real.pi * Complex.I * ((r : ℝ) / s)) * q ^ (g * g))
+    (by positivity) one_ne_zero (by simpa using j_periodic)
+    (qParam_affineUpperHalfPlane g s hg hs r) (by fun_prop) _ j_cuspFunction_meromorphicAt
+  simp [hg.ne']
 
 private lemma levelJ_meromorphicAt_cusp (N : ℕ+) (γ : SL(2, ℤ)) :
     MeromorphicAt

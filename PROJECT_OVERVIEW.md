@@ -182,7 +182,7 @@ other cusps. `QE/Degenerate` is standalone.
 ### Build reachability
 
 The default `lake build` follows [XYin](XYin.lean) and [XYinTest](XYinTest.lean).
-[ForMathlib](XYin/ForMathlib.lean) aggregates the shared modules, including
+[ForMathlib](XYin/ForMathlib.lean) publicly imports all shared modules, including
 [one-variable meromorphy](XYin/ForMathlib/Analysis/Meromorphic),
 [meromorphy on charted spaces](XYin/ForMathlib/Geometry/Manifold/Meromorphic) and
 [its upper half-plane specialisation](XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/Meromorphic.lean).
@@ -198,7 +198,10 @@ are also in ForMathlib. The PhD modules extend these APIs.
   predicate. [Cox/ModularFunction/CuspData](XYin/PhD/Cox/ModularFunction/CuspData.lean)
   uses the raw predicate for pointwise expressions. The [meromorphy guide](XYin/PhD/Meromorphic/README.md)
   describes how both relate to the function field.
-- [ModularForms/CuspFunction](XYin/PhD/ModularForms/CuspFunction.lean) supplies the punctured-neighbourhood transport lemmas.
+- [QExpansion/CuspFunction](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspFunction.lean)
+  supplies punctured-neighbourhood identities and the change of q-parameter used by
+  [LevelJ](XYin/PhD/Cox/ModularFunction/LevelJ.lean) and
+  [Cox matrices](XYin/PhD/Cox/CoxMatrices/LaurentExpansion.lean).
 - [Cox/ModularFunction](XYin/PhD/Cox/ModularFunction.lean) uses the
   [cusp meromorphy theorem](XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/Meromorphy.lean)
   to obtain differentiability high in the upper half-plane.
@@ -211,8 +214,15 @@ are also in ForMathlib. The PhD modules extend these APIs.
   [discriminant q-expansion](XYin/ForMathlib/NumberTheory/ModularForms/Discriminant/QExpansion.lean).
 - [PowerSeries/BaseChange](XYin/PhD/PowerSeries/BaseChange.lean) and
   [JFunction/QExpansion](XYin/PhD/ModularFunctions/JFunction/QExpansion.lean) supply specialised coefficient identities, powers and limits.
+- [QExpansion/Coefficients](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Coefficients.lean)
+  defines `ModularForm.qExpansionLinearMap` and the submodule of forms with coefficients in a
+  specified semiring. [SturmBound](XYin/PhD/ModularForms/SturmBound.lean) uses this map to
+  extract the initial coefficients. [Tests](XYinTest/ModularForms/QExpansion.lean) cover
+  linearity, coefficient restrictions and non-injective base change.
 - [ModularForms/Eisenstein](XYin/PhD/ModularForms/Eisenstein.lean) handles the imaginary axis and boundedness.
-- [Cox/LatticeJ](XYin/PhD/Cox/LatticeJ.lean) proves homothety classification, the orbit criterion and surjectivity.
+- [JFunction/Lattice](XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Lattice.lean)
+  proves invariance under scaling and change of period basis.
+  [Cox/LatticeJ](XYin/PhD/Cox/LatticeJ.lean) proves homothety classification, the orbit criterion and surjectivity.
 - [General Hermite normal form](XYin/ForMathlib/LinearAlgebra/Matrix/HermiteNormalForm)
   supplies existence and uniqueness for finite integer matrices. The
   [rank-two applications](XYin/PhD/HermiteNormalForm/RankTwo.lean) retain explicit Bézout

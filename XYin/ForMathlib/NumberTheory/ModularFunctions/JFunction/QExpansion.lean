@@ -3,12 +3,14 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
+module
 
-import XYin.ForMathlib.NumberTheory.ModularForms.Discriminant.QExpansion
-import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Basic
-import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence
-import XYin.ForMathlib.RingTheory.PowerSeries.HasCoeffsIn
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+
+public import XYin.ForMathlib.NumberTheory.ModularForms.Discriminant.QExpansion
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Basic
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence
+public import XYin.ForMathlib.RingTheory.PowerSeries.HasCoeffsIn
 
 /-!
 # The integral Laurent q-expansion of the modular j-function
@@ -39,7 +41,7 @@ open scoped Manifold Topology
 
 local notation "𝕢" => Periodic.qParam
 
-noncomputable section
+@[expose] public noncomputable section
 
 /-- If `f` tends to `a` at `i∞`, then its cusp function takes the value `a` at `q = 0`. -/
 lemma cuspFunction_apply_zero_of_tendsto {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ} {a : ℂ}

@@ -3,9 +3,13 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import Mathlib.RingTheory.PowerSeries.Expand
+module
 
-import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic
+public import Mathlib.RingTheory.PowerSeries.Expand
+
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic
+
+import Mathlib.Analysis.Complex.TaylorSeries
 
 /-!
 # Algebra of Laurent q-expansions
@@ -31,7 +35,7 @@ those obtained from the enlarged period `m * h`.
 open Complex Function Filter LaurentSeries ModularForm Set UpperHalfPlane
 open scoped Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
 local notation "𝕢" => Periodic.qParam
 

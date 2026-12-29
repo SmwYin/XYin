@@ -3,8 +3,10 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
-import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra
+module
+
+public import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra
 
 /-!
 # Convergence and uniqueness of Laurent q-expansions
@@ -17,7 +19,7 @@ The coefficients are uniquely determined by this reconstruction and a lower supp
 open Complex Function LaurentSeries ModularForm Set UpperHalfPlane
 open scoped Manifold
 
-noncomputable section
+public noncomputable section
 
 local notation "𝕢" => Periodic.qParam
 

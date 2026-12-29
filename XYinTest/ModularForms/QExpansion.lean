@@ -1,0 +1,41 @@
+/-
+Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Xiangmiao Yin
+-/
+module
+
+import Mathlib.Data.ZMod.Basic
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients
+
+/-! # Coefficient maps and fixed-weight q-expansions -/
+
+open IntegralPowerSeries UpperHalfPlane
+
+-- Every series modulo two lifts, although reduction modulo two is not injective.
+example : Function.Surjective (PowerSeries.map (Int.castRingHom (ZMod 2))) :=
+  fun f ↦ (PowerSeries.mem_range_map_iff_coeff _ f).mpr fun n ↦
+    ZMod.intCast_surjective (f.coeff n)
+
+-- The constant divisor may be zero.
+example {R : Type*} [Semiring R] (f : PowerSeries R) :
+    PowerSeries.C (0 : R) ∣ f ↔ ∀ n, f.coeff n = 0 := by
+  rw [PowerSeries.C_dvd_iff]
+  simp only [zero_dvd_iff]
+
+variable {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetOne] {k : ℤ} {h : ℝ}
+  (hh : 0 < h) (hΓ : h ∈ Γ.strictPeriods)
+
+include hh hΓ in
+example (f g : ModularForm Γ k) (c : ℂ) :
+    qExpansion h (c • f + g) = c • qExpansion h f + qExpansion h g := by
+  let L := ModularForm.qExpansionLinearMap hh hΓ k
+  change L (c • f + g) = c • L f + L g
+  rw [map_add, map_smul]
+
+-- Coefficients can be restricted to a semiring.
+example (f : ModularForm Γ k) :
+    f ∈ modularFormQExpansionSubmodule ℕ k h hh hΓ ↔
+      ∀ n : ℕ, ∃ a : ℕ, (qExpansion h f).coeff n = a := by
+  rw [mem_modularFormQExpansionSubmodule, hasCoeffsIn_iff_coeff]
+  simp

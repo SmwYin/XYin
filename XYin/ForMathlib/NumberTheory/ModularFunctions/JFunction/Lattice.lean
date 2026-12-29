@@ -3,23 +3,26 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+module
 
-import XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass.Uniqueness
-import XYin.ForMathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+
+public import XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass.Uniqueness
+public import XYin.ForMathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Basic
 
 /-!
 # The lattice discriminant and its analytic j-invariant
 
 We compute the effect of scaling on Eisenstein sums, normalize the periods to `[1, τ]`,
 prove that the discriminant never vanishes, and identify the lattice invariant with `j τ`.
+The lattice invariant is unchanged by scaling or by a change of basis.
 These results underlie the elliptic curve construction and `XYin.PhD.Cox.LatticeJ`.
 -/
 
 open EisensteinSeries ModularForm Real UpperHalfPlane
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace PeriodPair
 
@@ -71,12 +74,25 @@ def smulLatticeEquiv (a : ℂˣ) (L : PeriodPair) : L.lattice ≃ₗ[ℤ] (a •
   (a.mulLeftLinearEquiv ℤ ℂ).ofSubmodules L.lattice (a • L).lattice
     (map_lattice_mulLeftLinearEquiv a L)
 
+/-- The lattice equivalence acts by multiplication by the scaling factor. -/
+@[simp] theorem coe_smulLatticeEquiv_apply (a : ℂˣ) (L : PeriodPair) (x : L.lattice) :
+    ((smulLatticeEquiv a L x : (a • L).lattice) : ℂ) = (a : ℂ) * x :=
+  rfl
+
+/-- The inverse lattice equivalence acts by multiplication by the reciprocal. -/
+@[simp] theorem coe_smulLatticeEquiv_symm_apply
+    (a : ℂˣ) (L : PeriodPair) (x : (a • L).lattice) :
+    (((smulLatticeEquiv a L).symm x : L.lattice) : ℂ) =
+      (a : ℂ)⁻¹ * x := by
+  rw [smulLatticeEquiv, LinearEquiv.ofSubmodules_symm_apply]
+  simpa using Units.symm_mulLeftLinearEquiv_apply ℤ a (x : ℂ)
+
 /-- Eisenstein sums have weight `n` under scaling. -/
 theorem G_smul (L : PeriodPair) (a : ℂˣ) (n : ℕ) : (a • L).G n = ((a : ℂ) ^ n)⁻¹ * L.G n := by
   let e := (smulLatticeEquiv a L).toEquiv
   unfold G
   rw [← e.tsum_eq, ← tsum_mul_left]
-  exact tsum_congr fun l ↦ by simp [e, smulLatticeEquiv, mul_pow, mul_comm]
+  exact tsum_congr fun l ↦ by simp [e, mul_pow, mul_comm]
 
 /-- The invariant `g₂` has weight four under scaling. -/
 theorem g₂_smul (L : PeriodPair) (a : ℂˣ) : (a • L).g₂ = ((a : ℂ) ^ 4)⁻¹ * L.g₂ := by
@@ -91,6 +107,18 @@ theorem discriminant_smul (L : PeriodPair) (a : ℂˣ) :
     (a • L).discriminant = ((a : ℂ) ^ 12)⁻¹ * L.discriminant := by
   simp only [discriminant, g₂_smul, g₃_smul]
   ring
+
+/-- The lattice `j`-invariant is homothety-invariant. -/
+theorem j_smul (L : PeriodPair) (a : ℂˣ) : (a • L).j = L.j := by
+  have ha : ((a : ℂ) ^ 12)⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ a.ne_zero)
+  simp only [j, g₂_smul, discriminant_smul]
+  rw [show 1728 * (((a : ℂ) ^ 4)⁻¹ * L.g₂) ^ 3
+        = ((a : ℂ) ^ 12)⁻¹ * (1728 * L.g₂ ^ 3) by ring,
+    mul_div_mul_left _ _ ha]
+
+/-- The lattice `j`-invariant is independent of the chosen ordered period basis. -/
+theorem j_congr {L M : PeriodPair} (h : L.lattice = M.lattice) : L.j = M.j := by
+  simp [j, discriminant, g₂_congr h, g₃_congr h]
 
 end PeriodPair
 

@@ -25,31 +25,6 @@ noncomputable section
 
 namespace PeriodPair
 
-@[simp]
-theorem coe_smulLatticeEquiv_apply (a : ℂˣ) (L : PeriodPair) (x : L.lattice) :
-    ((smulLatticeEquiv a L x : (a • L).lattice) : ℂ) = (a : ℂ) * x :=
-  rfl
-
-@[simp]
-theorem coe_smulLatticeEquiv_symm_apply
-    (a : ℂˣ) (L : PeriodPair) (x : (a • L).lattice) :
-    (((smulLatticeEquiv a L).symm x : L.lattice) : ℂ) =
-      (a : ℂ)⁻¹ * x := by
-  rw [smulLatticeEquiv, LinearEquiv.ofSubmodules_symm_apply]
-  simpa using Units.symm_mulLeftLinearEquiv_apply ℤ a (x : ℂ)
-
-/-- The lattice `j`-invariant is homothety-invariant. -/
-theorem j_smul (L : PeriodPair) (a : ℂˣ) : (a • L).j = L.j := by
-  have ha : ((a : ℂ) ^ 12)⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ a.ne_zero)
-  simp only [j, g₂_smul, discriminant_smul]
-  rw [show 1728 * (((a : ℂ) ^ 4)⁻¹ * L.g₂) ^ 3
-        = ((a : ℂ) ^ 12)⁻¹ * (1728 * L.g₂ ^ 3) by ring,
-    mul_div_mul_left _ _ ha]
-
-/-- The lattice `j`-invariant is independent of the chosen ordered period basis. -/
-theorem j_congr {L M : PeriodPair} (h : L.lattice = M.lattice) : L.j = M.j := by
-  simp [j, discriminant, g₂_congr h, g₃_congr h]
-
 /-- Cox Theorem 10.9, easy direction. -/
 theorem j_eq_of_homothetic {L M : PeriodPair} (h : L.Homothetic M) : L.j = M.j := by
   obtain ⟨a, ha⟩ := h

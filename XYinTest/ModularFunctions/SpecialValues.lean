@@ -49,18 +49,16 @@ example : IsAlgebraic ℚ ((t⁻¹) UpperHalfPlane.I) := by
 
 theorem pole_at_I : mmeromorphicOrderAt ℂ ⇑(t⁻¹) UpperHalfPlane.I < 0 := by
   by_contra! h
-  have hi := ((t⁻¹).meromorphicNF UpperHalfPlane.I).mdifferentiableAt_of_order_nonneg h
   have ht : MDiff (⇑t) := by
     rw [coe_t]
     exact j_mdifferentiable.sub mdifferentiable_const
-  have hp := (t.mmeromorphic.mul (t⁻¹).mmeromorphic) UpperHalfPlane.I
-  have hn := hp.mmeromorphicNFAt_of_continuousAt ((ht _).continuousAt.mul hi.continuousAt)
-  have he := (t.mul_apply_eq_iff_meromorphicNFAt t⁻¹ UpperHalfPlane.I).mpr hn
+  have he := t.mul_apply_of_order_nonneg t⁻¹
+    ((Complex.mdifferentiable_iff_mmeromorphicNF.mp ht).2 UpperHalfPlane.I) h
   rw [mul_inv_cancel₀ t_ne_zero, ModularFunction.coe_one, inv_at_I] at he
   simp at he
 
 example {Γ : Subgroup (GL (Fin 2) ℝ)} (f : ModularFunction Γ) (τ : ℍ)
     (h : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) : MDiffAt (⇑f) τ :=
-  (f.meromorphicNF τ).mdifferentiableAt_of_order_nonneg h
+  (f.mmeromorphicNF τ).mdifferentiableAt_of_order_nonneg h
 
 end SpecialValueExamples

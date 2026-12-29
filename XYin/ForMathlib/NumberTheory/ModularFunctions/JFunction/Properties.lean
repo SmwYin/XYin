@@ -3,7 +3,9 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
+module
+
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
 
 /-!
 # Zeros and special values of the modular invariant
@@ -16,7 +18,7 @@ open Complex CongruenceSubgroup Filter Function ModularForm UpperHalfPlane Modul
   SlashInvariantForm
 open scoped MatrixGroups Topology
 
-noncomputable section
+public noncomputable section
 
 /-- The zeros of `j` are exactly the zeros of the weight-four Eisenstein series. -/
 lemma j_eq_zero_iff (τ : ℍ) : j τ = 0 ↔ E₄ τ = 0 := by
