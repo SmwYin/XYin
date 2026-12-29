@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.Algebra.Module.Prod
 public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.Module.BigOperators
 
 /-!
 # Adding multiples of a fixed vector over a semiring
@@ -33,10 +34,8 @@ theorem linearIndependent_add_smul_iff [IsCancelAdd R] {c : ι → R} {i : ι} (
   have hlin (x : ι →₀ R) :
       linearCombination R (v + (c · • v i)) x =
         linearCombination R v x + (linearCombination R c x) • v i := by
-    induction x using Finsupp.induction_linear with
-    | zero => simp
-    | add x y hx hy => rw [map_add, hx, hy, map_add, map_add, add_smul, add_add_add_comm]
-    | single k r => simp [smul_add, mul_smul]
+    simp [linearCombination_apply, Finsupp.sum, smul_add, mul_smul, Finset.sum_add_distrib,
+      Finset.sum_smul]
   have heq {x y : ι →₀ R} {a b : R} (h : x + single i a = y + single i b) :
       linearCombination R c x = linearCombination R c y := by
     simpa [h₀] using congrArg (linearCombination R c) h
@@ -63,8 +62,8 @@ example {ι M : Type*} [AddCommMonoid M] {v : ι → M} {c : ι → ℕ} {i : ι
   linearIndependent_add_smul_iff h₀
 
 -- Recover the operation used in the Wronskian proof over a ring.
-example {R V ι : Type*} [Ring R] [AddCommGroup V] [Module R V]
-    [DecidableEq ι] {φ : ι → V} {i j : ι} (h : i ≠ j) (c : R) :
+example {R V ι : Type*} [Ring R] [AddCommGroup V] [Module R V] [DecidableEq ι] {φ : ι → V} {i j : ι}
+    (h : i ≠ j) (c : R) :
     LinearIndependent R (Function.update φ j (φ j - c • φ i)) ↔ LinearIndependent R φ := by
   convert linearIndependent_add_smul_iff (v := φ) (c := Pi.single j (-c)) (i := i)
     (by simp [h]) using 2
@@ -77,6 +76,8 @@ variable (R : Type*) [Semiring R]
 /-- The vectors `(1, 0)` and `(z, 1)`, indexed by `true` and `false` respectively. -/
 def pair (z : R) (k : Bool) : R × R := if k then (1, 0) else (z, 1)
 
+/-- In a linear combination of the pair, the second coordinate recovers the coefficient at
+`false`, while the first records the effect of adding a multiple of that coefficient. -/
 lemma pair_sum (z : R) (f : Bool → R) :
     (∑ k, f k • pair R z k) = (f true + f false * z, f false) := by
   simp [pair, Prod.smul_mk, Prod.mk_add_mk]
@@ -85,10 +86,7 @@ lemma pair_sum (z : R) (f : Bool → R) :
 theorem basis_indep : LinearIndependent R (pair R 0) := by
   rw [Fintype.linearIndependent_iffₛ]
   simp only [pair_sum, mul_zero, add_zero, Prod.mk.injEq]
-  rintro f g ⟨ht, hf⟩ k
-  cases k
-  · exact hf
-  · exact ht
+  exact fun _ _ h ↦ Bool.forall_bool.2 h.symm
 
 /-- Adding the first vector to the second preserves independence of the standard pair
 exactly when the scalars have cancellative addition. -/
@@ -101,12 +99,9 @@ theorem added_indep_iff : LinearIndependent R (pair R 1) ↔ IsCancelAdd R := by
       h (fun b ↦ if b then x else z) (fun b ↦ if b then y else z) ⟨hxy, rfl⟩ true⟩
     let := AddCommMagma.IsRightCancelAdd.toIsLeftCancelAdd R
     exact IsCancelAdd.mk
-  · intro h f g hfg k
-    obtain ⟨h1, h2⟩ := hfg
-    rw [h2] at h1
-    cases k
-    · exact h2
-    · exact add_right_cancel h1
+  · rintro h f g ⟨ht, hf⟩
+    rw [hf] at ht
+    exact Bool.forall_bool.2 ⟨hf, add_right_cancel ht⟩
 
 end TwoCoordinates
 

@@ -36,8 +36,7 @@ namespace UpperHalfPlane
 lemma cuspFunction_eventuallyEq_const_of_nonpos {h : ℝ} (hh : h ≤ 0) (f : ℍ → ℂ) :
     cuspFunction h f =ᶠ[𝓝 (0 : ℂ)] fun _ ↦ f (ofComplex 0) := by
   have hnorm : ∀ᶠ q : ℂ in 𝓝[≠] 0, ‖q‖ < 1 :=
-    nhdsWithin_le_nhds <| by
-      simpa [Metric.ball, dist_eq_norm] using Metric.ball_mem_nhds (0 : ℂ) zero_lt_one
+    nhdsWithin_le_nhds (continuous_norm.continuousAt.eventually (gt_mem_nhds (by simp)))
   have hEq : cuspFunction h f =ᶠ[𝓝[≠] (0 : ℂ)] fun _ ↦ f (ofComplex 0) := by
     filter_upwards [self_mem_nhdsWithin, hnorm] with q hq hqn
     have him : (Periodic.invQParam h q).im ≤ 0 := by

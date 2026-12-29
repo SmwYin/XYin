@@ -54,13 +54,12 @@ noncomputable def toMMeromorphicNF (f : M → E) (x : M) : E :=
 
 /-- Among maps with the same punctured germ, normal form prescribes the value at the centre. -/
 theorem MMeromorphicAt.mmeromorphicNFAt_iff_of_eventuallyEq (hf : MMeromorphicAt 𝕜 f x)
-    (hgf : g =ᶠ[𝓝[≠] x] f) :
-    MMeromorphicNFAt 𝕜 g x ↔ g x = toMMeromorphicNF 𝕜 f x := by
+    (hgf : g =ᶠ[𝓝[≠] x] f) : MMeromorphicNFAt 𝕜 g x ↔ g x = toMMeromorphicNF 𝕜 f x := by
   let e := chartAt 𝕜 x
   let F := f ∘ e.symm
-  have h : MeromorphicAt F (e x) := hf
   have he : g ∘ e.symm =ᶠ[𝓝[≠] e x] toMeromorphicNFAt F (e x) :=
-    ((eventuallyEq_comp_chart_symm_nhdsNE_iff 𝕜).mpr hgf).trans h.eq_nhdsNE_toMeromorphicNFAt
+    ((eventuallyEq_comp_chart_symm_nhdsNE_iff 𝕜).mpr hgf).trans
+      (MeromorphicAt.eq_nhdsNE_toMeromorphicNFAt hf)
   have hx : (g ∘ e.symm) (e x) = g x := congrArg g (e.left_inv (mem_chart_source 𝕜 x))
   change MeromorphicNFAt (g ∘ e.symm) (e x) ↔ g x = toMeromorphicNFAt F (e x) (e x)
   constructor
@@ -77,7 +76,7 @@ variable (𝕜) in
 theorem mmeromorphicAt_iff_existsUnique_update [DecidableEq M] (f : M → E) (x : M) :
     MMeromorphicAt 𝕜 f x ↔ ∃! c : E, MMeromorphicNFAt 𝕜 (Function.update f x c) x := by
   have hu (c : E) : Function.update f x c =ᶠ[𝓝[≠] x] f :=
-    eventually_nhdsWithin_of_forall fun y hy ↦ Function.update_of_ne (show y ≠ x from hy) _ _
+    eventually_nhdsWithin_of_forall fun _ hy ↦ Function.update_of_ne hy _ _
   constructor
   · intro hf
     have h (c : E) : MMeromorphicNFAt 𝕜 (Function.update f x c) x ↔ c = toMMeromorphicNF 𝕜 f x :=
@@ -99,17 +98,15 @@ theorem MMeromorphicNF.toMMeromorphicNF_eq_self (hf : MMeromorphicNF 𝕜 f) :
 /-- A representative with the same punctured germ agrees at the centre exactly when
 it too is in normal form. -/
 theorem MMeromorphicNFAt.apply_eq_iff_mmeromorphicNFAt (hf : MMeromorphicNFAt 𝕜 f x)
-    (h : f =ᶠ[𝓝[≠] x] g) : f x = g x ↔ MMeromorphicNFAt 𝕜 g x :=
-  ⟨fun hx ↦ hf.congr (eventuallyEq_nhds_of_eventuallyEq_nhdsNE h hx),
-    fun hg ↦ ((hf.eventuallyEq_nhdsNE_iff_eventuallyEq_nhds hg).mp h).eq_of_nhds⟩
+    (h : f =ᶠ[𝓝[≠] x] g) : f x = g x ↔ MMeromorphicNFAt 𝕜 g x := by
+  rw [hf.mmeromorphicAt.mmeromorphicNFAt_iff_of_eventuallyEq h.symm, hf.toMMeromorphicNF_apply,
+    eq_comm]
 
 /-- A meromorphic map has normal form away from a closed discrete subset. -/
 theorem MMeromorphic.eventually_mmeromorphicNFAt (hf : MMeromorphic 𝕜 f) :
-    ∀ᶠ x in codiscrete M, MMeromorphicNFAt 𝕜 f x := by
-  rw [eventually_codiscrete_iff_forall_eventually_nhdsNE]
-  intro x
-  filter_upwards [(hf x).eventually_continuousAt] with y hy
-  exact (hf y).mmeromorphicNFAt_of_continuousAt hy
+    ∀ᶠ x in codiscrete M, MMeromorphicNFAt 𝕜 f x :=
+  eventually_codiscrete_iff_forall_eventually_nhdsNE.mpr fun x ↦
+    (hf x).eventually_continuousAt.mono fun y hy ↦ (hf y).mmeromorphicNFAt_of_continuousAt hy
 
 /-- A meromorphic map and its normalisation have the same punctured germ at every point. -/
 theorem MMeromorphic.eventuallyEq_toMMeromorphicNF (hf : MMeromorphic 𝕜 f) :
@@ -125,8 +122,8 @@ theorem MMeromorphic.mmeromorphicNF_toMMeromorphicNF (hf : MMeromorphic 𝕜 f) 
 /-- Normal form uniquely determines a representative of each codiscrete germ. -/
 theorem MMeromorphicNF.eq_of_eventuallyEq (hf : MMeromorphicNF 𝕜 f) (hg : MMeromorphicNF 𝕜 g)
     (hfg : f =ᶠ[codiscrete M] g) : f = g :=
-  funext fun x ↦ (((hf x).eventuallyEq_nhdsNE_iff_eventuallyEq_nhds (hg x)).mp
-    (hfg.filter_mono (nhdsNE_le_codiscrete x))).eq_of_nhds
+  funext fun x ↦ ((hf x).apply_eq_iff_mmeromorphicNFAt
+    (hfg.filter_mono (nhdsNE_le_codiscrete x))).mpr (hg x)
 
 /-- Applying normalisation twice to a meromorphic map gives the first normalisation. -/
 theorem MMeromorphic.toMMeromorphicNF_idem (hf : MMeromorphic 𝕜 f) :

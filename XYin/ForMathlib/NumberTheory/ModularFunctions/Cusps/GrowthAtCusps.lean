@@ -3,8 +3,11 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity
-import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
+module
+
+public import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
+
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity
 
 /-!
 # Exponential growth at arbitrary cusps
@@ -12,6 +15,8 @@ import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
 The definition follows `OnePoint.IsBoundedAt`, replacing boundedness with at most exponential
 growth. Checking one scaling matrix suffices, so the condition is independent of that choice.
 -/
+
+@[expose] public section
 
 open Complex Filter UpperHalfPlane Matrix.SpecialLinearGroup Asymptotics
 open scoped Topology MatrixGroups ModularForm
@@ -23,8 +28,7 @@ namespace UpperHalfPlane
 /-- Changing coordinates by an upper triangular matrix preserves finite exponential growth, in
 every weight. -/
 lemma IsOfExponentialGrowth.slash {f : ℍ → ℂ} {g : GL (Fin 2) ℝ} {k : ℤ}
-    (hf : IsOfExponentialGrowth f) (hg : g 1 0 = 0) :
-    IsOfExponentialGrowth (f ∣[k] g) := by
+    (hf : IsOfExponentialGrowth f) (hg : g 1 0 = 0) : IsOfExponentialGrowth (f ∣[k] g) := by
   obtain ⟨ρ, -, hb⟩ := isOfExponentialGrowth_iff_isBigO.1 hf
   have him (τ : ℍ) : (g • τ).im = |g 0 0 / g 1 1| * τ.im := by
     simp [im_smul, num, denom, hg, abs_div, abs_mul, abs_of_pos τ.im_pos, mul_div_right_comm]
@@ -49,21 +53,18 @@ def IsExpBoundedAt (c : OnePoint ℝ) (f : ℍ → ℂ) (k : ℤ) : Prop :=
 /-- A weight-zero function has at most exponential growth at a cusp if each scaling transform
 has at most exponential growth at infinity, uniformly in the real part. -/
 def IsOfExponentialGrowthAt (c : OnePoint ℝ) (f : ℍ → ℂ) : Prop :=
-  ∀ g : GL (Fin 2) ℝ, g • ∞ = c → IsOfExponentialGrowth (f ∣[(0 : ℤ)] g)
+  IsExpBoundedAt c f 0
 
 variable {c : OnePoint ℝ} {f f' : ℍ → ℂ} {k k' : ℤ} {g : GL (Fin 2) ℝ}
 
-/-- The existing weight-zero condition is the specialization of the weighted condition. -/
-lemma IsExpBoundedAt.iff_at_zero :
-    IsExpBoundedAt c f 0 ↔ IsOfExponentialGrowthAt c f := Iff.rfl
+/-- At weight zero the weighted growth condition specializes to the one for modular functions. -/
+lemma IsExpBoundedAt.iff_at_zero : IsExpBoundedAt c f 0 ↔ IsOfExponentialGrowthAt c f := Iff.rfl
 
-/-- The existing weight-zero condition is the specialization of the weighted condition. -/
-lemma isExpBoundedAt_zero_iff :
-    IsExpBoundedAt c f 0 ↔ IsOfExponentialGrowthAt c f := IsExpBoundedAt.iff_at_zero
+/-- An alternative name for `IsExpBoundedAt.iff_at_zero` in the `OnePoint` namespace. -/
+alias isExpBoundedAt_zero_iff := IsExpBoundedAt.iff_at_zero
 
 /-- Moving the cusp is equivalent to applying the same slash transform to the function. -/
-lemma IsExpBoundedAt.smul_iff :
-    IsExpBoundedAt (g • c) f k ↔ IsExpBoundedAt c (f ∣[k] g) k := by
+lemma IsExpBoundedAt.smul_iff : IsExpBoundedAt (g • c) f k ↔ IsExpBoundedAt c (f ∣[k] g) k := by
   rw [IsExpBoundedAt, IsExpBoundedAt, (Equiv.mulLeft g⁻¹).forall_congr_left]
   simp [mul_smul, ← SlashAction.slash_mul]
 
@@ -74,18 +75,20 @@ lemma isExpBoundedAt_infty_iff : IsExpBoundedAt ∞ f k ↔ IsOfExponentialGrowt
 
 /-- One scaling matrix is enough to test exponential growth at a cusp, in every weight. -/
 lemma isExpBoundedAt_iff (hg : g • ∞ = c) :
-    IsExpBoundedAt c f k ↔ IsOfExponentialGrowth (f ∣[k] g) :=
-  ⟨fun hc ↦ hc g hg,
-    by simp [← hg, IsExpBoundedAt.smul_iff, isExpBoundedAt_infty_iff]⟩
+    IsExpBoundedAt c f k ↔ IsOfExponentialGrowth (f ∣[k] g) := by
+  rw [← hg, IsExpBoundedAt.smul_iff, isExpBoundedAt_infty_iff]
 
 /-- Boundedness at a cusp implies at most exponential growth there. -/
 lemma IsBoundedAt.isExpBoundedAt (h : IsBoundedAt c f k) : IsExpBoundedAt c f k :=
   fun g hg ↦ IsOfExponentialGrowth.of_isBoundedAtImInfty (h g hg)
 
+/-- Functions of the same weight and at most exponential growth at a cusp are closed under
+addition. -/
 lemma IsExpBoundedAt.add (hf : IsExpBoundedAt c f k) (hf' : IsExpBoundedAt c f' k) :
     IsExpBoundedAt c (f + f') k :=
   fun g hg ↦ by simpa only [SlashAction.add_slash] using (hf g hg).add (hf' g hg)
 
+/-- Negation preserves the weight and growth bound at a cusp. -/
 lemma IsExpBoundedAt.neg (hf : IsExpBoundedAt c f k) : IsExpBoundedAt c (-f) k :=
   fun g hg ↦ by simpa only [SlashAction.neg_slash] using (hf g hg).neg
 
@@ -95,50 +98,46 @@ lemma IsExpBoundedAt.mul (hf : IsExpBoundedAt c f k) (hf' : IsExpBoundedAt c f' 
   rw [ModularForm.mul_slash]
   exact ((hf g hg).mul (hf' g hg)).smul _
 
+/-- At weight zero, a change of cusp acts on the function by the weight-zero slash action. -/
 lemma IsOfExponentialGrowthAt.smul_iff :
-    IsOfExponentialGrowthAt (g • c) f ↔
-      IsOfExponentialGrowthAt c (f ∣[(0 : ℤ)] g) := by
-  rw [IsOfExponentialGrowthAt, IsOfExponentialGrowthAt,
-    (Equiv.mulLeft g⁻¹).forall_congr_left]
-  simp [mul_smul, ← SlashAction.slash_mul]
+    IsOfExponentialGrowthAt (g • c) f ↔ IsOfExponentialGrowthAt c (f ∣[(0 : ℤ)] g) :=
+  IsExpBoundedAt.smul_iff (k := 0)
 
-lemma isOfExponentialGrowthAt_infty_iff :
-    IsOfExponentialGrowthAt ∞ f ↔ IsOfExponentialGrowth f :=
-  ⟨fun h ↦ by simpa using h 1 (by simp),
-    fun h _ hg ↦ h.slash (smul_infty_eq_self_iff.mp hg)⟩
+/-- At infinity, a weight-zero function can be tested without a scaling matrix. -/
+lemma isOfExponentialGrowthAt_infty_iff : IsOfExponentialGrowthAt ∞ f ↔ IsOfExponentialGrowth f :=
+  isExpBoundedAt_infty_iff (k := 0)
 
 /-- One scaling matrix is enough to test exponential growth at a cusp. -/
 lemma isOfExponentialGrowthAt_iff (hg : g • ∞ = c) :
     IsOfExponentialGrowthAt c f ↔ IsOfExponentialGrowth (f ∣[(0 : ℤ)] g) :=
-  ⟨fun hc ↦ hc g hg,
-    by simp [← hg, IsOfExponentialGrowthAt.smul_iff, isOfExponentialGrowthAt_infty_iff]⟩
+  isExpBoundedAt_iff (k := 0) hg
 
 namespace IsOfExponentialGrowthAt
 
-variable {f' : ℍ → ℂ}
-
+/-- The sum of two weight-zero functions of at most exponential growth has the same property. -/
 lemma add (hf : IsOfExponentialGrowthAt c f) (hf' : IsOfExponentialGrowthAt c f') :
     IsOfExponentialGrowthAt c (f + f') :=
-  fun g hg ↦ by simpa only [SlashAction.add_slash] using (hf g hg).add (hf' g hg)
+  IsExpBoundedAt.add hf hf'
 
+/-- Negating a weight-zero function preserves its exponential growth bound at a cusp. -/
 lemma neg (hf : IsOfExponentialGrowthAt c f) : IsOfExponentialGrowthAt c (-f) :=
-  fun g hg ↦ by simpa only [SlashAction.neg_slash] using (hf g hg).neg
+  IsExpBoundedAt.neg hf
 
+/-- The weight-zero growth condition is closed under subtraction. -/
 lemma sub (hf : IsOfExponentialGrowthAt c f) (hf' : IsOfExponentialGrowthAt c f') :
     IsOfExponentialGrowthAt c (f - f') := by
   simpa only [sub_eq_add_neg] using hf.add hf'.neg
 
+/-- Products preserve the growth condition at a cusp because both factors have weight zero. -/
 lemma mul (hf : IsOfExponentialGrowthAt c f) (hf' : IsOfExponentialGrowthAt c f') :
-    IsOfExponentialGrowthAt c (f * f') := fun g hg ↦ by
-  have h := ModularForm.mul_slash 0 0 g f f'
-  rw [zero_add] at h
-  rw [h]
-  exact ((hf g hg).mul (hf' g hg)).smul _
+    IsOfExponentialGrowthAt c (f * f') :=
+  IsExpBoundedAt.mul hf hf'
 
-lemma const_smul (a : ℂ) (hf : IsOfExponentialGrowthAt c f) :
-    IsOfExponentialGrowthAt c (a • f) :=
+/-- Multiplication by a complex scalar preserves the growth condition at any cusp. -/
+lemma const_smul (a : ℂ) (hf : IsOfExponentialGrowthAt c f) : IsOfExponentialGrowthAt c (a • f) :=
   fun g hg ↦ by simpa only [ModularForm.smul_slash] using (hf g hg).smul _
 
+/-- Each weight-zero slash transform of a constant function is constant and hence bounded. -/
 lemma const (a : ℂ) : IsOfExponentialGrowthAt c fun _ ↦ a := fun g _ ↦ by
   convert IsOfExponentialGrowth.const (σ g a * ((|g.det.val| : ℝ) : ℂ) ^ (-1 : ℤ)) using 1
   funext τ

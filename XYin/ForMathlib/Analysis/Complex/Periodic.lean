@@ -20,8 +20,7 @@ namespace Function.Periodic
 `limUnder` assigns it an arbitrary complex value at zero. -/
 lemma cuspFunction_zero_eq_choice_of_no_limit {h : ℝ} {g : ℂ → ℂ}
     (hn : ¬ ∃ c, Tendsto (cuspFunction h g) (𝓝[≠] (0 : ℂ)) (𝓝 c)) :
-    cuspFunction h g 0 = Classical.choice (inferInstance : Nonempty ℂ) := by
-  rw [cuspFunction_zero_eq_limUnder_nhds_ne]
-  exact limUnder_of_not_tendsto hn
+    cuspFunction h g 0 = Classical.choice (inferInstance : Nonempty ℂ) :=
+  (cuspFunction_zero_eq_limUnder_nhds_ne h g).trans (limUnder_of_not_tendsto hn)
 
 end Function.Periodic

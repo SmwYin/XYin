@@ -33,10 +33,8 @@ lemma qExpansionAt_order_pos_iff :
     PowerSeries.coeff_zero_eq_constantCoeff_apply]
 
 /-- Under the global analytic hypotheses, infinite vanishing order detects the zero form. -/
-lemma qExpansionAt_order_eq_top_iff
-    (hh : 0 < Γ.strictWidthAt γ)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
-    (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) :
+lemma qExpansionAt_order_eq_top_iff (hh : 0 < Γ.strictWidthAt γ)
+    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ)) (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) :
     (f.qExpansionAt γ).order = ⊤ ↔ f = 0 := by
   rw [PowerSeries.order_eq_top, f.qExpansionAt_eq_zero_iff hh hfhol hfbdd]
 
@@ -49,8 +47,7 @@ variable {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
 lemma qExpansionAt_order_eq_of_cuspOrbit_eq
     (h : cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ'⁻¹⟧ =
       cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ⁻¹⟧)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
-    (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) :
+    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ)) (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) :
     (f.qExpansionAt γ').order = (f.qExpansionAt γ).order := by
   apply ENat.eq_of_forall_natCast_le_iff
   intro n

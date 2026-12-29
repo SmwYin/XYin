@@ -31,18 +31,23 @@ theorem chartAt_eq (τ : ℍ) : chartAt ℂ τ = isOpenEmbedding_coe.toOpenParti
 /-- The inverse of the preferred chart of `ℍ` is `ofComplex`. -/
 theorem chartAt_symm_eq_ofComplex (τ : ℍ) : (chartAt ℂ τ).symm = ofComplex := rfl
 
+/-- The extended chart uses the same inverse `ofComplex` as the preferred chart. -/
 theorem extChartAt_symm_eq_ofComplex (τ : ℍ) : ⇑(extChartAt 𝓘(ℂ) τ).symm = ofComplex := rfl
 
+/-- The extended chart sends its center to the underlying complex number. -/
 theorem extChartAt_apply_eq_coe (τ : ℍ) : extChartAt 𝓘(ℂ) τ τ = (τ : ℂ) := rfl
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f g : ℍ → E} {τ : ℍ}
 
-theorem mmeromorphicAt_iff :
-    MMeromorphicAt ℂ f τ ↔ MeromorphicAt (f ∘ ofComplex) (τ : ℂ) := Iff.rfl
+/-- Meromorphy at `τ` can be tested in the ordinary complex coordinate. -/
+theorem mmeromorphicAt_iff : MMeromorphicAt ℂ f τ ↔ MeromorphicAt (f ∘ ofComplex) (τ : ℂ) :=
+  Iff.rfl
 
-theorem mmeromorphicNFAt_iff :
-    MMeromorphicNFAt ℂ f τ ↔ MeromorphicNFAt (f ∘ ofComplex) (τ : ℂ) := Iff.rfl
+/-- The complex coordinate also preserves the prescribed normal-form value at `τ`. -/
+theorem mmeromorphicNFAt_iff : MMeromorphicNFAt ℂ f τ ↔ MeromorphicNFAt (f ∘ ofComplex) (τ : ℂ) :=
+  Iff.rfl
 
+/-- Compute the order on `ℍ` using the complex coordinate centered at `τ`. -/
 theorem mmeromorphicOrderAt_eq :
     mmeromorphicOrderAt ℂ f τ = meromorphicOrderAt (f ∘ ofComplex) (τ : ℂ) := rfl
 
@@ -52,28 +57,22 @@ theorem mmeromorphicNF_iff :
   ⟨fun h z hz ↦ mmeromorphicNFAt_iff.1 (h ⟨z, hz⟩),
     fun h τ ↦ mmeromorphicNFAt_iff.2 (h τ.im_pos)⟩
 
-theorem mmeromorphic_iff :
-    MMeromorphic ℂ f ↔ MeromorphicOn (f ∘ ofComplex) upperHalfPlaneSet :=
+/-- Global meromorphy on `ℍ` tests the extension only at points of positive imaginary part. -/
+theorem mmeromorphic_iff : MMeromorphic ℂ f ↔ MeromorphicOn (f ∘ ofComplex) upperHalfPlaneSet :=
   ⟨fun h z hz ↦ mmeromorphicAt_iff.1 (h ⟨z, hz⟩),
     fun h τ ↦ mmeromorphicAt_iff.2 (h τ τ.im_pos)⟩
 
 /-- On a subset of `ℍ`, the chart predicate agrees with meromorphy on its image in `ℂ`. -/
 theorem mmeromorphicOn_iff {s : Set ℍ} :
     MMeromorphicOn ℂ f s ↔ MeromorphicOn (f ∘ ofComplex) ((↑) '' s) := by
-  constructor
-  · rintro h z ⟨τ, hτ, rfl⟩
-    exact mmeromorphicAt_iff.mp (h τ hτ)
-  · intro h τ hτ
-    exact mmeromorphicAt_iff.mpr (h τ ⟨τ, hτ, rfl⟩)
+  rw [MeromorphicOn, Set.forall_mem_image]
+  rfl
 
 /-- Normal form on a subset of `ℍ` agrees with normal form on its image in `ℂ`. -/
 theorem mmeromorphicNFOn_iff {s : Set ℍ} :
     MMeromorphicNFOn ℂ f s ↔ MeromorphicNFOn (f ∘ ofComplex) ((↑) '' s) := by
-  constructor
-  · rintro h z ⟨τ, hτ, rfl⟩
-    exact mmeromorphicNFAt_iff.mp (h τ hτ)
-  · intro h τ hτ
-    exact mmeromorphicNFAt_iff.mpr (h ⟨τ, hτ, rfl⟩)
+  rw [MeromorphicNFOn, Set.forall_mem_image]
+  rfl
 
 /-- The two ways to normalise a meromorphic map agree on the upper half-plane. -/
 theorem toMMeromorphicNF_apply (hf : MMeromorphic ℂ f) (τ : ℍ) :
@@ -94,36 +93,34 @@ theorem _root_.MDifferentiable.meromorphicNFOn_comp_ofComplex {f : ℍ → ℂ} 
 theorem eventually_nhdsNE_comp_ofComplex_iff {p : ℍ → Prop} {τ : ℍ} :
     (∀ᶠ z in 𝓝[≠] (τ : ℂ), p (ofComplex z)) ↔ ∀ᶠ w in 𝓝[≠] τ, p w := by
   have h := isOpenEmbedding_coe.map_nhdsWithin_preimage_eq {(τ : ℂ)}ᶜ τ
-  rw [show ((↑) : ℍ → ℂ) ⁻¹' {(τ : ℂ)}ᶜ = {τ}ᶜ by ext; simp] at h
+  rw [Set.preimage_compl, ← Set.image_singleton,
+    Set.preimage_image_eq _ isOpenEmbedding_coe.injective, Set.image_singleton] at h
   rw [← h, eventually_map]
-  simp only [ofComplex_apply]
+  simp
 
 /-- The codiscrete filters on the two models of the upper half-plane correspond. -/
 theorem eventually_codiscreteWithin_comp_ofComplex_iff {p : ℍ → Prop} :
-    (∀ᶠ z in codiscreteWithin upperHalfPlaneSet, p (ofComplex z)) ↔
-      ∀ᶠ τ in codiscrete ℍ, p τ := by
+    (∀ᶠ z in codiscreteWithin upperHalfPlaneSet, p (ofComplex z)) ↔ ∀ᶠ τ in codiscrete ℍ, p τ := by
   rw [eventually_codiscreteWithin_iff_forall_eventually_nhdsNE,
     eventually_codiscrete_iff_forall_eventually_nhdsNE]
   constructor
   · intro h τ
-    apply eventually_nhdsNE_comp_ofComplex_iff.mp
-    filter_upwards [h τ τ.im_pos, mem_nhdsWithin_of_mem_nhds
-      (isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos)] with z hz hz' using hz hz'
+    exact eventually_nhdsNE_comp_ofComplex_iff.mp
+      (((isOpen_upperHalfPlaneSet.eventually_mem τ.im_pos).filter_mono nhdsWithin_le_nhds).mp
+        (h τ τ.im_pos))
   · intro h z hz
-    filter_upwards [eventually_nhdsNE_comp_ofComplex_iff.mpr (h ⟨z, hz⟩)] with w hw _ using hw
+    exact (eventually_nhdsNE_comp_ofComplex_iff.mpr (h ⟨z, hz⟩)).mono fun _ hw _ ↦ hw
 
 /-- Two maps in normal form with the same punctured germ agree at the centre. -/
-theorem apply_eq_of_eventuallyEq_nhdsNE
-    (hf : MeromorphicNFAt (f ∘ ofComplex) τ) (hg : MeromorphicNFAt (g ∘ ofComplex) τ)
-    (h : ∀ᶠ w in 𝓝[≠] τ, f w = g w) : f τ = g τ :=
+theorem apply_eq_of_eventuallyEq_nhdsNE (hf : MeromorphicNFAt (f ∘ ofComplex) τ)
+    (hg : MeromorphicNFAt (g ∘ ofComplex) τ) (h : ∀ᶠ w in 𝓝[≠] τ, f w = g w) : f τ = g τ :=
   (((mmeromorphicNFAt_iff.mpr hf).eventuallyEq_nhdsNE_iff_eventuallyEq_nhds
     (mmeromorphicNFAt_iff.mpr hg)).mp h).eq_of_nhds
 
 /-- Two maps in normal form agreeing off a discrete set agree everywhere. -/
 theorem eq_of_meromorphicNFOn_of_eventuallyEq
     (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
-    (hg : MeromorphicNFOn (g ∘ ofComplex) upperHalfPlaneSet) (h : f =ᶠ[codiscrete ℍ] g) :
-    f = g :=
+    (hg : MeromorphicNFOn (g ∘ ofComplex) upperHalfPlaneSet) (h : f =ᶠ[codiscrete ℍ] g) : f = g :=
   (mmeromorphicNF_iff.mpr hf).eq_of_eventuallyEq (mmeromorphicNF_iff.mpr hg) h
 
 variable {γ : GL (Fin 2) ℝ}
@@ -140,8 +137,7 @@ theorem _root_.MMeromorphicNF.comp_smul (hf : MMeromorphicNF ℂ f) (hγ : 0 < �
 
 /-- A positive-determinant Möbius transformation preserves the meromorphic order. -/
 theorem mmeromorphicOrderAt_comp_smul (hγ : 0 < γ.det.val) (τ : ℍ) :
-    mmeromorphicOrderAt ℂ (fun z : ℍ ↦ f (γ • z)) τ =
-      mmeromorphicOrderAt ℂ f (γ • τ) := by
+    mmeromorphicOrderAt ℂ (fun z : ℍ ↦ f (γ • z)) τ = mmeromorphicOrderAt ℂ f (γ • τ) := by
   let G z : ℂ := ↑(γ • ofComplex z)
   have he : (fun z : ℍ ↦ f (γ • z)) ∘ ofComplex = (f ∘ ofComplex) ∘ G := by
     funext z

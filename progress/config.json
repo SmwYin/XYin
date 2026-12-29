@@ -210,7 +210,7 @@
       "categoryId": "formathlib",
       "parentId": "fm-ring-theory",
       "label": "Coefficient rings",
-      "description": "Power series with coefficients in a specified ring."
+      "description": "Coefficient maps, lifts and divisibility of formal power series."
     },
     {
       "id": "foundation-modular-api",
@@ -439,11 +439,12 @@
     {
       "id": "fm-coeffs",
       "projectId": "fm-ring-theory-coeffs",
-      "label": "Generalised HasCoeffsIn",
-      "description": "The version for general coefficient rings, compared with the specialised integer/complex interface in PhD.",
+      "label": "Power series and HasCoeffsIn",
+      "description": "Basic gives coefficientwise criteria for the image of a semiring map and divisibility by a constant. HasCoeffsIn proves uniqueness of lifts under injective maps and allows division by a common factor of the coefficients.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
+        "XYin.ForMathlib.RingTheory.PowerSeries.Basic",
         "XYin.ForMathlib.RingTheory.PowerSeries.HasCoeffsIn"
       ],
       "kind": "library",
@@ -615,7 +616,7 @@
       "id": "phd-integral",
       "projectId": "foundation-integral",
       "label": "Integral power series",
-      "description": "Specialized base-change lemmas on top of HasCoeffsIn.",
+      "description": "Specialised coefficient formulas for base change to the complex numbers and scalar multiplication of modular forms.",
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
@@ -1346,7 +1347,7 @@
       "fromApproachId": "fm-coeffs",
       "toApproachId": "phd-integral",
       "kind": "generalizes",
-      "note": "The general coefficient-ring interface in HasCoeffsIn compared with the specialised integer/complex interface in PhD."
+      "note": "ForMathlib provides the general coefficient maps and the integer lift. PhD uses these for explicit base-change calculations."
     },
     {
       "id": "j-applications",

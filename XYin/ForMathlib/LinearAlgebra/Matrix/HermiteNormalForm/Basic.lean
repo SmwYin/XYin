@@ -50,6 +50,7 @@ section LT
 
 variable [LT m] [LT n] {A : Matrix m n ℤ}
 
+/-- The zero matrix is in Hermite normal form since it has no leading entries. -/
 @[simp]
 theorem isHermiteNormalForm_zero : (0 : Matrix m n ℤ).IsHermiteNormalForm where
   isRowEchelon _ _ _ _ _ := rfl
@@ -66,13 +67,11 @@ theorem IsReducedRowEchelon.isHermiteNormalForm (h : A.IsReducedRowEchelon) :
 /-- An integer matrix is in reduced row echelon form if and only if it is in Hermite normal form
 and all of its leading entries are `1`. -/
 theorem isReducedRowEchelon_iff_isHermiteNormalForm :
-    A.IsReducedRowEchelon ↔
-      A.IsHermiteNormalForm ∧ ∀ ⦃i c⦄, A.IsLeadingEntry i c → A i c = 1 := by
+    A.IsReducedRowEchelon ↔ A.IsHermiteNormalForm ∧ ∀ ⦃i c⦄, A.IsLeadingEntry i c → A i c = 1 := by
   refine ⟨fun h ↦ ⟨h.isHermiteNormalForm, fun _ _ hc ↦ h.eq_one hc⟩, fun ⟨h, hp⟩ ↦ ?_⟩
   refine ⟨h.isRowEchelon, hp, fun i₁ i₂ c hlt hc ↦ ?_⟩
-  have := h.mem_Ico hlt hc
-  rw [hp hc] at this
-  grind
+  have hmem := h.mem_Ico hlt hc
+  exact le_antisymm (Int.lt_add_one_iff.mp (by simpa [hp hc] using hmem.2)) hmem.1
 
 end LT
 
@@ -81,8 +80,8 @@ section LinearOrder
 variable [LinearOrder m] [LT n] {A : Matrix m n ℤ}
 
 /-- Every entry of a pivot column of a Hermite normal form is nonnegative. -/
-theorem IsHermiteNormalForm.nonneg_of_isLeadingEntry {i : m} {c : n}
-    (h : A.IsHermiteNormalForm) (hc : A.IsLeadingEntry i c) (k : m) : 0 ≤ A k c := by
+theorem IsHermiteNormalForm.nonneg_of_isLeadingEntry {i : m} {c : n} (h : A.IsHermiteNormalForm)
+    (hc : A.IsLeadingEntry i c) (k : m) : 0 ≤ A k c := by
   rcases lt_trichotomy k i with hlt | rfl | hlt
   · exact (h.mem_Ico hlt hc).1
   · exact (h.pos hc).le
@@ -104,6 +103,7 @@ section Reindex
 
 variable {m' n' : Type*} [Preorder m] [Preorder n] [Preorder m'] [Preorder n'] {A : Matrix m n ℤ}
 
+/-- Reindexing along order isomorphisms preserves and reflects leading entries. -/
 theorem isLeadingEntry_submatrix_orderIso (f : m' ≃o m) (e : n' ≃o n) {i : m'} {c : n'} :
     (A.submatrix f e).IsLeadingEntry i c ↔ A.IsLeadingEntry (f i) (e c) := by
   refine and_congr_left' ⟨fun h j hj ↦ ?_, fun h j hj ↦ h _ (e.lt_iff_lt.2 hj)⟩
@@ -126,9 +126,8 @@ variable [LinearOrder n] {A : Matrix n n ℤ}
 
 /-- An upper triangular matrix with positive diagonal is in Hermite normal form if each entry above
 the diagonal is nonnegative and strictly smaller than the diagonal entry of its column. -/
-theorem isHermiteNormalForm_of_isUpperTriangular (ht : A.IsUpperTriangular)
-    (hp : ∀ i, 0 < A i i) (hr : ∀ ⦃i j⦄, i < j → A i j ∈ Set.Ico 0 (A j j)) :
-    A.IsHermiteNormalForm := by
+theorem isHermiteNormalForm_of_isUpperTriangular (ht : A.IsUpperTriangular) (hp : ∀ i, 0 < A i i)
+    (hr : ∀ ⦃i j⦄, i < j → A i j ∈ Set.Ico 0 (A j j)) : A.IsHermiteNormalForm := by
   have hlead (i : n) : A.IsLeadingEntry i i := ⟨fun _ hj ↦ ht hj, (hp i).ne'⟩
   refine ⟨fun i₁ i₂ hi j hz ↦ ?_, fun i c hc ↦ ?_, fun i₁ i₂ c hi hc ↦ ?_⟩
   · exact ht ((le_of_not_gt fun hlt ↦ (hp i₁).ne' (hz i₁ hlt)).trans_lt hi)
@@ -144,6 +143,7 @@ theorem isHermiteNormalForm_diagonal {d : n → ℤ} (hd : ∀ i, 0 < d i) :
     (by simpa using hd) fun i j hij ↦ ?_
   simp [diagonal_apply_ne _ hij.ne, hd j]
 
+/-- The identity matrix is in Hermite normal form, with a pivot of one in every column. -/
 @[simp]
 theorem isHermiteNormalForm_one : (1 : Matrix n n ℤ).IsHermiteNormalForm := by
   simpa only [diagonal_one] using isHermiteNormalForm_diagonal fun _ : n ↦ zero_lt_one

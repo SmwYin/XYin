@@ -116,7 +116,7 @@ lemma deltaShiftedQSeries_eq_deltaOverQ : deltaShiftedQSeries = deltaOverQ := by
 /-- The q-expansion of `deltaOverQ` has integral coefficients (the shifted Ramanujan tau
 values). -/
 lemma deltaOverQ_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 deltaOverQ) :=
-  (int_iff _).mpr fun n ↦
+  (isIntegralPowerSeries_iff_coeff _).mpr fun n ↦
     ⟨_, (deltaOverQ_qExpansion_coeff n).trans (ramanujanTau_cast _).symm⟩
 
 /-- The integral power series whose complexification is the q-expansion of `deltaOverQ`. -/
@@ -125,7 +125,7 @@ def integralDeltaOverQ : PowerSeries ℤ := toIntegralPowerSeries deltaOverQ_isI
 /-- The complexification of `integralDeltaOverQ` recovers the q-expansion of `deltaOverQ`. -/
 lemma coeTo_integralDeltaOverQ :
     PowerSeries.map (algebraMap ℤ ℂ) integralDeltaOverQ = qExpansion 1 deltaOverQ :=
-  coeTo_of_toIntegralPowerSeries deltaOverQ_isIntegralPowerSeries
+  map_toIntegralPowerSeries deltaOverQ_isIntegralPowerSeries
 
 private lemma integralDeltaOverQ_isUnit_aux : IsUnit integralDeltaOverQ := by
   have h := (deltaOverQ_qExpansion_coeff 0).trans discriminant_qExpansion_coeff_one

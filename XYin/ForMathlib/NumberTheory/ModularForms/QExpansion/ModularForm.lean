@@ -64,16 +64,11 @@ lemma qExpansionAt_inj (f g : ModularForm Γ k) (γ : SL(2, ℤ)) :
     (ModularFormClass.bdd_at_infty_slash f γ)
     ((ModularFormClass.holo g).slash k (γ : GL (Fin 2) ℝ))
     (ModularFormClass.bdd_at_infty_slash g γ)]
-  constructor
-  · intro h
-    ext τ
-    exact DFunLike.congr_fun h τ
-  · rintro rfl
-    rfl
+  exact ⟨fun h ↦ DFunLike.ext f g fun τ ↦ DFunLike.congr_fun h τ,
+    congrArg ModularForm.toSlashInvariantForm⟩
 
 /-- Multiplication of modular forms multiplies their q-expansions at a fixed representative. -/
-lemma qExpansionAt_mul {k₁ k₂ : ℤ}
-    (f : ModularForm Γ k₁) (g : ModularForm Γ k₂) (γ : SL(2, ℤ)) :
+lemma qExpansionAt_mul {k₁ k₂ : ℤ} (f : ModularForm Γ k₁) (g : ModularForm Γ k₂) (γ : SL(2, ℤ)) :
     (f.mul g).toSlashInvariantForm.qExpansionAt γ =
       f.toSlashInvariantForm.qExpansionAt γ * g.toSlashInvariantForm.qExpansionAt γ :=
   f.toSlashInvariantForm.qExpansionAt_mul g.toSlashInvariantForm

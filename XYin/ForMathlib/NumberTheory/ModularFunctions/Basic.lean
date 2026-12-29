@@ -3,10 +3,13 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField
-import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
-import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic
-import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
+module
+
+public import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
+
+public import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
+public import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Basic
 
 /-!
 # Modular functions
@@ -35,6 +38,8 @@ The ring and field structures on `ModularFunction Γ` are in
 `XYin.ForMathlib.NumberTheory.ModularFunctions.Algebra`.
 -/
 
+@[expose] public section
+
 open UpperHalfPlane
 open scoped Manifold MatrixGroups ModularForm
 
@@ -59,14 +64,16 @@ instance : FunLike (ModularFunction Γ) ℍ ℂ where
 instance : SlashInvariantFormClass (ModularFunction Γ) Γ 0 where
   slash_action_eq f := f.slash_action_eq'
 
+/-- Forgetting the analytic conditions leaves the underlying function unchanged. -/
 @[simp]
 theorem toSlashInvariantForm_coe (f : ModularFunction Γ) :
     (f.toSlashInvariantForm : ℍ → ℂ) = f := rfl
 
+/-- Bundling a slash-invariant form preserves its values. -/
 @[simp]
-theorem coe_mk (f : SlashInvariantForm Γ 0) (h₁ h₂) :
-    ⇑(ModularFunction.mk f h₁ h₂) = f := rfl
+theorem coe_mk (f : SlashInvariantForm Γ 0) (h₁ h₂) : ⇑(ModularFunction.mk f h₁ h₂) = f := rfl
 
+/-- Two modular functions are equal if they agree everywhere on the upper half-plane. -/
 @[ext]
 theorem ext {f g : ModularFunction Γ} (h : ∀ τ, f τ = g τ) : f = g := DFunLike.ext f g h
 
@@ -80,14 +87,14 @@ theorem toFun_toMeromorphicField (f : ModularFunction Γ) :
     MeromorphicField.toFun f.toMeromorphicField = f :=
   MeromorphicField.toFun_ofMeromorphic (mmeromorphicNF_iff.1 f.meromorphic')
 
-/-- The analytic predicate is imposed directly on the underlying function. -/
-theorem meromorphicNF (f : ModularFunction Γ) : MMeromorphicNF ℂ f := f.meromorphic'
+/-- The underlying function is meromorphic in normal form in every chart. -/
+theorem mmeromorphicNF (f : ModularFunction Γ) : MMeromorphicNF ℂ f := f.meromorphic'
 
-/-- The manifold predicate in normal form, with explicit scalar field. -/
-theorem mmeromorphicNF (f : ModularFunction Γ) : MMeromorphicNF ℂ f := f.meromorphicNF
+/-- An alternative name for `ModularFunction.mmeromorphicNF`. -/
+alias meromorphicNF := mmeromorphicNF
 
 /-- Forget the choice of point values when applying pointwise meromorphic arithmetic. -/
-theorem mmeromorphic (f : ModularFunction Γ) : MMeromorphic ℂ f := f.meromorphicNF.mmeromorphic
+theorem mmeromorphic (f : ModularFunction Γ) : MMeromorphic ℂ f := f.mmeromorphicNF.mmeromorphic
 
 /-- Modular functions have meromorphic normal form throughout the upper half-plane. -/
 theorem meromorphicNFOn (f : ModularFunction Γ) :
@@ -107,11 +114,10 @@ theorem toMeromorphicField_eq_iff {f : ModularFunction Γ} {a : MeromorphicField
 /-- The field element of a modular function is the element defined by the function. -/
 theorem toMeromorphicField_eq_ofMeromorphic (f : ModularFunction Γ) :
     f.toMeromorphicField = MeromorphicField.ofMeromorphic f f.meromorphicOn :=
-  toMeromorphicField_eq_iff.2 (MeromorphicField.toFun_ofMeromorphic f.meromorphicNFOn).symm
+  rfl
 
 /-- Canonical representatives identify modular functions with their ambient field elements. -/
-theorem toMeromorphicField_injective :
-    Function.Injective (toMeromorphicField (Γ := Γ)) :=
+theorem toMeromorphicField_injective : Function.Injective (toMeromorphicField (Γ := Γ)) :=
   MeromorphicField.injective_of_toFun_eq DFunLike.coe_injective toFun_toMeromorphicField
 
 /-- The growth condition of a modular function at a specified cusp. -/
@@ -119,15 +125,15 @@ theorem bdd_at_cusps (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c 
     c.IsExpBoundedAt f 0 := f.bdd_at_cusps' hc
 
 /-- A modular function is meromorphic at every cusp, in the usual q-coordinate sense. -/
-theorem meromorphic_at_cusps [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
-    (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsMeromorphicAt f :=
+theorem meromorphic_at_cusps [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] (f : ModularFunction Γ)
+    {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsMeromorphicAt f :=
   (OnePoint.isExpBoundedAt_zero_iff_isMeromorphicAt f.toSlashInvariantForm
     f.mmeromorphicNF hc).mp (f.bdd_at_cusps hc)
 
 /-- Meromorphy in any chosen positive-period chart of a cusp. -/
-theorem meromorphicAt_cuspFunction (f : ModularFunction Γ) {c : OnePoint ℝ}
-    (hc : IsCusp c Γ) {g : GL (Fin 2) ℝ} (hg : g • OnePoint.infty = c)
-    {h : ℝ} (hh : 0 < h) (hper : Function.Periodic ((f ∣[(0 : ℤ)] g) ∘ ofComplex) h) :
+theorem meromorphicAt_cuspFunction (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c Γ)
+    {g : GL (Fin 2) ℝ} (hg : g • OnePoint.infty = c) {h : ℝ} (hh : 0 < h)
+    (hper : Function.Periodic ((f ∣[(0 : ℤ)] g) ∘ ofComplex) h) :
     MeromorphicAt (cuspFunction h (f ∣[(0 : ℤ)] g)) 0 :=
   (OnePoint.isExpBoundedAt_zero_iff_meromorphicAt_cuspFunction
     f.mmeromorphicNF hg hh hper).mp (f.bdd_at_cusps hc)
@@ -161,19 +167,19 @@ def ofLevelOneCuspData (f : ℍ → ℂ) (hf : MMeromorphicNF ℂ f)
     exact isOfExponentialGrowth_of_meromorphicAt_cuspFunction one_pos
       (periodic_comp_ofComplex_of_slashInvariant hinv) hcusp) hc
 
+/-- The level-one constructor preserves the specified normal representative. -/
 @[simp]
-theorem coe_ofLevelOneCuspData (f : ℍ → ℂ)
-    (hf : MMeromorphicNF ℂ f)
+theorem coe_ofLevelOneCuspData (f : ℍ → ℂ) (hf : MMeromorphicNF ℂ f)
     (hinv : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f) (hcusp : MeromorphicAt (cuspFunction 1 f) 0) :
     (ofLevelOneCuspData f hf hinv hcusp : ℍ → ℂ) = f := rfl
 
 /-- Construct a level-one modular function from a holomorphic invariant function whose
 period-one cusp expansion is meromorphic. -/
-def ofLevelOneHolomorphic (f : ℍ → ℂ) (hf : MDiff f)
-    (hinv : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f) (hcusp : MeromorphicAt (cuspFunction 1 f) 0) :
-    ModularFunction 𝒮ℒ :=
+def ofLevelOneHolomorphic (f : ℍ → ℂ) (hf : MDiff f) (hinv : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f)
+    (hcusp : MeromorphicAt (cuspFunction 1 f) 0) : ModularFunction 𝒮ℒ :=
   ofLevelOneCuspData f hf.mmeromorphicNF hinv hcusp
 
+/-- The level-one construction from a holomorphic function preserves its values. -/
 @[simp]
 theorem coe_ofLevelOneHolomorphic (f : ℍ → ℂ) (hf : MDiff f)
     (hinv : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f) (hcusp : MeromorphicAt (cuspFunction 1 f) 0) :
@@ -184,6 +190,6 @@ theorem toMeromorphicField_ofLevelOneHolomorphic (f : ℍ → ℂ) (hf : MDiff f
     (hinv : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f) (hcusp : MeromorphicAt (cuspFunction 1 f) 0) :
     (ofLevelOneHolomorphic f hf hinv hcusp).toMeromorphicField =
       MeromorphicField.ofHolomorphic f hf :=
-  toMeromorphicField_eq_iff.2 (MeromorphicField.toFun_ofHolomorphic f hf).symm
+  rfl
 
 end ModularFunction

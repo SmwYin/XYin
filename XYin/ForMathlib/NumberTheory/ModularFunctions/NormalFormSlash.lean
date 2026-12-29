@@ -3,9 +3,12 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import Mathlib.NumberTheory.ModularForms.SlashActions
-import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
-import XYin.ForMathlib.Analysis.Meromorphic.Complex
+module
+
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+
+public import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
+public import XYin.ForMathlib.Analysis.Meromorphic.Complex
 
 /-!
 # Normal forms and the slash action
@@ -20,6 +23,8 @@ development: the weight-zero slash action of `SL₂(ℤ)` is composition
 neighborhoods (`UpperHalfPlane.slash_eventuallyEq_nhdsNE`).
 -/
 
+@[expose] public section
+
 open Filter Complex UpperHalfPlane ModularForm
 
 open scoped Topology UpperHalfPlane Manifold MatrixGroups ComplexConjugate
@@ -27,7 +32,7 @@ open scoped Topology UpperHalfPlane Manifold MatrixGroups ComplexConjugate
 /-- The weight-zero slash action of `SL₂(ℤ)` is composition with the Möbius action. -/
 theorem ModularForm.SL_slash_zero_eq (f : ℍ → ℂ) (γ : SL(2, ℤ)) :
     f ∣[(0 : ℤ)] γ = fun τ ↦ f (γ • τ) := by
-  ext τ
+  funext τ
   simp [SL_slash_apply]
 
 /-- A function is invariant under the weight-zero slash action of `γ ∈ SL₂(ℤ)` iff it is
@@ -53,8 +58,7 @@ theorem sl2_det_pos (δ : SL(2, ℤ)) : 0 < (δ : GL (Fin 2) ℝ).det.val := by
   simp
 
 /-- The action of an integral determinant-one matrix is holomorphic. -/
-lemma sl2_mdifferentiable (delta : SL(2, ℤ)) :
-    MDiff (fun tau : ℍ ↦ delta • tau) :=
+lemma sl2_mdifferentiable (delta : SL(2, ℤ)) : MDiff (fun τ : ℍ ↦ delta • τ) :=
   mdifferentiable_smul (sl2_det_pos delta)
 
 /-- The slash action preserves agreement on punctured neighborhoods. -/
@@ -64,19 +68,16 @@ theorem slash_eventuallyEq_nhdsNE {f g : ℍ → ℂ} (k : ℤ) (γ : GL (Fin 2)
     with w (hw : f (γ • w) = g (γ • w))
   simp only [slash_apply, hw]
 
-private lemma mmeromorphicNF_slash_zero_of_pos {f : ℍ → ℂ}
-    (hf : MMeromorphicNF ℂ f)
-    {g : GL (Fin 2) ℝ} (hg : 0 < g.det.val) :
-    MMeromorphicNF ℂ (f ∣[(0 : ℤ)] g) := by
-  have h := hf.comp_smul hg
+private lemma mmeromorphicNF_slash_zero_of_pos {f : ℍ → ℂ} (hf : MMeromorphicNF ℂ f)
+    {g : GL (Fin 2) ℝ} (hg : 0 < g.det.val) : MMeromorphicNF ℂ (f ∣[(0 : ℤ)] g) := by
   have he : f ∣[(0 : ℤ)] g =
       ((|g.det.val| : ℝ) : ℂ) ^ (-1 : ℤ) • (fun τ : ℍ ↦ f (g • τ)) := by
-    ext τ
+    funext τ
     simp only [slash_apply, σ, hg, ↓reduceIte, ContinuousAlgEquiv.refl_apply, zero_sub,
       neg_zero, zpow_zero, mul_one, Pi.smul_apply, smul_eq_mul]
     exact mul_comm _ _
   rw [he]
-  exact h.const_smul _
+  exact (hf.comp_smul hg).const_smul _
 
 private lemma meromorphicNFOn_slash_zero_J {f : ℍ → ℂ}
     (hf : MeromorphicNFOn (f ∘ ofComplex) {z : ℂ | 0 < z.im}) :
@@ -85,14 +86,13 @@ private lemma meromorphicNFOn_slash_zero_J {f : ℍ → ℂ}
   have hpos : 0 < (-conj z).im := by simpa using hz
   have hneg : MeromorphicNFAt ((f ∘ ofComplex) ∘ Neg.neg) (conj z) :=
     (hf hpos).comp_analyticAt (by fun_prop)
-  have hnf := hneg.conj_conj
-  apply (meromorphicNFAt_congr ?_).mpr hnf
+  apply (meromorphicNFAt_congr ?_).mpr hneg.conj_conj
   filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds hz] with w hw
   norm_num [Function.comp_def, slash_apply, σ, J_smul, ofComplex_apply_of_im_pos hw]
 
 /-- The weight-zero slash action preserves normal form for either sign of the determinant. -/
-theorem _root_.MMeromorphicNF.slash_zero {f : ℍ → ℂ} (hf : MMeromorphicNF ℂ f)
-    (g : GL (Fin 2) ℝ) : MMeromorphicNF ℂ (f ∣[(0 : ℤ)] g) := by
+theorem _root_.MMeromorphicNF.slash_zero {f : ℍ → ℂ} (hf : MMeromorphicNF ℂ f) (g : GL (Fin 2) ℝ) :
+    MMeromorphicNF ℂ (f ∣[(0 : ℤ)] g) := by
   rcases g.det_ne_zero.lt_or_gt with hg | hg
   · rw [show g = J * (J * g) by simp [← mul_assoc, ← sq], SlashAction.slash_mul]
     have hJ := mmeromorphicNF_iff.mpr (meromorphicNFOn_slash_zero_J (mmeromorphicNF_iff.mp hf))

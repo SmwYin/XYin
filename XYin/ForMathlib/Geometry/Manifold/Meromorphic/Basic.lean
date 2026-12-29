@@ -36,11 +36,14 @@ def MMeromorphicOn (f : M → E) (s : Set M) : Prop := ∀ x ∈ s, MMeromorphic
 /-- Meromorphy at every point of the space. -/
 def MMeromorphic (f : M → E) : Prop := ∀ x, MMeromorphicAt 𝕜 f x
 
+/-- Two functions agree near `x` iff their coordinate expressions agree near its image. -/
 theorem eventuallyEq_comp_chart_symm_iff {α : Type*} {f g : M → α} {x : M} :
     f ∘ (extChartAt 𝓘(𝕜) x).symm =ᶠ[𝓝 (extChartAt 𝓘(𝕜) x x)]
       g ∘ (extChartAt 𝓘(𝕜) x).symm ↔ f =ᶠ[𝓝 x] g :=
   (chartAt 𝕜 x).eventually_nhds' (fun y ↦ f y = g y) (mem_chart_source 𝕜 x)
 
+/-- Passing to a chart preserves and reflects equality on punctured neighbourhoods,
+even when the two functions take different values at the centre. -/
 theorem eventuallyEq_comp_chart_symm_nhdsNE_iff {α : Type*} {f g : M → α} {x : M} :
     f ∘ (extChartAt 𝓘(𝕜) x).symm =ᶠ[𝓝[≠] (extChartAt 𝓘(𝕜) x x)]
       g ∘ (extChartAt 𝓘(𝕜) x).symm ↔ f =ᶠ[𝓝[≠] x] g := by
@@ -51,39 +54,47 @@ theorem eventuallyEq_comp_chart_symm_nhdsNE_iff {α : Type*} {f g : M → α} {x
     e.eventually_nhds _ hx]
   apply eventually_congr
   filter_upwards [e.open_source.mem_nhds hx] with y hy
-  simp only [Function.comp_apply, e.left_inv hy, Set.mem_compl_iff, Set.mem_singleton_iff,
-    e.injOn.eq_iff hy hx]
+  simp [e.left_inv hy, e.injOn.eq_iff hy hx]
 
+/-- A constant function is meromorphic at every point, in any preferred chart. -/
 theorem MMeromorphicAt.const (c : E) (x : M) : MMeromorphicAt 𝕜 (fun _ ↦ c) x :=
   MeromorphicAt.const _ _
 
+/-- Constant maps into a normed space are meromorphic. -/
 theorem MMeromorphic.const (c : E) : MMeromorphic 𝕜 (fun _ : M ↦ c) :=
-  fun x ↦ MMeromorphicAt.const 𝕜 c x
+  MMeromorphicAt.const 𝕜 c
 
 variable {𝕜} {f g : M → E} {x : M} {s t : Set M}
 
+/-- Changing the value at `x` or away from a neighbourhood of `x` preserves meromorphy there. -/
 theorem MMeromorphicAt.congr (hf : MMeromorphicAt 𝕜 f x) (h : f =ᶠ[𝓝[≠] x] g) :
     MMeromorphicAt 𝕜 g x :=
   MeromorphicAt.congr hf ((eventuallyEq_comp_chart_symm_nhdsNE_iff 𝕜).mpr h)
 
+/-- Transfer meromorphy using equality on a full neighbourhood of `x`. -/
 theorem MMeromorphicAt.congr_nhds (hf : MMeromorphicAt 𝕜 f x) (h : f =ᶠ[𝓝 x] g) :
     MMeromorphicAt 𝕜 g x :=
   hf.congr (h.filter_mono nhdsWithin_le_nhds)
 
-theorem MMeromorphic.mmeromorphicAt (hf : MMeromorphic 𝕜 f) (x : M) :
-    MMeromorphicAt 𝕜 f x := hf x
+/-- Specialise global meromorphy to a point. -/
+theorem MMeromorphic.mmeromorphicAt (hf : MMeromorphic 𝕜 f) (x : M) : MMeromorphicAt 𝕜 f x := hf x
 
-theorem MMeromorphic.mmeromorphicOn (hf : MMeromorphic 𝕜 f) (s : Set M) :
-    MMeromorphicOn 𝕜 f s := fun x _ ↦ hf x
+/-- A globally meromorphic function is meromorphic on every set, with no openness assumption. -/
+theorem MMeromorphic.mmeromorphicOn (hf : MMeromorphic 𝕜 f) (s : Set M) : MMeromorphicOn 𝕜 f s :=
+  fun x _ ↦ hf x
 
-theorem MMeromorphicOn.mono (hf : MMeromorphicOn 𝕜 f s) (hts : t ⊆ s) :
-    MMeromorphicOn 𝕜 f t := fun x hx ↦ hf x (hts hx)
+/-- Restrict the set where meromorphy is required. -/
+theorem MMeromorphicOn.mono (hf : MMeromorphicOn 𝕜 f s) (hts : t ⊆ s) : MMeromorphicOn 𝕜 f t :=
+  fun x hx ↦ hf x (hts hx)
 
+/-- On the model field, the preferred chart is the identity, so `MeromorphicAt` suffices. -/
 @[simp] theorem mmeromorphicAt_iff_meromorphicAt {f : 𝕜 → E} {x : 𝕜} :
     MMeromorphicAt 𝕜 f x ↔ MeromorphicAt f x := Iff.rfl
 
+/-- On subsets of the model field, chartwise meromorphy reduces to `MeromorphicOn`. -/
 @[simp] theorem mmeromorphicOn_iff_meromorphicOn {f : 𝕜 → E} {s : Set 𝕜} :
     MMeromorphicOn 𝕜 f s ↔ MeromorphicOn f s := Iff.rfl
 
-@[simp] theorem mmeromorphic_iff_meromorphic {f : 𝕜 → E} :
-    MMeromorphic 𝕜 f ↔ Meromorphic f := Iff.rfl
+/-- Global meromorphy on the model field agrees with `Meromorphic`. -/
+@[simp] theorem mmeromorphic_iff_meromorphic {f : 𝕜 → E} : MMeromorphic 𝕜 f ↔ Meromorphic f :=
+  Iff.rfl

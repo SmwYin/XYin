@@ -3,8 +3,10 @@ Copyright (c) 2026 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stefan Kebekus, Xiangmiao Yin
 -/
-import Mathlib.Topology.Perfect
-import Mathlib.Analysis.Meromorphic.IsolatedZeros
+module
+
+public import Mathlib.Analysis.Meromorphic.IsolatedZeros
+public import Mathlib.Topology.Perfect
 
 /-!
 # Foundations of the meromorphic germ field
@@ -30,15 +32,15 @@ The five source files are `CodiscreteWithinEventually.lean`, `CodiscreteWithinNe
 `MeromorphicGermZero.lean`, `GermField.lean`, and `GermFieldAPI.lean`.
 This series of modules reuses mathlib's codiscrete filters, isolated-zero theorem, and normal forms.
 
-`MeromorphicOn.germRing` is the actual image of meromorphic functions in the codiscrete
-quotient of functions; no fraction-field replacement is used. The key input for the field
-structure is the identity theorem for meromorphic functions: on a preconnected set, a
-meromorphic function whose germ is nonzero has finite order everywhere
-(`MeromorphicOn.exists_meromorphicOrderAt_ne_top_iff_forall`), so its zero set is codiscrete
-within `U` and the pointwise inverse is a genuine inverse
-(`MeromorphicOn.self_mul_inv_eventuallyEq_one_codiscreteWithin`). The upper-half-plane
-specialization adds canonical representatives on `ℍ`.
+`MeromorphicOn.germRing` is the image of meromorphic functions in the codiscrete quotient.
+On a preconnected set `U`, a meromorphic function whose germ is nonzero has finite order
+everywhere by `MeromorphicOn.exists_meromorphicOrderAt_ne_top_iff_forall`. Its nonzero set
+is codiscrete within `U`, so its pointwise inverse represents the inverse germ
+(`MeromorphicOn.mul_inv_eventuallyEq`). The upper-half-plane specialization adds canonical
+representatives on `ℍ`.
 -/
+
+@[expose] public section
 
 open Filter Set Topology
 
@@ -60,8 +62,8 @@ punctured neighborhood of every point of `U`.
 -/
 theorem Filter.eventually_codiscreteWithin_of_forall_eventually_nhdsNE
     (h : ∀ x ∈ U, ∀ᶠ y in 𝓝[≠] x, p y) : ∀ᶠ y in codiscreteWithin U, p y :=
-  mem_codiscreteWithin_iff_forall_mem_nhdsNE.2 fun x hx ↦
-    mem_of_superset (h x hx) subset_union_left
+  eventually_codiscreteWithin_iff_forall_eventually_nhdsNE.mpr fun x hx ↦
+    (h x hx).mono fun _ hy _ ↦ hy
 
 /--
 Two functions agree along `codiscreteWithin U` if they agree along the punctured neighborhood
@@ -78,9 +80,8 @@ holds eventually along the punctured neighborhood of every point of `U`.
 theorem Filter.eventually_codiscreteWithin_iff_forall_eventually_nhdsNE (hU : IsOpen U) :
     (∀ᶠ y in codiscreteWithin U, p y) ↔ ∀ x ∈ U, ∀ᶠ y in 𝓝[≠] x, p y := by
   refine ⟨fun h x hx ↦ ?_, eventually_codiscreteWithin_of_forall_eventually_nhdsNE⟩
-  have := mem_codiscreteWithin_iff_forall_mem_nhdsNE.1 h x hx
-  filter_upwards [this, mem_nhdsWithin_of_mem_nhds (hU.mem_nhds hx)] with z hz h₂z
-  exact hz.resolve_right fun h₃z ↦ h₃z h₂z
+  exact ((hU.eventually_mem hx).filter_mono nhdsWithin_le_nhds).mp
+    (_root_.eventually_codiscreteWithin_iff_forall_eventually_nhdsNE.mp h x hx)
 
 /--
 On an open set `U`, two functions agree along `codiscreteWithin U` if and only if they agree
@@ -90,14 +91,6 @@ along the punctured neighborhood of every point of `U`. This is the `EventuallyE
 theorem Filter.eventuallyEq_codiscreteWithin_iff_forall_eventuallyEq_nhdsNE (hU : IsOpen U) :
     f =ᶠ[codiscreteWithin U] g ↔ ∀ x ∈ U, f =ᶠ[𝓝[≠] x] g :=
   eventually_codiscreteWithin_iff_forall_eventually_nhdsNE hU
-
-/--
-A predicate holds eventually along `codiscrete X` if and only if it holds eventually along the
-punctured neighborhood of every point.
--/
-theorem Filter.eventually_codiscrete_iff_forall_eventually_nhdsNE :
-    (∀ᶠ y in codiscrete X, p y) ↔ ∀ x, ∀ᶠ y in 𝓝[≠] x, p y := by
-  simp [codiscrete, eventually_codiscreteWithin_iff_forall_eventually_nhdsNE isOpen_univ]
 
 end Codiscrete
 
@@ -124,7 +117,7 @@ of `S`. -/
 theorem AccPt.codiscreteWithin_neBot (hx : x ∈ S) (h : AccPt x (𝓟 S)) :
     (codiscreteWithin S).NeBot := by
   have := accPt_principal_iff_nhdsWithin.1 h
-  exact neBot_of_le (le_iSup₂ (f := fun x _ ↦ 𝓝[S \ {x}] x) x hx)
+  exact neBot_of_le (nhdsWithin_le_codiscreteWithin hx)
 
 /-- The filter `codiscreteWithin S` is nontrivial if `S` is preperfect and nonempty. -/
 theorem Preperfect.codiscreteWithin_neBot (hS : Preperfect S) (hne : S.Nonempty) :
@@ -185,19 +178,15 @@ theorem MeromorphicOn.eventuallyEq_zero_codiscreteWithin_iff_exists_meromorphicO
   · intro h
     obtain ⟨x, hx⟩ := h₂U.nonempty
     exact ⟨x, hx, h x hx⟩
-  · rintro ⟨x, h₁x, h₂x⟩ y hy
-    by_contra hcon
-    exact (hf.exists_meromorphicOrderAt_ne_top_iff_forall
-      ⟨h₂U.nonempty, h₁U⟩).1 ⟨⟨y, hy⟩, hcon⟩ ⟨x, h₁x⟩ h₂x
+  · rintro ⟨x, hx, ho⟩ y hy
+    exact hf.meromorphicOrderAt_eq_top_of_isPreconnected h₁U hx hy ho
 
 /--
 If a function meromorphic on `U` has finite order at every point of `U`, then `f * f⁻¹` equals
 one along `codiscreteWithin U`.
 -/
 theorem MeromorphicOn.self_mul_inv_eventuallyEq_one_codiscreteWithin (hs : MeromorphicOn s U)
-    (h : ∀ x ∈ U, meromorphicOrderAt s x ≠ ⊤) :
-    s * s⁻¹ =ᶠ[codiscreteWithin U] 1 :=
-  (hs.codiscreteWithin_setOfPred_ne_zero h).mono
-    fun _ hz ↦ mul_inv_cancel₀ hz
+    (h : ∀ x ∈ U, meromorphicOrderAt s x ≠ ⊤) : s * s⁻¹ =ᶠ[codiscreteWithin U] 1 :=
+  (hs.codiscreteWithin_setOfPred_ne_zero h).mono fun _ hz ↦ mul_inv_cancel₀ hz
 
 end VanishingGerms

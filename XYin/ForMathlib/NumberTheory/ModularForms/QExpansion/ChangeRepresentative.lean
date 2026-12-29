@@ -23,8 +23,8 @@ open scoped MatrixGroups Manifold Pointwise
 
 namespace Function.Periodic
 
-lemma qParam_add (h : ℝ) (z w : ℂ) :
-    qParam h (z + w) = qParam h z * qParam h w := by
+/-- The q-parameter takes sums to products. -/
+lemma qParam_add (h : ℝ) (z w : ℂ) : qParam h (z + w) = qParam h z * qParam h w := by
   simp [qParam, mul_add, add_div, Complex.exp_add]
 
 /-- An integral translation changes an integral-width q-coordinate by a root of unity. -/
@@ -65,11 +65,19 @@ end ModularForm
 
 namespace UpperHalfPlane
 
+/-- Boundedness at infinity is preserved by any integral translation. -/
+lemma IsBoundedAtImInfty.slash_T_zpow {f : ℍ → ℂ} (hf : IsBoundedAtImInfty f) (k m : ℤ) :
+    IsBoundedAtImInfty (f ∣[k] (ModularGroup.T ^ m : SL(2, ℤ))) := by
+  apply hf.slash k
+  change Matrix.SpecialLinearGroup.mapGL ℝ (ModularGroup.T ^ m) 1 0 = 0
+  rw [ModularGroup.mapGL_T_zpow]
+  rfl
+
 /-- Integral translation multiplies the `n`th q-expansion coefficient by the `n`th power
 of the corresponding q-coordinate. -/
 lemma qExpansion_slash_T_zpow_coeff {f : ℍ → ℂ} {h : ℝ} (hh : 0 < h)
-    (hfper : Periodic (f ∘ ofComplex) h) (hfhol : MDiff f) (hfbdd : IsBoundedAtImInfty f)
-    (k m : ℤ) (n : ℕ) :
+    (hfper : Periodic (f ∘ ofComplex) h) (hfhol : MDiff f) (hfbdd : IsBoundedAtImInfty f) (k m : ℤ)
+    (n : ℕ) :
     (qExpansion h (f ∣[k] (ModularGroup.T ^ m : SL(2, ℤ)))).coeff n =
       (qExpansion h f).coeff n * Periodic.qParam h m ^ n := by
   have hfv (τ : ℍ) : f (h +ᵥ τ) = f τ := by
@@ -82,16 +90,10 @@ lemma qExpansion_slash_T_zpow_coeff {f : ℍ → ℂ} {h : ℝ} (hh : 0 < h)
     rw [vadd_comm, hfv]
   have hhol : MDiff (f ∣[k] (ModularGroup.T ^ m : SL(2, ℤ))) :=
     hfhol.slash k (ModularGroup.T ^ m : SL(2, ℤ))
-  have hbdd : IsBoundedAtImInfty (f ∣[k] (ModularGroup.T ^ m : SL(2, ℤ))) := by
-    apply hfbdd.slash k
-    change Matrix.SpecialLinearGroup.mapGL ℝ (ModularGroup.T ^ m) 1 0 = 0
-    simp only [Matrix.SpecialLinearGroup.mapGL_coe_matrix,
-      Matrix.SpecialLinearGroup.map_apply_coe]
-    simp [ModularGroup.coe_T_zpow]
   let : FunLike (ℍ → ℂ) ℍ ℂ := { coe := id, coe_injective := fun _ _ h ↦ h }
   symm
   apply qExpansion_coeff_unique (f ∣[k] (ModularGroup.T ^ m : SL(2, ℤ))) hh
-    (analyticAt_cuspFunction_zero hh hper hhol hbdd)
+    (analyticAt_cuspFunction_zero hh hper hhol (hfbdd.slash_T_zpow k m))
     (c := fun j ↦ (qExpansion h f).coeff j * Periodic.qParam h m ^ j)
   intro τ
   convert hasSum_qExpansion hh hfper hfhol hfbdd ((m : ℝ) +ᵥ τ) using 1
@@ -108,10 +110,8 @@ variable {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
   (f : SlashInvariantForm Γ k) {γ : SL(2, ℤ)}
 
 /-- The coefficient formula for changing the representative from `γ` to `γ * T^m`. -/
-lemma qExpansionAt_mul_T_zpow_coeff
-    (hh : 0 < Γ.strictWidthAt γ)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
-    (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) (m : ℤ) (n : ℕ) :
+lemma qExpansionAt_mul_T_zpow_coeff (hh : 0 < Γ.strictWidthAt γ)
+    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ)) (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) (m : ℤ) (n : ℕ) :
     (f.qExpansionAt (γ * ModularGroup.T ^ m)).coeff n =
       Periodic.qParam (Γ.strictWidthAt γ) m ^ n * (f.qExpansionAt γ).coeff n := by
   simpa only [qExpansionAt, Subgroup.strictWidthAt_mul_T_zpow,
@@ -119,9 +119,7 @@ lemma qExpansionAt_mul_T_zpow_coeff
     qExpansion_slash_T_zpow_coeff hh (f.periodic_slash_strictWidthAt γ) hfhol hfbdd k m n
 
 /-- Changing the representative by `T^m` rescales the power series variable. -/
-lemma qExpansionAt_mul_T_zpow
-    (hh : 0 < Γ.strictWidthAt γ)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
+lemma qExpansionAt_mul_T_zpow (hh : 0 < Γ.strictWidthAt γ) (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
     (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) (m : ℤ) :
     f.qExpansionAt (γ * ModularGroup.T ^ m) =
       PowerSeries.rescale (Periodic.qParam (Γ.strictWidthAt γ) m) (f.qExpansionAt γ) := by
@@ -129,9 +127,7 @@ lemma qExpansionAt_mul_T_zpow
   rw [PowerSeries.coeff_rescale, f.qExpansionAt_mul_T_zpow_coeff hh hfhol hfbdd]
 
 /-- Negating the representative matrix multiplies its q-expansion by the weight sign. -/
-lemma qExpansionAt_neg_matrix
-    (hh : 0 < Γ.strictWidthAt γ)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
+lemma qExpansionAt_neg_matrix (hh : 0 < Γ.strictWidthAt γ) (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
     (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) :
     f.qExpansionAt (-γ) = (-1 : ℂ) ^ k • f.qExpansionAt γ := by
   rw [qExpansionAt, Γ.strictWidthAt_neg, SL_slash_neg_matrix]
@@ -139,10 +135,8 @@ lemma qExpansionAt_neg_matrix
     (analyticAt_cuspFunction_zero hh (f.periodic_slash_strictWidthAt γ) hfhol hfbdd) _
 
 /-- The coefficient formula for a signed integral translation of the representative. -/
-lemma qExpansionAt_neg_mul_T_zpow_coeff
-    (hh : 0 < Γ.strictWidthAt γ)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
-    (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) (m : ℤ) (n : ℕ) :
+lemma qExpansionAt_neg_mul_T_zpow_coeff (hh : 0 < Γ.strictWidthAt γ)
+    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ)) (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) (m : ℤ) (n : ℕ) :
     (f.qExpansionAt (-(γ * ModularGroup.T ^ m))).coeff n =
       (-1 : ℂ) ^ k * Periodic.qParam (Γ.strictWidthAt γ) m ^ n *
         (f.qExpansionAt γ).coeff n := by
@@ -151,11 +145,7 @@ lemma qExpansionAt_neg_mul_T_zpow_coeff
     exact hfhol.slash k (ModularGroup.T ^ m : SL(2, ℤ))
   have hbdd : IsBoundedAtImInfty ((f : ℍ → ℂ) ∣[k] (γ * ModularGroup.T ^ m)) := by
     rw [SlashAction.slash_mul]
-    apply hfbdd.slash k
-    change Matrix.SpecialLinearGroup.mapGL ℝ (ModularGroup.T ^ m) 1 0 = 0
-    simp only [Matrix.SpecialLinearGroup.mapGL_coe_matrix,
-      Matrix.SpecialLinearGroup.map_apply_coe]
-    simp [ModularGroup.coe_T_zpow]
+    exact hfbdd.slash_T_zpow k m
   rw [f.qExpansionAt_neg_matrix (by simpa using hh) hhol hbdd,
     PowerSeries.coeff_smul, smul_eq_mul,
     f.qExpansionAt_mul_T_zpow_coeff hh hfhol hfbdd, mul_assoc]
@@ -171,8 +161,7 @@ Only the slash transform at the original representative needs analytic hypothese
 lemma exists_qExpansionAt_coeff_eq_of_cuspOrbit_eq
     (h : cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ'⁻¹⟧ =
       cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ⁻¹⟧)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
-    (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) :
+    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ)) (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) :
     ∃ (ε : ℂ) (m : ℤ), (ε = 1 ∨ ε = -1) ∧
       IsOfFinOrder (Periodic.qParam ((Γ : Subgroup (GL (Fin 2) ℝ)).strictWidthAt γ) m) ∧
       ∀ n : ℕ, (f.qExpansionAt γ').coeff n =
@@ -200,8 +189,7 @@ lemma exists_qExpansionAt_coeff_eq_of_cuspOrbit_eq
 lemma qExpansionAt_coeff_norm_eq_of_cuspOrbit_eq
     (h : cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ'⁻¹⟧ =
       cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ⁻¹⟧)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
-    (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) (n : ℕ) :
+    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ)) (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) (n : ℕ) :
     ‖(f.qExpansionAt γ').coeff n‖ = ‖(f.qExpansionAt γ).coeff n‖ := by
   obtain ⟨ε, m, hε, -, hcoeff⟩ :=
     f.exists_qExpansionAt_coeff_eq_of_cuspOrbit_eq h hfhol hfbdd
@@ -212,8 +200,7 @@ lemma qExpansionAt_coeff_norm_eq_of_cuspOrbit_eq
 lemma qExpansionAt_coeff_eq_zero_iff_of_cuspOrbit_eq
     (h : cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ'⁻¹⟧ =
       cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ⁻¹⟧)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
-    (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) (n : ℕ) :
+    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ)) (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) (n : ℕ) :
     (f.qExpansionAt γ').coeff n = 0 ↔ (f.qExpansionAt γ).coeff n = 0 := by
   rw [← norm_eq_zero, f.qExpansionAt_coeff_norm_eq_of_cuspOrbit_eq h hfhol hfbdd,
     norm_eq_zero]

@@ -24,14 +24,10 @@ lemma AnalyticAt.conj_conj {f : ℂ → ℂ} {x : ℂ} (hf : AnalyticAt ℂ f (c
   simpa using! hz.differentiableAt.star_star
 
 /-- Conjugating the source and target preserves meromorphic normal form. -/
-lemma MeromorphicNFAt.conj_conj {f : ℂ → ℂ} {x : ℂ}
-    (hf : MeromorphicNFAt f (conj x)) :
+lemma MeromorphicNFAt.conj_conj {f : ℂ → ℂ} {x : ℂ} (hf : MeromorphicNFAt f (conj x)) :
     MeromorphicNFAt (fun z ↦ conj (f (conj z))) x := by
   rcases hf with hf | ⟨n, g, hg, hgzero, heq⟩
   · left
-    filter_upwards [hf.comp_tendsto continuous_conj.continuousAt] with z hz
-    simpa using congrArg conj hz
-  · right
-    refine ⟨n, fun z ↦ conj (g (conj z)), hg.conj_conj, by simpa using hgzero, ?_⟩
-    filter_upwards [heq.comp_tendsto continuous_conj.continuousAt] with z hz
-    simpa using congrArg conj hz
+    simpa [Function.comp_def] using! (hf.comp_tendsto continuous_conj.continuousAt).fun_comp conj
+  · refine .inr ⟨n, fun z ↦ conj (g (conj z)), hg.conj_conj, by simpa using hgzero, ?_⟩
+    simpa [Function.comp_def] using! (heq.comp_tendsto continuous_conj.continuousAt).fun_comp conj

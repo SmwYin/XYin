@@ -3,7 +3,9 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.ForMathlib.NumberTheory.ModularFunctions.Basic
+module
+
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.Basic
 
 /-!
 # Modular functions on congruence subgroups
@@ -12,6 +14,8 @@ For `Γ₀(N)`, every integral modular transform has period `N`. This relates th
 definition of modular functions to the cusp expansions used in classical function-field
 arguments, and supplies a constructor from those expansions.
 -/
+
+@[expose] public section
 
 open Complex Function UpperHalfPlane Matrix.SpecialLinearGroup
 open scoped Manifold MatrixGroups ModularForm
@@ -29,6 +33,7 @@ def restrict {Γ Γ' : Subgroup (GL (Fin 2) ℝ)} (f : ModularFunction Γ) (h : 
   meromorphic' := f.meromorphic'
   bdd_at_cusps' hc := f.bdd_at_cusps (hc.mono h)
 
+/-- Restriction changes the level group and preserves the underlying function. -/
 @[simp]
 theorem coe_restrict {Γ Γ' : Subgroup (GL (Fin 2) ℝ)} (f : ModularFunction Γ) (h : Γ' ≤ Γ) :
     (f.restrict h : ℍ → ℂ) = f := rfl
@@ -58,17 +63,13 @@ theorem periodic_comp_sl2_of_gamma0_invariant (N : ℕ+) {f : ℍ → ℂ}
     UpperHalfPlane.periodic_comp_ofComplex (f := fun τ ↦ f (γ • τ)) hperiod
 
 /-- Every integral modular transform of a `Γ₀(N)` modular function has period `N`. -/
-theorem periodic_comp_sl2_gamma0 (N : ℕ+)
-    (f : ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ))) (γ : SL(2, ℤ)) :
-    Periodic (fun z : ℂ ↦ f (γ • ofComplex z)) (N : ℂ) := by
-  apply periodic_comp_sl2_of_gamma0_invariant N
-  intro δ
-  exact f.slash_action_eq' _ ⟨δ, δ.property, rfl⟩
+theorem periodic_comp_sl2_gamma0 (N : ℕ+) (f : ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ)))
+    (γ : SL(2, ℤ)) : Periodic (fun z : ℂ ↦ f (γ • ofComplex z)) (N : ℂ) :=
+  periodic_comp_sl2_of_gamma0_invariant N (fun δ ↦ f.slash_action_eq' _ ⟨δ, δ.property, rfl⟩) γ
 
 /-- The period-`N` cusp expansion of a `Γ₀(N)` modular function is meromorphic at zero. -/
-theorem cuspFunction_gamma0 (N : ℕ+)
-    (f : ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ))) (γ : SL(2, ℤ)) :
-    MeromorphicAt (cuspFunction (N : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0 := by
+theorem cuspFunction_gamma0 (N : ℕ+) (f : ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ)))
+    (γ : SL(2, ℤ)) : MeromorphicAt (cuspFunction (N : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0 := by
   have hc : IsCusp (mapGL ℝ γ • OnePoint.infty)
       (CongruenceSubgroup.Gamma0 (N : ℕ)) :=
     (Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z _).mpr
@@ -82,8 +83,7 @@ theorem cuspFunction_gamma0 (N : ℕ+)
 
 /-- Construct a `Γ₀(N)` modular function from its canonical meromorphic representative,
 invariance, and meromorphic period-`N` expansions at every integral cusp. -/
-def ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ)
-    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
+def ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ) (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
     (hinv : ∀ γ : CongruenceSubgroup.Gamma0 (N : ℕ), f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f)
     (hcusp : ∀ γ : SL(2, ℤ),
       MeromorphicAt (cuspFunction (N : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0) :
@@ -98,6 +98,7 @@ def ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ)
       simpa only [Function.comp_def, ofReal_natCast] using
         periodic_comp_sl2_of_gamma0_invariant N hinv γ) hcusp (hc.mono (Subgroup.map_le_range ..))
 
+/-- The construction from period-`N` cusp data preserves the normal representative. -/
 @[simp]
 theorem coe_ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ)
     (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
@@ -115,6 +116,7 @@ def ofGamma0Holomorphic (N : ℕ+) (f : ℍ → ℂ) (hf : MDiff f)
     ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ)) :=
   ofGamma0CuspData N f hf.meromorphicNFOn_comp_ofComplex hinv hcusp
 
+/-- The holomorphic construction at level `Γ₀(N)` preserves the original function. -/
 @[simp]
 theorem coe_ofGamma0Holomorphic (N : ℕ+) (f : ℍ → ℂ) (hf : MDiff f)
     (hinv : ∀ γ : CongruenceSubgroup.Gamma0 (N : ℕ), f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f)
@@ -129,12 +131,12 @@ theorem toMeromorphicField_ofGamma0Holomorphic (N : ℕ+) (f : ℍ → ℂ) (hf 
       MeromorphicAt (cuspFunction (N : ℝ) (fun τ : ℍ ↦ f (γ • τ))) 0) :
     (ofGamma0Holomorphic N f hf hinv hcusp).toMeromorphicField =
       MeromorphicField.ofHolomorphic f hf :=
-  toMeromorphicField_eq_iff.2 (MeromorphicField.toFun_ofHolomorphic f hf).symm
+  rfl
 
 /-- Restriction to a subgroup does not change the field element. -/
 @[simp]
 theorem toMeromorphicField_restrict {Γ Γ' : Subgroup (GL (Fin 2) ℝ)} (f : ModularFunction Γ)
     (h : Γ' ≤ Γ) : (f.restrict h).toMeromorphicField = f.toMeromorphicField :=
-  toMeromorphicField_eq_iff.2 (f.toFun_toMeromorphicField).symm
+  rfl
 
 end ModularFunction

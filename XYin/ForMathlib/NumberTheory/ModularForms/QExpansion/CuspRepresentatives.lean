@@ -21,6 +21,14 @@ open scoped MatrixGroups Pointwise
 
 namespace ModularGroup
 
+/-- Over any commutative ring, `T ^ n` is the upper unipotent matrix with entry `n`. -/
+lemma mapGL_T_zpow (R : Type*) [CommRing R] (n : ℤ) :
+    mapGL R (T ^ n) = GeneralLinearGroup.upperRightHom (n : R) := by
+  apply Units.ext
+  rw [mapGL_coe_matrix, map_apply_coe, coe_T_zpow]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
 /-- An integral determinant-one matrix with lower-left entry zero is `±T^m`. -/
 lemma exists_eq_T_zpow_or_neg_of_c_eq_zero {γ : SL(2, ℤ)} (hc : γ 1 0 = 0) :
     ∃ m : ℤ, γ = T ^ m ∨ γ = -(T ^ m) := by
@@ -63,8 +71,7 @@ lemma exists_eq_mul_T_zpow_of_smul_infty_eq {γ γ' : SL(2, ℤ)}
 
 /-- Matrices representing the same cusp orbit differ by a level-group element on the left
 and `±T^m` on the right. -/
-lemma exists_eq_mul_T_zpow_of_cuspOrbit_eq (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
-    {γ γ' : SL(2, ℤ)}
+lemma exists_eq_mul_T_zpow_of_cuspOrbit_eq (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] {γ γ' : SL(2, ℤ)}
     (h : cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ'⁻¹⟧ =
       cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ⁻¹⟧) :
     ∃ δ ∈ Γ, ∃ m : ℤ, γ' = δ * γ * T ^ m ∨ γ' = -(δ * γ * T ^ m) := by
@@ -106,13 +113,7 @@ lemma strictWidthAt_mul_T_zpow (Γ : Subgroup (GL (Fin 2) ℝ)) (γ : SL(2, ℤ)
   change (ConjAct.toConjAct (mapGL ℝ (γ * ModularGroup.T ^ m))⁻¹ • Γ).strictWidthInfty = _
   rw [map_mul, _root_.mul_inv_rev, map_mul, mul_smul]
   apply strictWidthInfty_eq_of_strictPeriods_eq
-  have hT (n : ℤ) : mapGL ℝ (ModularGroup.T ^ n) =
-      GeneralLinearGroup.upperRightHom (n : ℝ) := by
-    apply Units.ext
-    rw [mapGL_coe_matrix, map_apply_coe, ModularGroup.coe_T_zpow]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  rw [← map_inv, ← zpow_neg, hT]
+  rw [← map_inv, ← zpow_neg, ModularGroup.mapGL_T_zpow]
   exact strictPeriods_conj_upperRightHom _ _
 
 /-- Negating a cusp representative preserves its strict width. -/
@@ -132,15 +133,13 @@ lemma strictWidthAt_neg (Γ : Subgroup (GL (Fin 2) ℝ)) (γ : SL(2, ℤ)) :
   simp
 
 /-- The strict width depends on the cusp point, rather than its matrix representative. -/
-lemma strictWidthAt_eq_of_smul_infty_eq (Γ : Subgroup (GL (Fin 2) ℝ))
-    {γ γ' : SL(2, ℤ)}
+lemma strictWidthAt_eq_of_smul_infty_eq (Γ : Subgroup (GL (Fin 2) ℝ)) {γ γ' : SL(2, ℤ)}
     (h : (γ' : GL (Fin 2) ℝ) • (∞ : OnePoint ℝ) = (γ : GL (Fin 2) ℝ) • ∞) :
     Γ.strictWidthAt γ' = Γ.strictWidthAt γ := by
   obtain ⟨m, rfl | rfl⟩ := ModularGroup.exists_eq_mul_T_zpow_of_smul_infty_eq h <;> simp
 
 /-- The strict width is constant on cusp orbits of an integral finite-index subgroup. -/
-lemma strictWidthAt_eq_of_cuspOrbit_eq (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
-    {γ γ' : SL(2, ℤ)}
+lemma strictWidthAt_eq_of_cuspOrbit_eq (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] {γ γ' : SL(2, ℤ)}
     (h : cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ'⁻¹⟧ =
       cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ⁻¹⟧) :
     (Γ : Subgroup (GL (Fin 2) ℝ)).strictWidthAt γ' =
@@ -156,7 +155,7 @@ lemma exists_intCast_strictWidthAt (Γ : Subgroup SL(2, ℤ)) (γ : SL(2, ℤ)) 
   have hm := (ConjAct.toConjAct (γ : GL (Fin 2) ℝ)⁻¹ •
     (Γ : Subgroup (GL (Fin 2) ℝ))).strictWidthInfty_mem_strictPeriods
   rw [mem_strictPeriods_iff] at hm
-  obtain ⟨x, ⟨δ, hδ, rfl⟩, hx⟩ := hm
+  obtain ⟨_, ⟨δ, -, rfl⟩, hx⟩ := hm
   change (mapGL ℝ γ)⁻¹ * mapGL ℝ δ * mapGL ℝ γ = _ at hx
   have heq : mapGL ℝ (γ⁻¹ * δ * γ) =
       GeneralLinearGroup.upperRightHom
@@ -175,8 +174,7 @@ lemma exists_natCast_strictWidthAt (Γ : Subgroup SL(2, ℤ)) (γ : SL(2, ℤ)) 
   exact ⟨n, by simpa using hn⟩
 
 /-- For a finite-index subgroup, every strict cusp width is a positive natural number. -/
-lemma exists_pos_natCast_strictWidthAt (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
-    (γ : SL(2, ℤ)) :
+lemma exists_pos_natCast_strictWidthAt (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (γ : SL(2, ℤ)) :
     ∃ n : ℕ, 0 < n ∧ (n : ℝ) = (Γ : Subgroup (GL (Fin 2) ℝ)).strictWidthAt γ := by
   obtain ⟨n, hn⟩ := Γ.exists_natCast_strictWidthAt γ
   refine ⟨n, ?_, hn⟩

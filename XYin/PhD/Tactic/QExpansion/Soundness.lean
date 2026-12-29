@@ -50,7 +50,7 @@ lemma getD_map_range (g : Nat → Int) (L j : Nat) (hj : j < L) :
 lemma coeff_invOfUnit_one_succ {R : Type*} [Ring R] (φ : PowerSeries R) (m : Nat) :
     (φ.invOfUnit 1).coeff (m + 1) =
       -∑ i ∈ Finset.range (m + 1), φ.coeff (i + 1) * (φ.invOfUnit 1).coeff (m - i) := by
-  rw [PowerSeries.coeff_invOfUnit, if_neg (Nat.succ_ne_zero m),
+  rw [PowerSeries.coeff_invOfUnit, ite_eq_right (Nat.succ_ne_zero m),
       Finset.Nat.sum_antidiagonal_eq_sum_range_succ
         (fun x y => if y < m + 1 then φ.coeff x * (φ.invOfUnit 1).coeff y else 0) (m + 1),
       Finset.sum_range_succ']
@@ -120,7 +120,7 @@ lemma E₆_int_series_eq : PowerSeries.mk e6CoeffInt = integralE6 :=
 lemma E₄_int_link :
     mapAlgHom (Algebra.ofId ℤ ℂ) (PowerSeries.mk e4CoeffInt) = qExpansion 1 E₄ := by
   rw [E₄_int_series_eq]
-  exact mapAlgHom_ofId_toIntegralPowerSeries E₄_isIntegralPowerSeries
+  exact map_toIntegralPowerSeries E₄_isIntegralPowerSeries
 
 /-- Entry `k` of the `Δ`-coefficient table `deltaCoeffsArrayUpTo top` is the `k`-th
 coefficient of the formal series `(E₄³ - E₆²) / 1728`, independently of the table size. -/
@@ -160,7 +160,7 @@ theorem deltaQExpansion_link :
   rw [coeff_mapAlgHom_ofId_int, deltaQExpansion_coeff_eq, deltaCoeffInt_eq, E₄_int_series_eq,
     E₆_int_series_eq, discriminant_qExpansion_eq_smul_eisenstein_difference, PowerSeries.coeff_smul,
     ← eisenstein_difference_coeff_cast,
-    Int.cast_div_charZero (Int.modEq_zero_iff_dvd.1 (eisenstein_difference_coeff_modEq_zero n)),
+    Int.cast_div_charZero (eisenstein_difference_coeff_dvd n),
     smul_eq_mul, div_eq_inv_mul, one_div]
   push_cast
   rfl

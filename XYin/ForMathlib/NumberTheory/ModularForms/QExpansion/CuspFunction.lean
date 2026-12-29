@@ -23,7 +23,6 @@ open Filter
 its cusp function at `0`. -/
 theorem UpperHalfPlane.tendsto_atImInfty_of_continuousAt_cuspFunction {h : ℝ} {f : ℍ → ℂ}
     (hh : 0 < h) (hper : Function.Periodic (f ∘ ofComplex) h)
-    (hf : ContinuousAt (cuspFunction h f) 0) :
-    Tendsto f atImInfty (𝓝 (cuspFunction h f 0)) := by
+    (hf : ContinuousAt (cuspFunction h f) 0) : Tendsto f atImInfty (𝓝 (cuspFunction h f 0)) := by
   simpa only [Function.comp_def, eq_cuspFunction _ hh.ne' hper] using
     hf.tendsto.comp (qParam_tendsto_atImInfty hh)

@@ -3,8 +3,10 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.NumberTheory.ModularForms.QExpansion
+module
+
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.NumberTheory.ModularForms.QExpansion
 
 /-!
 # Exponential growth and meromorphy at a cusp
@@ -16,11 +18,15 @@ to meromorphy of the cusp function at zero.
 ## Main results
 
 * `UpperHalfPlane.isOfExponentialGrowth_iff_isBigO`: the growth condition as a big-O condition.
+* `UpperHalfPlane.isOfExponentialGrowth_iff_exists_isBoundedAtImInfty` characterizes exponential
+  growth by boundedness after multiplication by a power of the q-parameter.
 * `UpperHalfPlane.IsOfExponentialGrowth.add`, `.mul`, `.neg`, `.sub`, `.smul`, `.pow`, `.const`,
   `.congr`, `.of_isBoundedAtImInfty`: closure properties of the growth condition.
 * `UpperHalfPlane.isOfExponentialGrowth_iff_meromorphicAt_cuspFunction`: for periodic functions
   holomorphic near infinity, exponential growth is meromorphy of the cusp function at zero.
 -/
+
+@[expose] public section
 
 open Complex Filter Function Set Asymptotics
 open scoped Real Topology UpperHalfPlane Manifold
@@ -49,7 +55,7 @@ theorem isBoundedAtImInfty_exp_mul_iff_isBigO (ρ : ℝ) (f : ℍ → ℂ) :
 /-- Exponential growth as a big-O condition. -/
 theorem isOfExponentialGrowth_iff_isBigO {f : ℍ → ℂ} :
     IsOfExponentialGrowth f ↔ ∃ ρ : ℝ, 0 ≤ ρ ∧ f =O[atImInfty] fun τ ↦ Real.exp (ρ * τ.im) :=
-  exists_congr fun ρ ↦ and_congr_right fun _ ↦ isBoundedAtImInfty_exp_mul_iff_isBigO ρ f
+  exists_congr fun ρ ↦ and_congr_right' (isBoundedAtImInfty_exp_mul_iff_isBigO ρ f)
 
 /-- Exponential weights on the upper half plane are monotone in the exponent. -/
 theorem exp_mul_im_isBigO_exp_mul_im {ρ₁ ρ₂ : ℝ} (h : ρ₁ ≤ ρ₂) :
@@ -80,23 +86,24 @@ theorem mono (hf : IsOfExponentialGrowth f) (h : ∀ᶠ τ in atImInfty, ‖g τ
   hf.of_isBigO (IsBigO.of_bound' h)
 
 /-- Exponential growth only depends on the values near infinity. -/
-theorem congr (hf : IsOfExponentialGrowth f) (h : f =ᶠ[atImInfty] g) :
-    IsOfExponentialGrowth g :=
-  hf.of_isBigO (h.symm.isBigO.trans (isBigO_refl _ _))
+theorem congr (hf : IsOfExponentialGrowth f) (h : f =ᶠ[atImInfty] g) : IsOfExponentialGrowth g :=
+  hf.of_isBigO h.symm.isBigO
 
 /-- Bounded functions have exponential growth. -/
 theorem of_isBoundedAtImInfty (hf : IsBoundedAtImInfty f) : IsOfExponentialGrowth f :=
   ⟨0, le_rfl, by simpa using hf⟩
 
+/-- A constant function admits the exponential rate zero. -/
 theorem const (c : ℂ) : IsOfExponentialGrowth fun _ ↦ c :=
   of_isBoundedAtImInfty (const_boundedAtFilter _ c)
 
-theorem zero : IsOfExponentialGrowth 0 :=
-  const 0
+/-- The zero function has at most exponential growth at infinity. -/
+theorem zero : IsOfExponentialGrowth 0 := const 0
 
-theorem one : IsOfExponentialGrowth 1 :=
-  const 1
+/-- The constant function one has at most exponential growth at infinity. -/
+theorem one : IsOfExponentialGrowth 1 := const 1
 
+/-- The maximum of the two exponential rates bounds the growth of a sum. -/
 theorem add (hf : IsOfExponentialGrowth f) (hg : IsOfExponentialGrowth g) :
     IsOfExponentialGrowth (f + g) := by
   obtain ⟨ρ₁, -, h₁⟩ := isOfExponentialGrowth_iff_isBigO.1 hf
@@ -104,13 +111,16 @@ theorem add (hf : IsOfExponentialGrowth f) (hg : IsOfExponentialGrowth g) :
   exact of_isBigO_exp ((h₁.trans (exp_mul_im_isBigO_exp_mul_im (le_max_left ρ₁ ρ₂))).add
     (h₂.trans (exp_mul_im_isBigO_exp_mul_im (le_max_right ρ₁ ρ₂))))
 
+/-- Negation preserves the exponential rate. -/
 theorem neg (hf : IsOfExponentialGrowth f) : IsOfExponentialGrowth (-f) :=
   hf.of_isBigO (isBigO_refl _ _).neg_left
 
+/-- A difference of functions of at most exponential growth has at most exponential growth. -/
 theorem sub (hf : IsOfExponentialGrowth f) (hg : IsOfExponentialGrowth g) :
     IsOfExponentialGrowth (f - g) := by
   simpa only [sub_eq_add_neg] using hf.add hg.neg
 
+/-- The sum of the two exponential rates bounds the growth of a product. -/
 theorem mul (hf : IsOfExponentialGrowth f) (hg : IsOfExponentialGrowth g) :
     IsOfExponentialGrowth (f * g) := by
   obtain ⟨ρ₁, -, h₁⟩ := isOfExponentialGrowth_iff_isBigO.1 hf
@@ -118,14 +128,16 @@ theorem mul (hf : IsOfExponentialGrowth f) (hg : IsOfExponentialGrowth g) :
   refine of_isBigO_exp (ρ := ρ₁ + ρ₂) ((h₁.mul h₂).congr_right fun τ ↦ ?_)
   rw [← Real.exp_add, add_mul]
 
+/-- A bounded scalar action preserves exponential growth for each fixed scalar. -/
 theorem smul {R : Type*} [SeminormedRing R] [Module R ℂ] [IsBoundedSMul R ℂ] (c : R)
     (hf : IsOfExponentialGrowth f) : IsOfExponentialGrowth (c • f) :=
-  hf.of_isBigO ((isBigO_refl _ _).const_smul_left c)
+  hf.of_isBigO (.const_smul_self c)
 
-theorem const_mul (c : ℂ) (hf : IsOfExponentialGrowth f) :
-    IsOfExponentialGrowth fun τ ↦ c * f τ :=
+/-- A complex scalar preserves exponential growth even when the scalar vanishes. -/
+theorem const_mul (c : ℂ) (hf : IsOfExponentialGrowth f) : IsOfExponentialGrowth fun τ ↦ c * f τ :=
   hf.smul c
 
+/-- Natural powers of a function of at most exponential growth have at most exponential growth. -/
 theorem pow (hf : IsOfExponentialGrowth f) (n : ℕ) : IsOfExponentialGrowth (f ^ n) := by
   induction n with
   | zero => simpa using one
@@ -146,10 +158,26 @@ private lemma weighted_bound_iff (h : ℝ) (n : ℕ) (f : ℍ → ℂ) :
   simp only [isBoundedAtImInfty_iff, norm_mul, norm_qParam_pow, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
 
+/-- For any positive scale `h`, an exponential bound is equivalent to boundedness after
+multiplication by some power of the q-parameter. No periodicity or holomorphy is required. -/
+theorem isOfExponentialGrowth_iff_exists_isBoundedAtImInfty {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ} :
+    IsOfExponentialGrowth f ↔
+      ∃ n : ℕ, IsBoundedAtImInfty fun τ ↦ Periodic.qParam h τ ^ n * f τ := by
+  constructor
+  · intro hf
+    obtain ⟨ρ, -, hb⟩ := isOfExponentialGrowth_iff_isBigO.1 hf
+    obtain ⟨n, hn⟩ := exists_nat_gt (ρ * h / (2 * Real.pi))
+    have hρn : ρ ≤ 2 * Real.pi * n / h := by
+      apply (le_div_iff₀ hh).mpr
+      simpa only [mul_comm (n : ℝ)] using ((div_lt_iff₀ (by positivity : 0 < 2 * Real.pi)).mp hn).le
+    exact ⟨n, (weighted_bound_iff h n f).mp ((isBoundedAtImInfty_exp_mul_iff_isBigO _ f).mpr
+      (hb.trans (exp_mul_im_isBigO_exp_mul_im hρn)))⟩
+  · rintro ⟨n, hb⟩
+    exact ⟨2 * Real.pi * n / h, by positivity, (weighted_bound_iff h n f).mpr hb⟩
+
 private lemma meromorphicAt_zero_of_bounded_pow {g : ℂ → ℂ} (n : ℕ)
     (hd : ∀ᶠ q in 𝓝[≠] 0, DifferentiableAt ℂ g q)
-    (hb : BoundedAtFilter (𝓝[≠] 0) (fun q ↦ q ^ n * g q)) :
-    MeromorphicAt g 0 := by
+    (hb : BoundedAtFilter (𝓝[≠] 0) (fun q ↦ q ^ n * g q)) : MeromorphicAt g 0 := by
   have hz : ZeroAtFilter (𝓝[≠] (0 : ℂ)) (fun q ↦ q) := nhdsWithin_le_nhds
   have ht : Tendsto (fun q ↦ q ^ (n + 1) * g q) (𝓝[≠] 0) (𝓝 0) := by
     simpa only [ZeroAtFilter, Pi.mul_apply, pow_succ', mul_assoc]
@@ -165,50 +193,35 @@ private lemma meromorphicAt_zero_of_bounded_pow {g : ℂ → ℂ} (n : ℕ)
 private lemma bounded_pow_cuspFunction {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ} (n : ℕ)
     (hb : IsBoundedAtImInfty (fun τ ↦ Periodic.qParam h τ ^ n * f τ)) :
     BoundedAtFilter (𝓝[≠] 0) (fun q ↦ q ^ n * cuspFunction h f q) := by
-  have ht := tendsto_comap_im_ofComplex.comp (Periodic.invQParam_tendsto hh)
-  have hb' := hb.comp_tendsto ht
-  refine hb'.congr' ?_ (by simp)
+  refine (hb.comp_tendsto (tendsto_comap_im_ofComplex.comp
+    (Periodic.invQParam_tendsto hh))).congr' ?_ (by simp)
   filter_upwards [self_mem_nhdsWithin,
-    mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds (0 : ℂ) zero_lt_one)] with q hq hq1
-  have hq0 : q ≠ 0 := hq
-  have hpos := Periodic.im_invQParam_pos_of_norm_lt_one hh
-    (mem_ball_zero_iff.mp hq1) hq0
-  simp only [Function.comp_apply, ofComplex_apply_of_im_pos hpos, cuspFunction,
-    Periodic.cuspFunction_eq_of_nonzero _ _ hq0, Periodic.qParam_right_inv hh.ne' hq0]
+    mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds (0 : ℂ) zero_lt_one)] with q (hq : q ≠ 0) hq1
+  simp only [Function.comp_apply, ofComplex_apply_of_im_pos
+    (Periodic.im_invQParam_pos_of_norm_lt_one hh (mem_ball_zero_iff.mp hq1) hq),
+    cuspFunction, Periodic.cuspFunction_eq_of_nonzero _ _ hq, Periodic.qParam_right_inv hh.ne' hq]
 
 /-- Meromorphy of the cusp function gives a period-independent exponential growth bound. -/
-theorem isOfExponentialGrowth_of_meromorphicAt_cuspFunction {h : ℝ} (hh : 0 < h)
-    {f : ℍ → ℂ} (hfper : Periodic (f ∘ ofComplex) h)
-    (hf : MeromorphicAt (cuspFunction h f) 0) : IsOfExponentialGrowth f := by
+theorem isOfExponentialGrowth_of_meromorphicAt_cuspFunction {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
+    (hfper : Periodic (f ∘ ofComplex) h) (hf : MeromorphicAt (cuspFunction h f) 0) :
+    IsOfExponentialGrowth f := by
   obtain ⟨n, hn⟩ := hf
-  refine ⟨2 * Real.pi * n / h, by positivity, (weighted_bound_iff h n f).mpr ?_⟩
-  have ht := hn.continuousAt.tendsto.comp (qParam_tendsto_atImInfty hh)
-  have hb := ht.isBigO_one ℝ
+  refine (isOfExponentialGrowth_iff_exists_isBoundedAtImInfty hh).mpr ⟨n, ?_⟩
   simpa only [IsBoundedAtImInfty, BoundedAtFilter, Function.comp_def, sub_zero, smul_eq_mul,
     eq_cuspFunction _ hh.ne' hfper]
-    using! hb
+    using! (hn.continuousAt.tendsto.comp (qParam_tendsto_atImInfty hh)).isBigO_one ℝ
 
 /-- A periodic function holomorphic sufficiently high in the upper half plane has exponential
 growth if and only if its cusp function is meromorphic at zero. -/
-theorem isOfExponentialGrowth_iff_meromorphicAt_cuspFunction {h : ℝ} (hh : 0 < h)
-    {f : ℍ → ℂ} (hfper : Periodic (f ∘ ofComplex) h)
-    (hfhol : ∀ᶠ τ in atImInfty, MDiffAt f τ) :
+theorem isOfExponentialGrowth_iff_meromorphicAt_cuspFunction {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
+    (hfper : Periodic (f ∘ ofComplex) h) (hfhol : ∀ᶠ τ in atImInfty, MDiffAt f τ) :
     IsOfExponentialGrowth f ↔ MeromorphicAt (cuspFunction h f) 0 := by
   refine ⟨fun hf ↦ ?_, isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh hfper⟩
-  obtain ⟨ρ, -, hb⟩ := isOfExponentialGrowth_iff_isBigO.1 hf
-  obtain ⟨n, hn⟩ := exists_nat_gt (ρ * h / (2 * Real.pi))
-  have hρn : ρ ≤ 2 * Real.pi * n / h := by
-    apply (le_div_iff₀ hh).mpr
-    have := (div_lt_iff₀ (by positivity : 0 < 2 * Real.pi)).mp hn
-    nlinarith
-  have hbn : IsBoundedAtImInfty (fun τ ↦ Periodic.qParam h τ ^ n * f τ) :=
-    (weighted_bound_iff h n f).1 ((isBoundedAtImInfty_exp_mul_iff_isBigO _ f).2
-      (hb.trans (exp_mul_im_isBigO_exp_mul_im hρn)))
+  obtain ⟨n, hbn⟩ := (isOfExponentialGrowth_iff_exists_isBoundedAtImInfty hh).mp hf
   have hd : ∀ᶠ z in comap Complex.im atTop, DifferentiableAt ℂ (f ∘ ofComplex) z := by
     filter_upwards [tendsto_comap_im_ofComplex.eventually hfhol,
       preimage_mem_comap (Ioi_mem_atTop 0)] with z hz hzi
-    have := mdifferentiableAt_iff.mp hz
-    simpa only [ofComplex_apply_of_im_pos hzi] using this
+    simpa only [ofComplex_apply_of_im_pos hzi] using mdifferentiableAt_iff.mp hz
   exact meromorphicAt_zero_of_bounded_pow n
     (hfper.eventually_differentiableAt_cuspFunction_nhds_ne_zero hh hd)
     (bounded_pow_cuspFunction hh n hbn)

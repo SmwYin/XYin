@@ -3,10 +3,12 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps
-import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.NormalFormGrowth
-import XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash
-import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Period
+module
+
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtCusps
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.NormalFormGrowth
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Period
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash
 
 /-!
 # Meromorphy at cusps and exponential growth
@@ -17,16 +19,18 @@ exceptional values accumulating at a cusp. For slash-invariant forms on discrete
 determinants in `{±1}`, the required positive periods follow from the cusp condition.
 -/
 
+@[expose] public section
+
 open UpperHalfPlane Function
 open scoped MatrixGroups ModularForm
 
 namespace UpperHalfPlane
 
-/-- For normal meromorphic functions, finite exponential growth is precisely meromorphy at
-infinity in any positive-period cusp parameter. -/
-theorem isOfExponentialGrowth_iff_meromorphicAt_cuspFunction_of_meromorphicNFOn
-    {f : ℍ → ℂ} (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet)
-    {h : ℝ} (hh : 0 < h) (hper : Periodic (f ∘ ofComplex) h) :
+/-- For a periodic meromorphic function in normal form, the growth bound alone detects
+meromorphy at infinity in any positive-period cusp parameter. -/
+theorem isOfExponentialGrowth_iff_meromorphicAt_cuspFunction_of_meromorphicNFOn {f : ℍ → ℂ}
+    (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet) {h : ℝ} (hh : 0 < h)
+    (hper : Periodic (f ∘ ofComplex) h) :
     IsOfExponentialGrowth f ↔ MeromorphicAt (cuspFunction h f) 0 :=
   ⟨fun hb ↦ (isOfExponentialGrowth_iff_meromorphicAt_cuspFunction hh hper
       (eventually_mdifferentiableAt_of_meromorphicNFOn_of_exponential_bound hf hb)).mp hb,
@@ -35,16 +39,14 @@ theorem isOfExponentialGrowth_iff_meromorphicAt_cuspFunction_of_meromorphicNFOn
 /-- The reciprocal of a periodic meromorphic function in normal form with exponential growth has
 exponential growth. -/
 theorem IsOfExponentialGrowth.inv {f : ℍ → ℂ} (hf : IsOfExponentialGrowth f)
-    (hNF : MMeromorphicNF ℂ f) {h : ℝ} (hh : 0 < h)
-    (hper : Periodic (f ∘ ofComplex) h) : IsOfExponentialGrowth f⁻¹ := by
-  have hmer := (isOfExponentialGrowth_iff_meromorphicAt_cuspFunction_of_meromorphicNFOn
-    (mmeromorphicNF_iff.mp hNF) hh hper).1 hf
-  have hper' : Periodic (f⁻¹ ∘ ofComplex) h := fun z ↦ by
-    simpa using congrArg Inv.inv (hper z)
-  refine isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh hper' (hmer.inv.congr ?_)
+    (hNF : MMeromorphicNF ℂ f) {h : ℝ} (hh : 0 < h) (hper : Periodic (f ∘ ofComplex) h) :
+    IsOfExponentialGrowth f⁻¹ := by
+  rw [isOfExponentialGrowth_iff_meromorphicAt_cuspFunction_of_meromorphicNFOn
+    (mmeromorphicNF_iff.mp hNF) hh hper] at hf
+  refine isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh (hper.comp Inv.inv)
+    (hf.inv.congr ?_)
   filter_upwards [self_mem_nhdsWithin] with q (hq : q ≠ 0)
-  simp only [cuspFunction, Pi.inv_apply, Periodic.cuspFunction_eq_of_nonzero _ _ hq]
-  rfl
+  simp [cuspFunction, Periodic.cuspFunction_eq_of_nonzero _ _ hq]
 
 end UpperHalfPlane
 
@@ -57,6 +59,7 @@ def IsMeromorphicAt (c : OnePoint ℝ) (f : ℍ → ℂ) : Prop :=
     ∃ h : ℝ, 0 < h ∧ Periodic ((f ∣[(0 : ℤ)] g) ∘ ofComplex) h ∧
       MeromorphicAt (cuspFunction h (f ∣[(0 : ℤ)] g)) 0
 
+/-- Moving the cusp amounts to slashing the function by the same matrix in weight zero. -/
 lemma IsMeromorphicAt.smul_iff {c : OnePoint ℝ} {f : ℍ → ℂ} {g : GL (Fin 2) ℝ} :
     IsMeromorphicAt (g • c) f ↔ IsMeromorphicAt c (f ∣[(0 : ℤ)] g) := by
   rw [IsMeromorphicAt, IsMeromorphicAt, (Equiv.mulLeft g⁻¹).forall_congr_left]
@@ -66,17 +69,15 @@ lemma IsMeromorphicAt.smul_iff {c : OnePoint ℝ} {f : ℍ → ℂ} {g : GL (Fin
 meromorphic at the cusp has exponential growth at every cusp of `SL₂(ℤ)`. -/
 theorem isOfExponentialGrowthAt_of_forall_sl2 {f : ℍ → ℂ} {h : ℝ} (hh : 0 < h)
     (hper : ∀ γ : SL(2, ℤ), Periodic ((fun τ ↦ f (γ • τ)) ∘ ofComplex) h)
-    (hcusp : ∀ γ : SL(2, ℤ), MeromorphicAt (cuspFunction h (fun τ ↦ f (γ • τ))) 0)
-    {c : OnePoint ℝ} (hc : IsCusp c 𝒮ℒ) : c.IsOfExponentialGrowthAt f :=
+    (hcusp : ∀ γ : SL(2, ℤ), MeromorphicAt (cuspFunction h (fun τ ↦ f (γ • τ))) 0) {c : OnePoint ℝ}
+    (hc : IsCusp c 𝒮ℒ) : c.IsOfExponentialGrowthAt f :=
   isOfExponentialGrowthAt_of_forall_SL2Z (fun γ ↦ by
     rw [ModularForm.SL_slash_zero_eq]
     exact isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh (hper γ) (hcusp γ)) hc
 
 /-- The growth criterion agrees with meromorphy in any chosen periodic cusp chart. -/
-theorem isOfExponentialGrowthAt_iff_meromorphicAt_cuspFunction
-    {c : OnePoint ℝ} {f : ℍ → ℂ}
-    (hf : MMeromorphicNF ℂ f)
-    {g : GL (Fin 2) ℝ} (hg : g • ∞ = c) {h : ℝ} (hh : 0 < h)
+theorem isOfExponentialGrowthAt_iff_meromorphicAt_cuspFunction {c : OnePoint ℝ} {f : ℍ → ℂ}
+    (hf : MMeromorphicNF ℂ f) {g : GL (Fin 2) ℝ} (hg : g • ∞ = c) {h : ℝ} (hh : 0 < h)
     (hper : Periodic ((f ∣[(0 : ℤ)] g) ∘ ofComplex) h) :
     c.IsOfExponentialGrowthAt f ↔ MeromorphicAt (cuspFunction h (f ∣[(0 : ℤ)] g)) 0 :=
   (isOfExponentialGrowthAt_iff hg).trans
@@ -85,11 +86,9 @@ theorem isOfExponentialGrowthAt_iff_meromorphicAt_cuspFunction
 
 /-- For a canonical slash-invariant meromorphic function, exponential growth and meromorphy
 at a cusp are equivalent. The group assumptions ensure positive periods in cusp charts. -/
-theorem isOfExponentialGrowthAt_iff_isMeromorphicAt
-    {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
-    (f : SlashInvariantForm Γ 0)
-    (hf : MMeromorphicNF ℂ (f : ℍ → ℂ))
-    {c : OnePoint ℝ} (hc : IsCusp c Γ) :
+theorem isOfExponentialGrowthAt_iff_isMeromorphicAt {Γ : Subgroup (GL (Fin 2) ℝ)}
+    [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0)
+    (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) {c : OnePoint ℝ} (hc : IsCusp c Γ) :
     c.IsOfExponentialGrowthAt f ↔ c.IsMeromorphicAt f := by
   constructor
   · intro hb g hg
@@ -102,32 +101,24 @@ theorem isOfExponentialGrowthAt_iff_isMeromorphicAt
 
 /-- The weight-zero exponential cusp condition is meromorphy in any positive-period
 q-coordinate. -/
-theorem isExpBoundedAt_zero_iff_meromorphicAt_cuspFunction
-    {c : OnePoint ℝ} {f : ℍ → ℂ}
-    (hf : MMeromorphicNF ℂ f)
-    {g : GL (Fin 2) ℝ} (hg : g • ∞ = c) {h : ℝ} (hh : 0 < h)
+theorem isExpBoundedAt_zero_iff_meromorphicAt_cuspFunction {c : OnePoint ℝ} {f : ℍ → ℂ}
+    (hf : MMeromorphicNF ℂ f) {g : GL (Fin 2) ℝ} (hg : g • ∞ = c) {h : ℝ} (hh : 0 < h)
     (hper : Periodic ((f ∣[(0 : ℤ)] g) ∘ ofComplex) h) :
     c.IsExpBoundedAt f 0 ↔ MeromorphicAt (cuspFunction h (f ∣[(0 : ℤ)] g)) 0 :=
-  IsExpBoundedAt.iff_at_zero.trans
-    (isOfExponentialGrowthAt_iff_meromorphicAt_cuspFunction hf hg hh hper)
+  isOfExponentialGrowthAt_iff_meromorphicAt_cuspFunction hf hg hh hper
 
 /-- For a canonical slash-invariant function on a discrete group with determinants in `{±1}`,
 the period-free weight-zero exponential condition equals the usual meromorphic cusp condition. -/
-theorem isExpBoundedAt_zero_iff_isMeromorphicAt
-    {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
-    (f : SlashInvariantForm Γ 0)
-    (hf : MMeromorphicNF ℂ (f : ℍ → ℂ))
-    {c : OnePoint ℝ} (hc : IsCusp c Γ) :
-    c.IsExpBoundedAt f 0 ↔ c.IsMeromorphicAt f :=
-  IsExpBoundedAt.iff_at_zero.trans (isOfExponentialGrowthAt_iff_isMeromorphicAt f hf hc)
+theorem isExpBoundedAt_zero_iff_isMeromorphicAt {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ]
+    [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ))
+    {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsExpBoundedAt f 0 ↔ c.IsMeromorphicAt f :=
+  isOfExponentialGrowthAt_iff_isMeromorphicAt f hf hc
 
 /-- The reciprocal of a canonical slash-invariant meromorphic function with exponential growth
 at a cusp has exponential growth at that cusp. The group assumptions ensure positive periods in
 cusp charts. -/
-theorem IsOfExponentialGrowthAt.inv
-    {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
-    (f : SlashInvariantForm Γ 0)
-    (hf : MMeromorphicNF ℂ (f : ℍ → ℂ))
+theorem IsOfExponentialGrowthAt.inv {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ]
+    [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ))
     {c : OnePoint ℝ} (hc : IsCusp c Γ) (hgrowth : c.IsOfExponentialGrowthAt f) :
     c.IsOfExponentialGrowthAt (f : ℍ → ℂ)⁻¹ := fun g hg ↦ by
   obtain ⟨h, hh, hper⟩ := f.exists_pos_period_at_cusp hc g hg
@@ -139,24 +130,17 @@ end OnePoint
 namespace SlashInvariantForm
 
 /-- The period-free growth condition at all cusps is equivalent to meromorphy at all cusps. -/
-theorem exponential_growth_at_cusps_iff
-    {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
-    (f : SlashInvariantForm Γ 0)
-    (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
-    (∀ c, IsCusp c Γ → c.IsOfExponentialGrowthAt f) ↔
-      ∀ c, IsCusp c Γ → c.IsMeromorphicAt f :=
+theorem exponential_growth_at_cusps_iff {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ]
+    [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
+    (∀ c, IsCusp c Γ → c.IsOfExponentialGrowthAt f) ↔ ∀ c, IsCusp c Γ → c.IsMeromorphicAt f :=
   forall_congr' fun _ ↦ forall_congr' fun hc ↦
     OnePoint.isOfExponentialGrowthAt_iff_isMeromorphicAt f hf hc
 
 /-- The modular-function cusp field can equivalently be given by the usual q-coordinate
 meromorphy condition. -/
-theorem exp_bounded_at_cusps_zero_iff
-    {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
-    (f : SlashInvariantForm Γ 0)
-    (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
-    (∀ c, IsCusp c Γ → c.IsExpBoundedAt f 0) ↔
-      ∀ c, IsCusp c Γ → c.IsMeromorphicAt f :=
-  forall_congr' fun _ ↦ forall_congr' fun hc ↦
-    OnePoint.isExpBoundedAt_zero_iff_isMeromorphicAt f hf hc
+theorem exp_bounded_at_cusps_zero_iff {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ]
+    [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
+    (∀ c, IsCusp c Γ → c.IsExpBoundedAt f 0) ↔ ∀ c, IsCusp c Γ → c.IsMeromorphicAt f :=
+  exponential_growth_at_cusps_iff f hf
 
 end SlashInvariantForm

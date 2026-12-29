@@ -199,6 +199,10 @@ are also in ForMathlib. The PhD modules extend these APIs.
   uses the raw predicate for pointwise expressions. The [meromorphy guide](XYin/PhD/Meromorphic/README.md)
   describes how both relate to the function field.
 - [ModularForms/CuspFunction](XYin/PhD/ModularForms/CuspFunction.lean) supplies the punctured-neighbourhood transport lemmas.
+- [PowerSeries/Basic](XYin/ForMathlib/RingTheory/PowerSeries/Basic.lean) gives coefficientwise
+  criteria for images and divisibility by constants. [HasCoeffsIn](XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean)
+  uses them to lift coefficients and divide out common factors in the
+  [discriminant q-expansion](XYin/ForMathlib/NumberTheory/ModularForms/Discriminant/QExpansion.lean).
 - [PowerSeries/BaseChange](XYin/PhD/PowerSeries/BaseChange.lean) and
   [JFunction/QExpansion](XYin/PhD/ModularFunctions/JFunction/QExpansion.lean) supply specialised coefficient identities, powers and limits.
 - [ModularForms/Eisenstein](XYin/PhD/ModularForms/Eisenstein.lean) handles the imaginary axis and boundedness.

@@ -3,10 +3,13 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
-import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField
-import XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+
+public import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField
+public import XYin.ForMathlib.NumberTheory.ModularFunctions.NormalFormSlash
 
 /-!
 # Holomorphic functions and the modular group action on meromorphic functions
@@ -24,6 +27,8 @@ automorphism of this field because its action preserves punctured neighborhoods.
   automorphism of the meromorphic field, with `toFun_precomp`, `precomp_one` and `precomp_mul`.
 -/
 
+public section
+
 open Function MatrixGroups
 open scoped Manifold
 
@@ -32,6 +37,7 @@ noncomputable section
 namespace UpperHalfPlane
 
 /-- The subring of holomorphic functions on the upper half-plane. -/
+@[expose]
 def holomorphicFunctions : Subring (ℍ → ℂ) where
   carrier := {f | MDiff f}
   zero_mem' := mdifferentiable_const
@@ -49,6 +55,7 @@ theorem HolomorphicFunction.ext {f g : HolomorphicFunction} (h : ∀ τ, f.1 τ 
   Subtype.ext (funext h)
 
 /-- The embedding of constants into the holomorphic functions. -/
+@[expose]
 def HolomorphicFunction.constRingHom : ℂ →+* HolomorphicFunction where
   toFun z := ⟨fun _ ↦ z, mdifferentiable_const⟩
   map_one' := rfl
@@ -68,6 +75,7 @@ theorem HolomorphicFunction.coe_algebraMap (c : ℂ) :
 namespace MeromorphicField
 
 /-- Holomorphic functions embed in the field of meromorphic germs. -/
+@[expose]
 def holomorphicToMeromorphic : HolomorphicFunction →+* MeromorphicField where
   toFun f := MeromorphicField.ofHolomorphic f f.property
   map_one' := rfl
@@ -81,6 +89,7 @@ theorem toFun_holomorphicToMeromorphic (f : HolomorphicFunction) :
     MeromorphicField.toFun (holomorphicToMeromorphic f) = f :=
   MeromorphicField.toFun_ofHolomorphic f f.property
 
+/-- A holomorphic function is determined by its meromorphic germ. -/
 theorem holomorphicToMeromorphic_injective : Function.Injective holomorphicToMeromorphic :=
   injective_of_toFun_eq Subtype.val_injective toFun_holomorphicToMeromorphic
 
@@ -120,13 +129,13 @@ private theorem smulComplex_tendsto (delta : SL(2, ℤ)) :
   intro z hz
   have hs' := (Filter.eventually_codiscreteWithin_iff_forall_eventually_nhdsNE
     isOpen_upperHalfPlaneSet).mp hs (smulComplex delta z) (delta • ofComplex z).im_pos
-  have han := (⟨z, hz⟩ : ℍ).analyticAt_smul (sl2_det_pos delta)
-  have hne := (⟨z, hz⟩ : ℍ).deriv_smul_ne_zero (sl2_det_pos delta)
+  have hdet := sl2_det_pos delta
+  have han := (⟨z, hz⟩ : ℍ).analyticAt_smul hdet
+  have hne := (⟨z, hz⟩ : ℍ).deriv_smul_ne_zero hdet
   exact (han.differentiableAt.hasDerivAt.tendsto_nhdsNE hne).eventually hs'
 
-private theorem meromorphicOn_comp_smulComplex {f : ℂ → ℂ}
-    (hf : MeromorphicOn f upperHalfPlaneSet) (delta : SL(2, ℤ)) :
-    MeromorphicOn (f ∘ smulComplex delta) upperHalfPlaneSet := fun z hz ↦
+private theorem meromorphicOn_comp_smulComplex {f : ℂ → ℂ} (hf : MeromorphicOn f upperHalfPlaneSet)
+    (delta : SL(2, ℤ)) : MeromorphicOn (f ∘ smulComplex delta) upperHalfPlaneSet := fun z hz ↦
   (hf (smulComplex delta z) (delta • ofComplex z).im_pos).comp_analyticAt
     (g := smulComplex delta) (x := z) ((⟨z, hz⟩ : ℍ).analyticAt_smul (sl2_det_pos delta))
 
@@ -194,6 +203,7 @@ theorem toFun_precomp (delta : SL(2, ℤ)) (a : MeromorphicField) :
   exact toFun_ofMeromorphic (mmeromorphicNF_iff.mp
     ((mmeromorphicNF_toFun a).comp_mdifferentiable (sl2_mdifferentiable delta)))
 
+/-- Precomposition by the identity matrix fixes every germ. -/
 @[simp]
 theorem precomp_one : precomp 1 = RingEquiv.refl MeromorphicField :=
   RingEquiv.ext fun a ↦ toFun_injective (by simp)
@@ -204,6 +214,7 @@ theorem precomp_mul (delta₁ delta₂ : SL(2, ℤ)) :
     precomp (delta₁ * delta₂) = (precomp delta₁).trans (precomp delta₂) :=
   RingEquiv.ext fun a ↦ toFun_injective (by simp [mul_smul])
 
+/-- The inverse automorphism is precomposition by the inverse matrix. -/
 theorem precomp_symm (delta : SL(2, ℤ)) : (precomp delta).symm = precomp delta⁻¹ :=
   RingEquiv.ext fun _ ↦ rfl
 
@@ -212,7 +223,7 @@ theorem precomp_symm (delta : SL(2, ℤ)) : (precomp delta).symm = precomp delta
 theorem precomp_algebraMap (delta : SL(2, ℤ)) (f : HolomorphicFunction) :
     precomp delta (algebraMap HolomorphicFunction MeromorphicField f) =
       algebraMap HolomorphicFunction MeromorphicField
-        ⟨fun tau ↦ f.1 (delta • tau), f.property.comp (sl2_mdifferentiable delta)⟩ :=
+        ⟨fun τ ↦ f.1 (delta • τ), f.property.comp (sl2_mdifferentiable delta)⟩ :=
   precomp_ofMeromorphic delta _
 
 /-- Precomposition of a holomorphic function which transforms into another one. -/

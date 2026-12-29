@@ -11,7 +11,7 @@ public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 # q-expansions of the normalized level-one Eisenstein series
 
 The coefficient formulas for `E₄` and `E₆`, with the Bernoulli value needed for weight six.
-Copied from `XYin.PhD.ModularForms.Eisenstein`.
+These formulas were originally proved in `XYin.PhD.ModularForms.Eisenstein`.
 -/
 
 @[expose] public section
@@ -29,7 +29,7 @@ lemma E₄_q_exp : (fun m ↦ (qExpansion 1 E₄).coeff m) =
   norm_num [E₄, ModularForm.E, show bernoulli 4 = -1 / 30 by
     norm_num [bernoulli_eq_bernoulli'_of_ne_one], div_eq_mul_inv]
 
-/-- The Bernoulli number `B'₆ = 1/42` (mathlib stops at `bernoulli'_four`). -/
+/-- The Bernoulli number of index six is `1/42`. -/
 @[simp]
 theorem bernoulli'_six : bernoulli' 6 = 1 / 42 := by
   rw [bernoulli'_def]

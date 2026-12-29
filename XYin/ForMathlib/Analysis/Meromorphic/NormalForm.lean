@@ -18,9 +18,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 
 /-- Negation preserves meromorphic normal form at a point. -/
 theorem MeromorphicNFAt.neg (hf : MeromorphicNFAt f x) : MeromorphicNFAt (-f) x := by
-  convert hf.smul_analytic (analyticAt_const (v := (-1 : 𝕜))) (by simp) using 1
-  funext z
-  simp
+  simpa using hf.smul_const (s := (-1 : 𝕜))
 
 /-- Negation preserves meromorphic normal form on a set. -/
 theorem MeromorphicNFOn.neg (hf : MeromorphicNFOn f U) : MeromorphicNFOn (-f) U :=

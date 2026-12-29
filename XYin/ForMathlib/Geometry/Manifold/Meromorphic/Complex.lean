@@ -9,6 +9,8 @@ public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Composition
 
+import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+
 /-!
 # Meromorphic functions on complex curves
 
@@ -41,50 +43,50 @@ theorem Complex.isManifold_analytic : IsManifold 𝓘(ℂ) ω M := by
 
 /-- A map of complex curves differentiable in a neighbourhood of a point is analytic there. -/
 theorem Complex.contMDiffAt_of_eventually_mdifferentiableAt {g : M → N} {x : M}
-    (hg : ∀ᶠ y in 𝓝 x, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g y) :
-    ContMDiffAt 𝓘(ℂ) 𝓘(ℂ) ω g x := by
+    (hg : ∀ᶠ y in 𝓝 x, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g y) : ContMDiffAt 𝓘(ℂ) 𝓘(ℂ) ω g x := by
   let e := chartAt ℂ x
   let e' := chartAt ℂ (g x)
   have he : x ∈ e.source := mem_chart_source ℂ x
   have he' : g x ∈ e'.source := mem_chart_source ℂ (g x)
   have hc := hg.self_of_nhds.continuousAt
-  have ht : Tendsto e.symm (𝓝 (e x)) (𝓝 x) := by
-    simpa only [e.left_inv he] using (e.symm.continuousAt (e.map_source he)).tendsto
+  have ht := e.tendsto_symm he
   refine contMDiffAt_iff.mpr ⟨hc, ?_⟩
   simp only [modelWithCornersSelf_coe, range_id, contDiffWithinAt_univ]
   suffices ha : AnalyticAt ℂ (e' ∘ g ∘ e.symm) (e x) from ha.contDiffAt
   rw [Complex.analyticAt_iff_eventually_differentiableAt]
   filter_upwards [e.open_target.mem_nhds (e.map_source he), ht.eventually hg,
     (hc.tendsto.comp ht).eventually (e'.open_source.mem_nhds he')] with z hz hgz hz'
-  exact ((contMDiffAt_of_mem_maximalAtlas (I := 𝓘(ℂ))
-      (IsManifold.chart_mem_maximalAtlas (g x)) hz').mdifferentiableAt one_ne_zero |>.comp z
-      (hgz.comp z ((contMDiffAt_symm_of_mem_maximalAtlas (I := 𝓘(ℂ))
-        (IsManifold.chart_mem_maximalAtlas x) hz).mdifferentiableAt one_ne_zero))).differentiableAt
+  have hin := mdifferentiableAt_atlas_symm (I := 𝓘(ℂ)) (chart_mem_atlas ℂ x) hz
+  have hout := mdifferentiableAt_atlas (I := 𝓘(ℂ)) (chart_mem_atlas ℂ (g x)) hz'
+  exact (hout.comp z (hgz.comp z hin)).differentiableAt
 
 section Charts
 
 variable {f : M → E} {e : OpenPartialHomeomorph M ℂ} {x : M}
 
-private theorem analytic_chart_pair (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 M)
-    (hx : x ∈ e.source) :
-    ContMDiffAt 𝓘(ℂ) 𝓘(ℂ) ω e x ∧ ContMDiffAt 𝓘(ℂ) 𝓘(ℂ) ω e.symm (e x) := by
-  constructor
-  · apply Complex.contMDiffAt_of_eventually_mdifferentiableAt
-    filter_upwards [e.open_source.mem_nhds hx] with y hy
-    exact (contMDiffAt_of_mem_maximalAtlas he hy).mdifferentiableAt one_ne_zero
-  · apply Complex.contMDiffAt_of_eventually_mdifferentiableAt
-    filter_upwards [e.open_target.mem_nhds (e.map_source hx)] with z hz
-    exact (contMDiffAt_symm_of_mem_maximalAtlas he hz).mdifferentiableAt one_ne_zero
+private theorem analytic_chart_of_mem_maximalAtlas_one (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 M)
+    (hx : x ∈ e.source) : ContMDiffAt 𝓘(ℂ) 𝓘(ℂ) ω e x :=
+  Complex.contMDiffAt_of_eventually_mdifferentiableAt <|
+    (e.open_source.eventually_mem hx).mono fun _ hy ↦ mdifferentiableAt_of_mem_maximalAtlas he hy
 
-theorem MMeromorphicAt.iff_of_mem_maximalAtlas_one
-    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 M) (hx : x ∈ e.source) :
-    MMeromorphicAt ℂ f x ↔ MeromorphicAt (f ∘ e.symm) (e x) :=
-  iff_of_contMDiffAt hx (analytic_chart_pair he hx).1 (analytic_chart_pair he hx).2
+private theorem analytic_chart_symm_of_mem_maximalAtlas_one {z : ℂ}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 M) (hz : z ∈ e.target) :
+    ContMDiffAt 𝓘(ℂ) 𝓘(ℂ) ω e.symm z :=
+  Complex.contMDiffAt_of_eventually_mdifferentiableAt <|
+    (e.open_target.eventually_mem hz).mono fun _ hy ↦
+      mdifferentiableAt_symm_of_mem_maximalAtlas he hy
 
-theorem MMeromorphicNFAt.iff_of_mem_maximalAtlas_one
-    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 M) (hx : x ∈ e.source) :
-    MMeromorphicNFAt ℂ f x ↔ MeromorphicNFAt (f ∘ e.symm) (e x) :=
-  iff_of_contMDiffAt hx (analytic_chart_pair he hx).1 (analytic_chart_pair he hx).2
+/-- A chart from the complex `C¹` maximal atlas suffices to test meromorphy at `x`. -/
+theorem MMeromorphicAt.iff_of_mem_maximalAtlas_one (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 M)
+    (hx : x ∈ e.source) : MMeromorphicAt ℂ f x ↔ MeromorphicAt (f ∘ e.symm) (e x) :=
+  iff_of_contMDiffAt hx (analytic_chart_of_mem_maximalAtlas_one he hx)
+    (analytic_chart_symm_of_mem_maximalAtlas_one he (e.map_source hx))
+
+/-- A complex `C¹` chart detects meromorphic normal form, including the value at the centre. -/
+theorem MMeromorphicNFAt.iff_of_mem_maximalAtlas_one (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 M)
+    (hx : x ∈ e.source) : MMeromorphicNFAt ℂ f x ↔ MeromorphicNFAt (f ∘ e.symm) (e x) :=
+  iff_of_contMDiffAt hx (analytic_chart_of_mem_maximalAtlas_one he hx)
+    (analytic_chart_symm_of_mem_maximalAtlas_one he (e.map_source hx))
 
 end Charts
 
@@ -97,26 +99,32 @@ theorem MDifferentiable.contMDiff_analytic_curve (hg : MDifferentiable 𝓘(ℂ)
     ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω g :=
   fun _ ↦ Complex.contMDiffAt_of_eventually_mdifferentiableAt (Eventually.of_forall hg)
 
+/-- A holomorphic map pulls back meromorphy at `g x` to meromorphy at `x`. -/
 theorem MMeromorphicAt.comp_mdifferentiable (hf : MMeromorphicAt ℂ f (g x))
     (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) : MMeromorphicAt ℂ (f ∘ g) x :=
   hf.comp_contMDiffAt (hg.contMDiff_analytic_curve x)
 
+/-- Holomorphic pullback preserves normal form at `x`, even when `g` is ramified there. -/
 theorem MMeromorphicNFAt.comp_mdifferentiable (hf : MMeromorphicNFAt ℂ f (g x))
     (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) : MMeromorphicNFAt ℂ (f ∘ g) x :=
   hf.comp_contMDiffAt (hg.contMDiff_analytic_curve x)
 
+/-- Pull back a meromorphic function along a holomorphic map of complex curves. -/
 theorem MMeromorphic.comp_mdifferentiable (hf : MMeromorphic ℂ f)
     (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) : MMeromorphic ℂ (f ∘ g) :=
   hf.comp_contMDiff hg.contMDiff_analytic_curve
 
+/-- A meromorphic function in normal form stays in normal form under holomorphic pullback. -/
 theorem MMeromorphicNF.comp_mdifferentiable (hf : MMeromorphicNF ℂ f)
     (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) : MMeromorphicNF ℂ (f ∘ g) :=
   hf.comp_contMDiff hg.contMDiff_analytic_curve
 
+/-- A holomorphic map carrying `s` into `t` pulls back meromorphy on `t` to `s`. -/
 theorem MMeromorphicOn.comp_mdifferentiable (hf : MMeromorphicOn ℂ f t)
     (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) (hgt : MapsTo g s t) : MMeromorphicOn ℂ (f ∘ g) s :=
   hf.comp_contMDiff hg.contMDiff_analytic_curve hgt
 
+/-- Pull back normal form on `t` along a holomorphic map sending `s` into `t`. -/
 theorem MMeromorphicNFOn.comp_mdifferentiable (hf : MMeromorphicNFOn ℂ f t)
     (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) (hgt : MapsTo g s t) : MMeromorphicNFOn ℂ (f ∘ g) s :=
   hf.comp_contMDiff hg.contMDiff_analytic_curve hgt
@@ -127,9 +135,9 @@ section Regularity
 
 variable {f : M → E}
 
-theorem MMeromorphicNFAt.mdifferentiableAt_of_order_nonneg {x : M}
-    (hf : MMeromorphicNFAt ℂ f x) (ho : 0 ≤ mmeromorphicOrderAt ℂ f x) :
-    MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ, E) f x := by
+/-- A function in normal form is complex differentiable at a point where it has no pole. -/
+theorem MMeromorphicNFAt.mdifferentiableAt_of_order_nonneg {x : M} (hf : MMeromorphicNFAt ℂ f x)
+    (ho : 0 ≤ mmeromorphicOrderAt ℂ f x) : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ, E) f x := by
   rw [mdifferentiableAt_iff_source_of_mem_source (mem_chart_source ℂ x)]
   simp only [modelWithCornersSelf_coe, range_id, mdifferentiableWithinAt_univ,
     mdifferentiableAt_iff_differentiableAt]
@@ -137,28 +145,24 @@ theorem MMeromorphicNFAt.mdifferentiableAt_of_order_nonneg {x : M}
 
 variable [CompleteSpace E]
 
-/-- Holomorphic maps to a complex Banach space are meromorphic in normal form. -/
-theorem MDifferentiable.mmeromorphicNF (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ, E) f) :
-    MMeromorphicNF ℂ f := by
-  intro x
-  have hd := hf.comp_mdifferentiableOn
-    ((contMDiffOn_chart_symm (I := 𝓘(ℂ)) (n := 1) (x := x)).mdifferentiableOn one_ne_zero)
-  exact (hd.differentiableOn.analyticAt (chart_target_mem_nhds ℂ x)).meromorphicNFAt
+private theorem MDifferentiable.analyticAt_comp_chart_symm (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ, E) f)
+    (x : M) : AnalyticAt ℂ (f ∘ (chartAt ℂ x).symm) (chartAt ℂ x x) :=
+  (hf.comp_mdifferentiableOn (mdifferentiable_chart (I := 𝓘(ℂ)) x).2).differentiableOn.analyticAt
+    (chart_target_mem_nhds ℂ x)
 
-theorem MDifferentiable.mmeromorphic (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ, E) f) :
-    MMeromorphic ℂ f :=
+/-- Holomorphic maps to a complex Banach space are meromorphic in normal form. -/
+theorem MDifferentiable.mmeromorphicNF (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ, E) f) : MMeromorphicNF ℂ f :=
+  fun x ↦ (hf.analyticAt_comp_chart_symm x).meromorphicNFAt
+
+/-- A holomorphic map into a complex Banach space is meromorphic. -/
+theorem MDifferentiable.mmeromorphic (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ, E) f) : MMeromorphic ℂ f :=
   hf.mmeromorphicNF.mmeromorphic
 
 /-- A function on a complex curve is holomorphic iff it is in normal form without poles. -/
 theorem Complex.mdifferentiable_iff_mmeromorphicNF :
-    MDifferentiable 𝓘(ℂ) 𝓘(ℂ, E) f ↔ MMeromorphicNF ℂ f ∧
-      ∀ x, 0 ≤ mmeromorphicOrderAt ℂ f x := by
-  constructor
-  · intro hf
-    refine ⟨hf.mmeromorphicNF, fun x ↦ ?_⟩
-    have hd := hf.comp_mdifferentiableOn
-      ((contMDiffOn_chart_symm (I := 𝓘(ℂ)) (n := 1) (x := x)).mdifferentiableOn one_ne_zero)
-    exact (hd.differentiableOn.analyticAt (chart_target_mem_nhds ℂ x)).meromorphicOrderAt_nonneg
-  · exact fun ⟨hf, ho⟩ x ↦ (hf x).mdifferentiableAt_of_order_nonneg (ho x)
+    MDifferentiable 𝓘(ℂ) 𝓘(ℂ, E) f ↔ MMeromorphicNF ℂ f ∧ ∀ x, 0 ≤ mmeromorphicOrderAt ℂ f x :=
+  ⟨fun hf ↦ ⟨hf.mmeromorphicNF,
+      fun x ↦ (hf.analyticAt_comp_chart_symm x).meromorphicOrderAt_nonneg⟩,
+    fun ⟨hf, ho⟩ x ↦ (hf x).mdifferentiableAt_of_order_nonneg (ho x)⟩
 
 end Regularity

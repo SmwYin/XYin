@@ -13,6 +13,8 @@ public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic
 
 Addition and scalar multiplication work for a normed vector target. Multiplication,
 division and polynomial evaluation below use scalar-valued functions.
+All operations here are pointwise. When poles cancel, the resulting value at the
+singularity may differ from the value of the analytic extension.
 -/
 
 @[expose] public section
@@ -26,128 +28,152 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 namespace MMeromorphicAt
 
-theorem add (hf : MMeromorphicAt 𝕜 f x) (hg : MMeromorphicAt 𝕜 g x) :
-    MMeromorphicAt 𝕜 (f + g) x := MeromorphicAt.add hf hg
+/-- Adding two functions meromorphic at `x` preserves meromorphy there. -/
+theorem add (hf : MMeromorphicAt 𝕜 f x) (hg : MMeromorphicAt 𝕜 g x) : MMeromorphicAt 𝕜 (f + g) x :=
+  MeromorphicAt.add hf hg
 
-theorem neg (hf : MMeromorphicAt 𝕜 f x) :
-    MMeromorphicAt 𝕜 (-f) x := MeromorphicAt.neg hf
+/-- The negative of a meromorphic function is meromorphic at the same point. -/
+theorem neg (hf : MMeromorphicAt 𝕜 f x) : MMeromorphicAt 𝕜 (-f) x := MeromorphicAt.neg hf
 
-theorem sub (hf : MMeromorphicAt 𝕜 f x) (hg : MMeromorphicAt 𝕜 g x) :
-    MMeromorphicAt 𝕜 (f - g) x := MeromorphicAt.sub hf hg
+/-- The difference is meromorphic at `x` even if the two functions have cancelling poles. -/
+theorem sub (hf : MMeromorphicAt 𝕜 f x) (hg : MMeromorphicAt 𝕜 g x) : MMeromorphicAt 𝕜 (f - g) x :=
+  MeromorphicAt.sub hf hg
 
-theorem smul (ha : MMeromorphicAt 𝕜 a x) (hf : MMeromorphicAt 𝕜 f x) :
-    MMeromorphicAt 𝕜 (a • f) x := MeromorphicAt.smul ha hf
+/-- A meromorphic scalar can multiply a meromorphic vector-valued function at `x`. -/
+theorem smul (ha : MMeromorphicAt 𝕜 a x) (hf : MMeromorphicAt 𝕜 f x) : MMeromorphicAt 𝕜 (a • f) x :=
+  MeromorphicAt.smul ha hf
 
-theorem mul (ha : MMeromorphicAt 𝕜 a x) (hb : MMeromorphicAt 𝕜 b x) :
-    MMeromorphicAt 𝕜 (a * b) x := MeromorphicAt.mul ha hb
+/-- The pointwise product of two scalar functions meromorphic at `x` is meromorphic at `x`. -/
+theorem mul (ha : MMeromorphicAt 𝕜 a x) (hb : MMeromorphicAt 𝕜 b x) : MMeromorphicAt 𝕜 (a * b) x :=
+  MeromorphicAt.mul ha hb
 
-theorem div (ha : MMeromorphicAt 𝕜 a x) (hb : MMeromorphicAt 𝕜 b x) :
-    MMeromorphicAt 𝕜 (a / b) x := MeromorphicAt.div ha hb
+/-- A quotient is meromorphic at `x` without a nonvanishing assumption on the denominator. -/
+theorem div (ha : MMeromorphicAt 𝕜 a x) (hb : MMeromorphicAt 𝕜 b x) : MMeromorphicAt 𝕜 (a / b) x :=
+  MeromorphicAt.div ha hb
 
-theorem inv (ha : MMeromorphicAt 𝕜 a x) :
-    MMeromorphicAt 𝕜 a⁻¹ x := MeromorphicAt.inv ha
+/-- Pointwise inversion preserves meromorphy at `x`, including when `a` vanishes near `x`. -/
+theorem inv (ha : MMeromorphicAt 𝕜 a x) : MMeromorphicAt 𝕜 a⁻¹ x := MeromorphicAt.inv ha
 
-theorem pow (ha : MMeromorphicAt 𝕜 a x) (n : ℕ) :
-    MMeromorphicAt 𝕜 (a ^ n) x := MeromorphicAt.pow ha n
+/-- Taking a natural power preserves meromorphy at the point. -/
+theorem pow (ha : MMeromorphicAt 𝕜 a x) (n : ℕ) : MMeromorphicAt 𝕜 (a ^ n) x :=
+  MeromorphicAt.pow ha n
 
-theorem zpow (ha : MMeromorphicAt 𝕜 a x) (n : ℤ) :
-    MMeromorphicAt 𝕜 (a ^ n) x := MeromorphicAt.zpow ha n
+/-- An integer power is meromorphic at `x`, even for a negative exponent. -/
+theorem zpow (ha : MMeromorphicAt 𝕜 a x) (n : ℤ) : MMeromorphicAt 𝕜 (a ^ n) x :=
+  MeromorphicAt.zpow ha n
 
+/-- Evaluating a polynomial at a function meromorphic at `x` preserves meromorphy there. -/
 theorem polynomial_eval (ha : MMeromorphicAt 𝕜 a x) (P : Polynomial 𝕜) :
     MMeromorphicAt 𝕜 (fun y ↦ P.eval (a y)) x := MeromorphicAt.polynomial_eval ha P
 
+/-- A finite sum is meromorphic at `x` if every summand indexed by `t` is. -/
 theorem sum {F : ι → M → E} (h : ∀ i ∈ t, MMeromorphicAt 𝕜 (F i) x) :
     MMeromorphicAt 𝕜 (∑ i ∈ t, F i) x := by
-  unfold MMeromorphicAt
-  simp only [Function.comp_def, Finset.sum_apply]
-  exact MeromorphicAt.fun_sum (G := fun i ↦ F i ∘ (extChartAt 𝓘(𝕜) x).symm) h
+  simpa [MMeromorphicAt, Function.comp_def, Finset.sum_apply] using
+    MeromorphicAt.fun_sum (G := fun i ↦ F i ∘ (extChartAt 𝓘(𝕜) x).symm) h
 
+/-- A finite product is meromorphic at `x` if every factor indexed by `t` is. -/
 theorem prod {F : ι → M → 𝕜} (h : ∀ i ∈ t, MMeromorphicAt 𝕜 (F i) x) :
     MMeromorphicAt 𝕜 (∏ i ∈ t, F i) x := by
-  unfold MMeromorphicAt
-  simp only [Function.comp_def, Finset.prod_apply]
-  exact MeromorphicAt.fun_prod (F := fun i ↦ F i ∘ (extChartAt 𝓘(𝕜) x).symm) h
+  simpa [MMeromorphicAt, Function.comp_def, Finset.prod_apply] using
+    MeromorphicAt.fun_prod (F := fun i ↦ F i ∘ (extChartAt 𝓘(𝕜) x).symm) h
 
 end MMeromorphicAt
 
 namespace MMeromorphic
 
-theorem add (hf : MMeromorphic 𝕜 f) (hg : MMeromorphic 𝕜 g) :
-    MMeromorphic 𝕜 (f + g) := fun y ↦ (hf y).add (hg y)
+/-- Meromorphic functions into a normed space are closed under pointwise addition. -/
+theorem add (hf : MMeromorphic 𝕜 f) (hg : MMeromorphic 𝕜 g) : MMeromorphic 𝕜 (f + g) :=
+  fun y ↦ (hf y).add (hg y)
 
-theorem neg (hf : MMeromorphic 𝕜 f) :
-    MMeromorphic 𝕜 (-f) := fun y ↦ (hf y).neg
+/-- Pointwise negation preserves global meromorphy. -/
+theorem neg (hf : MMeromorphic 𝕜 f) : MMeromorphic 𝕜 (-f) := fun y ↦ (hf y).neg
 
-theorem sub (hf : MMeromorphic 𝕜 f) (hg : MMeromorphic 𝕜 g) :
-    MMeromorphic 𝕜 (f - g) := fun y ↦ (hf y).sub (hg y)
+/-- The pointwise difference of two meromorphic functions is meromorphic. -/
+theorem sub (hf : MMeromorphic 𝕜 f) (hg : MMeromorphic 𝕜 g) : MMeromorphic 𝕜 (f - g) :=
+  fun y ↦ (hf y).sub (hg y)
 
-theorem smul (ha : MMeromorphic 𝕜 a) (hf : MMeromorphic 𝕜 f) :
-    MMeromorphic 𝕜 (a • f) := fun y ↦ (ha y).smul (hf y)
+/-- Meromorphic scalar functions act pointwise on meromorphic vector-valued functions. -/
+theorem smul (ha : MMeromorphic 𝕜 a) (hf : MMeromorphic 𝕜 f) : MMeromorphic 𝕜 (a • f) :=
+  fun y ↦ (ha y).smul (hf y)
 
-theorem mul (ha : MMeromorphic 𝕜 a) (hb : MMeromorphic 𝕜 b) :
-    MMeromorphic 𝕜 (a * b) := fun y ↦ (ha y).mul (hb y)
+/-- Scalar-valued meromorphic functions are closed under pointwise multiplication. -/
+theorem mul (ha : MMeromorphic 𝕜 a) (hb : MMeromorphic 𝕜 b) : MMeromorphic 𝕜 (a * b) :=
+  fun y ↦ (ha y).mul (hb y)
 
-theorem div (ha : MMeromorphic 𝕜 a) (hb : MMeromorphic 𝕜 b) :
-    MMeromorphic 𝕜 (a / b) := fun y ↦ (ha y).div (hb y)
+/-- Pointwise division preserves meromorphy, with division by zero interpreted in `𝕜`. -/
+theorem div (ha : MMeromorphic 𝕜 a) (hb : MMeromorphic 𝕜 b) : MMeromorphic 𝕜 (a / b) :=
+  fun y ↦ (ha y).div (hb y)
 
-theorem inv (ha : MMeromorphic 𝕜 a) :
-    MMeromorphic 𝕜 a⁻¹ := fun y ↦ (ha y).inv
+/-- The pointwise inverse of a meromorphic scalar function is meromorphic. -/
+theorem inv (ha : MMeromorphic 𝕜 a) : MMeromorphic 𝕜 a⁻¹ := fun y ↦ (ha y).inv
 
-theorem pow (ha : MMeromorphic 𝕜 a) (n : ℕ) :
-    MMeromorphic 𝕜 (a ^ n) := fun y ↦ (ha y).pow n
+/-- A natural power of a meromorphic function is meromorphic. -/
+theorem pow (ha : MMeromorphic 𝕜 a) (n : ℕ) : MMeromorphic 𝕜 (a ^ n) := fun y ↦ (ha y).pow n
 
-theorem zpow (ha : MMeromorphic 𝕜 a) (n : ℤ) :
-    MMeromorphic 𝕜 (a ^ n) := fun y ↦ (ha y).zpow n
+/-- Meromorphic functions are closed under integer powers with pointwise inversion. -/
+theorem zpow (ha : MMeromorphic 𝕜 a) (n : ℤ) : MMeromorphic 𝕜 (a ^ n) := fun y ↦ (ha y).zpow n
 
+/-- Substituting a meromorphic function into a polynomial gives a meromorphic function. -/
 theorem polynomial_eval (ha : MMeromorphic 𝕜 a) (P : Polynomial 𝕜) :
     MMeromorphic 𝕜 (fun y ↦ P.eval (a y)) := fun y ↦ (ha y).polynomial_eval P
 
-theorem sum {F : ι → M → E} (h : ∀ i ∈ t, MMeromorphic 𝕜 (F i)) :
-    MMeromorphic 𝕜 (∑ i ∈ t, F i) :=
+/-- A finite sum of meromorphic vector-valued functions is meromorphic. -/
+theorem sum {F : ι → M → E} (h : ∀ i ∈ t, MMeromorphic 𝕜 (F i)) : MMeromorphic 𝕜 (∑ i ∈ t, F i) :=
   fun y ↦ MMeromorphicAt.sum fun i hi ↦ h i hi y
 
-theorem prod {F : ι → M → 𝕜} (h : ∀ i ∈ t, MMeromorphic 𝕜 (F i)) :
-    MMeromorphic 𝕜 (∏ i ∈ t, F i) :=
+/-- A finite product of meromorphic scalar functions is meromorphic. -/
+theorem prod {F : ι → M → 𝕜} (h : ∀ i ∈ t, MMeromorphic 𝕜 (F i)) : MMeromorphic 𝕜 (∏ i ∈ t, F i) :=
   fun y ↦ MMeromorphicAt.prod fun i hi ↦ h i hi y
 
 end MMeromorphic
 
 namespace MMeromorphicOn
 
-theorem add (hf : MMeromorphicOn 𝕜 f s) (hg : MMeromorphicOn 𝕜 g s) :
-    MMeromorphicOn 𝕜 (f + g) s := fun y hy ↦ (hf y hy).add (hg y hy)
+/-- Two functions meromorphic on `s` have a meromorphic sum on `s`. -/
+theorem add (hf : MMeromorphicOn 𝕜 f s) (hg : MMeromorphicOn 𝕜 g s) : MMeromorphicOn 𝕜 (f + g) s :=
+  fun y hy ↦ (hf y hy).add (hg y hy)
 
-theorem neg (hf : MMeromorphicOn 𝕜 f s) :
-    MMeromorphicOn 𝕜 (-f) s := fun y hy ↦ (hf y hy).neg
+/-- Negating a function meromorphic on `s` preserves meromorphy throughout `s`. -/
+theorem neg (hf : MMeromorphicOn 𝕜 f s) : MMeromorphicOn 𝕜 (-f) s := fun y hy ↦ (hf y hy).neg
 
-theorem sub (hf : MMeromorphicOn 𝕜 f s) (hg : MMeromorphicOn 𝕜 g s) :
-    MMeromorphicOn 𝕜 (f - g) s := fun y hy ↦ (hf y hy).sub (hg y hy)
+/-- Subtracting functions meromorphic on `s` preserves meromorphy on `s`. -/
+theorem sub (hf : MMeromorphicOn 𝕜 f s) (hg : MMeromorphicOn 𝕜 g s) : MMeromorphicOn 𝕜 (f - g) s :=
+  fun y hy ↦ (hf y hy).sub (hg y hy)
 
-theorem smul (ha : MMeromorphicOn 𝕜 a s) (hf : MMeromorphicOn 𝕜 f s) :
-    MMeromorphicOn 𝕜 (a • f) s := fun y hy ↦ (ha y hy).smul (hf y hy)
+/-- Scalar multiplication preserves meromorphy on a common set `s`. -/
+theorem smul (ha : MMeromorphicOn 𝕜 a s) (hf : MMeromorphicOn 𝕜 f s) : MMeromorphicOn 𝕜 (a • f) s :=
+  fun y hy ↦ (ha y hy).smul (hf y hy)
 
-theorem mul (ha : MMeromorphicOn 𝕜 a s) (hb : MMeromorphicOn 𝕜 b s) :
-    MMeromorphicOn 𝕜 (a * b) s := fun y hy ↦ (ha y hy).mul (hb y hy)
+/-- The product of scalar functions meromorphic on `s` is meromorphic on `s`. -/
+theorem mul (ha : MMeromorphicOn 𝕜 a s) (hb : MMeromorphicOn 𝕜 b s) : MMeromorphicOn 𝕜 (a * b) s :=
+  fun y hy ↦ (ha y hy).mul (hb y hy)
 
-theorem div (ha : MMeromorphicOn 𝕜 a s) (hb : MMeromorphicOn 𝕜 b s) :
-    MMeromorphicOn 𝕜 (a / b) s := fun y hy ↦ (ha y hy).div (hb y hy)
+/-- The quotient is meromorphic throughout `s`, including the zeros of the denominator. -/
+theorem div (ha : MMeromorphicOn 𝕜 a s) (hb : MMeromorphicOn 𝕜 b s) : MMeromorphicOn 𝕜 (a / b) s :=
+  fun y hy ↦ (ha y hy).div (hb y hy)
 
-theorem inv (ha : MMeromorphicOn 𝕜 a s) :
-    MMeromorphicOn 𝕜 a⁻¹ s := fun y hy ↦ (ha y hy).inv
+/-- A function meromorphic on `s` has a pointwise inverse meromorphic on all of `s`. -/
+theorem inv (ha : MMeromorphicOn 𝕜 a s) : MMeromorphicOn 𝕜 a⁻¹ s := fun y hy ↦ (ha y hy).inv
 
-theorem pow (ha : MMeromorphicOn 𝕜 a s) (n : ℕ) :
-    MMeromorphicOn 𝕜 (a ^ n) s := fun y hy ↦ (ha y hy).pow n
+/-- Taking a natural power preserves meromorphy on `s`. -/
+theorem pow (ha : MMeromorphicOn 𝕜 a s) (n : ℕ) : MMeromorphicOn 𝕜 (a ^ n) s :=
+  fun y hy ↦ (ha y hy).pow n
 
-theorem zpow (ha : MMeromorphicOn 𝕜 a s) (n : ℤ) :
-    MMeromorphicOn 𝕜 (a ^ n) s := fun y hy ↦ (ha y hy).zpow n
+/-- All integer powers are meromorphic on `s`, even if `a` has zeros in `s`. -/
+theorem zpow (ha : MMeromorphicOn 𝕜 a s) (n : ℤ) : MMeromorphicOn 𝕜 (a ^ n) s :=
+  fun y hy ↦ (ha y hy).zpow n
 
+/-- Polynomial evaluation preserves meromorphy on an arbitrary set. -/
 theorem polynomial_eval (ha : MMeromorphicOn 𝕜 a s) (P : Polynomial 𝕜) :
     MMeromorphicOn 𝕜 (fun y ↦ P.eval (a y)) s := fun y hy ↦ (ha y hy).polynomial_eval P
 
+/-- Meromorphy on `s` of the summands indexed by `t` suffices for the sum on `s`. -/
 theorem sum {F : ι → M → E} (h : ∀ i ∈ t, MMeromorphicOn 𝕜 (F i) s) :
     MMeromorphicOn 𝕜 (∑ i ∈ t, F i) s :=
   fun y hy ↦ MMeromorphicAt.sum fun i hi ↦ h i hi y hy
 
+/-- Meromorphy on `s` of the factors indexed by `t` suffices for the product on `s`. -/
 theorem prod {F : ι → M → 𝕜} (h : ∀ i ∈ t, MMeromorphicOn 𝕜 (F i) s) :
     MMeromorphicOn 𝕜 (∏ i ∈ t, F i) s :=
   fun y hy ↦ MMeromorphicAt.prod fun i hi ↦ h i hi y hy
@@ -164,5 +190,6 @@ def MMeromorphic.subring : Subring (M → 𝕜) where
   mul_mem' := MMeromorphic.mul
   neg_mem' := MMeromorphic.neg
 
-@[simp] theorem MMeromorphic.mem_subring_iff :
-    a ∈ MMeromorphic.subring 𝕜 M ↔ MMeromorphic 𝕜 a := Iff.rfl
+/-- Membership in the pointwise subring is exactly chartwise meromorphy. -/
+@[simp] theorem MMeromorphic.mem_subring_iff : a ∈ MMeromorphic.subring 𝕜 M ↔ MMeromorphic 𝕜 a :=
+  Iff.rfl
