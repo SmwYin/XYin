@@ -24,6 +24,8 @@ Every integer matrix, with finite linearly ordered rows and columns, has a Hermi
 
 * `Matrix.exists_rowEquivalent_isHermiteNormalForm`: every integer matrix is row equivalent to a
   matrix in Hermite normal form.
+* `Matrix.exists_isUnit_det_mul_isHermiteNormalForm` gives a unimodular matrix effecting
+  the change of rows.
 * `Matrix.hermiteNormalForm`: a choice of Hermite normal form of an integer matrix.
 
 ## Implementation notes
@@ -214,19 +216,18 @@ private theorem exists_rowOpsOn_pivot {S : Finset m} {i₀ : m} (h₀ : i₀ ∈
     · simpa [rowScale_mul] using hnp
     · simp [rowScale_mul, updateRow_apply, hne, hz i hi hne]
 
-/- Adding multiples of row `i₀` to the other rows is a row equivalence. -/
-private theorem rowEquivalent_add_mul_row (A : Matrix m n ℤ) (i₀ : m) (q : m → ℤ) (hq : q i₀ = 0) :
+/-- Adding `q i` times row `i₀` to each row `i` preserves row equivalence.
+The hypothesis `q i₀ = 0` keeps the source row fixed. -/
+theorem rowEquivalent_add_mul_row {R : Type*} [CommRing R] (A : Matrix m n R) (i₀ : m)
+    (q : m → R) (hq : q i₀ = 0) :
     RowEquivalent A (of fun i j ↦ A i j + q i * A i₀ j) := by
-  let E : Matrix m m ℤ := vecMulVec q (Pi.single i₀ 1)
-  have hE : E * E = 0 := by
-    ext i j
-    simp [E, Matrix.mul_apply, vecMulVec_apply, Pi.single_apply, hq]
+  let E : Matrix m m R := vecMulVec q (Pi.single i₀ 1)
+  have hE : E * E = 0 := by simp [E, vecMulVec_mul_vecMulVec, hq]
   refine ⟨⟨1 + E, 1 - E, by simp [Matrix.mul_sub, Matrix.add_mul, hE],
     by simp [Matrix.sub_mul, Matrix.mul_add, hE]⟩, ?_⟩
   change (1 + E) * A = _
-  rw [Matrix.add_mul, Matrix.one_mul]
-  ext i j
-  simp [Matrix.mul_apply, E, vecMulVec_apply, Pi.single_apply]
+  rw [Matrix.add_mul, Matrix.one_mul, vecMulVec_mul, single_one_vecMul]
+  rfl
 
 end RowOps
 
@@ -339,6 +340,12 @@ theorem exists_rowEquivalent_isHermiteNormalForm (A : Matrix m n ℤ) :
   change ((U • A).submatrix id e).IsHermiteNormalForm at hH
   have he : e ∘ e.symm = id := funext e.apply_symm_apply
   simpa [submatrix_submatrix, he] using hH.submatrix_orderIso (OrderIso.refl m) e.symm
+
+/-- A unimodular change of rows puts any finite integer matrix in Hermite normal form. -/
+theorem exists_isUnit_det_mul_isHermiteNormalForm (A : Matrix m n ℤ) :
+    ∃ U : Matrix m m ℤ, IsUnit U.det ∧ (U * A).IsHermiteNormalForm := by
+  obtain ⟨_, ⟨U, rfl⟩, hH⟩ := exists_rowEquivalent_isHermiteNormalForm A
+  exact ⟨U, isUnits_det_units U, hH⟩
 
 instance (A : Matrix m n ℤ) : Nonempty (HermiteNormalForm.Decomposition A) :=
   nonempty_hermiteNormalForm_iff.2 (exists_rowEquivalent_isHermiteNormalForm A)

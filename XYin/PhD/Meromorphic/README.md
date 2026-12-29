@@ -62,6 +62,7 @@ Cox 的 [CuspData](../Cox/ModularFunction/CuspData.lean) 用 `MMeromorphic ℂ f
 | 需要的内容 | 模块 |
 | --- | --- |
 | 一元辅助引理，多项式求值、负号和复共轭 | [Analysis/Meromorphic](../../ForMathlib/Analysis/Meromorphic) |
+| 穿孔邻域有界性、正规化后的连续上界和正规代表的唯一性 | [Analysis/Meromorphic/NormalForm](../../ForMathlib/Analysis/Meromorphic/NormalForm.lean) |
 | `MMeromorphicAt`、`MMeromorphicOn`、`MMeromorphic` 与逐点运算 | [Basic](../../ForMathlib/Geometry/Manifold/Meromorphic/Basic.lean)、[Arithmetic](../../ForMathlib/Geometry/Manifold/Meromorphic/Arithmetic.lean) |
 | `mmeromorphicOrderAt`、运算法则与换坐标 | [Order](../../ForMathlib/Geometry/Manifold/Meromorphic/Order.lean)、[OrderChart](../../ForMathlib/Geometry/Manifold/Meromorphic/OrderChart.lean) |
 | `MMeromorphicNFAt`、`MMeromorphicNFOn`、`MMeromorphicNF` 与正规化 | [NormalForm](../../ForMathlib/Geometry/Manifold/Meromorphic/NormalForm.lean)、[Normalization](../../ForMathlib/Geometry/Manifold/Meromorphic/Normalization.lean) |
@@ -79,6 +80,14 @@ Cox 的 [CuspData](../Cox/ModularFunction/CuspData.lean) 用 `MMeromorphic ℂ f
 恰有一个正规代表 `g` 在 `codiscrete M` 下与 `f` 最终相等。
 `toMMeromorphicNF 𝕜 f` 实现这一正规化，保留各点的阶，重复正规化不会改变结果。
 见[正规化反例](../../../XYinTest/Meromorphic/NormalForm.lean)及[复合测试](../../../XYinTest/Meromorphic/Composition.lean)。
+
+一元情形下，`MeromorphicNFAt.analyticAt_of_eventually_norm_le` 只要求在穿孔邻域内有界。
+对无孤立点的集合 `U`，`MeromorphicNFOn.eqOn_of_eventuallyEq_codiscreteWithin`
+把 `codiscreteWithin U` 下的相等提升为 `U` 上逐点相等。这两条结论都允许向量值函数。
+
+在复曲线上，`comp_eventually_mdifferentiableAt` 只需内层映射在该点的某个邻域内复可微。
+集合版本 `comp_contMDiffAt` 要求它在集合的每一点附近解析，并把源集合映入目标集合。
+两个接口都支持普通亚纯性和正规形。已有全局假设时仍可使用 `comp_mdifferentiable` 和 `comp_contMDiff`。
 
 ## 函数域与其他研究方案
 
@@ -103,7 +112,7 @@ Cox 的 [CuspData](../Cox/ModularFunction/CuspData.lean) 用 `MMeromorphic ℂ f
 | 方向 | 保留的内容 |
 | --- | --- |
 | [局部解析分式](LocalFraction/Basic.lean) | `Meromorphy.LocalFraction.MMeromorphic I f` 支持更高维的复模型和标量值函数。[比较定理](Comparison/LocalFraction.lean)及[复 C¹ 情形](Comparison/RiemannSurface.lean)只将一维复模型上的标量分式条件与 `MMeromorphic ℂ` 等同，正规形还需限制点值。 |
-| [从谓词构造函数域](Germ/PredicateField.lean) | 独立的等价类与正规代表构造，以及[粘合](Germ/NormalGluing.lean)与[有界性](Germ/BoundedNormalForm.lean)。 |
+| [从谓词构造函数域](Germ/PredicateField.lean) | 独立的等价类与正规代表构造，以及[局部代表的粘合](Germ/NormalGluing.lean)。正规代表唯一性复用 ForMathlib 的一元定理。 |
 | [亚纯层](Sheaf/Reference) | [开集上的截面](Sheaf/OpenField.lean)、[与函数芽的比较](Comparison/GermSheaf.lean)及[模函数与层](../ModularFunctions/Comparison/Sheaf.lean)。 |
 | 模函数的其他接口 | [显式尖点坐标](../ModularFunctions/CuspCoordinates)和[另一种打包方式](../ModularFunctions/BundledClass.lean)。 |
 

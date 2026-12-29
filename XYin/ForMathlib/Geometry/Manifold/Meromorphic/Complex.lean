@@ -99,15 +99,25 @@ theorem MDifferentiable.contMDiff_analytic_curve (hg : MDifferentiable 𝓘(ℂ)
     ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω g :=
   fun _ ↦ Complex.contMDiffAt_of_eventually_mdifferentiableAt (Eventually.of_forall hg)
 
+/-- Meromorphy at `g x` pulls back along a map holomorphic in a neighbourhood of `x`. -/
+theorem MMeromorphicAt.comp_eventually_mdifferentiableAt (hf : MMeromorphicAt ℂ f (g x))
+    (hg : ∀ᶠ y in 𝓝 x, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g y) : MMeromorphicAt ℂ (f ∘ g) x :=
+  hf.comp_contMDiffAt (Complex.contMDiffAt_of_eventually_mdifferentiableAt hg)
+
+/-- Normal form at `g x` pulls back along a map holomorphic in a neighbourhood of `x`. -/
+theorem MMeromorphicNFAt.comp_eventually_mdifferentiableAt (hf : MMeromorphicNFAt ℂ f (g x))
+    (hg : ∀ᶠ y in 𝓝 x, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g y) : MMeromorphicNFAt ℂ (f ∘ g) x :=
+  hf.comp_contMDiffAt (Complex.contMDiffAt_of_eventually_mdifferentiableAt hg)
+
 /-- A holomorphic map pulls back meromorphy at `g x` to meromorphy at `x`. -/
 theorem MMeromorphicAt.comp_mdifferentiable (hf : MMeromorphicAt ℂ f (g x))
     (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) : MMeromorphicAt ℂ (f ∘ g) x :=
-  hf.comp_contMDiffAt (hg.contMDiff_analytic_curve x)
+  hf.comp_eventually_mdifferentiableAt (Eventually.of_forall hg)
 
 /-- Holomorphic pullback preserves normal form at `x`, even when `g` is ramified there. -/
 theorem MMeromorphicNFAt.comp_mdifferentiable (hf : MMeromorphicNFAt ℂ f (g x))
     (hg : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g) : MMeromorphicNFAt ℂ (f ∘ g) x :=
-  hf.comp_contMDiffAt (hg.contMDiff_analytic_curve x)
+  hf.comp_eventually_mdifferentiableAt (Eventually.of_forall hg)
 
 /-- Pull back a meromorphic function along a holomorphic map of complex curves. -/
 theorem MMeromorphic.comp_mdifferentiable (hf : MMeromorphic ℂ f)

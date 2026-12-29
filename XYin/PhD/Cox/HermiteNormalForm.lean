@@ -3,8 +3,7 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.HermiteNormalForm.Basis
-import XYin.PhD.HermiteNormalForm.Quotient
+import XYin.PhD.HermiteNormalForm
 import XYin.PhD.Cox.MatrixCoordinates
 
 /-!
@@ -144,10 +143,9 @@ theorem matrix_eq (h h' : InclusionNormalForm bM N) : h.matrix = h'.matrix := by
   have hu : IsUnit (h.basis.toMatrix h'.basis).antiTranspose.det := by
     rw [Matrix.det_antiTranspose]
     exact Matrix.isUnit_det_of_right_inverse (h.basis.toMatrix_mul_toMatrix_flip h'.basis)
-  have he := h.matrix_isHermiteNormalForm.eq_of_isUnit_det_mul_fin_two
-    h'.matrix_isHermiteNormalForm
-    (by simpa using h.det_ne_zero) hu
-    (by rw [← Matrix.antiTranspose_mul, hm])
+  have he := h.matrix_isHermiteNormalForm.eq_of_rowEquivalent h'.matrix_isHermiteNormalForm
+    (Matrix.rowEquivalent_iff_exists_isUnit_det.mpr
+      ⟨_, hu, by rw [← Matrix.antiTranspose_mul, hm]⟩)
   simpa using congrArg Matrix.antiTranspose he
 
 /-- The normalized generators themselves are canonical. -/

@@ -12,13 +12,26 @@ public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic
 
 public section
 
-open Filter Topology
+open Filter Topology Set
 
 namespace NormalFormExamples
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace 𝕜 M]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+
+-- Codiscrete agreement determines the value even at the endpoint of a closed interval.
+example {f g : ℝ → ℝ × ℝ} (hf : MeromorphicNFOn f (Icc 0 1))
+    (hg : MeromorphicNFOn g (Icc 0 1)) (he : f =ᶠ[codiscreteWithin (Icc 0 1)] g) :
+    f 0 = g 0 := by
+  have h : (Icc (0 : ℝ) 1).Nontrivial := ⟨0, by simp, 1, by simp, zero_ne_one⟩
+  exact hf.eqOn_of_eventuallyEq_codiscreteWithin hg (isPreconnected_Icc.preperfect_of_nontrivial h)
+    he ⟨le_rfl, zero_le_one⟩
+
+-- The bound need not include the centre or have a constant right-hand side.
+example {f : 𝕜 → E} (hf : MeromorphicNFAt f 0)
+    (hb : ∀ᶠ z in 𝓝[≠] (0 : 𝕜), ‖f z‖ ≤ ‖z‖) : AnalyticAt 𝕜 f 0 :=
+  hf.analyticAt_of_eventually_norm_le_continuousAt (g := norm) (by fun_prop) hb
 
 example (f : M → E) (hf : MMeromorphic 𝕜 f) :
     ∃! g : M → E, MMeromorphicNF 𝕜 g ∧ f =ᶠ[codiscrete M] g :=

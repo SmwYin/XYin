@@ -16,6 +16,16 @@ namespace HermiteNormalFormTests
 
 open Matrix
 
+-- Selecting the same row twice preserves its leading entry.
+example {R : Type*} [Zero R] (A : Matrix Unit ℕ R) (i : Bool) (c : ℕ) :
+    (A.submatrix (fun _ : Bool ↦ ()) id).IsLeadingEntry i c ↔ A.IsLeadingEntry () c :=
+  Matrix.isLeadingEntry_submatrix_orderIso (fun _ ↦ ()) (OrderIso.refl ℕ)
+
+-- A rational multiple of the first row can be added to all other rows simultaneously.
+example (A : Matrix (Fin 3) ℕ ℚ) :
+    RowEquivalent A (Matrix.of fun i j ↦ A i j + (if i = 0 then 0 else 1 / 2) * A 0 j) :=
+  rowEquivalent_add_mul_row A 0 (fun i ↦ if i = 0 then 0 else 1 / 2) (by simp)
+
 -- Negative entries are allowed in nonpivot columns, and zero rows are allowed at the bottom.
 private def rectangular : Matrix (Fin 3) (Fin 4) ℤ :=
   !![2, -3, 1, 7; 0, 0, 4, -5; 0, 0, 0, 0]
@@ -103,10 +113,9 @@ example : input.det.natAbs = normal.det.natAbs := sample_rowEquivalent.natAbs_de
 
 -- The abstract uniqueness theorem identifies the computed representative.
 example (K : Matrix (Fin 2) (Fin 2) ℤ) (hK : K.IsHermiteNormalForm)
-    (hAK : RowEquivalent input K) : K = normal := by
-  obtain ⟨H, hH, huniq⟩ := existsUnique_rowEquivalent_isHermiteNormalForm_fin_two input
-    (by norm_num [input, Matrix.det_fin_two])
-  exact (huniq K ⟨hK, hAK⟩).trans (huniq normal ⟨normal_hnf, sample_rowEquivalent⟩).symm
+    (hAK : RowEquivalent input K) : K = normal :=
+  (existsUnique_rowEquivalent_isHermiteNormalForm input).unique
+    ⟨hAK, hK⟩ ⟨sample_rowEquivalent, normal_hnf⟩
 
 -- Negative determinant requires an orientation-reversing unimodular row operation.
 example (K : Matrix (Fin 2) (Fin 2) ℤ) (hK : K.IsHermiteNormalForm)
@@ -115,13 +124,27 @@ example (K : Matrix (Fin 2) (Fin 2) ℤ) (hK : K.IsHermiteNormalForm)
     refine rowEquivalent_iff_exists_isUnit_det.mpr ⟨!![0, 1; 1, 2], ?_, ?_⟩
     · norm_num [det_fin_two]
     · decide
-  exact hK.eq_of_rowEquivalent_fin_two normal_hnf
-    (hAK.det_ne_zero_iff.mp (by norm_num [det_fin_two])) (hAK.symm.trans hAN)
+  exact hK.eq_of_rowEquivalent normal_hnf (hAK.symm.trans hAN)
 
--- The first entry may be zero: Bézout reduction still finds a positive first pivot.
+private def zeroTopLeft : Matrix (Fin 2) (Fin 2) ℤ := !![0, 2; 3, 1]
+
+-- A zero first entry still permits a determinant-one Bézout reduction.
+example : ∃ U : Matrix (Fin 2) (Fin 2) ℤ, U.det = 1 ∧
+    (U * zeroTopLeft) 1 0 = 0 ∧ 0 < (U * zeroTopLeft) 0 0 :=
+  exists_det_one_mul_upperTriangular_fin_two zeroTopLeft (by norm_num [zeroTopLeft, det_fin_two])
+
+-- The shared existence theorem also covers singular and rectangular matrices.
+example : ∃ U : Matrix (Fin 3) (Fin 3) ℤ,
+    IsUnit U.det ∧ (U * rectangular).IsHermiteNormalForm :=
+  exists_isUnit_det_mul_isHermiteNormalForm rectangular
+
+example (K : Matrix (Fin 3) (Fin 4) ℤ) (hK : K.IsHermiteNormalForm)
+    (h : RowEquivalent rectangular K) : K = rectangular :=
+  hK.eq_of_rowEquivalent rectangular_hnf h.symm
+
 example : ∃ U : Matrix (Fin 2) (Fin 2) ℤ,
-    IsUnit U.det ∧ (U * !![0, 2; 3, 1]).IsHermiteNormalForm :=
-  exists_isUnit_det_mul_isHermiteNormalForm_fin_two _ (by norm_num [det_fin_two])
+    IsUnit U.det ∧ (U * zeroTopLeft).IsHermiteNormalForm :=
+  exists_isUnit_det_mul_isHermiteNormalForm zeroTopLeft
 
 -- Content is defined on rectangular matrices, independently of normal-form conditions.
 example : (!![6, -10, 14; 0, 22, 4] : Matrix (Fin 2) (Fin 3) ℤ).content = 2 := by

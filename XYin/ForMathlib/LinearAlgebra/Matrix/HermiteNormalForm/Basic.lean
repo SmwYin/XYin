@@ -101,13 +101,16 @@ end LinearOrder
 
 section Reindex
 
-variable {m' n' : Type*} [Preorder m] [Preorder n] [Preorder m'] [Preorder n'] {A : Matrix m n ℤ}
+variable {m' n' : Type*} [Preorder n] [Preorder n']
 
-/-- Reindexing along order isomorphisms preserves and reflects leading entries. -/
-theorem isLeadingEntry_submatrix_orderIso (f : m' ≃o m) (e : n' ≃o n) {i : m'} {c : n'} :
+/-- Reindexing columns by an order isomorphism preserves and reflects leading entries in
+each selected row. The row map may be arbitrary. -/
+theorem isLeadingEntry_submatrix_orderIso {R : Type*} [Zero R] {A : Matrix m n R}
+    (f : m' → m) (e : n' ≃o n) {i : m'} {c : n'} :
     (A.submatrix f e).IsLeadingEntry i c ↔ A.IsLeadingEntry (f i) (e c) := by
-  refine and_congr_left' ⟨fun h j hj ↦ ?_, fun h j hj ↦ h _ (e.lt_iff_lt.2 hj)⟩
-  simpa using h (e.symm j) (e.symm_apply_apply c ▸ e.symm.lt_iff_lt.2 hj)
+  simp only [IsLeadingEntry, submatrix_apply, e.surjective.forall, e.lt_iff_lt]
+
+variable [Preorder m] [Preorder m'] {A : Matrix m n ℤ}
 
 /-- Hermite normal form is preserved by reindexing rows and columns along order isomorphisms. -/
 theorem IsHermiteNormalForm.submatrix_orderIso (h : A.IsHermiteNormalForm) (f : m' ≃o m)

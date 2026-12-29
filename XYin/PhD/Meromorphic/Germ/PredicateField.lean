@@ -1,8 +1,8 @@
-import Mathlib.Analysis.Meromorphic.IsolatedZeros
-import Mathlib.Analysis.Meromorphic.NormalForm
 import Mathlib.Order.Filter.Germ.Basic
 import Mathlib.Algebra.Field.Basic
 import Mathlib.Algebra.Field.TransferInstance
+import XYin.ForMathlib.Analysis.Meromorphic.Germ.Basic
+import XYin.ForMathlib.Analysis.Meromorphic.NormalForm
 
 /-!
 # A field constructed from a meromorphic predicate
@@ -70,11 +70,9 @@ theorem toGerm_eq_zero_iff {f : 𝕜 → 𝕜} (hf : MeromorphicOn f U) :
 
 /-- A function locally equal to zero at every point gives the zero class. -/
 theorem toGerm_eq_zero_of_order_top {f : 𝕜 → 𝕜} (hf : MeromorphicOn f U)
-    (h : ∀ z ∈ U, meromorphicOrderAt f z = ⊤) : toGerm hf = 0 := by
-  rw [toGerm_eq_zero_iff, EventuallyEq, eventually_iff,
-    mem_codiscreteWithin_iff_forall_mem_nhdsNE]
-  intro z hz
-  exact (meromorphicOrderAt_eq_top_iff.mp (h z hz)).mono fun x hx ↦ Or.inl hx
+    (h : ∀ z ∈ U, meromorphicOrderAt f z = ⊤) : toGerm hf = 0 :=
+  (toGerm_eq_zero_iff hf).mpr (Filter.eventuallyEq_codiscreteWithin_of_forall_eventuallyEq_nhdsNE
+    fun z hz ↦ meromorphicOrderAt_eq_top_iff.mp (h z hz))
 
 /-- Connectedness rules out nontrivial components on which a meromorphic class vanishes. -/
 theorem eventually_ne_zero_of_toGerm_ne_zero {f : 𝕜 → 𝕜}
@@ -84,18 +82,15 @@ theorem eventually_ne_zero_of_toGerm_ne_zero {f : 𝕜 → 𝕜}
     by_contra! hn
     exact h (toGerm_eq_zero_of_order_top hf hn)
   obtain ⟨z, hz, hn⟩ := hex
-  exact MeromorphicAt.MeromorphicOn.codiscreteWithin_setOf_ne_zero hf fun w hw ↦
+  exact hf.codiscreteWithin_setOfPred_ne_zero fun w hw ↦
     hf.meromorphicOrderAt_ne_top_of_isPreconnected hU hz hw hn
 
 variable (U)
 
 /-- Every nonempty open domain has a nontrivial codiscrete filter. -/
 theorem codiscreteWithin_neBot_of_open (hU : IsOpen U) (hne : U.Nonempty) :
-    NeBot (codiscreteWithin U) := by
-  obtain ⟨z, hz⟩ := hne
-  haveI : NeBot (𝓝[U \ {z}] z) :=
-    accPt_principal_iff_nhdsWithin.mp (hU.preperfect z hz)
-  exact neBot_of_le (le_iSup_of_le z (le_iSup_of_le hz le_rfl))
+    NeBot (codiscreteWithin U) :=
+  hU.preperfect.codiscreteWithin_neBot hne
 
 section FieldStructure
 
@@ -166,12 +161,8 @@ theorem normalToGerm_injective (hU : Preperfect U) :
   apply Subtype.ext
   funext z
   have he := (toGerm_eq_iff f.property.meromorphicOn g.property.meromorphicOn).mp heq
-  have hn := (f.property z.property).meromorphicAt
-    |>.eventuallyEq_nhdsNE_of_eventuallyEq_codiscreteWithin_preperfect
-      (g.property z.property).meromorphicAt z.property hU he
-  have hv := ((f.property z.property).eventuallyEq_nhdsNE_iff_eventuallyEq_nhds
-    (g.property z.property)).mp hn |>.eq_of_nhds
-  simpa only [extendDomain_apply] using hv
+  simpa only [extendDomain_apply] using
+    f.property.eqOn_of_eventuallyEq_codiscreteWithin g.property hU he z.property
 
 /-- Normalization of a function already known to satisfy the meromorphic predicate. -/
 noncomputable def normalize (hU : IsOpen U) {f : 𝕜 → 𝕜} (_hf : MeromorphicOn f U) :

@@ -1,3 +1,4 @@
+import XYin.ForMathlib.Analysis.Meromorphic.Germ.Basic
 import XYin.PhD.Meromorphic.Sheaf.FractionEquality
 import XYin.PhD.Meromorphic.Sheaf.OpenQuotientBridge
 
@@ -46,10 +47,9 @@ lemma sectionOn_eq_imp_eventuallyEq {f g : ℂ → ℂ} {U : Opens ComplexTopCat
 connectedness or nonemptiness hypothesis. -/
 theorem sectionOn_eq_imp_codiscrete {f g : ℂ → ℂ} {U : Opens ComplexTopCat}
     (hf : MeromorphicOn f U) (hg : MeromorphicOn g U) (heq : sectionOn hf = sectionOn hg) :
-    f =ᶠ[codiscreteWithin (U : Set ℂ)] g := by
-  rw [EventuallyEq, eventually_iff, mem_codiscreteWithin_iff_forall_mem_nhdsNE]
-  intro z hz
-  exact (sectionOn_eq_imp_eventuallyEq hf hg heq hz).mono fun w hw ↦ Or.inl hw
+    f =ᶠ[codiscreteWithin (U : Set ℂ)] g :=
+  Filter.eventuallyEq_codiscreteWithin_of_forall_eventuallyEq_nhdsNE
+    fun _ hz ↦ sectionOn_eq_imp_eventuallyEq hf hg heq hz
 
 /-- The sheaf comparison identifies exactly the codiscrete equivalence relation. -/
 theorem sectionOn_eq_iff_codiscrete {f g : ℂ → ℂ} {U : Opens ComplexTopCat}

@@ -29,15 +29,8 @@ theorem IsHermiteNormalForm.emod_eq {i₁ i₂ : m} {c : n}
 
 /-- A Hermite normal form with unit pivots is reduced row echelon form. -/
 theorem IsHermiteNormalForm.isReducedRowEchelon (h : A.IsHermiteNormalForm)
-    (hp : ∀ i c, A.IsLeadingEntry i c → A i c = 1) : A.IsReducedRowEchelon where
-  isRowEchelon := h.isRowEchelon
-  eq_one := fun i c hc ↦ hp i c hc
-  eq_zero := by
-    intro i₁ i₂ c hlt hc
-    have hr := h.mem_Ico hlt hc
-    rw [hp _ _ hc] at hr
-    obtain ⟨h0, h1⟩ := hr
-    omega
+    (hp : ∀ i c, A.IsLeadingEntry i c → A i c = 1) : A.IsReducedRowEchelon :=
+  isReducedRowEchelon_iff_isHermiteNormalForm.mpr ⟨h, fun _ _ hc ↦ hp _ _ hc⟩
 
 end LT
 

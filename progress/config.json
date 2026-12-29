@@ -119,14 +119,14 @@
       "categoryId": "phd",
       "parentId": "foundation",
       "label": "Hermite normal form",
-      "description": "Rank-two applications of the shared Hermite normal form predicate."
+      "description": "Applications of existence and uniqueness of Hermite normal form to rank-two lattices."
     },
     {
       "id": "foundation-modularforms",
       "categoryId": "phd",
       "parentId": "foundation",
       "label": "Modular forms",
-      "description": "Eisenstein series, dimensions, the Sturm bound and other modular form prerequisites."
+      "description": "Eisenstein series, dimensions, the Sturm bound and the generators and slash action of Γ(2)."
     },
     {
       "id": "foundation-tactics",
@@ -175,7 +175,7 @@
       "categoryId": "formathlib",
       "parentId": "fm-number-theory",
       "label": "q-expansion",
-      "description": "Cusp limits, q-expansions at arbitrary cusps and the constant series obtained at nonpositive widths or poles."
+      "description": "Slash actions, cusp limits, q-expansions at arbitrary cusps and constant series at nonpositive widths or poles."
     },
     {
       "id": "fm-number-theory-laurent",
@@ -245,14 +245,14 @@
       "categoryId": "phd",
       "parentId": "foundation-hnf",
       "label": "Rank-two applications",
-      "description": "Rank-two existence and uniqueness, lattice applications and their supporting rectangular-matrix API."
+      "description": "Explicit Bézout reduction, determinant-one transformations and lattice applications of the general HNF theorems."
     },
     {
       "id": "foundation-hnf-general",
       "categoryId": "phd",
       "parentId": "foundation-hnf",
       "label": "General integer matrices",
-      "description": "Existence and uniqueness of HNF for general finite integer matrices; a broader scope than the rank-two application."
+      "description": "Existence and uniqueness of Hermite normal form for finite integer matrices, including rectangular and singular matrices."
     },
     {
       "id": "cox-11-1-integrality",
@@ -365,10 +365,11 @@
       "id": "fm-qexp",
       "projectId": "fm-number-theory-qexp",
       "label": "Shared q-expansions",
-      "description": "Limits at infinity from continuous cusp functions, q-expansions at arbitrary cusp representatives and the behaviour at nonpositive widths or poles.",
+      "description": "Slash actions of translations and negated matrices, limits from continuous cusp functions, q-expansions at arbitrary cusps and the behaviour at nonpositive widths or poles.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
+        "XYin.ForMathlib.NumberTheory.ModularForms.SlashActions",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.ModularForm",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Degenerate"
@@ -393,7 +394,7 @@
       "id": "fm-mf",
       "projectId": "fm-number-theory-modular-functions",
       "label": "Shared modular functions",
-      "description": "Normal-form representatives with weight-zero slash invariance and exponential growth at each cusp. Includes the field, subgroup restriction and Γ₀(N) constructors.",
+      "description": "Normal-form representatives with weight-zero slash invariance and exponential growth at each cusp. Integral transforms may use different positive periods. The Γ₀(N) constructor uses the common period N.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -427,7 +428,7 @@
       "id": "fm-hnf",
       "projectId": "fm-linear-algebra-hnf",
       "label": "General Hermite normal form",
-      "description": "Shared predicate, existence and uniqueness for finite integer matrices.",
+      "description": "Existence, uniqueness and unimodular transformations for finite integer matrices, leading entries over types with zero, and simultaneous row additions over commutative rings.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -454,7 +455,7 @@
       "id": "fm-mero-analysis",
       "projectId": "fm-analysis-meromorphic",
       "label": "One-variable meromorphy",
-      "description": "Polynomial evaluation, normal forms, complex conjugation and the orders and values of iterated derivatives at poles.",
+      "description": "Polynomial evaluation, normal forms, complex conjugation and iterated derivatives at poles. Normal representatives are unique on sets without isolated points and analytic under local norm bounds.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -499,7 +500,7 @@
       "id": "fm-mero-manifold",
       "projectId": "fm-geometry-meromorphic",
       "label": "Manifold predicates",
-      "description": "MMeromorphic and MMeromorphicNF, arithmetic, order, composition and normalisation.",
+      "description": "MMeromorphic and MMeromorphicNF, arithmetic, order, local and global pullback, and normalisation.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -644,7 +645,7 @@
       "id": "hnf-rank-two",
       "projectId": "foundation-hnf-rank-two",
       "label": "Rank-two application approach",
-      "description": "Direct Bézout row operations and interfaces for rank-two HNF applications.",
+      "description": "The general HNF theorems give the normal form and its uniqueness. Explicit Bézout reduction and the SL₂(ℤ) result for positive determinant remain in PhD.",
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
@@ -657,7 +658,7 @@
       "id": "hnf-general",
       "projectId": "foundation-hnf-general",
       "label": "ForMathlib reference",
-      "description": "The PhD project uses the shared general hermite normal form API.",
+      "description": "The PhD project uses the shared Hermite normal form theorems for finite integer matrices.",
       "environmentId": "xyin",
       "role": "reference",
       "entryModules": [
@@ -764,13 +765,12 @@
       "id": "mmero-predicate",
       "projectId": "foundation-germ",
       "label": "Predicate-based germ field",
-      "description": "An independent construction used for normal gluing and comparisons with the sheaf.",
+      "description": "An independent field construction for normal gluing and sheaf comparisons. It uses the shared lemmas on codiscrete filters.",
       "environmentId": "xyin",
       "role": "alternative",
       "entryModules": [
         "XYin.PhD.Meromorphic.Germ.PredicateField",
-        "XYin.PhD.Meromorphic.Germ.NormalGluing",
-        "XYin.PhD.Meromorphic.Germ.BoundedNormalForm"
+        "XYin.PhD.Meromorphic.Germ.NormalGluing"
       ],
       "kind": "approach",
       "targetId": "meromorphic-germ-field"
@@ -912,6 +912,12 @@
       "pattern": "XYin/ForMathlib/NumberTheory/ModularForms/EisensteinSeries/QExpansion.lean",
       "projectId": "fm-number-theory-j",
       "approachId": "fm-j"
+    },
+    {
+      "id": "fm-slash-actions",
+      "pattern": "XYin/ForMathlib/NumberTheory/ModularForms/SlashActions.lean",
+      "projectId": "fm-number-theory-qexp",
+      "approachId": "fm-qexp"
     },
     {
       "id": "fm-qe",
@@ -1078,12 +1084,6 @@
     {
       "id": "mmero-alt-PredicateField",
       "pattern": "XYin/PhD/Meromorphic/Germ/PredicateField.lean",
-      "projectId": "foundation-germ",
-      "approachId": "mmero-predicate"
-    },
-    {
-      "id": "mmero-alt-BoundedNormalForm",
-      "pattern": "XYin/PhD/Meromorphic/Germ/BoundedNormalForm.lean",
       "projectId": "foundation-germ",
       "approachId": "mmero-predicate"
     },
@@ -1361,7 +1361,7 @@
       "fromApproachId": "hnf-rank-two",
       "toApproachId": "fm-hnf",
       "kind": "specializes",
-      "note": "The rank-two proofs use the ForMathlib predicate and retain specialized constructions."
+      "note": "The rank-two lattice and Cox applications use general existence and uniqueness. The SL₂(ℤ) reduction additionally assumes a positive determinant."
     },
     {
       "id": "mf-integrated",
@@ -1407,12 +1407,18 @@
         "XYin/PhD/NewQExpansion/Basic.lean"
       ],
       "targetPaths": [
-        "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Basic.lean"
+        "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Basic.lean",
+        "XYin/ForMathlib/NumberTheory/ModularForms/SlashActions.lean",
+        "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/ChangeRepresentative.lean"
       ],
       "stage": "complete",
-      "notes": "The root imports XYin.ForMathlib. The six NewQExpansion files were removed.",
-      "consumerProjectIds": [],
-      "adoptedProjectIds": []
+      "notes": "The six NewQExpansion files were removed. Changes of cusp representative and the Γ(2) generators now share the integral translation formula in SlashActions.",
+      "consumerProjectIds": [
+        "foundation-modularforms"
+      ],
+      "adoptedProjectIds": [
+        "foundation-modularforms"
+      ]
     },
     {
       "id": "migration-qexp-degenerate",
@@ -1470,12 +1476,14 @@
         "XYin/ForMathlib/LinearAlgebra/Matrix/HermiteNormalForm/Uniqueness.lean"
       ],
       "stage": "complete",
-      "notes": "The root exports the general API. Rank-two applications import its Basic module.",
+      "notes": "Rank-two bases and Cox matrices use the general existence and uniqueness theorems, including a unimodular change of rows. PhD retains explicit Bézout reduction and the positive-determinant SL₂(ℤ) result.",
       "consumerProjectIds": [
-        "foundation-hnf-rank-two"
+        "foundation-hnf-rank-two",
+        "cox-11bc"
       ],
       "adoptedProjectIds": [
-        "foundation-hnf-rank-two"
+        "foundation-hnf-rank-two",
+        "cox-11bc"
       ]
     },
     {
@@ -1485,7 +1493,8 @@
         "XYin/PhD/Meromorphic/Charts/Basic.lean",
         "XYin/PhD/Meromorphic/Charts/Preferred.lean",
         "XYin/PhD/Meromorphic/Charts/UpperHalfPlane.lean",
-        "XYin/PhD/Meromorphic/UpperHalfPlane/Basic.lean"
+        "XYin/PhD/Meromorphic/UpperHalfPlane/Basic.lean",
+        "XYin/PhD/Meromorphic/Germ/BoundedNormalForm.lean"
       ],
       "targetPaths": [
         "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Basic.lean",
@@ -1502,7 +1511,7 @@
         "XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/Meromorphic.lean"
       ],
       "stage": "complete",
-      "notes": "The chart and upper half-plane predicates share an implementation in ForMathlib. Local analytic fractions, the alternative germ field and sheaf comparisons remain in PhD.",
+      "notes": "ForMathlib supplies the chart predicates, the upper half-plane API and norm bounds for vector-valued normal representatives. The alternative germ field uses the same uniqueness theorem. Local fractions and sheaf comparisons remain in PhD.",
       "consumerProjectIds": [
         "foundation-germ",
         "foundation-modular-api",
@@ -1536,14 +1545,16 @@
         "XYin/ForMathlib/Analysis/Complex/UpperHalfPlane/MeromorphicField.lean"
       ],
       "stage": "complete",
-      "notes": "The shared upper half-plane field supports ModularFunction. Germ divisors and the alternative predicate-based field remain in PhD.",
+      "notes": "The shared upper half-plane field supports ModularFunction. The independent predicate-based field and the sheaf comparison reuse the codiscrete filter lemmas. Both constructions and the divisor theory remain in PhD.",
       "consumerProjectIds": [
         "foundation-germ",
-        "foundation-modular-api"
+        "foundation-modular-api",
+        "foundation-modular-sheaf"
       ],
       "adoptedProjectIds": [
         "foundation-germ",
-        "foundation-modular-api"
+        "foundation-modular-api",
+        "foundation-modular-sheaf"
       ]
     },
     {
@@ -1578,7 +1589,7 @@
         "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean"
       ],
       "stage": "complete",
-      "notes": "Cox imports the shared modular-function API and jModularFunction. The bundled-class experiment, explicit cusp coordinates and specialised j results remain in PhD.",
+      "notes": "Cox uses the shared modular-function API, jModularFunction and eventual differentiability from meromorphy at the cusp. The bundled-class experiment, explicit cusp coordinates and specialised j results remain in PhD.",
       "consumerProjectIds": [
         "foundation-modular-api",
         "foundation-mf-comparisons",

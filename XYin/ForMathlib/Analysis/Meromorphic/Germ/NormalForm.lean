@@ -25,7 +25,7 @@ namespace MeromorphicOn.GermRing
 -/
 
 /-- The normal form of the chosen representative of a meromorphic germ.
-On open sets it is unique up to values outside `U`, by
+On sets without isolated points it is unique up to values outside `U`, by
 `MeromorphicOn.GermRing.eqOn_toNF_of_meromorphicNFOn`.
 
 The section `toNF` of `MeromorphicOn.toGermRingHom` need not preserve sums or products,
@@ -46,17 +46,13 @@ theorem toGermRingHom_toNF (a : germRing 𝕜 U) :
     toGermRingHom ⟨toNF a, (meromorphicNFOn_toNF a).meromorphicOn⟩ = a :=
   Subtype.ext (coe_toNF a)
 
-/-- On open sets, any normal-form representative of a germ agrees with the canonical
-representative on `U`. Off `U`, representatives of the germ are unconstrained, so this is the
-strongest possible uniqueness statement. -/
-theorem eqOn_toNF_of_meromorphicNFOn (hU : IsOpen U) {a : germRing 𝕜 U} (h₁g : MeromorphicNFOn g U)
-    (h₂g : (g : Germ (codiscreteWithin U) 𝕜) = a) : Set.EqOn g (toNF a) U := by
-  intro x hx
-  have h₁ : g =ᶠ[codiscreteWithin U] toNF a := Germ.coe_eq.mp (h₂g.trans (coe_toNF a).symm)
-  have h₂ : g =ᶠ[𝓝[≠] x] toNF a :=
-    (eventuallyEq_codiscreteWithin_iff_forall_eventuallyEq_nhdsNE hU).1 h₁ x hx
-  exact (((h₁g hx).eventuallyEq_nhdsNE_iff_eventuallyEq_nhds
-    (meromorphicNFOn_toNF a hx)).mp h₂).eq_of_nhds
+/-- On a set without isolated points, any normal-form representative of a germ agrees
+with the canonical representative on `U`. The germ does not constrain values off `U`. -/
+theorem eqOn_toNF_of_meromorphicNFOn (hU : Preperfect U) {a : germRing 𝕜 U}
+    (h₁g : MeromorphicNFOn g U) (h₂g : (g : Germ (codiscreteWithin U) 𝕜) = a) :
+    Set.EqOn g (toNF a) U :=
+  h₁g.eqOn_of_eventuallyEq_codiscreteWithin (meromorphicNFOn_toNF a) hU
+    (Germ.coe_eq.mp (h₂g.trans (coe_toNF a).symm))
 
 end MeromorphicOn.GermRing
 

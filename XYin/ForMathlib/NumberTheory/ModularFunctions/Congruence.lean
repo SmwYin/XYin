@@ -93,10 +93,10 @@ def ofGamma0CuspData (N : ℕ+) (f : ℍ → ℂ) (hf : MeromorphicNFOn (f ∘ o
     rintro _ ⟨γ, hγ, rfl⟩
     exact hinv ⟨γ, hγ⟩
   meromorphic' := mmeromorphicNF_iff.2 hf
-  bdd_at_cusps' hc := OnePoint.isOfExponentialGrowthAt_of_forall_sl2 (h := (N : ℝ))
-    (Nat.cast_pos.mpr N.pos) (fun γ ↦ by
-      simpa only [Function.comp_def, ofReal_natCast] using
-        periodic_comp_sl2_of_gamma0_invariant N hinv γ) hcusp (hc.mono (Subgroup.map_le_range ..))
+  bdd_at_cusps' hc := OnePoint.isOfExponentialGrowthAt_of_forall_sl2 (fun γ ↦ by
+    refine ⟨N, Nat.cast_pos.mpr N.pos, ?_, hcusp γ⟩
+    simpa only [Function.comp_def, ofReal_natCast] using
+      periodic_comp_sl2_of_gamma0_invariant N hinv γ) (hc.mono (Subgroup.map_le_range ..))
 
 /-- The construction from period-`N` cusp data preserves the normal representative. -/
 @[simp]

@@ -66,8 +66,9 @@ noncomputable def ofMeromorphic (f : ℍ → ℂ) (hf : MeromorphicOn (f ∘ ofC
 theorem toFun_ofMeromorphic {f : ℍ → ℂ} (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet) :
     toFun (ofMeromorphic f hf.meromorphicOn) = f := by
   funext τ
-  simpa [toFun] using (eqOn_toNF_of_meromorphicNFOn isOpen_upperHalfPlaneSet
-    (a := ofMeromorphic f hf.meromorphicOn) hf rfl τ.im_pos).symm
+  simpa [toFun] using
+    (eqOn_toNF_of_meromorphicNFOn isOpen_upperHalfPlaneSet.preperfect
+      (a := ofMeromorphic f hf.meromorphicOn) hf rfl τ.im_pos).symm
 
 /-- Canonical representatives distinguish elements of the meromorphic field. -/
 theorem toFun_injective : Function.Injective toFun := by

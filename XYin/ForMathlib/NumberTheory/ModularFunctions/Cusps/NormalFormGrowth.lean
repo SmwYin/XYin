@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-public import Mathlib.Analysis.Meromorphic.NormalForm
-
+public import XYin.ForMathlib.Analysis.Meromorphic.NormalForm
 public import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.GrowthAtInfinity
 
 /-!
@@ -23,17 +22,6 @@ an exponential bound on an upper half-plane excludes poles sufficiently high in 
 open Filter Asymptotics
 
 open scoped Topology UpperHalfPlane Manifold
-
-/-- A locally bounded meromorphic function in normal form is analytic. -/
-lemma MeromorphicNFAt.analyticAt_of_eventually_norm_le {f : ℂ → ℂ} {x : ℂ}
-    (hf : MeromorphicNFAt f x) (hbound : ∃ C : ℝ, ∀ᶠ z in 𝓝 x, ‖f z‖ ≤ C) : AnalyticAt ℂ f x := by
-  apply hf.meromorphicOrderAt_nonneg_iff_analyticAt.mp
-  by_contra horder
-  obtain ⟨C, hC⟩ := hbound
-  have ht := tendsto_norm_atTop_iff_cobounded.mpr
-    (tendsto_cobounded_of_meromorphicOrderAt_neg (lt_of_not_ge horder))
-  obtain ⟨z, hz, hz'⟩ := ((hC.filter_mono nhdsWithin_le_nhds).and (ht.eventually_gt_atTop C)).exists
-  exact hz.not_gt hz'
 
 namespace UpperHalfPlane
 
@@ -53,21 +41,17 @@ in the upper half-plane. -/
 lemma eventually_analyticAt_of_meromorphicNFOn_of_isOfExponentialGrowth {f : ℍ → ℂ}
     (hf : MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet) (hbound : IsOfExponentialGrowth f) :
     ∀ᶠ τ : ℍ in atImInfty, AnalyticAt ℂ (f ∘ ofComplex) τ := by
-  obtain ⟨ρ, hρ, hb⟩ := isOfExponentialGrowth_iff_isBigO.1 hbound
-  obtain ⟨c, hc0, hc⟩ := hb.exists_pos
-  obtain ⟨A, hA⟩ := (atImInfty_mem _).1 hc.bound
+  obtain ⟨ρ, -, hb⟩ := isOfExponentialGrowth_iff_isBigO.1 hbound
+  obtain ⟨c, hc⟩ := hb.bound
+  obtain ⟨A, hA⟩ := (atImInfty_mem _).1 hc
   filter_upwards [preimage_mem_comap (Ioi_mem_atTop A)] with τ (hτ : A < (τ : ℂ).im)
-  refine (hf τ.im_pos).analyticAt_of_eventually_norm_le ⟨c * Real.exp (ρ * (τ.im + 1)), ?_⟩
+  apply (hf τ.im_pos).analyticAt_of_eventually_norm_le_continuousAt
+    (g := fun z ↦ c * ‖Real.exp (ρ * z.im)‖) (by fun_prop)
+  apply eventually_nhdsWithin_of_eventually_nhds
   filter_upwards [continuousAt_const.eventually_lt Complex.continuous_im.continuousAt hτ,
-    isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos,
-    Complex.continuous_im.continuousAt.eventually_lt continuousAt_const (lt_add_one τ.im)]
-    with z hzA hz hz1
-  have hbz : ‖f ⟨z, hz⟩‖ ≤ c * Real.exp (ρ * z.im) := by
-    simpa only [Set.mem_ofPred_eq, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-      using! hA ⟨z, hz⟩ hzA.le
+    isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos] with z hzA hz
   rw [Function.comp_apply, ofComplex_apply_of_im_pos hz]
-  refine hbz.trans ?_
-  gcongr
+  exact hA ⟨z, hz⟩ hzA.le
 
 /-- An exponential bound excludes poles near infinity for a meromorphic function in normal form. -/
 lemma eventually_mdifferentiableAt_of_meromorphicNFOn_of_exponential_bound {f : ℍ → ℂ}

@@ -75,15 +75,29 @@ theorem MMeromorphicNF.comp_contMDiff (hf : MMeromorphicNF 𝕜 f) (hg : ContMDi
     MMeromorphicNF 𝕜 (f ∘ g) :=
   fun x ↦ (hf (g x)).comp_contMDiffAt (hg x)
 
+variable {s : Set M} {t : Set N}
+
+/-- Pull back meromorphy on `t` along a map analytic at each point of `s` mapping `s` into `t`. -/
+theorem MMeromorphicOn.comp_contMDiffAt (hf : MMeromorphicOn 𝕜 f t)
+    (hg : ∀ x ∈ s, ContMDiffAt 𝓘(𝕜) 𝓘(𝕜) ω g x) (hgt : MapsTo g s t) :
+    MMeromorphicOn 𝕜 (f ∘ g) s :=
+  fun x hx ↦ (hf (g x) (hgt hx)).comp_contMDiffAt (hg x hx)
+
+/-- Pull back normal form on `t` along a map analytic at each point of `s` mapping `s` into `t`. -/
+theorem MMeromorphicNFOn.comp_contMDiffAt (hf : MMeromorphicNFOn 𝕜 f t)
+    (hg : ∀ x ∈ s, ContMDiffAt 𝓘(𝕜) 𝓘(𝕜) ω g x) (hgt : MapsTo g s t) :
+    MMeromorphicNFOn 𝕜 (f ∘ g) s :=
+  fun x hx ↦ (hf (g x) (hgt hx)).comp_contMDiffAt (hg x hx)
+
 /-- An analytic map carrying `s` into `t` pulls back meromorphy on `t` to meromorphy on `s`. -/
-theorem MMeromorphicOn.comp_contMDiff {s : Set M} {t : Set N} (hf : MMeromorphicOn 𝕜 f t)
+theorem MMeromorphicOn.comp_contMDiff (hf : MMeromorphicOn 𝕜 f t)
     (hg : ContMDiff 𝓘(𝕜) 𝓘(𝕜) ω g) (hgt : MapsTo g s t) : MMeromorphicOn 𝕜 (f ∘ g) s :=
-  fun x hx ↦ (hf (g x) (hgt hx)).comp_contMDiffAt (hg x)
+  hf.comp_contMDiffAt (fun x _ ↦ hg x) hgt
 
 /-- A function in normal form on `t` remains in normal form on `s` after analytic pullback. -/
-theorem MMeromorphicNFOn.comp_contMDiff {s : Set M} {t : Set N} (hf : MMeromorphicNFOn 𝕜 f t)
+theorem MMeromorphicNFOn.comp_contMDiff (hf : MMeromorphicNFOn 𝕜 f t)
     (hg : ContMDiff 𝓘(𝕜) 𝓘(𝕜) ω g) (hgt : MapsTo g s t) : MMeromorphicNFOn 𝕜 (f ∘ g) s :=
-  fun x hx ↦ (hf (g x) (hgt hx)).comp_contMDiffAt (hg x)
+  hf.comp_contMDiffAt (fun x _ ↦ hg x) hgt
 
 end Pullback
 

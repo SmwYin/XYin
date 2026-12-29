@@ -5,7 +5,6 @@ Authors: Xiangmiao Yin
 -/
 import XYin.PhD.Meromorphic.Comparison.RiemannSurface
 import XYin.PhD.Meromorphic.Comparison.GermSheaf
-import XYin.PhD.Meromorphic.Germ.BoundedNormalForm
 import XYin.PhD.Meromorphic.Sheaf.ComplexPlane
 
 /-! # Comparison of analytic predicates, germ fields and sheaf sections -/

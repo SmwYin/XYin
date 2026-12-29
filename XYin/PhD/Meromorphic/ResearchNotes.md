@@ -366,7 +366,7 @@ condition 偷换一个名字。与常规 q-meromorphic cusp 条件的等价性�
 | [`../../../XYinTest/ModularFunctions/CuspGrowth.lean`](../../../XYinTest/ModularFunctions/CuspGrowth.lean) | production 的 weighted-bound growth ↔ 正指数 big-O；requested formula 的展开 |
 | [`../../../XYinTest/ModularFunctions/CuspGrowthCoordinates.lean`](../../../XYinTest/ModularFunctions/CuspGrowthCoordinates.lean) | all-weight scaling independence、单 scaling 双向测试、不同 weights 的乘法 |
 | [`../ModularFunctions/Comparison/CuspQExpansion.lean`](../ModularFunctions/Comparison/CuspQExpansion.lean) | 直接存在 exact meromorphic q-germ ↔ canonical cuspFunction meromorphic；raw eventual-holomorphy 和 NF 两个增长 iff |
-| [`Germ/BoundedNormalForm.lean`](Germ/BoundedNormalForm.lean) | punctured bound ⇒ NF analytic；normalize 后的 continuous bound 保留 |
+| [一元正规形](../../ForMathlib/Analysis/Meromorphic/NormalForm.lean) | 穿孔邻域有界的正规代表在中心解析，正规化保留连续上界。已推广到赋范空间值函数。 |
 | [`../../../XYinTest/ModularFunctions/ExponentialGrowth.lean`](../../../XYinTest/ModularFunctions/ExponentialGrowth.lean) | production 的独立 predicate 与 cusp 结构字段、之后才构造 field element、Field/ℂ-algebra/逆律 |
 | [坐标图测试](../../../XYinTest/Meromorphic/Charts.lean) | 合并两套坐标图定义后验证复 C¹ 坐标独立性、复合、算术与 NF inverse |
 | [`../ModularCurves/LevelOne/OrbitCoordinate.lean`](../ModularCurves/LevelOne/OrbitCoordinate.lean)、[`../ModularCurves/LevelOne/Orbit.lean`](../ModularCurves/LevelOne/Orbit.lean) | abstract bridge 及本地 j 实际实例化的 orbit quotient ≃ ℂ；明确只是集合层次 |

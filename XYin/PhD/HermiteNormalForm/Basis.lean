@@ -3,9 +3,9 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
-import XYin.PhD.HermiteNormalForm.RankTwo
 import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import XYin.ForMathlib.LinearAlgebra.Matrix.HermiteNormalForm.Existence
 
 /-!
 # Row Hermite bases of integer submodules
@@ -67,10 +67,7 @@ theorem exists_basis_isHermiteNormalForm (bM : Basis (Fin 2) ℤ M)
   let := Module.Finite.of_basis bM
   let b : Basis (Fin 2) ℤ N := (Module.finBasis ℤ N).reindex (finCongr hN)
   let A := LinearMap.toMatrix b bM N.subtype
-  have hA : A.det ≠ 0 := (Matrix.toLin_injective_iff_det_ne_zero b bM).mp (by
-    simpa only [A, Matrix.toLin_toMatrix] using N.subtype_injective)
-  obtain ⟨U, hU, hH⟩ :=
-    Matrix.exists_isUnit_det_mul_isHermiteNormalForm_fin_two Aᵀ (by simpa using hA)
+  obtain ⟨U, hU, hH⟩ := Matrix.exists_isUnit_det_mul_isHermiteNormalForm Aᵀ
   let e := Matrix.toLinearEquiv b Uᵀ (by simpa using hU)
   refine ⟨b.map e, ?_⟩
   have hmatrix : LinearMap.toMatrix (b.map e) bM N.subtype = A * Uᵀ := by

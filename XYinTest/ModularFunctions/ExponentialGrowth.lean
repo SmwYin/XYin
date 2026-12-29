@@ -19,6 +19,14 @@ namespace XYinTest.ModularFunctions.Exponential
 
 variable {Γ : Subgroup (GL (Fin 2) ℝ)}
 
+-- Each transform can use its own positive integral width.
+example {f : ℍ → ℂ} {c : OnePoint ℝ} (hc : IsCusp c 𝒮ℒ) (w : SL(2, ℤ) → ℕ+)
+    (hp : ∀ γ : SL(2, ℤ), Function.Periodic ((fun τ ↦ f (γ • τ)) ∘ ofComplex) (w γ : ℝ))
+    (hm : ∀ γ : SL(2, ℤ), MeromorphicAt (cuspFunction (w γ : ℝ) (fun τ ↦ f (γ • τ))) 0) :
+    c.IsOfExponentialGrowthAt f :=
+  OnePoint.isOfExponentialGrowthAt_of_forall_sl2
+    (fun γ ↦ ⟨w γ, Nat.cast_pos.mpr (w γ).pos, hp γ, hm γ⟩) hc
+
 example (f : ModularFunction Γ) : MMeromorphicNF ℂ (f : ℍ → ℂ) := f.meromorphic'
 
 example (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c Γ) :

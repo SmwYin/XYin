@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import XYin.ForMathlib.NumberTheory.ModularForms.SlashActions
 
 /-!
 # Generators of `Γ(2)` and slash invariance
@@ -67,8 +67,7 @@ theorem modular_slash_negI_of_even (hk : Even k) : f ∣[k] negI.1 = f := by
 /-- The slash action of `T` is translation by `1` (the analogue of mathlib's
 `SlashInvariantForm.slash_S_apply`). -/
 theorem modular_slash_T_apply : (f ∣[k] T) z = f ((1 : ℝ) +ᵥ z) := by
-  rw [SL_slash_apply, ModularGroup.denom_apply, UpperHalfPlane.modular_T_smul]
-  simp
+  simpa using congrFun (ModularForm.SL_slash_T_zpow f k 1) z
 
 end slash_action
 

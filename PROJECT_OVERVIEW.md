@@ -199,6 +199,12 @@ are also in ForMathlib. The PhD modules extend these APIs.
   uses the raw predicate for pointwise expressions. The [meromorphy guide](XYin/PhD/Meromorphic/README.md)
   describes how both relate to the function field.
 - [ModularForms/CuspFunction](XYin/PhD/ModularForms/CuspFunction.lean) supplies the punctured-neighbourhood transport lemmas.
+- [Cox/ModularFunction](XYin/PhD/Cox/ModularFunction.lean) uses the
+  [cusp meromorphy theorem](XYin/ForMathlib/NumberTheory/ModularFunctions/Cusps/Meromorphy.lean)
+  to obtain differentiability high in the upper half-plane.
+- [GammaTwo](XYin/PhD/ModularForms/GammaTwo.lean) and
+  [ChangeRepresentative](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/ChangeRepresentative.lean)
+  use the same [slash action formulas](XYin/ForMathlib/NumberTheory/ModularForms/SlashActions.lean).
 - [PowerSeries/Basic](XYin/ForMathlib/RingTheory/PowerSeries/Basic.lean) gives coefficientwise
   criteria for images and divisibility by constants. [HasCoeffsIn](XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean)
   uses them to lift coefficients and divide out common factors in the
@@ -207,7 +213,13 @@ are also in ForMathlib. The PhD modules extend these APIs.
   [JFunction/QExpansion](XYin/PhD/ModularFunctions/JFunction/QExpansion.lean) supply specialised coefficient identities, powers and limits.
 - [ModularForms/Eisenstein](XYin/PhD/ModularForms/Eisenstein.lean) handles the imaginary axis and boundedness.
 - [Cox/LatticeJ](XYin/PhD/Cox/LatticeJ.lean) proves homothety classification, the orbit criterion and surjectivity.
-- [HermiteNormalForm/Basic](XYin/PhD/HermiteNormalForm/Basic.lean) retains pivot and submatrix lemmas for rank-two applications.
+- [General Hermite normal form](XYin/ForMathlib/LinearAlgebra/Matrix/HermiteNormalForm)
+  supplies existence and uniqueness for finite integer matrices. The
+  [rank-two applications](XYin/PhD/HermiteNormalForm/RankTwo.lean) retain explicit Bézout
+  reduction and the determinant-one transformation for matrices of positive determinant.
+- The [predicate-based field](XYin/PhD/Meromorphic/Germ/PredicateField.lean) and the
+  [sheaf comparison](XYin/PhD/Meromorphic/Sheaf/OpenInjective.lean) use
+  [shared codiscrete filter lemmas](XYin/ForMathlib/Analysis/Meromorphic/Germ/Basic.lean).
 - [JFunction/Coefficients](XYin/PhD/ModularFunctions/JFunction/Coefficients.lean) and
   [JFunction/Degenerate](XYin/PhD/ModularFunctions/JFunction/Degenerate.lean) cover explicit coefficients and degenerate cases.
 

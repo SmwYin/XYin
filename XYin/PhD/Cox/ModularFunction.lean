@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import Mathlib.Analysis.Meromorphic.TrailingCoefficient
+import XYin.ForMathlib.NumberTheory.ModularFunctions.Cusps.Meromorphy
 import XYin.PhD.Cox.LatticeJ
 import XYin.PhD.Cox.ModularFunction.LevelJ
 
@@ -145,25 +146,6 @@ theorem CuspData.polynomialInJ_of_holomorphic {f : ℍ → ℂ}
   simp only [polynomialIn_apply, Polynomial.eval_add, Polynomial.eval_monomial] at hPτ ⊢
   linear_combination hPτ
 
-private lemma eventually_mdifferentiableAt_atImInfty
-    {f : ℍ → ℂ} (hf : LevelOneCuspData f) :
-    ∀ᶠ τ in atImInfty, MDiffAt f τ := by
-  have hana : ∀ᶠ q in nhdsWithin (0 : ℂ) ({0}ᶜ), AnalyticAt ℂ (cuspFunction 1 f) q :=
-    hf.meromorphicAt_cuspFunction_one.eventually_analyticAt
-  have hq : Tendsto (fun τ : ℍ ↦ Periodic.qParam 1 (τ : ℂ)) atImInfty
-      (nhdsWithin (0 : ℂ) ({0}ᶜ)) :=
-    (Periodic.qParam_tendsto one_pos).comp tendsto_coe_atImInfty
-  filter_upwards [hq.eventually hana] with τ hτ
-  rw [UpperHalfPlane.mdifferentiableAt_iff]
-  have hcomp : DifferentiableAt ℂ
-      ((cuspFunction 1 f) ∘ Periodic.qParam 1) (τ : ℂ) :=
-    hτ.differentiableAt.comp (τ : ℂ) Periodic.differentiable_qParam.differentiableAt
-  refine hcomp.congr_of_eventuallyEq ?_
-  filter_upwards [UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos] with z hz
-  change f (UpperHalfPlane.ofComplex z) = cuspFunction 1 f (Periodic.qParam 1 z)
-  rw [UpperHalfPlane.ofComplex_apply_of_im_pos hz]
-  exact (UpperHalfPlane.eq_cuspFunction ⟨z, hz⟩ one_ne_zero hf.periodic).symm
-
 private lemma finite_not_mdifferentiableAt_truncatedFundamentalDomain
     {f : ℍ → ℂ} (hf : LevelOneCuspData f) (y : ℝ) :
     {τ | τ ∈ ModularGroup.truncatedFundamentalDomain y ∧ ¬MDiffAt f τ}.Finite := by
@@ -180,7 +162,7 @@ private lemma finite_not_mdifferentiableAt_truncatedFundamentalDomain
     UpperHalfPlane.isEmbedding_coe.isCompact_iff.mp
       (ModularGroup.isCompact_truncatedFundamentalDomain y)
   have hsingular : ((UpperHalfPlane.coe '' K) \ A).Finite :=
-    hKcompact.finite_diff_of_mem_codiscreteWithin hAK
+    hKcompact.finite_sdiff_of_mem_codiscreteWithin hAK
   apply Set.Finite.of_finite_image
     (hsingular.subset ?_) UpperHalfPlane.isEmbedding_coe.injective.injOn
   rintro _ ⟨τ, ⟨hτK, hτ⟩, rfl⟩
@@ -244,7 +226,8 @@ private lemma exists_polynomial_clearing_poles_on_fd_aux {f : ℍ → ℂ}
       MDiffAt (fun z ↦ P.eval (j z) * f z) τ := by
   classical
   obtain ⟨y, hy⟩ := (UpperHalfPlane.atImInfty_mem {τ | MDiffAt f τ}).1
-    (eventually_mdifferentiableAt_atImInfty hf)
+    (eventually_mdifferentiableAt_of_meromorphicAt_cuspFunction one_pos hf.periodic
+      hf.meromorphicAt_cuspFunction_one)
   choose e he using exists_mdifferentiableAt_j_sub_pow_succ_mul hf
   let S := (finite_not_mdifferentiableAt_truncatedFundamentalDomain hf y).toFinset
   let factor (τ : ℍ) : Polynomial ℂ := (Polynomial.X - Polynomial.C (j τ)) ^ (e τ + 1)

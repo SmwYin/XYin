@@ -65,15 +65,18 @@ lemma IsMeromorphicAt.smul_iff {c : OnePoint ℝ} {f : ℍ → ℂ} {g : GL (Fin
   rw [IsMeromorphicAt, IsMeromorphicAt, (Equiv.mulLeft g⁻¹).forall_congr_left]
   simp [mul_smul, ← SlashAction.slash_mul]
 
-/-- A function whose integral transforms are all periodic with a common positive period and
-meromorphic at the cusp has exponential growth at every cusp of `SL₂(ℤ)`. -/
-theorem isOfExponentialGrowthAt_of_forall_sl2 {f : ℍ → ℂ} {h : ℝ} (hh : 0 < h)
-    (hper : ∀ γ : SL(2, ℤ), Periodic ((fun τ ↦ f (γ • τ)) ∘ ofComplex) h)
-    (hcusp : ∀ γ : SL(2, ℤ), MeromorphicAt (cuspFunction h (fun τ ↦ f (γ • τ))) 0) {c : OnePoint ℝ}
-    (hc : IsCusp c 𝒮ℒ) : c.IsOfExponentialGrowthAt f :=
+/-- If each integral transform is periodic and has a meromorphic cusp expansion for some
+positive period, the function has exponential growth at every cusp of `SL₂(ℤ)`.
+The period may depend on the transformation. -/
+theorem isOfExponentialGrowthAt_of_forall_sl2 {f : ℍ → ℂ}
+    (hcusp : ∀ γ : SL(2, ℤ), ∃ h : ℝ, 0 < h ∧
+      Periodic ((fun τ ↦ f (γ • τ)) ∘ ofComplex) h ∧
+      MeromorphicAt (cuspFunction h (fun τ ↦ f (γ • τ))) 0)
+    {c : OnePoint ℝ} (hc : IsCusp c 𝒮ℒ) : c.IsOfExponentialGrowthAt f :=
   isOfExponentialGrowthAt_of_forall_SL2Z (fun γ ↦ by
+    obtain ⟨h, hh, hper, hmero⟩ := hcusp γ
     rw [ModularForm.SL_slash_zero_eq]
-    exact isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh (hper γ) (hcusp γ)) hc
+    exact isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh hper hmero) hc
 
 /-- The growth criterion agrees with meromorphy in any chosen periodic cusp chart. -/
 theorem isOfExponentialGrowthAt_iff_meromorphicAt_cuspFunction {c : OnePoint ℝ} {f : ℍ → ℂ}

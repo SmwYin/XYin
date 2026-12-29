@@ -386,16 +386,11 @@ private theorem coxMatrix_reduction_unique (m : ℕ+) (γ : SL(2, ℤ))
   have hm : σ.inclusionMatrix * (U⁻¹ * V).1 = τ.inclusionMatrix := by
     rw [← hσ, Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mul_assoc,
       Matrix.SpecialLinearGroup.mul_coe_mul_coe_inv, hτ]
-  have hn : σ.mobiusMatrix.det ≠ 0 := by
-    rw [← σ.antiTranspose_inclusionMatrix, Matrix.det_antiTranspose, σ.inclusionMatrix_det]
-    exact_mod_cast PNat.ne_zero m
-  have he := σ.mobiusMatrix_isHermiteNormalForm.eq_of_isUnit_det_mul_fin_two
-    τ.mobiusMatrix_isHermiteNormalForm hn
-    (U := (U⁻¹ * V).1.antiTranspose) (by
-      rw [Matrix.det_antiTranspose, Matrix.SpecialLinearGroup.det_coe]
-      exact isUnit_one) (by
+  have he := σ.mobiusMatrix_isHermiteNormalForm.eq_of_rowEquivalent
+    τ.mobiusMatrix_isHermiteNormalForm ⟨Matrix.SpecialLinearGroup.toGL (slStar (U⁻¹ * V)), by
+      change (U⁻¹ * V).1.antiTranspose * σ.mobiusMatrix = τ.mobiusMatrix
       rw [← σ.antiTranspose_inclusionMatrix, ← Matrix.antiTranspose_mul, hm,
-        τ.antiTranspose_inclusionMatrix])
+        τ.antiTranspose_inclusionMatrix]⟩
   apply CoxMatrix.inclusionMatrix_injective
   simpa only [CoxMatrix.antiTranspose_mobiusMatrix] using congrArg Matrix.antiTranspose he
 
