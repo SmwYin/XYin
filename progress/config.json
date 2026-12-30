@@ -457,7 +457,7 @@
       "id": "fm-mero-analysis",
       "projectId": "fm-analysis-meromorphic",
       "label": "One-variable meromorphy",
-      "description": "Polynomial evaluation, normal forms, complex conjugation and iterated derivatives at poles. Normal representatives are unique on sets without isolated points and analytic under local norm bounds.",
+      "description": "Polynomial evaluation with constant or meromorphically varying coefficients, normal forms, complex conjugation and iterated derivatives at poles. Normal representatives are unique on sets without isolated points and analytic under local norm bounds.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -1131,6 +1131,12 @@
       "pattern": "XYinTest/Meromorphic/**/*.lean",
       "projectId": "foundation-meromorphic",
       "approachId": null
+    },
+    {
+      "id": "test-mero-polynomial",
+      "pattern": "XYinTest/Meromorphic/Polynomial.lean",
+      "projectId": "fm-analysis-meromorphic",
+      "approachId": "fm-mero-analysis"
     },
     {
       "id": "test-mmero-uhp",

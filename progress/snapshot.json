@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T03:48:08.735686+00:00",
+  "generatedAt": "2026-12-30T16:46:49.956800+00:00",
   "repoRoot": "/Users/dfa25dxu/Projects/Lean/XYin",
   "git": {
     "branch": "PhD_Experiment",
-    "head": "afe4349be6390d5c1fef21397545c9d6cfe58be3",
+    "head": "ab4ea514f00432f3d97997a4ba4ae6fccd932397",
     "dirty": true
   },
   "toolchain": "leanprover/lean4:v4.35.0",
@@ -91,8 +91,8 @@
           "line": 9
         }
       ],
-      "lines": 24,
-      "sha256": "f73eb6c7d72941cdfe147aa1d3e8411f5b1a1f52c13091e4b67ac6e05cd4ab98"
+      "lines": 38,
+      "sha256": "0009da73634157fc24548bd7da70d3071652350ec8568e5b50c150fc911fa3ac"
     },
     {
       "path": "XYin/ForMathlib/Analysis/Meromorphic/Complex.lean",
@@ -13725,6 +13725,21 @@
       "sha256": "ef3653352187c0525556180855e1097c541b9a44773fd0c8161b768308706adb"
     },
     {
+      "path": "XYinTest/Meromorphic/Polynomial.lean",
+      "module": "XYinTest.Meromorphic.Polynomial",
+      "imports": [
+        "XYin.ForMathlib.Analysis.Meromorphic.Basic"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+          "line": 8
+        }
+      ],
+      "lines": 33,
+      "sha256": "cffc5c7fad95ed8e4f2393d60c25fc4aeb39f6a13ac98009d2818808520a1a6c"
+    },
+    {
       "path": "XYinTest/Meromorphic/Sheaf.lean",
       "module": "XYinTest.Meromorphic.Sheaf",
       "imports": [
@@ -13769,6 +13784,7 @@
         "XYinTest.Meromorphic.Germ",
         "XYinTest.Meromorphic.LocalFraction",
         "XYinTest.Meromorphic.NormalForm",
+        "XYinTest.Meromorphic.Polynomial",
         "XYinTest.Meromorphic.Sheaf",
         "XYinTest.Meromorphic.UpperHalfPlane"
       ],
@@ -13798,16 +13814,20 @@
           "line": 11
         },
         {
-          "module": "XYinTest.Meromorphic.Sheaf",
+          "module": "XYinTest.Meromorphic.Polynomial",
           "line": 12
         },
         {
-          "module": "XYinTest.Meromorphic.UpperHalfPlane",
+          "module": "XYinTest.Meromorphic.Sheaf",
           "line": 13
+        },
+        {
+          "module": "XYinTest.Meromorphic.UpperHalfPlane",
+          "line": 14
         }
       ],
-      "lines": 15,
-      "sha256": "217c8b6f561bc6544189b564bd952275004b8768a44cca178537b1485d1209b7"
+      "lines": 16,
+      "sha256": "3970a41785f80cf058ca5c7bcfb7fd2fbaeaf64b1533aec3cf05434122a90540"
     },
     {
       "path": "XYinTest/ModularForms/QExpansion.lean",

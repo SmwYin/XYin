@@ -9,6 +9,7 @@ import XYinTest.Meromorphic.Composition
 import XYinTest.Meromorphic.Germ
 import XYinTest.Meromorphic.LocalFraction
 import XYinTest.Meromorphic.NormalForm
+import XYinTest.Meromorphic.Polynomial
 import XYinTest.Meromorphic.Sheaf
 import XYinTest.Meromorphic.UpperHalfPlane
 
