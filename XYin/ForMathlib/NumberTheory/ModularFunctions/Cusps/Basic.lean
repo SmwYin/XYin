@@ -17,7 +17,7 @@ import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 
 For canonical meromorphic representatives, a uniform exponential bound is equivalent to
 meromorphy in any positive-period q-coordinate. The normal-form hypothesis rules out arbitrary
-exceptional values accumulating at a cusp. For slash-invariant forms on discrete groups with
+exceptional values accumulating at a cusp. For slash-invariant forms on groups with
 determinants in `{±1}`, the required positive periods follow from the cusp condition.
 -/
 
@@ -59,6 +59,20 @@ def IsMeromorphicAt (c : OnePoint ℝ) (f : ℍ → ℂ) : Prop :=
     ∃ h : ℝ, 0 < h ∧ Periodic ((f ∣[(0 : ℤ)] g) ∘ ofComplex) h ∧
       MeromorphicAt (cuspFunction h (f ∣[(0 : ℤ)] g)) 0
 
+/-- Meromorphy in cusp charts implies exponential growth without a group assumption. -/
+theorem IsMeromorphicAt.isOfExponentialGrowthAt {c : OnePoint ℝ} {f : ℍ → ℂ}
+    (hf : c.IsMeromorphicAt f) : c.IsOfExponentialGrowthAt f := fun g hg ↦ by
+  obtain ⟨h, hh, hper, hmer⟩ := hf g hg
+  exact isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh hper hmer
+
+/-- Cusp meromorphy is preserved by pointwise inversion. -/
+theorem IsMeromorphicAt.inv {c : OnePoint ℝ} {f : ℍ → ℂ} (hf : c.IsMeromorphicAt f) :
+    c.IsMeromorphicAt f⁻¹ := fun g hg ↦ by
+  obtain ⟨h, hh, hper, hmer⟩ := hf g hg
+  rw [ModularForm.inv_slash_zero]
+  exact ⟨h, hh, hper.comp (fun z ↦ (g.det.val ^ 2)⁻¹ • z⁻¹),
+    meromorphicAt_cuspFunction_smul _ (meromorphicAt_cuspFunction_inv hmer)⟩
+
 /-- Moving the cusp amounts to slashing the function by the same matrix in weight zero. -/
 lemma IsMeromorphicAt.smul_iff {c : OnePoint ℝ} {f : ℍ → ℂ} {g : GL (Fin 2) ℝ} :
     IsMeromorphicAt (g • c) f ↔ IsMeromorphicAt c (f ∣[(0 : ℤ)] g) := by
@@ -90,17 +104,16 @@ theorem isOfExponentialGrowthAt_iff_meromorphicAt_cuspFunction {c : OnePoint ℝ
 /-- For a canonical slash-invariant meromorphic function, exponential growth and meromorphy
 at a cusp are equivalent. The group assumptions ensure positive periods in cusp charts. -/
 theorem isOfExponentialGrowthAt_iff_isMeromorphicAt {Γ : Subgroup (GL (Fin 2) ℝ)}
-    [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0)
+    [Γ.HasDetPlusMinusOne] {F : Type*} [FunLike F ℍ ℂ] [SlashInvariantFormClass F Γ 0]
+    (f : F)
     (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) {c : OnePoint ℝ} (hc : IsCusp c Γ) :
     c.IsOfExponentialGrowthAt f ↔ c.IsMeromorphicAt f := by
   constructor
   · intro hb g hg
-    obtain ⟨h, hh, hper⟩ := f.exists_pos_period_at_cusp hc g hg
+    obtain ⟨h, hh, hper⟩ := SlashInvariantForm.exists_pos_period_at_cusp f hc g hg
     exact ⟨h, hh, hper,
       (isOfExponentialGrowthAt_iff_meromorphicAt_cuspFunction hf hg hh hper).mp hb⟩
-  · intro hm g hg
-    obtain ⟨h, hh, hper, hmer⟩ := hm g hg
-    exact isOfExponentialGrowth_of_meromorphicAt_cuspFunction hh hper hmer
+  · exact IsMeromorphicAt.isOfExponentialGrowthAt
 
 /-- The weight-zero exponential cusp condition is meromorphy in any positive-period
 q-coordinate. -/
@@ -110,39 +123,41 @@ theorem isExpBoundedAt_zero_iff_meromorphicAt_cuspFunction {c : OnePoint ℝ} {f
     c.IsExpBoundedAt f 0 ↔ MeromorphicAt (cuspFunction h (f ∣[(0 : ℤ)] g)) 0 :=
   isOfExponentialGrowthAt_iff_meromorphicAt_cuspFunction hf hg hh hper
 
-/-- For a canonical slash-invariant function on a discrete group with determinants in `{±1}`,
+/-- For a canonical slash-invariant function on a group with determinants in `{±1}`,
 the period-free weight-zero exponential condition equals the usual meromorphic cusp condition. -/
-theorem isExpBoundedAt_zero_iff_isMeromorphicAt {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ]
-    [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ))
+theorem isExpBoundedAt_zero_iff_isMeromorphicAt {Γ : Subgroup (GL (Fin 2) ℝ)}
+    [Γ.HasDetPlusMinusOne] {F : Type*} [FunLike F ℍ ℂ] [SlashInvariantFormClass F Γ 0]
+    (f : F) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ))
     {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsExpBoundedAt f 0 ↔ c.IsMeromorphicAt f :=
   isOfExponentialGrowthAt_iff_isMeromorphicAt f hf hc
 
 /-- The reciprocal of a canonical slash-invariant meromorphic function with exponential growth
 at a cusp has exponential growth at that cusp. The group assumptions ensure positive periods in
 cusp charts. -/
-theorem IsOfExponentialGrowthAt.inv {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ]
-    [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ))
+theorem IsOfExponentialGrowthAt.inv {Γ : Subgroup (GL (Fin 2) ℝ)}
+    [Γ.HasDetPlusMinusOne] {F : Type*} [FunLike F ℍ ℂ] [SlashInvariantFormClass F Γ 0]
+    (f : F) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ))
     {c : OnePoint ℝ} (hc : IsCusp c Γ) (hgrowth : c.IsOfExponentialGrowthAt f) :
-    c.IsOfExponentialGrowthAt (f : ℍ → ℂ)⁻¹ := fun g hg ↦ by
-  obtain ⟨h, hh, hper⟩ := f.exists_pos_period_at_cusp hc g hg
-  rw [ModularForm.inv_slash_zero]
-  exact ((hgrowth g hg).inv (hf.slash_zero g) hh hper).smul _
+    c.IsOfExponentialGrowthAt (f : ℍ → ℂ)⁻¹ :=
+  ((isOfExponentialGrowthAt_iff_isMeromorphicAt f hf hc).mp hgrowth).inv.isOfExponentialGrowthAt
 
 end OnePoint
 
 namespace SlashInvariantForm
 
 /-- The period-free growth condition at all cusps is equivalent to meromorphy at all cusps. -/
-theorem exponential_growth_at_cusps_iff {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ]
-    [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
+theorem exponential_growth_at_cusps_iff {Γ : Subgroup (GL (Fin 2) ℝ)}
+    [Γ.HasDetPlusMinusOne] {F : Type*} [FunLike F ℍ ℂ] [SlashInvariantFormClass F Γ 0]
+    (f : F) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
     (∀ c, IsCusp c Γ → c.IsOfExponentialGrowthAt f) ↔ ∀ c, IsCusp c Γ → c.IsMeromorphicAt f :=
   forall_congr' fun _ ↦ forall_congr' fun hc ↦
     OnePoint.isOfExponentialGrowthAt_iff_isMeromorphicAt f hf hc
 
 /-- The modular-function cusp field can equivalently be given by the usual q-coordinate
 meromorphy condition. -/
-theorem exp_bounded_at_cusps_zero_iff {Γ : Subgroup (GL (Fin 2) ℝ)} [DiscreteTopology Γ]
-    [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
+theorem exp_bounded_at_cusps_zero_iff {Γ : Subgroup (GL (Fin 2) ℝ)}
+    [Γ.HasDetPlusMinusOne] {F : Type*} [FunLike F ℍ ℂ] [SlashInvariantFormClass F Γ 0]
+    (f : F) (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
     (∀ c, IsCusp c Γ → c.IsExpBoundedAt f 0) ↔ ∀ c, IsCusp c Γ → c.IsMeromorphicAt f :=
   exponential_growth_at_cusps_iff f hf
 

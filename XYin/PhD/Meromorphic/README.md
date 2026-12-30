@@ -37,13 +37,14 @@ example [Γ.HasDetPlusMinusOne] : MMeromorphicNF ℂ ⇑(f * g) :=
 `f.coe_add_eq_toMMeromorphicNF g` 给出相应的加法结论。例如在 $j(ρ)=0$ 处，
 逐点计算 $j(ρ)j(ρ)^{-1}$ 得到零，模函数域里的 $j j^{-1}$ 却恒等于一。
 [Algebra](../../ForMathlib/NumberTheory/ModularFunctions/Algebra.lean) 中的
-`mul_apply_eq_iff_meromorphicNFAt` 与 `add_apply_eq_iff_meromorphicNFAt`
+`mul_apply_eq_iff_mmeromorphicNFAt` 与 `add_apply_eq_iff_mmeromorphicNFAt`
 给出逐点取值与运算可交换的充要条件，即对应的逐点表达式在该点已是正规形。
 
 若已有 `hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ` 和相应的 `hg`，
 可直接使用 `f.add_apply_of_order_nonneg g hf hg` 与 `f.mul_apply_of_order_nonneg g hf hg`。
-除法使用 `f.div_apply_of_order_nonneg g hf hne`，其中 `hne : g τ ≠ 0`。
-由于正规形在极点取零，`hne` 也排除了分母在该点有极点。
+若分子和分母的倒数都在 `τ` 正则，可用 `f.div_apply_of_order_nonneg g hf hinv`，
+其中 `hinv : 0 ≤ mmeromorphicOrderAt ℂ ⇑(g⁻¹) τ`。这也覆盖分母有极点的情形。
+若已知 `hne : g τ ≠ 0`，可直接使用 `f.div_apply_of_ne_zero g hne`，无需另证分子正则。
 
 [一级模函数构造器](../../ForMathlib/NumberTheory/ModularFunctions/Basic.lean) `ModularFunction.ofLevelOneCuspData`
 和 [Γ₀(N) 构造器](../../ForMathlib/NumberTheory/ModularFunctions/Congruence.lean)
@@ -92,9 +93,12 @@ Cox 的 [CuspData](../Cox/ModularFunction/CuspData.lean) 用 `MMeromorphic ℂ f
 `toMMeromorphicNF 𝕜 f` 实现这一正规化，保留各点的阶，重复正规化不会改变结果。
 见[正规化反例](../../../XYinTest/Meromorphic/NormalForm.lean)及[复合测试](../../../XYinTest/Meromorphic/Composition.lean)。
 
-一元情形下，`MeromorphicNFAt.analyticAt_of_eventually_norm_le` 只要求在穿孔邻域内有界。
+一元情形下，`MeromorphicNFAt.analyticAt_of_frequently_norm_le` 只需有一个常数
+`C`，使得每个去心邻域内都有点 `z` 满足 `‖f z‖ ≤ C`，就能排除极点。
+若已有整个去心邻域上的界，可直接用 `MeromorphicNFAt.analyticAt_of_eventually_norm_le`。
+集合版本 `MeromorphicNFOn.analyticOnNhd_of_norm_le` 只要求集合无孤立点，并允许连续的变动上界。
 对无孤立点的集合 `U`，`MeromorphicNFOn.eqOn_of_eventuallyEq_codiscreteWithin`
-把 `codiscreteWithin U` 下的相等提升为 `U` 上逐点相等。这两条结论都允许向量值函数。
+把 `codiscreteWithin U` 下的相等提升为 `U` 上逐点相等。这些结论都允许向量值函数。
 
 在复曲线上，`comp_eventually_mdifferentiableAt` 只需内层映射在该点的某个邻域内复可微。
 集合版本 `comp_contMDiffAt` 要求它在集合的每一点附近解析，并把源集合映入目标集合。

@@ -72,7 +72,7 @@ theorem formalCoxPolynomial_eq_modularPolynomialC_map_j (m : ℕ+) :
   ext1 n
   rw [Polynomial.coeff_map, ← coxPhiFunction_coeff_laurentqExpansion_widthM,
     ← modularPolynomialC_coeff_polynomialIn]
-  exact laurentqExpansion_polynomial_eval (by positivity)
+  exact laurentqExpansion_polynomial_eval
     (by simpa using (j_cuspData m).meromorphicAt_cuspFunction 1) _
 
 /-- Substituting the width-`m` Laurent series of `j` into the diagonal `Φ_m(X, X)` gives the

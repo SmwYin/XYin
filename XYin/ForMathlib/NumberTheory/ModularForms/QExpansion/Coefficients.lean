@@ -50,14 +50,15 @@ noncomputable def modularFormQExpansionSubmodule (R : Type*) [CommSemiring R] [A
     {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetOne] (k : ℤ) (h : ℝ) (hh : 0 < h)
     (hΓ : h ∈ Γ.strictPeriods) : Submodule R (ModularForm Γ k) :=
   have : IsScalarTower R ℂ (ModularForm Γ k) := FunLike.isScalarTower
-  (powerSeriesMapSubalgebra R ℂ).toSubmodule.comap
+  (PowerSeries.mapSubalgebra R ℂ).toSubmodule.comap
     ((ModularForm.qExpansionLinearMap hh hΓ k).restrictScalars R)
 
 /-- Membership is the coefficient condition on the q-expansion. -/
 @[simp] lemma mem_modularFormQExpansionSubmodule (R : Type*) [CommSemiring R] [Algebra R ℂ]
     {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetOne] {k : ℤ} {h : ℝ} (hh : 0 < h)
     (hΓ : h ∈ Γ.strictPeriods) (f : ModularForm Γ k) :
-    f ∈ modularFormQExpansionSubmodule R k h hh hΓ ↔ HasCoeffsIn R ℂ (qExpansion h f) :=
+    f ∈ modularFormQExpansionSubmodule R k h hh hΓ ↔
+      PowerSeries.HasCoeffsIn R ℂ (qExpansion h f) :=
   Iff.rfl
 
 /-- Taking `q`-expansions commutes with scalar multiplication by elements of `R`, acting through

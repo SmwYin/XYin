@@ -12,7 +12,7 @@ import Mathlib.Analysis.Meromorphic.IsolatedZeros
 # Meromorphic functions in normal form
 
 On a set without isolated points, agreement away from a discrete set determines every
-value of a normal representative. A local bound on a punctured neighbourhood rules out a
+value of a normal representative. A local bound on a punctured neighborhood rules out a
 pole. Thus a continuous upper bound on the norm survives passage to normal form.
 -/
 
@@ -44,63 +44,91 @@ theorem MeromorphicNFOn.eqOn_of_eventuallyEq_codiscreteWithin {g : 𝕜 → E}
     (hg hx).meromorphicAt hx hU he
   exact (((hf hx).eventuallyEq_nhdsNE_iff_eventuallyEq_nhds (hg hx)).mp hn).eq_of_nhds
 
-/-- A meromorphic function in normal form that is bounded on a punctured neighbourhood
-is analytic at the centre. -/
-theorem MeromorphicNFAt.analyticAt_of_eventually_norm_le (hf : MeromorphicNFAt f x) {C : ℝ}
-    (hbound : ∀ᶠ z in 𝓝[≠] x, ‖f z‖ ≤ C) : AnalyticAt 𝕜 f x := by
+/-- A normal representative is analytic at `x` if its norm is bounded along points
+arbitrarily close to `x` in the punctured neighborhood. -/
+theorem MeromorphicNFAt.analyticAt_of_frequently_norm_le (hf : MeromorphicNFAt f x) {C : ℝ}
+    (hbound : ∃ᶠ z in 𝓝[≠] x, ‖f z‖ ≤ C) : AnalyticAt 𝕜 f x := by
   apply hf.meromorphicOrderAt_nonneg_iff_analyticAt.mp
   by_contra! hneg
   have ht := tendsto_norm_atTop_iff_cobounded.mpr
     (tendsto_cobounded_of_meromorphicOrderAt_neg hneg)
-  obtain ⟨z, hz, hz'⟩ := (hbound.and (ht.eventually_gt_atTop C)).exists
-  exact hz.not_gt hz'
+  exact hbound ((ht.eventually_gt_atTop C).mono fun _ h ↦ h.not_ge)
+
+/-- A meromorphic function in normal form that is bounded on a punctured neighborhood
+is analytic at the center. -/
+theorem MeromorphicNFAt.analyticAt_of_eventually_norm_le (hf : MeromorphicNFAt f x) {C : ℝ}
+    (hbound : ∀ᶠ z in 𝓝[≠] x, ‖f z‖ ≤ C) : AnalyticAt 𝕜 f x :=
+  hf.analyticAt_of_frequently_norm_le hbound.frequently
 
 variable {g : 𝕜 → ℝ}
 
-/-- A continuous upper bound on the norm also excludes a pole at the centre. -/
+/-- A convergent bound along points approaching the center excludes a pole. -/
+theorem MeromorphicNFAt.analyticAt_of_frequently_norm_le_of_tendsto (hf : MeromorphicNFAt f x)
+    {l : Filter 𝕜} {c : ℝ} (hl : l ≤ 𝓝[≠] x) (hg : Tendsto g l (𝓝 c))
+    (hbound : ∃ᶠ z in l, ‖f z‖ ≤ g z) : AnalyticAt 𝕜 f x := by
+  apply hf.analyticAt_of_frequently_norm_le (C := c + 1)
+  have h := hg.eventually (gt_mem_nhds (lt_add_one c))
+  exact ((hbound.and_eventually h).mono fun _ hz ↦ hz.1.trans hz.2.le).filter_mono hl
+
+/-- A continuous upper bound on the norm also excludes a pole at the center. -/
 theorem MeromorphicNFAt.analyticAt_of_eventually_norm_le_continuousAt
     (hf : MeromorphicNFAt f x) (hg : ContinuousAt g x)
-    (hbound : ∀ᶠ z in 𝓝[≠] x, ‖f z‖ ≤ g z) : AnalyticAt 𝕜 f x := by
-  apply hf.analyticAt_of_eventually_norm_le (C := g x + 1)
-  have h := hg.eventually_lt continuousAt_const (lt_add_one (g x))
-  filter_upwards [hbound, h.filter_mono nhdsWithin_le_nhds] with z hz hz'
-  exact hz.trans hz'.le
+    (hbound : ∀ᶠ z in 𝓝[≠] x, ‖f z‖ ≤ g z) : AnalyticAt 𝕜 f x :=
+  hf.analyticAt_of_frequently_norm_le_of_tendsto le_rfl
+    (hg.tendsto.mono_left nhdsWithin_le_nhds) hbound.frequently
 
-/-- A normal representative bounded in norm by a continuous function on an open set
-is analytic there. -/
-theorem MeromorphicNFOn.analyticOnNhd_of_norm_le (hf : MeromorphicNFOn f U) (hU : IsOpen U)
-    (hg : ContinuousOn g U) (hbound : ∀ z ∈ U, ‖f z‖ ≤ g z) : AnalyticOnNhd 𝕜 f U := by
+/-- On sets without isolated points, even a codiscrete continuous bound excludes poles. -/
+theorem MeromorphicNFOn.analyticOnNhd_of_eventually_norm_le (hf : MeromorphicNFOn f U)
+    (hU : Preperfect U) (hg : ContinuousOn g U) (hbound : ∀ᶠ z in codiscreteWithin U, ‖f z‖ ≤ g z) :
+    AnalyticOnNhd 𝕜 f U := by
   intro x hx
-  apply (hf hx).analyticAt_of_eventually_norm_le_continuousAt
-    ((hg x hx).continuousAt (hU.mem_nhds hx))
-  exact eventually_nhdsWithin_of_eventually_nhds ((hU.eventually_mem hx).mono hbound)
+  have := accPt_principal_iff_nhdsWithin.mp (hU x hx)
+  exact (hf hx).analyticAt_of_frequently_norm_le_of_tendsto
+    (nhdsWithin_mono x (sdiff_subset_compl U {x})) ((hg x hx).mono sdiff_subset).tendsto
+    (hbound.filter_mono (nhdsWithin_le_codiscreteWithin hx)).frequently
 
-private theorem MeromorphicOn.eventually_norm_toMeromorphicNFOn_le (hf : MeromorphicOn f U)
-    (hx : U ∈ 𝓝 x) (hbound : ∀ z ∈ U, ‖f z‖ ≤ g z) :
-    ∀ᶠ z in 𝓝[≠] x, ‖toMeromorphicNFOn f U z‖ ≤ g z := by
-  filter_upwards [hf.toMeromorphicNFOn_eq_self_on_nhdsNE (mem_of_mem_nhds hx),
-    eventually_nhdsWithin_of_eventually_nhds hx] with z hz hzU
-  rw [hz]
-  exact hbound z hzU
+private theorem MeromorphicOn.eventually_norm_toMeromorphicNFOn_le_aux (hf : MeromorphicOn f U)
+    (hbound : ∀ᶠ z in codiscreteWithin U, ‖f z‖ ≤ g z) :
+    ∀ᶠ z in codiscreteWithin U, ‖toMeromorphicNFOn f U z‖ ≤ g z := by
+  filter_upwards [toMeromorphicNFOn_eqOn_codiscrete hf, hbound] with z hz hb
+  rwa [← hz]
 
-/-- Normalisation fills in removable singularities under a continuous norm bound. -/
-theorem MeromorphicOn.analyticOnNhd_toMeromorphicNFOn_of_norm_le (hf : MeromorphicOn f U)
-    (hU : IsOpen U) (hg : ContinuousOn g U) (hbound : ∀ z ∈ U, ‖f z‖ ≤ g z) :
-    AnalyticOnNhd 𝕜 (toMeromorphicNFOn f U) U := by
-  intro x hx
-  exact (meromorphicNFOn_toMeromorphicNFOn f U hx).analyticAt_of_eventually_norm_le_continuousAt
-    ((hg x hx).continuousAt (hU.mem_nhds hx))
-    (hf.eventually_norm_toMeromorphicNFOn_le (hU.mem_nhds hx) hbound)
+/-- Normalization fills in removable singularities under a codiscrete continuous bound. -/
+theorem MeromorphicOn.analyticOnNhd_toMeromorphicNFOn_of_eventually_norm_le (hf : MeromorphicOn f U)
+    (hU : Preperfect U) (hg : ContinuousOn g U) (hbound : ∀ᶠ z in codiscreteWithin U, ‖f z‖ ≤ g z) :
+    AnalyticOnNhd 𝕜 (toMeromorphicNFOn f U) U :=
+  (meromorphicNFOn_toMeromorphicNFOn f U).analyticOnNhd_of_eventually_norm_le hU hg
+    (hf.eventually_norm_toMeromorphicNFOn_le_aux hbound)
 
-/-- Normalisation preserves a continuous norm bound, including at removable singularities. -/
-theorem MeromorphicOn.norm_toMeromorphicNFOn_le_of_norm_le (hf : MeromorphicOn f U)
-    (hU : IsOpen U) (hg : ContinuousOn g U) (hbound : ∀ z ∈ U, ‖f z‖ ≤ g z) :
+/-- Normalization extends a codiscrete bound by a continuous function to all of the set. -/
+theorem MeromorphicOn.norm_toMeromorphicNFOn_le_of_eventually_norm_le (hf : MeromorphicOn f U)
+    (hU : Preperfect U) (hg : ContinuousOn g U) (hbound : ∀ᶠ z in codiscreteWithin U, ‖f z‖ ≤ g z) :
     ∀ z ∈ U, ‖toMeromorphicNFOn f U z‖ ≤ g z := by
   intro x hx
-  have ha := hf.analyticOnNhd_toMeromorphicNFOn_of_norm_le hU hg hbound x hx
-  exact le_of_tendsto_of_tendsto (b := 𝓝[≠] x)
+  have := accPt_principal_iff_nhdsWithin.mp (hU x hx)
+  have ha := hf.analyticOnNhd_toMeromorphicNFOn_of_eventually_norm_le hU hg hbound x hx
+  exact le_of_tendsto_of_tendsto (b := 𝓝[U \ {x}] x)
     (ha.continuousAt.norm.tendsto.mono_left nhdsWithin_le_nhds)
-    (((hg x hx).continuousAt (hU.mem_nhds hx)).tendsto.mono_left nhdsWithin_le_nhds)
-    (hf.eventually_norm_toMeromorphicNFOn_le (hU.mem_nhds hx) hbound)
+    ((hg x hx).mono sdiff_subset).tendsto
+    ((hf.eventually_norm_toMeromorphicNFOn_le_aux hbound).filter_mono
+      (nhdsWithin_le_codiscreteWithin hx))
+
+/-- A continuous norm bound on a set without isolated points excludes poles. -/
+theorem MeromorphicNFOn.analyticOnNhd_of_norm_le (hf : MeromorphicNFOn f U) (hU : Preperfect U)
+    (hg : ContinuousOn g U) (hbound : ∀ z ∈ U, ‖f z‖ ≤ g z) : AnalyticOnNhd 𝕜 f U :=
+  hf.analyticOnNhd_of_eventually_norm_le hU hg
+    ((eventually_mem_set.mpr (self_mem_codiscreteWithin U)).mono fun z hz ↦ hbound z hz)
+
+theorem MeromorphicOn.analyticOnNhd_toMeromorphicNFOn_of_norm_le (hf : MeromorphicOn f U)
+    (hU : Preperfect U) (hg : ContinuousOn g U) (hbound : ∀ z ∈ U, ‖f z‖ ≤ g z) :
+    AnalyticOnNhd 𝕜 (toMeromorphicNFOn f U) U :=
+  hf.analyticOnNhd_toMeromorphicNFOn_of_eventually_norm_le hU hg
+    ((eventually_mem_set.mpr (self_mem_codiscreteWithin U)).mono fun z hz ↦ hbound z hz)
+
+theorem MeromorphicOn.norm_toMeromorphicNFOn_le_of_norm_le (hf : MeromorphicOn f U)
+    (hU : Preperfect U) (hg : ContinuousOn g U) (hbound : ∀ z ∈ U, ‖f z‖ ≤ g z) :
+    ∀ z ∈ U, ‖toMeromorphicNFOn f U z‖ ≤ g z :=
+  hf.norm_toMeromorphicNFOn_le_of_eventually_norm_le hU hg
+    ((eventually_mem_set.mpr (self_mem_codiscreteWithin U)).mono fun z hz ↦ hbound z hz)
 
 end NormalForm

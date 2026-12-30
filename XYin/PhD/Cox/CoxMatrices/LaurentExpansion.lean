@@ -143,7 +143,7 @@ width-`m` cusp. -/
 theorem jLaurentSeriesWidth_complex (m : ℕ+) :
     jLaurentSeriesWidth ℂ m = laurentqExpansion ((m : ℕ) : ℝ) j := by
   have h := laurentqExpansion_nat_mul (h := 1) m.ne_zero j_cuspFunction_meromorphicAt
-    ModularFunction.j_periodic
+    j_periodic
   rw [mul_one] at h
   ext k
   rw [h]

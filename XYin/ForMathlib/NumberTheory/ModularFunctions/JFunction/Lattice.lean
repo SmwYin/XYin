@@ -31,15 +31,21 @@ protected def smul (a : ℂˣ) (L : PeriodPair) : PeriodPair where
   ω₁ := a * L.ω₁
   ω₂ := a * L.ω₂
   indep := by
-    refine LinearIndependent.pair_iff.mpr fun s t hst ↦
-      LinearIndependent.pair_iff.mp L.indep s t ?_
-    have h : (a : ℂ) * (s • L.ω₁ + t • L.ω₂) = 0 := by
-      rw [mul_add, mul_smul_comm, mul_smul_comm]
-      exact hst
-    exact (mul_eq_zero.mp h).resolve_left a.ne_zero
+    let e := a.mulLeftLinearEquiv ℝ ℂ
+    convert L.indep.map' e.toLinearMap (LinearMap.ker_eq_bot.mpr e.injective) using 1
+    ext i
+    fin_cases i <;> rfl
 
 /-- Nonzero complex numbers act on period pairs by scaling both periods. -/
 instance instSMulUnitsComplex : SMul ℂˣ PeriodPair := ⟨PeriodPair.smul⟩
+
+instance : MulAction ℂˣ PeriodPair where
+  one_smul L := by
+    change PeriodPair.smul 1 L = L
+    simp [PeriodPair.smul]
+  mul_smul a b L := by
+    change PeriodPair.smul (a * b) L = PeriodPair.smul a (PeriodPair.smul b L)
+    simp [PeriodPair.smul, mul_assoc]
 
 /-- Scaling a period pair multiplies its first period by the same unit. -/
 @[simp] theorem smul_ω₁ (a : ℂˣ) (L : PeriodPair) : (a • L).ω₁ = a * L.ω₁ := rfl
@@ -129,13 +135,8 @@ noncomputable def periodPair (τ : ℍ) : PeriodPair where
   ω₁ := 1
   ω₂ := τ
   indep := by
-    refine LinearIndependent.pair_iff.mpr fun a b hab ↦ ?_
-    have hb_im : b * τ.im = 0 := by
-      simpa [Complex.real_smul] using congrArg Complex.im hab
-    have hb : b = 0 := (mul_eq_zero.mp hb_im).resolve_right τ.im_ne_zero
-    have ha : a = 0 := by
-      simpa [Complex.real_smul, hb] using congrArg Complex.re hab
-    exact ⟨ha, hb⟩
+    refine (LinearIndependent.pair_iff' one_ne_zero).mpr fun a ha ↦ τ.im_ne_zero ?_
+    simpa [Complex.real_smul] using (congrArg Complex.im ha.symm)
 
 end UpperHalfPlane
 

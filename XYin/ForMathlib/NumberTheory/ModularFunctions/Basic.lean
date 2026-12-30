@@ -130,7 +130,7 @@ theorem bdd_at_cusps (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c 
     c.IsExpBoundedAt f 0 := f.bdd_at_cusps' hc
 
 /-- A modular function is meromorphic at every cusp, in the usual q-coordinate sense. -/
-theorem meromorphic_at_cusps [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] (f : ModularFunction Γ)
+theorem meromorphic_at_cusps [Γ.HasDetPlusMinusOne] (f : ModularFunction Γ)
     {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsMeromorphicAt f :=
   (OnePoint.isExpBoundedAt_zero_iff_isMeromorphicAt f.toSlashInvariantForm
     f.mmeromorphicNF hc).mp (f.bdd_at_cusps hc)
@@ -149,11 +149,11 @@ end ModularFunction
 ## Level-one modular functions
 -/
 
-/-- A function invariant under the weight-zero slash action of `SL₂(ℤ)` has period one. -/
-theorem UpperHalfPlane.periodic_comp_ofComplex_of_slashInvariant {f : ℍ → ℂ}
-    (hinv : ∀ γ : SL(2, ℤ), f ∣[(0 : ℤ)] γ = f) : Function.Periodic (f ∘ ofComplex) 1 :=
+/-- A function invariant under the weight-`k` slash action of `SL₂(ℤ)` has period one. -/
+theorem UpperHalfPlane.periodic_comp_ofComplex_of_slashInvariant {f : ℍ → ℂ} {k : ℤ}
+    (hinv : ∀ γ : SL(2, ℤ), f ∣[k] γ = f) : Function.Periodic (f ∘ ofComplex) 1 :=
   SlashInvariantFormClass.periodic_comp_ofComplex
-    (⟨f, by rintro _ ⟨γ, rfl⟩; exact hinv γ⟩ : SlashInvariantForm 𝒮ℒ 0) (by simp)
+    (⟨f, by rintro _ ⟨γ, rfl⟩; exact hinv γ⟩ : SlashInvariantForm 𝒮ℒ k) (by simp)
 
 namespace ModularFunction
 

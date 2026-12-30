@@ -38,21 +38,21 @@ open scoped MatrixGroups
 
 noncomputable section
 
-private lemma E₄_qExpansion_coeff (n : ℕ) :
+private lemma E₄_qExpansion_coeff_intCast (n : ℕ) :
     (qExpansion 1 E₄).coeff n = ((if n = 0 then 1 else 240 * (sigma 3 n : ℤ) : ℤ) : ℂ) := by
-  simpa using congr_fun E₄_q_exp n
+  simpa using ModularForm.E₄_qExpansion_coeff n
 
-private lemma E₆_qExpansion_coeff (n : ℕ) :
+private lemma E₆_qExpansion_coeff_intCast (n : ℕ) :
     (qExpansion 1 E₆).coeff n = ((if n = 0 then 1 else -504 * (sigma 5 n : ℤ) : ℤ) : ℂ) := by
-  simpa using congr_fun E₆_q_exp n
+  simpa using ModularForm.E₆_qExpansion_coeff n
 
 /-- The q-expansion of the normalized weight-four Eisenstein series has integral coefficients. -/
 lemma E₄_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 E₄) :=
-  (isIntegralPowerSeries_iff_coeff _).2 fun n ↦ ⟨_, E₄_qExpansion_coeff n⟩
+  (isIntegralPowerSeries_iff_coeff _).2 fun n ↦ ⟨_, E₄_qExpansion_coeff_intCast n⟩
 
 /-- The q-expansion of the normalized weight-six Eisenstein series has integral coefficients. -/
 lemma E₆_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 E₆) :=
-  (isIntegralPowerSeries_iff_coeff _).2 fun n ↦ ⟨_, E₆_qExpansion_coeff n⟩
+  (isIntegralPowerSeries_iff_coeff _).2 fun n ↦ ⟨_, E₆_qExpansion_coeff_intCast n⟩
 
 /-- The integral q-expansion of the normalized weight-four Eisenstein series. -/
 def integralE4 : PowerSeries ℤ := toIntegralPowerSeries E₄_isIntegralPowerSeries
@@ -63,12 +63,12 @@ def integralE6 : PowerSeries ℤ := toIntegralPowerSeries E₆_isIntegralPowerSe
 /-- The coefficients of `integralE4`: `E₄ = 1 + 240 ∑ σ₃(n) qⁿ`. -/
 lemma integralE4_coeff (n : ℕ) :
     integralE4.coeff n = if n = 0 then 1 else 240 * (sigma 3 n : ℤ) := by
-  exact_mod_cast (coeff_toIntegralPowerSeries_cast _ n).trans (E₄_qExpansion_coeff n)
+  exact_mod_cast (coeff_toIntegralPowerSeries_cast _ n).trans (E₄_qExpansion_coeff_intCast n)
 
 /-- The coefficients of `integralE6`: `E₆ = 1 - 504 ∑ σ₅(n) qⁿ`. -/
 lemma integralE6_coeff (n : ℕ) :
     integralE6.coeff n = if n = 0 then 1 else -504 * (sigma 5 n : ℤ) := by
-  exact_mod_cast (coeff_toIntegralPowerSeries_cast _ n).trans (E₆_qExpansion_coeff n)
+  exact_mod_cast (coeff_toIntegralPowerSeries_cast _ n).trans (E₆_qExpansion_coeff_intCast n)
 
 /-- The constant coefficient of `integralE4` is `1`. -/
 lemma integralE4_coeff_zero : integralE4.coeff 0 = 1 := by
@@ -88,10 +88,10 @@ lemma integralE6_coeff_of_pos (n : ℕ) (hn : 1 ≤ n) :
     integralE6.coeff n = -((504 : ℤ) * sigma 5 n) := by
   simp [integralE6_coeff, Nat.one_le_iff_ne_zero.1 hn]
 
-/-- The q-expansion of the cube of `E₄` has integral coefficients. -/
-lemma E₄_pow_three_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 (E₄ ^ 3)) := by
+/-- The q-expansion of any natural power of `E₄` has integral coefficients. -/
+lemma E₄_pow_isIntegralPowerSeries (n : ℕ) : IsIntegralPowerSeries (qExpansion 1 (E₄ ^ n)) := by
   rw [← ModularForm.coe_pow, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
-  exact hasCoeffsIn_pow ℤ ℂ E₄_isIntegralPowerSeries 3
+  exact PowerSeries.HasCoeffsIn.pow E₄_isIntegralPowerSeries n
 
 private lemma twelve_dvd_weighted_sigma_aux (n : ℕ) : 12 ∣ 5 * sigma 3 n + 7 * sigma 5 n := by
   have h (d : ℕ) : 12 ∣ 5 * d ^ 3 + 7 * d ^ 5 := by
@@ -103,24 +103,24 @@ private lemma twelve_dvd_weighted_sigma_aux (n : ℕ) : 12 ∣ 5 * sigma 3 n + 7
   simpa [sigma_apply, Finset.mul_sum, Finset.sum_add_distrib] using
     Finset.dvd_sum fun d (_ : d ∈ n.divisors) ↦ h d
 
-private def e4Bar : PowerSeries ℤ := integralE4 - 1
+local notation "e4Bar" => (integralE4 - 1)
 
-private def e6Bar : PowerSeries ℤ := integralE6 - 1
+local notation "e6Bar" => (integralE6 - 1)
 
 private lemma C_dvd_e4Bar : PowerSeries.C 240 ∣ e4Bar := by
   refine PowerSeries.C_dvd_iff.mpr fun m ↦ ?_
-  rw [e4Bar, map_sub, integralE4_coeff, PowerSeries.coeff_one]
+  rw [map_sub, integralE4_coeff, PowerSeries.coeff_one]
   split_ifs <;> simp
 
 private lemma C_dvd_e6Bar : PowerSeries.C 504 ∣ e6Bar := by
   refine PowerSeries.C_dvd_iff.mpr fun m ↦ ?_
-  rw [e6Bar, map_sub, integralE6_coeff, PowerSeries.coeff_one]
+  rw [map_sub, integralE6_coeff, PowerSeries.coeff_one]
   split_ifs <;> simp
 
 -- The linear terms need the congruence between σ₃ and σ₅.
 private lemma linear_part_coeff_dvd (n : ℕ) :
     (1728 : ℤ) ∣ (PowerSeries.C 3 * e4Bar - PowerSeries.C 2 * e6Bar).coeff n := by
-  simp only [map_sub, PowerSeries.coeff_C_mul, e4Bar, e6Bar, integralE4_coeff, integralE6_coeff,
+  simp only [map_sub, PowerSeries.coeff_C_mul, integralE4_coeff, integralE6_coeff,
     PowerSeries.coeff_one]
   split_ifs
   · simp
@@ -129,16 +129,15 @@ private lemma linear_part_coeff_dvd (n : ℕ) :
     push_cast at hc'
     exact ⟨c, by linear_combination 144 * hc'⟩
 
-/-- Every coefficient of `integralE4 ^ 3 - integralE6 ^ 2` is divisible by `1728`.
-
-Writing `E₄ = 1 + e₄` and `E₆ = 1 + e₆`, where `240 ∣ e₄` and `504 ∣ e₆` coefficientwise,
-`E₄³ - E₆² = (e₄³ + 3e₄² - e₆²) + (3e₄ - 2e₆)`. The nonlinear terms are divisible by `1728`
-individually. The linear part has coefficients `144 (5σ₃(n) + 7σ₅(n))`. -/
+/-- Every coefficient of `integralE4 ^ 3 - integralE6 ^ 2` is divisible by `1728`. -/
 lemma eisenstein_difference_coeff_dvd (n : ℕ) :
     1728 ∣ (integralE4 ^ 3 - integralE6 ^ 2).coeff n := by
+  -- Writing `E₄ = 1 + e₄` and `E₆ = 1 + e₆`, where `240 ∣ e₄` and `504 ∣ e₆` coefficientwise,
+  -- `E₄³ - E₆² = (e₄³ + 3e₄² - e₆²) + (3e₄ - 2e₆)`. The nonlinear terms are divisible by `1728`
+  -- individually. The linear part has coefficients `144 (5σ₃(n) + 7σ₅(n))`.
   have hid : integralE4 ^ 3 - integralE6 ^ 2 = e4Bar ^ 3 + PowerSeries.C 3 * e4Bar ^ 2 -
       e6Bar ^ 2 + (PowerSeries.C 3 * e4Bar - PowerSeries.C 2 * e6Bar) := by
-    simp only [e4Bar, e6Bar, map_ofNat]
+    simp only [map_ofNat]
     ring
   rw [hid, map_add]
   refine dvd_add (PowerSeries.C_dvd_iff.mp (dvd_sub (dvd_add ?_ ?_) ?_) n) (linear_part_coeff_dvd n)
@@ -182,7 +181,8 @@ lemma discriminant_qExpansion_eq_smul_eisenstein_difference :
 /-- The q-expansion of the modular discriminant has integral coefficients. -/
 lemma discriminant_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 discriminant) := by
   rw [discriminant_qExpansion_eq_smul_eisenstein_difference]
-  simpa using hasCoeffsIn_inv_smul_of_dvd map_integralE4_pow_three_sub_integralE6_pow_two
+  simpa using PowerSeries.HasCoeffsIn.inv_smul_of_dvd
+    map_integralE4_pow_three_sub_integralE6_pow_two
     eisenstein_difference_coeff_dvd
 
 /-- The integral q-expansion of the modular discriminant. -/

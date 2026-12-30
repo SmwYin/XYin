@@ -22,10 +22,6 @@ open scoped Manifold MatrixGroups
 
 namespace ModularFunction
 
-/-- The modular invariant has period one. -/
-theorem j_periodic : Periodic (j ∘ UpperHalfPlane.ofComplex) 1 :=
-  _root_.j_periodic
-
 /-- The modular invariant has at most exponential growth at infinity. -/
 theorem j_isOfExponentialGrowth : IsOfExponentialGrowth j :=
   isOfExponentialGrowth_of_meromorphicAt_cuspFunction one_pos j_periodic

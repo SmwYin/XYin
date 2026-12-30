@@ -16,7 +16,7 @@ open scoped Topology
 
 namespace Function.Periodic
 
-/-- If the cusp function has no finite limit on the punctured neighbourhood of zero,
+/-- If the cusp function has no finite limit on the punctured neighborhood of zero,
 `limUnder` assigns it an arbitrary complex value at zero. -/
 lemma cuspFunction_zero_eq_choice_of_no_limit {h : ℝ} {g : ℂ → ℂ}
     (hn : ¬ ∃ c, Tendsto (cuspFunction h g) (𝓝[≠] (0 : ℂ)) (𝓝 c)) :

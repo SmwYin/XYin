@@ -112,14 +112,20 @@ theorem isLeadingEntry_submatrix_orderIso {R : Type*} [Zero R] {A : Matrix m n R
 
 variable [Preorder m] [Preorder m'] {A : Matrix m n ℤ}
 
-/-- Hermite normal form is preserved by reindexing rows and columns along order isomorphisms. -/
-theorem IsHermiteNormalForm.submatrix_orderIso (h : A.IsHermiteNormalForm) (f : m' ≃o m)
+/-- Hermite normal form is preserved by selecting rows in order and reindexing columns. -/
+theorem IsHermiteNormalForm.submatrix_strictMono (h : A.IsHermiteNormalForm)
+    {f : m' → m} (hf : StrictMono f)
     (e : n' ≃o n) : (A.submatrix f e).IsHermiteNormalForm where
-  isRowEchelon i₁ i₂ hlt j₂ hz := h.isRowEchelon (f.lt_iff_lt.2 hlt) fun j hj ↦ by
+  isRowEchelon i₁ i₂ hlt j₂ hz := h.isRowEchelon (hf hlt) fun j hj ↦ by
     simpa using hz (e.symm j) (e.symm_apply_apply j₂ ▸ e.symm.lt_iff_lt.2 hj)
   pos _ _ hc := h.pos ((isLeadingEntry_submatrix_orderIso f e).1 hc)
   mem_Ico _ _ _ hlt hc :=
-    h.mem_Ico (f.lt_iff_lt.2 hlt) ((isLeadingEntry_submatrix_orderIso f e).1 hc)
+    h.mem_Ico (hf hlt) ((isLeadingEntry_submatrix_orderIso f e).1 hc)
+
+/-- Hermite normal form is preserved by reindexing rows and columns along order isomorphisms. -/
+theorem IsHermiteNormalForm.submatrix_orderIso (h : A.IsHermiteNormalForm) (f : m' ≃o m)
+    (e : n' ≃o n) : (A.submatrix f e).IsHermiteNormalForm :=
+  h.submatrix_strictMono f.strictMono e
 
 end Reindex
 

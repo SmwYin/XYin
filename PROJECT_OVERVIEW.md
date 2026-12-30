@@ -423,6 +423,10 @@ functions.
 
 ## Part 5: Generalisation Opportunities
 
+> **Update on G2.** The ten Laurent expansion operations listed in G2 now accept any real
+> width. For nonpositive widths, `analyticAt_cuspFunction_of_nonpos` reduces addition and
+> multiplication to ordinary q-expansions. The table retains the original assessment.
+
 The literature references are standard textbooks, cited from memory at chapter or section level. No web literature
 search was run beyond three checks that mathlib master has no j-function, cusp-representative q-expansions or Laurent
 series of meromorphic germs; those checks found nothing, which is weak evidence.

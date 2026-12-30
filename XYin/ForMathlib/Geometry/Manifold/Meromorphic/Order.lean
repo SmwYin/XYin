@@ -6,7 +6,7 @@ Authors: Xiangmiao Yin
 module
 
 public import Mathlib.Analysis.Meromorphic.Order
-public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Basic
+public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic
 
 /-! # Order of a meromorphic function in one local coordinate -/
 
@@ -68,17 +68,20 @@ theorem mmeromorphicOrderAt_sub (hf : MMeromorphicAt 𝕜 f x) (hg : MMeromorphi
   simpa [sub_eq_add_neg] using mmeromorphicOrderAt_add (g := -g) hf (MeromorphicAt.neg hg)
 
 /-- A meromorphic scalar multiple has order equal to the sum of the scalar and vector orders. -/
-theorem mmeromorphicOrderAt_smul {a : M → 𝕜} (ha : MMeromorphicAt 𝕜 a x)
+theorem mmeromorphicOrderAt_smul {R : Type*} [NormedRing R] [NoZeroDivisors R]
+    [Module R E] [IsBoundedSMul R E] [Module.IsTorsionFree R E]
+    [NormedAlgebra 𝕜 R] [IsScalarTower 𝕜 R E] {a : M → R} (ha : MMeromorphicAt 𝕜 a x)
     (hf : MMeromorphicAt 𝕜 f x) :
     mmeromorphicOrderAt 𝕜 (a • f) x = mmeromorphicOrderAt 𝕜 a x + mmeromorphicOrderAt 𝕜 f x :=
   meromorphicOrderAt_smul ha hf
 
-variable {u v : M → 𝕜}
+variable {K : Type*} [NontriviallyNormedField K] [NormedAlgebra 𝕜 K] {u v : M → K}
 
 /-- Orders add under multiplication, so a zero can cancel a pole. -/
-theorem mmeromorphicOrderAt_mul (hu : MMeromorphicAt 𝕜 u x) (hv : MMeromorphicAt 𝕜 v x) :
+theorem mmeromorphicOrderAt_mul {K : Type*} [NormedRing K] [NoZeroDivisors K]
+    [NormedAlgebra 𝕜 K] {u v : M → K} (hu : MMeromorphicAt 𝕜 u x) (hv : MMeromorphicAt 𝕜 v x) :
     mmeromorphicOrderAt 𝕜 (u * v) x = mmeromorphicOrderAt 𝕜 u x + mmeromorphicOrderAt 𝕜 v x :=
-  meromorphicOrderAt_mul hu hv
+  mmeromorphicOrderAt_smul hu hv
 
 /-- The quotient rule for orders uses subtraction in `WithTop ℤ` even for a zero denominator. -/
 theorem mmeromorphicOrderAt_div (hu : MMeromorphicAt 𝕜 u x) (hv : MMeromorphicAt 𝕜 v x) :
@@ -90,10 +93,20 @@ theorem mmeromorphicOrderAt_inv : mmeromorphicOrderAt 𝕜 u⁻¹ x = -mmeromorp
   meromorphicOrderAt_inv (f := u ∘ (extChartAt 𝓘(𝕜) x).symm)
 
 /-- A natural power multiplies the order by its exponent, giving order zero for `u ^ 0`. -/
-theorem mmeromorphicOrderAt_pow (hu : MMeromorphicAt 𝕜 u x) (n : ℕ) :
-    mmeromorphicOrderAt 𝕜 (u ^ n) x = n * mmeromorphicOrderAt 𝕜 u x :=
-  meromorphicOrderAt_pow hu
-
+theorem mmeromorphicOrderAt_pow {A : Type*} [NormedRing A] [NormedAlgebra 𝕜 A] [NoZeroDivisors A]
+    [Nontrivial A] {u : M → A} (hu : MMeromorphicAt 𝕜 u x) (n : ℕ) :
+    mmeromorphicOrderAt 𝕜 (u ^ n) x = n * mmeromorphicOrderAt 𝕜 u x := by
+  induction n with
+  | zero =>
+    classical
+    simpa using! (mmeromorphicOrderAt_const 𝕜 x (1 : A))
+  | succ n ih =>
+    rw [pow_succ, mmeromorphicOrderAt_mul (hu.pow n) hu, ih]
+    cases mmeromorphicOrderAt 𝕜 u x
+    · rw [WithTop.add_top, WithTop.mul_top (by exact_mod_cast Nat.succ_ne_zero n)]
+    · norm_cast
+      push_cast
+      ring
 /-- For integer powers the same order formula covers both powers and reciprocals. -/
 theorem mmeromorphicOrderAt_zpow (hu : MMeromorphicAt 𝕜 u x) (n : ℤ) :
     mmeromorphicOrderAt 𝕜 (u ^ n) x = n * mmeromorphicOrderAt 𝕜 u x :=

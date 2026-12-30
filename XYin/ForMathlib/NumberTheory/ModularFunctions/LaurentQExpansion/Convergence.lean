@@ -17,7 +17,7 @@ The coefficients are uniquely determined by this reconstruction and a lower supp
 -/
 
 open Complex Function LaurentSeries ModularForm Set UpperHalfPlane
-open scoped Manifold
+open scoped Manifold Topology
 
 public noncomputable section
 
@@ -25,7 +25,7 @@ local notation "𝕢" => Periodic.qParam
 
 /-- A sum over integers supported above `-N` may be reindexed by `n - N`. -/
 lemma hasSum_int_iff_natCast_sub_of_eq_zero {α : Type*} [AddCommMonoid α] [TopologicalSpace α]
-    {a : ℤ → α} {s : α} (N : ℕ) (ha : ∀ j < -(N : ℤ), a j = 0) :
+    {a : ℤ → α} {s : α} (N : ℤ) (ha : ∀ j < -N, a j = 0) :
     HasSum a s ↔ HasSum (fun n : ℕ ↦ a ((n : ℤ) - N)) s := by
   symm
   refine (sub_left_injective.comp Int.ofNat_injective).hasSum_iff fun j hj ↦ ha j ?_
@@ -111,37 +111,53 @@ lemma laurentqExpansion_coeff_natCast_sub_of_poleOrder_le {h : ℝ} (hh : 0 < h)
   simp [laurentqExpansion_eq_shiftedLaurent hh hfmero hN, shiftedLaurent,
     HahnSeries.coeff_single_mul, PowerSeries.coeff_coe]
 
-/-- A lower-bounded Laurent expansion reconstructing a function has its canonical coefficients.
+/-- A convergent expansion in nonnegative powers makes the cusp germ analytic at zero. -/
+lemma UpperHalfPlane.analyticAt_cuspFunction_of_hasSum_qExpansion {h : ℝ} (hh : 0 < h)
+    {f : ℍ → ℂ} {c : ℕ → ℂ} (hf : ∀ τ : ℍ, HasSum (fun n ↦ c n • 𝕢 h τ ^ n) (f τ)) :
+    AnalyticAt ℂ (cuspFunction h f) 0 := by
+  refine ⟨FormalMultilinearSeries.ofScalars ℂ c, hasFPowerSeriesAt_iff.mpr ?_⟩
+  filter_upwards [Metric.ball_mem_nhds (0 : ℂ) zero_lt_one] with q hq
+  simp only [zero_add, FormalMultilinearSeries.coeff_ofScalars]
+  rcases eq_or_ne q 0 with rfl | hq0
+  · rw [cuspFunction_apply_zero_of_tendsto hh (tendsto_atImInfty_of_hasSum_qExpansion hh hf)]
+    simpa +contextual [zero_pow_eq] using hasSum_ite_eq 0 (c 0)
+  have hi := Periodic.im_invQParam_pos_of_norm_lt_one hh (mem_ball_zero_iff.mp hq) hq0
+  rw [cuspFunction_apply_of_ne_zero _ _ hq0, ofComplex_apply_of_im_pos hi]
+  simpa [Periodic.qParam_right_inv hh.ne' hq0, mul_comm] using hf ⟨Periodic.invQParam h q, hi⟩
 
-Only meromorphy at the cusp is required: the convergent reconstruction is supplied as a hypothesis.
--/
+/-- A lower-bounded Laurent expansion reconstructing a function has its canonical coefficients. -/
 lemma laurentqExpansion_coeff_unique {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
-    (hfmero : MeromorphicAt (cuspFunction h f) 0) {c : ℤ → ℂ} {N : ℕ} (hc : ∀ j < -(N : ℤ), c j = 0)
+    {c : ℤ → ℂ} {N : ℕ} (hc : ∀ j < -(N : ℤ), c j = 0)
     (hsum : ∀ τ : ℍ, HasSum (fun j : ℤ ↦ c j * 𝕢 h τ ^ j) (f τ)) (j : ℤ) :
     c j = (laurentqExpansion h f).coeff j := by
+  -- Each shift clearing the lower bound gives a convergent ordinary expansion.
+  have hs (M : ℕ) (hM : N ≤ M) (τ : ℍ) :
+      HasSum (fun n : ℕ ↦ c ((n : ℤ) - M) • 𝕢 h τ ^ n) (𝕢 h τ ^ M * f τ) := by
+    refine (((hasSum_int_iff_natCast_sub_of_eq_zero M ?_).mp (hsum τ)).mul_left
+      (𝕢 h τ ^ M)).congr_fun fun k ↦ ?_
+    · intro k hk
+      rw [hc k (by lia), zero_mul]
+    · simp [zpow_sub₀ (Periodic.qParam_ne_zero τ), mul_left_comm (𝕢 h τ ^ M),
+        mul_div_cancel₀ _ (pow_ne_zero _ (Periodic.qParam_ne_zero τ))]
+  have hfmero := meromorphicAt_cuspFunction_of_regularization (f := f) (N := N) rfl
+    (analyticAt_cuspFunction_of_hasSum_qExpansion hh (hs N le_rfl)).meromorphicAt
   -- Clear both lower bounds and shift the given index `j` into the Taylor range.
   let M := N + poleOrder h f + (-j).toNat
   have hM : poleOrder h f ≤ M := by lia
   let n := (j + M).toNat
   rw [show j = (n : ℤ) - M by lia, laurentqExpansion_coeff_natCast_sub_of_poleOrder_le hh hfmero hM]
   let : FunLike (ℍ → ℂ) ℍ ℂ := ⟨id, injective_id⟩
-  refine UpperHalfPlane.qExpansion_coeff_unique (fun τ : ℍ ↦ 𝕢 h τ ^ M * f τ)
+  exact UpperHalfPlane.qExpansion_coeff_unique (fun τ : ℍ ↦ 𝕢 h τ ^ M * f τ)
     (c := fun m ↦ c ((m : ℤ) - M)) hh
-    (analyticAt_cuspFunction_qpow_of_poleOrder_le hh hfmero hM) (fun τ ↦ ?_) n
-  refine (((hasSum_int_iff_natCast_sub_of_eq_zero M ?_).mp (hsum τ)).mul_left
-    (𝕢 h τ ^ M)).congr_fun fun k ↦ ?_
-  · intro k hk
-    rw [hc k (by lia), zero_mul]
-  · simp [zpow_sub₀ (Periodic.qParam_ne_zero τ), mul_left_comm (𝕢 h τ ^ M),
-      mul_div_cancel₀ _ (pow_ne_zero _ (Periodic.qParam_ne_zero τ))]
+    (analyticAt_cuspFunction_qpow_of_poleOrder_le hfmero hM) (hs M (by lia)) n
 
-/-- A formal Laurent series reconstructing a cusp-meromorphic function is its q-expansion. -/
+/-- A formal Laurent series reconstructing a function is its q-expansion. -/
 lemma laurentqExpansion_eq_of_hasSum {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
-    (hfmero : MeromorphicAt (cuspFunction h f) 0) {L : LaurentSeries ℂ}
+    {L : LaurentSeries ℂ}
     (hsum : ∀ τ : ℍ, HasSum (fun j : ℤ ↦ L.coeff j * 𝕢 h τ ^ j) (f τ)) :
     laurentqExpansion h f = L := by
   refine HahnSeries.ext <| funext fun j ↦ ?_
-  refine (laurentqExpansion_coeff_unique hh hfmero (N := L.order.natAbs) ?_ hsum j).symm
+  refine (laurentqExpansion_coeff_unique hh (N := L.order.natAbs) ?_ hsum j).symm
   intro k hk
   rw [Int.natCast_natAbs] at hk
   exact HahnSeries.coeff_eq_zero_of_lt_order (hk.trans_le (neg_abs_le _))

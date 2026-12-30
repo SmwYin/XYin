@@ -143,10 +143,9 @@ theorem coe_restrict {Γ' : Subgroup (GL (Fin 2) ℝ)} (f : ModularFunction Γ) 
 
 /-! ### The q-expansion form of the cusp condition -/
 
-/-- For discrete `Γ` of determinant `±1`, a modular function is meromorphic at every cusp in the
-q-expansion sense: after any scaling matrix, some positive period exists and the cusp function is
-meromorphic at `q = 0`. -/
-theorem meromorphic_at_cusps [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
+/-- For a group with determinants in `{±1}`, every cusp chart admits a positive period
+for which the cusp function is meromorphic at `q = 0`. -/
+theorem meromorphic_at_cusps [Γ.HasDetPlusMinusOne]
     (f : ModularFunction Γ) {c : OnePoint ℝ} (hc : IsCusp c Γ) : c.IsMeromorphicAt f :=
   (OnePoint.isOfExponentialGrowthAt_iff_isMeromorphicAt f.toSlashInvariantForm
     f.meromorphicNF hc).1 (f.expBounded_at_cusps hc)

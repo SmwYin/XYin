@@ -20,15 +20,15 @@ variable {h : ℝ} {f g : ℍ → ℂ} {M : ℕ} {n : ℤ}
 
 example (hM : poleOrder h f = M) (hn : n ≥ -(M : ℤ)) :
     (laurentqExpansion h f).coeff n = (toQExpansion h f).coeff (Int.toNat (n + M)) :=
-  laurentqExpansion.coeff_of_geq' hM hn
+  laurentqExpansion.coeff_of_neg_poleOrder_le' hM hn
 
 example (hn : n ≥ -(poleOrder h f : ℤ)) (hpr : poleRemoved h f = g) :
     (laurentqExpansion h f).coeff n = (qExpansion h g).coeff (Int.toNat (n + poleOrder h f)) := by
-  rw [laurentqExpansion.coeff_of_geq hn, toQExpansion, hpr]
+  rw [laurentqExpansion.coeff_of_neg_poleOrder_le hn, toQExpansion, hpr]
 
 example (h1 : poleOrder h f = 1) (hpr : poleRemoved h f = g) (hn : n ≥ -(1 : ℤ)) :
     (laurentqExpansion h f).coeff n = (qExpansion h g).coeff (Int.toNat (n + 1)) := by
-  rw [laurentqExpansion.coeff_of_geq' h1 hn, toQExpansion, hpr, Nat.cast_one]
+  rw [laurentqExpansion.coeff_of_neg_poleOrder_le' h1 hn, toQExpansion, hpr, Nat.cast_one]
 
 example (hM : poleOrder h f = M) (hn : n < -(M : ℤ)) :
     (laurentqExpansion h f).coeff n = 0 :=

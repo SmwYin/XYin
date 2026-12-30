@@ -10,11 +10,11 @@ public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Geometry.Manifold.Notation
 
 /-!
-# Meromorphy on spaces modelled on a normed field
+# Meromorphy on spaces modeled on a normed field
 
 Use the preferred chart at each point. No atlas compatibility is needed to define this
 predicate. For invariance under changes of analytic coordinates see `Composition`.
-The value at the centre is immaterial. `MMeromorphicNFAt` additionally fixes that value.
+The value at the center is immaterial. `MMeromorphicNFAt` additionally fixes that value.
 -/
 
 @[expose] public section
@@ -30,31 +30,32 @@ variable (𝕜 : Type*) [NontriviallyNormedField 𝕜]
 def MMeromorphicAt (f : M → E) (x : M) : Prop :=
   MeromorphicAt (f ∘ (extChartAt 𝓘(𝕜) x).symm) (extChartAt 𝓘(𝕜) x x)
 
-/-- Meromorphy in a neighbourhood of every point of a set. -/
+/-- Meromorphy in a neighborhood of every point of a set. -/
 def MMeromorphicOn (f : M → E) (s : Set M) : Prop := ∀ x ∈ s, MMeromorphicAt 𝕜 f x
 
 /-- Meromorphy at every point of the space. -/
 def MMeromorphic (f : M → E) : Prop := ∀ x, MMeromorphicAt 𝕜 f x
 
+section Chart
+variable (H : Type*) [TopologicalSpace H] {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+
 /-- Two functions agree near `x` iff their coordinate expressions agree near its image. -/
 theorem eventuallyEq_comp_chart_symm_iff {α : Type*} {f g : M → α} {x : M} :
-    f ∘ (extChartAt 𝓘(𝕜) x).symm =ᶠ[𝓝 (extChartAt 𝓘(𝕜) x x)]
-      g ∘ (extChartAt 𝓘(𝕜) x).symm ↔ f =ᶠ[𝓝 x] g :=
-  (chartAt 𝕜 x).eventually_nhds' (fun y ↦ f y = g y) (mem_chart_source 𝕜 x)
+    f ∘ (chartAt H x).symm =ᶠ[𝓝 (chartAt H x x)]
+      g ∘ (chartAt H x).symm ↔ f =ᶠ[𝓝 x] g :=
+  (chartAt H x).eventually_nhds' (fun y ↦ f y = g y) (mem_chart_source H x)
 
-/-- Passing to a chart preserves and reflects equality on punctured neighbourhoods,
-even when the two functions take different values at the centre. -/
+/-- Passing to a chart preserves and reflects equality on punctured neighborhoods,
+even when the two functions take different values at the center. -/
 theorem eventuallyEq_comp_chart_symm_nhdsNE_iff {α : Type*} {f g : M → α} {x : M} :
-    f ∘ (extChartAt 𝓘(𝕜) x).symm =ᶠ[𝓝[≠] (extChartAt 𝓘(𝕜) x x)]
-      g ∘ (extChartAt 𝓘(𝕜) x).symm ↔ f =ᶠ[𝓝[≠] x] g := by
-  let e := chartAt 𝕜 x
-  have hx : x ∈ e.source := mem_chart_source 𝕜 x
-  change f ∘ e.symm =ᶠ[𝓝[≠] e x] g ∘ e.symm ↔ _
-  rw [EventuallyEq, EventuallyEq, eventually_nhdsWithin_iff, eventually_nhdsWithin_iff,
-    e.eventually_nhds _ hx]
-  apply eventually_congr
-  filter_upwards [e.open_source.mem_nhds hx] with y hy
-  simp [e.left_inv hy, e.injOn.eq_iff hy hx]
+    f ∘ (chartAt H x).symm =ᶠ[𝓝[≠] (chartAt H x x)]
+      g ∘ (chartAt H x).symm ↔ f =ᶠ[𝓝[≠] x] g := by
+  let e := chartAt H x
+  have hx : x ∈ e.source := mem_chart_source H x
+  have hi : e.IsImage {x} {e x} := fun _ hy ↦ e.injOn.eq_iff hy hx
+  rw [← eventuallyEq_map, hi.compl.symm.map_nhdsWithin_eq (e.map_source hx), e.left_inv hx]
+
+end Chart
 
 /-- A constant function is meromorphic at every point, in any preferred chart. -/
 theorem MMeromorphicAt.const (c : E) (x : M) : MMeromorphicAt 𝕜 (fun _ ↦ c) x :=
@@ -66,17 +67,17 @@ theorem MMeromorphic.const (c : E) : MMeromorphic 𝕜 (fun _ : M ↦ c) :=
 
 variable {𝕜} {f g : M → E} {x : M} {s t : Set M}
 
-/-- Changing the value at `x` or away from a neighbourhood of `x` preserves meromorphy there. -/
+/-- Changing the value at `x` or away from a neighborhood of `x` preserves meromorphy there. -/
 theorem MMeromorphicAt.congr (hf : MMeromorphicAt 𝕜 f x) (h : f =ᶠ[𝓝[≠] x] g) :
     MMeromorphicAt 𝕜 g x :=
   MeromorphicAt.congr hf ((eventuallyEq_comp_chart_symm_nhdsNE_iff 𝕜).mpr h)
 
-/-- Transfer meromorphy using equality on a full neighbourhood of `x`. -/
+/-- Transfer meromorphy using equality on a full neighborhood of `x`. -/
 theorem MMeromorphicAt.congr_nhds (hf : MMeromorphicAt 𝕜 f x) (h : f =ᶠ[𝓝 x] g) :
     MMeromorphicAt 𝕜 g x :=
   hf.congr (h.filter_mono nhdsWithin_le_nhds)
 
-/-- Specialise global meromorphy to a point. -/
+/-- Specialize global meromorphy to a point. -/
 theorem MMeromorphic.mmeromorphicAt (hf : MMeromorphic 𝕜 f) (x : M) : MMeromorphicAt 𝕜 f x := hf x
 
 /-- A globally meromorphic function is meromorphic on every set, with no openness assumption. -/

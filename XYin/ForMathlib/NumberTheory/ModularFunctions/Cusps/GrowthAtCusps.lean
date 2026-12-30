@@ -92,6 +92,15 @@ lemma IsExpBoundedAt.add (hf : IsExpBoundedAt c f k) (hf' : IsExpBoundedAt c f' 
 lemma IsExpBoundedAt.neg (hf : IsExpBoundedAt c f k) : IsExpBoundedAt c (-f) k :=
   fun g hg ↦ by simpa only [SlashAction.neg_slash] using (hf g hg).neg
 
+/-- Forms of the same weight with exponential growth at a cusp are closed under subtraction. -/
+lemma IsExpBoundedAt.sub (hf : IsExpBoundedAt c f k) (hf' : IsExpBoundedAt c f' k) :
+    IsExpBoundedAt c (f - f') k := by
+  simpa only [sub_eq_add_neg] using hf.add hf'.neg
+
+/-- Multiplication by a complex scalar preserves the growth bound at any weight. -/
+lemma IsExpBoundedAt.const_smul (a : ℂ) (hf : IsExpBoundedAt c f k) : IsExpBoundedAt c (a • f) k :=
+  fun g hg ↦ by simpa only [ModularForm.smul_slash] using (hf g hg).smul _
+
 /-- Multiplication adds the two weights and preserves the exponential cusp condition. -/
 lemma IsExpBoundedAt.mul (hf : IsExpBoundedAt c f k) (hf' : IsExpBoundedAt c f' k') :
     IsExpBoundedAt c (f * f') (k + k') := fun g hg ↦ by
@@ -125,8 +134,8 @@ lemma neg (hf : IsOfExponentialGrowthAt c f) : IsOfExponentialGrowthAt c (-f) :=
 
 /-- The weight-zero growth condition is closed under subtraction. -/
 lemma sub (hf : IsOfExponentialGrowthAt c f) (hf' : IsOfExponentialGrowthAt c f') :
-    IsOfExponentialGrowthAt c (f - f') := by
-  simpa only [sub_eq_add_neg] using hf.add hf'.neg
+    IsOfExponentialGrowthAt c (f - f') :=
+  IsExpBoundedAt.sub hf hf'
 
 /-- Products preserve the growth condition at a cusp because both factors have weight zero. -/
 lemma mul (hf : IsOfExponentialGrowthAt c f) (hf' : IsOfExponentialGrowthAt c f') :
@@ -135,7 +144,7 @@ lemma mul (hf : IsOfExponentialGrowthAt c f) (hf' : IsOfExponentialGrowthAt c f'
 
 /-- Multiplication by a complex scalar preserves the growth condition at any cusp. -/
 lemma const_smul (a : ℂ) (hf : IsOfExponentialGrowthAt c f) : IsOfExponentialGrowthAt c (a • f) :=
-  fun g hg ↦ by simpa only [ModularForm.smul_slash] using (hf g hg).smul _
+  IsExpBoundedAt.const_smul a hf
 
 /-- Each weight-zero slash transform of a constant function is constant and hence bounded. -/
 lemma const (a : ℂ) : IsOfExponentialGrowthAt c fun _ ↦ a := fun g _ ↦ by
@@ -152,28 +161,46 @@ lemma isExpBoundedAt_const (a : ℂ) : IsExpBoundedAt c (fun _ ↦ a) 0 :=
 section SL2Z
 
 /-- At a cusp of `SL₂(ℤ)`, exponential growth can be tested with one integral scaling matrix. -/
-lemma isOfExponentialGrowthAt_iff_exists_SL2Z (hc : IsCusp c 𝒮ℒ) :
-    IsOfExponentialGrowthAt c f ↔
-      ∃ γ : SL(2, ℤ), mapGL ℝ γ • ∞ = c ∧ IsOfExponentialGrowth (f ∣[(0 : ℤ)] γ) := by
-  refine ⟨fun h ↦ ?_, fun ⟨γ, hγ, h⟩ ↦ (isOfExponentialGrowthAt_iff hγ).2 h⟩
+lemma isExpBoundedAt_iff_exists_SL2Z (hc : IsCusp c 𝒮ℒ) :
+    IsExpBoundedAt c f k ↔
+      ∃ γ : SL(2, ℤ), mapGL ℝ γ • ∞ = c ∧ IsOfExponentialGrowth (f ∣[k] γ) := by
+  refine ⟨fun h ↦ ?_, fun ⟨γ, hγ, h⟩ ↦ (isExpBoundedAt_iff hγ).2 h⟩
   obtain ⟨γ, hγ⟩ := isCusp_SL2Z_iff'.mp hc
   exact ⟨γ, hγ.symm, h _ hγ.symm⟩
 
 /-- At a cusp of `SL₂(ℤ)`, exponential growth holds iff it holds after every integral scaling
 matrix. -/
-lemma isOfExponentialGrowthAt_iff_forall_SL2Z (hc : IsCusp c 𝒮ℒ) :
-    IsOfExponentialGrowthAt c f ↔
-      ∀ γ : SL(2, ℤ), mapGL ℝ γ • ∞ = c → IsOfExponentialGrowth (f ∣[(0 : ℤ)] γ) := by
+lemma isExpBoundedAt_iff_forall_SL2Z (hc : IsCusp c 𝒮ℒ) :
+    IsExpBoundedAt c f k ↔
+      ∀ γ : SL(2, ℤ), mapGL ℝ γ • ∞ = c → IsOfExponentialGrowth (f ∣[k] γ) := by
   refine ⟨fun h γ hγ ↦ h _ hγ, fun h ↦ ?_⟩
   obtain ⟨γ, hγ⟩ := isCusp_SL2Z_iff'.mp hc
-  exact (isOfExponentialGrowthAt_iff hγ.symm).2 (h γ hγ.symm)
+  exact (isExpBoundedAt_iff hγ.symm).2 (h γ hγ.symm)
 
 /-- A function all of whose integral transforms have exponential growth at infinity has
 exponential growth at every cusp of `SL₂(ℤ)`. -/
+lemma isExpBoundedAt_of_forall_SL2Z
+    (h : ∀ γ : SL(2, ℤ), IsOfExponentialGrowth (f ∣[k] γ)) (hc : IsCusp c 𝒮ℒ) :
+    IsExpBoundedAt c f k :=
+  (isExpBoundedAt_iff_forall_SL2Z hc).2 fun γ _ ↦ h γ
+
+/-- Weight-zero specialization of the single representative criterion. -/
+lemma isOfExponentialGrowthAt_iff_exists_SL2Z (hc : IsCusp c 𝒮ℒ) :
+    IsOfExponentialGrowthAt c f ↔
+      ∃ γ : SL(2, ℤ), mapGL ℝ γ • ∞ = c ∧ IsOfExponentialGrowth (f ∣[(0 : ℤ)] γ) :=
+  isExpBoundedAt_iff_exists_SL2Z hc
+
+/-- Weight-zero specialization of the criterion using all representatives. -/
+lemma isOfExponentialGrowthAt_iff_forall_SL2Z (hc : IsCusp c 𝒮ℒ) :
+    IsOfExponentialGrowthAt c f ↔
+      ∀ γ : SL(2, ℤ), mapGL ℝ γ • ∞ = c → IsOfExponentialGrowth (f ∣[(0 : ℤ)] γ) :=
+  isExpBoundedAt_iff_forall_SL2Z hc
+
+/-- For weight zero, it suffices to check the growth of all integral transforms. -/
 lemma isOfExponentialGrowthAt_of_forall_SL2Z
     (h : ∀ γ : SL(2, ℤ), IsOfExponentialGrowth (f ∣[(0 : ℤ)] γ)) (hc : IsCusp c 𝒮ℒ) :
     IsOfExponentialGrowthAt c f :=
-  (isOfExponentialGrowthAt_iff_forall_SL2Z hc).2 fun γ _ ↦ h γ
+  isExpBoundedAt_of_forall_SL2Z h hc
 
 end SL2Z
 

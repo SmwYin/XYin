@@ -12,7 +12,7 @@ public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Order
 # Meromorphic functions in normal form in one local coordinate
 
 At a removable singularity we take the analytic extension and at a pole we take zero.
-In particular the value at the centre is determined by the punctured germ.
+In particular the value at the center is determined by the punctured germ.
 -/
 
 @[expose] public section
@@ -28,7 +28,7 @@ variable (𝕜 : Type*) [NontriviallyNormedField 𝕜]
 def MMeromorphicNFAt (f : M → E) (x : M) : Prop :=
   MeromorphicNFAt (f ∘ (extChartAt 𝓘(𝕜) x).symm) (extChartAt 𝓘(𝕜) x x)
 
-/-- Normal form in a neighbourhood of every point of a set. -/
+/-- Normal form in a neighborhood of every point of a set. -/
 def MMeromorphicNFOn (f : M → E) (s : Set M) : Prop := ∀ x ∈ s, MMeromorphicNFAt 𝕜 f x
 
 /-- Normal form at every point. -/
@@ -123,23 +123,57 @@ theorem MMeromorphicNFOn.neg (hf : MMeromorphicNFOn 𝕜 f s) : MMeromorphicNFOn
 /-- The pointwise negative of a map in normal form is again in normal form. -/
 theorem MMeromorphicNF.neg (hf : MMeromorphicNF 𝕜 f) : MMeromorphicNF 𝕜 (-f) := fun x ↦ (hf x).neg
 
+section Scalar
+
+variable {A : Type*} [NormedRing A] [NoZeroDivisors A] [Module A E] [IsBoundedSMul A E]
+  [SMulCommClass 𝕜 A E] [Module.IsTorsionFree A E]
+
 /-- Multiplication by a constant scalar preserves normal form at `x`, even for scalar zero. -/
-theorem MMeromorphicNFAt.const_smul (hf : MMeromorphicNFAt 𝕜 f x) (c : 𝕜) :
-    MMeromorphicNFAt 𝕜 (c • f) x := MeromorphicNFAt.smul_const (s := c) hf
+theorem MMeromorphicNFAt.const_smul (hf : MMeromorphicNFAt 𝕜 f x) (c : A) :
+    MMeromorphicNFAt 𝕜 (c • f) x := by
+  by_cases hc : c = 0
+  · rw [hc, zero_smul]
+    exact MMeromorphicNFAt.const 𝕜 0 x
+  rcases hf with hf | ⟨m, g, hg, hne, heq⟩
+  · left
+    filter_upwards [hf] with z hz
+    simp only [Function.comp_apply, Pi.smul_apply, Pi.zero_apply] at hz ⊢
+    rw [hz, smul_zero]
+  · refine .inr ⟨m, c • g, hg.const_smul, smul_ne_zero hc hne, ?_⟩
+    filter_upwards [heq] with z hz
+    simp only [Function.comp_apply, Pi.smul_apply, Pi.smul_apply', Pi.pow_apply] at hz ⊢
+    rw [hz, smul_comm (_ : 𝕜) c]
 
 /-- Multiplication by a constant scalar preserves normal form on a set. -/
-theorem MMeromorphicNFOn.const_smul (hf : MMeromorphicNFOn 𝕜 f s) (c : 𝕜) :
+theorem MMeromorphicNFOn.const_smul (hf : MMeromorphicNFOn 𝕜 f s) (c : A) :
     MMeromorphicNFOn 𝕜 (c • f) s := fun x hx ↦ (hf x hx).const_smul c
 
 /-- A constant scalar multiple needs no further normalization. -/
-theorem MMeromorphicNF.const_smul (hf : MMeromorphicNF 𝕜 f) (c : 𝕜) : MMeromorphicNF 𝕜 (c • f) :=
-  fun x ↦ (hf x).const_smul c
+theorem MMeromorphicNF.const_smul (hf : MMeromorphicNF 𝕜 f) (c : A) :
+    MMeromorphicNF 𝕜 (c • f) := fun x ↦ (hf x).const_smul c
 
-variable {u : M → 𝕜}
+end Scalar
+
+variable {K : Type*} [NontriviallyNormedField K] [NormedAlgebra 𝕜 K] {u : M → K}
+
+private theorem meromorphicNFAt_zpow_aux {f : 𝕜 → K} {x : 𝕜} (hf : MeromorphicNFAt f x) (n : ℤ) :
+    MeromorphicNFAt (f ^ n) x := by
+  by_cases hn : n = 0
+  · subst n
+    rw [zpow_zero]
+    exact analyticAt_const.meromorphicNFAt
+  rcases hf with hf | ⟨m, g, hg, hne, heq⟩
+  · left
+    filter_upwards [hf] with z hz
+    simp [hz, zero_zpow n hn]
+  · refine .inr ⟨m * n, g ^ n, hg.zpow hne, zpow_ne_zero n hne, ?_⟩
+    filter_upwards [heq] with z hz
+    simp [hz, Algebra.smul_def, mul_zpow, zpow_mul]
 
 /-- The reciprocal has the correct value at `x` even when `u` has a zero or a pole there. -/
-theorem MMeromorphicNFAt.inv (hu : MMeromorphicNFAt 𝕜 u x) : MMeromorphicNFAt 𝕜 u⁻¹ x :=
-  MeromorphicNFAt.inv hu
+theorem MMeromorphicNFAt.inv (hu : MMeromorphicNFAt 𝕜 u x) : MMeromorphicNFAt 𝕜 u⁻¹ x := by
+  rw [← zpow_neg_one]
+  exact meromorphicNFAt_zpow_aux hu (-1)
 
 /-- A reciprocal stays in normal form on the same set, including at zeros and poles. -/
 theorem MMeromorphicNFOn.inv (hu : MMeromorphicNFOn 𝕜 u s) : MMeromorphicNFOn 𝕜 u⁻¹ s :=
@@ -150,7 +184,7 @@ theorem MMeromorphicNF.inv (hu : MMeromorphicNF 𝕜 u) : MMeromorphicNF 𝕜 u�
 
 /-- An integer power preserves normal form at `x`, including for negative exponents. -/
 theorem MMeromorphicNFAt.zpow (hu : MMeromorphicNFAt 𝕜 u x) (n : ℤ) :
-    MMeromorphicNFAt 𝕜 (u ^ n) x := MeromorphicNFAt.zpow (n := n) hu
+    MMeromorphicNFAt 𝕜 (u ^ n) x := meromorphicNFAt_zpow_aux hu n
 
 /-- Integer powers preserve normal form on a set. -/
 theorem MMeromorphicNFOn.zpow (hu : MMeromorphicNFOn 𝕜 u s) (n : ℤ) :
@@ -160,14 +194,32 @@ theorem MMeromorphicNFOn.zpow (hu : MMeromorphicNFOn 𝕜 u s) (n : ℤ) :
 theorem MMeromorphicNF.zpow (hu : MMeromorphicNF 𝕜 u) (n : ℤ) : MMeromorphicNF 𝕜 (u ^ n) :=
   fun x ↦ (hu x).zpow n
 
-/-- Use the natural power directly when the exponent is a natural number. -/
+section Powers
+
+variable {A : Type*} [NormedRing A] [NormedAlgebra 𝕜 A] [NoZeroDivisors A] {u : M → A}
+
+/-- Natural powers preserve normal form in a normed algebra without zero divisors. -/
 theorem MMeromorphicNFAt.pow (hu : MMeromorphicNFAt 𝕜 u x) (n : ℕ) :
-    MMeromorphicNFAt 𝕜 (u ^ n) x := by simpa only [zpow_natCast] using hu.zpow (n : ℤ)
+    MMeromorphicNFAt 𝕜 (u ^ n) x := by
+  by_cases hn : n = 0
+  · rw [hn, pow_zero]
+    exact MMeromorphicNFAt.const 𝕜 1 x
+  rcases hu with hu | ⟨m, g, hg, hne, heq⟩
+  · left
+    filter_upwards [hu] with z hz
+    simp only [Function.comp_apply, Pi.zero_apply, Pi.pow_apply] at hz ⊢
+    rw [hz, zero_pow hn]
+  · refine .inr ⟨m * n, g ^ n, hg.pow n, pow_ne_zero n hne, ?_⟩
+    filter_upwards [heq] with z hz
+    simp only [Function.comp_apply, Pi.smul_apply', Pi.pow_apply] at hz ⊢
+    rw [hz, smul_pow, zpow_mul, zpow_natCast]
 
 /-- Natural powers preserve normal form on a set. -/
 theorem MMeromorphicNFOn.pow (hu : MMeromorphicNFOn 𝕜 u s) (n : ℕ) :
     MMeromorphicNFOn 𝕜 (u ^ n) s := fun x hx ↦ (hu x hx).pow n
 
 /-- All pointwise natural powers preserve global normal form. -/
-theorem MMeromorphicNF.pow (hu : MMeromorphicNF 𝕜 u) (n : ℕ) : MMeromorphicNF 𝕜 (u ^ n) :=
-  fun x ↦ (hu x).pow n
+theorem MMeromorphicNF.pow (hu : MMeromorphicNF 𝕜 u) (n : ℕ) :
+    MMeromorphicNF 𝕜 (u ^ n) := fun x ↦ (hu x).pow n
+
+end Powers

@@ -38,21 +38,18 @@ def restrict {Γ Γ' : Subgroup (GL (Fin 2) ℝ)} (f : ModularFunction Γ) (h : 
 theorem coe_restrict {Γ Γ' : Subgroup (GL (Fin 2) ℝ)} (f : ModularFunction Γ) (h : Γ' ≤ Γ) :
     (f.restrict h : ℍ → ℂ) = f := rfl
 
-private lemma conjugate_T_pow_mem_Gamma0 (N : ℕ+) (γ : SL(2, ℤ)) :
-    γ * ModularGroup.T ^ (N : ℤ) * γ⁻¹ ∈ CongruenceSubgroup.Gamma0 (N : ℕ) := by
-  have hT : ModularGroup.T ^ (N : ℤ) ∈ CongruenceSubgroup.Gamma (N : ℕ) := by
-    simpa using CongruenceSubgroup.ModularGroup_T_pow_mem_Gamma (N : ℤ) (N : ℤ) dvd_rfl
-  exact CongruenceSubgroup.Gamma0_mem.mpr
-    (CongruenceSubgroup.Gamma_mem.mp ((CongruenceSubgroup.Gamma_normal _).conj_mem _ hT γ)).2.2.1
-
-/-- Every integral modular transform of a weight-zero `Γ₀(N)`-invariant function has period
+/-- Every integral modular transform of a weight-zero `Γ(N)`-invariant function has period
 `N`. No analytic assumptions are needed. -/
-theorem periodic_comp_sl2_of_gamma0_invariant (N : ℕ+) {f : ℍ → ℂ}
-    (hinv : ∀ γ : CongruenceSubgroup.Gamma0 (N : ℕ), f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f)
+theorem periodic_comp_sl2_of_gamma_invariant (N : ℕ) {f : ℍ → ℂ}
+    (hinv : ∀ γ : CongruenceSubgroup.Gamma N, f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f)
     (γ : SL(2, ℤ)) : Periodic (fun z : ℂ ↦ f (γ • ofComplex z)) (N : ℂ) := by
   let t : SL(2, ℤ) := ModularGroup.T ^ (N : ℤ)
   let δ : SL(2, ℤ) := γ * t * γ⁻¹
-  have hδ : δ ∈ CongruenceSubgroup.Gamma0 (N : ℕ) := conjugate_T_pow_mem_Gamma0 N γ
+  have ht : t ∈ CongruenceSubgroup.Gamma N := by
+    simpa only [t, Int.natAbs_natCast] using
+      CongruenceSubgroup.ModularGroup_T_pow_mem_Gamma (N : ℤ) (N : ℤ) dvd_rfl
+  have hδ : δ ∈ CongruenceSubgroup.Gamma N :=
+    (CongruenceSubgroup.Gamma_normal N).conj_mem _ ht γ
   have hinv' := ModularForm.SL_slash_zero_eq_iff.mp (hinv ⟨δ, hδ⟩)
   have hperiod (τ : ℍ) : f (γ • ((N : ℝ) +ᵥ τ)) = f (γ • τ) := by
     have hT : t • τ = (N : ℝ) +ᵥ τ := by
@@ -62,8 +59,16 @@ theorem periodic_comp_sl2_of_gamma0_invariant (N : ℕ+) {f : ℍ → ℂ}
   simpa only [Function.comp_def, ofReal_natCast] using
     UpperHalfPlane.periodic_comp_ofComplex (f := fun τ ↦ f (γ • τ)) hperiod
 
+/-- Every integral modular transform of a weight-zero `Γ₀(N)`-invariant function has period
+`N`. No analytic assumptions are needed. -/
+theorem periodic_comp_sl2_of_gamma0_invariant (N : ℕ) {f : ℍ → ℂ}
+    (hinv : ∀ γ : CongruenceSubgroup.Gamma0 N, f ∣[(0 : ℤ)] (γ : SL(2, ℤ)) = f)
+    (γ : SL(2, ℤ)) : Periodic (fun z : ℂ ↦ f (γ • ofComplex z)) (N : ℂ) :=
+  periodic_comp_sl2_of_gamma_invariant N (fun δ ↦ hinv ⟨δ, CongruenceSubgroup.Gamma0_mem.mpr
+    (CongruenceSubgroup.Gamma_mem.mp δ.property).2.2.1⟩) γ
+
 /-- Every integral modular transform of a `Γ₀(N)` modular function has period `N`. -/
-theorem periodic_comp_sl2_gamma0 (N : ℕ+) (f : ModularFunction (CongruenceSubgroup.Gamma0 (N : ℕ)))
+theorem periodic_comp_sl2_gamma0 (N : ℕ) (f : ModularFunction (CongruenceSubgroup.Gamma0 N))
     (γ : SL(2, ℤ)) : Periodic (fun z : ℂ ↦ f (γ • ofComplex z)) (N : ℂ) :=
   periodic_comp_sl2_of_gamma0_invariant N (fun δ ↦ f.slash_action_eq' _ ⟨δ, δ.property, rfl⟩) γ
 

@@ -5,7 +5,6 @@ Authors: Xiangmiao Yin
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Inverse
 public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 
 public import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.MeromorphicField
@@ -110,34 +109,9 @@ theorem algebraMap_eq_ofMeromorphic (f : HolomorphicFunction) :
 instance : IsScalarTower ℂ HolomorphicFunction MeromorphicField :=
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
-instance : NoZeroDivisors HolomorphicFunction :=
-  holomorphicToMeromorphic_injective.noZeroDivisors holomorphicToMeromorphic
-    holomorphicToMeromorphic.map_zero holomorphicToMeromorphic.map_mul
-
 /-- Holomorphic functions on the connected upper half-plane form a domain. -/
 instance : IsDomain HolomorphicFunction :=
   holomorphicToMeromorphic_injective.isDomain holomorphicToMeromorphic
-
-private def smulComplex (delta : SL(2, ℤ)) (z : ℂ) : ℂ :=
-  (↑(delta • (ofComplex z : ℍ)) : ℂ)
-
-private theorem smulComplex_tendsto (delta : SL(2, ℤ)) :
-    Filter.Tendsto (smulComplex delta) (Filter.codiscreteWithin upperHalfPlaneSet)
-      (Filter.codiscreteWithin upperHalfPlaneSet) := by
-  intro s hs
-  apply Filter.eventually_codiscreteWithin_of_forall_eventually_nhdsNE
-  intro z hz
-  have hs' := (Filter.eventually_codiscreteWithin_iff_forall_eventually_nhdsNE
-    isOpen_upperHalfPlaneSet).mp hs (smulComplex delta z) (delta • ofComplex z).im_pos
-  have hdet := sl2_det_pos delta
-  have han := (⟨z, hz⟩ : ℍ).analyticAt_smul hdet
-  have hne := (⟨z, hz⟩ : ℍ).deriv_smul_ne_zero hdet
-  exact (han.differentiableAt.hasDerivAt.tendsto_nhdsNE hne).eventually hs'
-
-private theorem meromorphicOn_comp_smulComplex {f : ℂ → ℂ} (hf : MeromorphicOn f upperHalfPlaneSet)
-    (delta : SL(2, ℤ)) : MeromorphicOn (f ∘ smulComplex delta) upperHalfPlaneSet := fun z hz ↦
-  (hf (smulComplex delta z) (delta • ofComplex z).im_pos).comp_analyticAt
-    (g := smulComplex delta) (x := z) ((⟨z, hz⟩ : ℍ).analyticAt_smul (sl2_det_pos delta))
 
 /-- Precomposition by an integral matrix preserves meromorphy on the upper half-plane. -/
 theorem meromorphicOn_comp_sl2_smul {f : ℍ → ℂ}
@@ -145,36 +119,36 @@ theorem meromorphicOn_comp_sl2_smul {f : ℍ → ℂ}
     MeromorphicOn ((fun τ ↦ f (delta • τ)) ∘ ofComplex) upperHalfPlaneSet :=
   mmeromorphic_iff.mp ((mmeromorphic_iff.mpr hf).comp_mdifferentiable (sl2_mdifferentiable delta))
 
-private def precompGerm (delta : SL(2, ℤ)) :
-    Filter.Germ (Filter.codiscreteWithin upperHalfPlaneSet) ℂ →+*
-      Filter.Germ (Filter.codiscreteWithin upperHalfPlaneSet) ℂ where
-  toFun a := a.compTendsto (smulComplex delta) (smulComplex_tendsto delta)
-  map_one' := rfl
-  map_mul' a b := Filter.Germ.inductionOn₂ a b fun _ _ ↦ rfl
-  map_zero' := rfl
-  map_add' a b := Filter.Germ.inductionOn₂ a b fun _ _ ↦ rfl
+private theorem eventuallyEq_comp_smul {f g : ℍ → ℂ} (δ : SL(2, ℤ))
+    (h : f =ᶠ[Filter.codiscrete ℍ] g) :
+    (fun τ : ℍ ↦ f (δ • τ)) =ᶠ[Filter.codiscrete ℍ] fun τ ↦ g (δ • τ) := by
+  simpa only [← ModularForm.SL_slash, ModularForm.SL_slash_zero_eq] using
+    slash_eventuallyEq_codiscrete 0 (δ : GL (Fin 2) ℝ) h
 
-private def precompHom (delta : SL(2, ℤ)) : MeromorphicField →+* MeromorphicField where
-  toFun a := ⟨precompGerm delta a.1, by
-    obtain ⟨f, hf, hfa⟩ := MeromorphicOn.mem_germRing_iff.mp a.2
-    refine MeromorphicOn.mem_germRing_iff.mpr
-      ⟨f ∘ smulComplex delta, meromorphicOn_comp_smulComplex hf delta, ?_⟩
-    rw [← hfa]
-    rfl⟩
-  map_one' := Subtype.ext (precompGerm delta).map_one
-  map_mul' a b := Subtype.ext ((precompGerm delta).map_mul a.1 b.1)
-  map_zero' := Subtype.ext (precompGerm delta).map_zero
-  map_add' a b := Subtype.ext ((precompGerm delta).map_add a.1 b.1)
+private def precompHom (δ : SL(2, ℤ)) : MeromorphicField →+* MeromorphicField where
+  toFun a := ofMeromorphic (fun τ ↦ toFun a (δ • τ))
+    (meromorphicOn_comp_sl2_smul (meromorphicNFOn_toFun a).meromorphicOn δ)
+  map_one' := (ofMeromorphic_eq_iff _ (g := 1) (MeromorphicOn.const 1)).mpr (by
+    simp only [toFun_one, Pi.one_apply]
+    exact Filter.EventuallyEq.rfl)
+  map_mul' a b := by
+    rw [← ofMeromorphic_mul]
+    exact (ofMeromorphic_eq_iff _ _).mpr (eventuallyEq_comp_smul δ (toFun_mul_eventuallyEq a b))
+  map_zero' := (ofMeromorphic_eq_iff _ (g := 0) (MeromorphicOn.const 0)).mpr (by
+    simp only [toFun_zero, Pi.zero_apply]
+    exact Filter.EventuallyEq.rfl)
+  map_add' a b := by
+    rw [← ofMeromorphic_add]
+    exact (ofMeromorphic_eq_iff _ _).mpr (eventuallyEq_comp_smul δ (toFun_add_eventuallyEq a b))
 
-private theorem precompHom_inv (delta : SL(2, ℤ)) (a : MeromorphicField) :
-    precompHom delta⁻¹ (precompHom delta a) = a := by
-  apply Subtype.ext
-  obtain ⟨f, hf, hfa⟩ := MeromorphicOn.mem_germRing_iff.mp a.2
-  change precompGerm delta⁻¹ (precompGerm delta a.1) = a.1
-  rw [← hfa]
-  apply Filter.Germ.coe_eq.mpr
-  filter_upwards [Filter.self_mem_codiscreteWithin upperHalfPlaneSet] with z hz
-  simp [smulComplex, Function.comp_def, ofComplex_apply_of_im_pos hz]
+private theorem toFun_precompHom (δ : SL(2, ℤ)) (a : MeromorphicField) :
+    toFun (precompHom δ a) = fun τ ↦ toFun a (δ • τ) :=
+  toFun_ofMeromorphic (mmeromorphicNF_iff.mp
+    ((mmeromorphicNF_toFun a).comp_mdifferentiable (sl2_mdifferentiable δ)))
+
+private theorem precompHom_inv (δ : SL(2, ℤ)) (a : MeromorphicField) :
+    precompHom δ⁻¹ (precompHom δ a) = a :=
+  toFun_injective (by simp [toFun_precompHom])
 
 /-- Precomposition of meromorphic germs by an element of `SL₂(ℤ)`. -/
 def precomp (delta : SL(2, ℤ)) : MeromorphicField ≃+* MeromorphicField where
@@ -188,20 +162,15 @@ precomposed function. -/
 theorem precomp_ofMeromorphic (delta : SL(2, ℤ)) {f : ℍ → ℂ}
     (hf : MeromorphicOn (f ∘ ofComplex) upperHalfPlaneSet) :
     precomp delta (ofMeromorphic f hf) =
-      ofMeromorphic (fun τ ↦ f (delta • τ)) (meromorphicOn_comp_sl2_smul hf delta) := by
-  apply Subtype.ext
-  apply Filter.Germ.coe_eq.mpr
-  filter_upwards with z
-  simp [smulComplex]
+      ofMeromorphic (fun τ ↦ f (delta • τ)) (meromorphicOn_comp_sl2_smul hf delta) :=
+  (ofMeromorphic_eq_iff _ _).mpr (eventuallyEq_comp_smul delta (toFun_eventuallyEq hf))
 
 /-- Canonical representatives of precomposed elements are precomposed canonical
 representatives. -/
 @[simp]
 theorem toFun_precomp (delta : SL(2, ℤ)) (a : MeromorphicField) :
-    toFun (precomp delta a) = fun τ ↦ toFun a (delta • τ) := by
-  conv_lhs => rw [← ofMeromorphic_toFun a, precomp_ofMeromorphic]
-  exact toFun_ofMeromorphic (mmeromorphicNF_iff.mp
-    ((mmeromorphicNF_toFun a).comp_mdifferentiable (sl2_mdifferentiable delta)))
+    toFun (precomp delta a) = fun τ ↦ toFun a (delta • τ) :=
+  toFun_precompHom delta a
 
 /-- Precomposition by the identity matrix fixes every germ. -/
 @[simp]

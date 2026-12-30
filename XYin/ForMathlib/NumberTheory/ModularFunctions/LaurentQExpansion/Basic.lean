@@ -97,27 +97,29 @@ lemma cuspFunction_nat_mul_eq_cuspFunction_pow {h : ℝ} {m : ℕ} {f : ℍ → 
   simpa [Function.comp_def, hinv] using
     (hfper.int_mul n (Periodic.invQParam ((m : ℝ) * h) q)).symm
 
-/-- On a punctured neighbourhood of `0`, enlarging the period by `m` composes the cusp function
+/-- On a punctured neighborhood of `0`, enlarging the period by `m` composes the cusp function
 with `q ↦ q ^ m`. -/
 lemma cuspFunction_nat_mul_eventuallyEq {h : ℝ} {m : ℕ} {f : ℍ → ℂ}
     (hfper : Periodic (f ∘ UpperHalfPlane.ofComplex) h) :
     cuspFunction ((m : ℝ) * h) f =ᶠ[𝓝[≠] 0] cuspFunction h f ∘ fun q ↦ q ^ m :=
   eventually_mem_nhdsWithin.mono fun _ hq ↦ cuspFunction_nat_mul_eq_cuspFunction_pow hfper hq
 
-/-- Multiplying a cusp width by a nonzero natural number preserves meromorphicity at the
-cusp. -/
-lemma meromorphicAt_cuspFunction_nat_mul {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ → ℂ}
+/-- A natural multiple of a cusp width preserves meromorphy, including width zero. -/
+lemma meromorphicAt_cuspFunction_nat_mul {h : ℝ} {m : ℕ} {f : ℍ → ℂ}
     (hmero : MeromorphicAt (cuspFunction h f) (0 : ℂ))
     (hfper : Periodic (f ∘ UpperHalfPlane.ofComplex) h) :
     MeromorphicAt (cuspFunction ((m : ℝ) * h) f) (0 : ℂ) := by
+  rcases eq_or_ne m 0 with rfl | hm
+  · simpa using (analyticAt_cuspFunction_of_nonpos (f := f) (le_refl (0 : ℝ))).meromorphicAt
   have hmero0 : MeromorphicAt (cuspFunction h f) ((fun q : ℂ ↦ q ^ m) 0) := by
     simpa [hm] using hmero
   exact (hmero0.comp_analyticAt (g := fun q : ℂ ↦ q ^ m) (analyticAt_id.pow m)).congr
     (cuspFunction_nat_mul_eventuallyEq hfper).symm
 
-private lemma eventually_differentiableAt_pow_mul_of_meromorphicAt_comp_pow_aux {g : ℂ → ℂ} {m : ℕ}
+private lemma eventually_differentiableAt_pow_mul_of_meromorphicAt_comp_pow_aux
+    {E : Type*} [NormedAddCommGroup E] [CompleteSpace E] [NormedSpace ℂ E] {g : ℂ → E} {m : ℕ}
     (hm : m ≠ 0) (h : MeromorphicAt (g ∘ fun q : ℂ ↦ q ^ m) 0) (n : ℕ) :
-    ∀ᶠ z in 𝓝[≠] (0 : ℂ), DifferentiableAt ℂ (fun z ↦ z ^ n * g z) z := by
+    ∀ᶠ z in 𝓝[≠] (0 : ℂ), DifferentiableAt ℂ (fun z ↦ z ^ n • g z) z := by
   let : NeZero m := ⟨hm⟩
   have hmap : map (fun q : ℂ ↦ q ^ m) (𝓝 0) = 𝓝 0 := by
     simpa [hm] using (Complex.isOpenQuotientMap_pow m).map_nhds_eq 0
@@ -127,23 +129,27 @@ private lemma eventually_differentiableAt_pow_mul_of_meromorphicAt_comp_pow_aux 
   have hderiv : deriv (fun z : ℂ ↦ z ^ m) q ≠ 0 := by
     rw [deriv_pow_field]
     exact mul_ne_zero (Nat.cast_ne_zero.mpr hm) (pow_ne_zero _ hq0)
-  refine ((analyticAt_id.pow n).mul ?_).differentiableAt
+  refine ((analyticAt_id.pow n).smul ?_).differentiableAt
   exact (analyticAt_comp_iff_of_deriv_ne_zero (analyticAt_id.pow m) hderiv).mp (hq hq0)
 
 /-- Meromorphicity descends along a nonconstant complex power map. -/
-lemma meromorphicAt_of_comp_pow {g : ℂ → ℂ} {m : ℕ} (hm : m ≠ 0)
+lemma meromorphicAt_of_comp_pow {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] {g : ℂ → E} {m : ℕ} (hm : m ≠ 0)
     (h : MeromorphicAt (g ∘ fun q : ℂ ↦ q ^ m) 0) : MeromorphicAt g 0 := by
   let : NeZero m := ⟨hm⟩
   obtain ⟨n, hn⟩ := h
   refine ⟨n, ?_⟩
-  let G : ℂ → ℂ := fun z ↦ z ^ n * g z
+  let G : ℂ → E := fun z ↦ z ^ n • g z
+  -- After pullback, the extra power of q clears the remaining pole.
   have hGcomp : AnalyticAt ℂ (G ∘ fun q : ℂ ↦ q ^ m) 0 := by
     have hmn : m * n = (m - 1) * n + n := by
       rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_one_add_one hm]
-    convert (analyticAt_id.pow ((m - 1) * n)).mul hn using 1
+    convert (analyticAt_id.pow ((m - 1) * n)).smul hn using 1
     funext q
-    simp only [G, Function.comp_apply, Pi.mul_apply, Pi.pow_apply, id, sub_zero, smul_eq_mul]
-    rw [← pow_mul, hmn, pow_add, mul_assoc]
+    simp only [G, Function.comp_apply, sub_zero]
+    rw [← pow_mul, hmn, pow_add, mul_smul]
+    rfl
+  -- Descend continuity through the open power map, then remove the singularity.
   have hGcontinuous : ContinuousAt G 0 := by
     simpa [hm] using
       (Complex.isOpenQuotientMap_pow m).continuousAt_comp_iff.mp hGcomp.continuousAt
@@ -163,20 +169,12 @@ lemma meromorphicAt_cuspFunction_of_nat_mul {h : ℝ} {m : ℕ} (hm : m ≠ 0) {
 /-- The pole order of `f` at the cusp: `-ord₀ (cuspFunction h f)` when the meromorphic order
 at `q = 0` is negative, and `0` otherwise (including the junk cases). -/
 def UpperHalfPlane.poleOrder (h : ℝ) (f : ℍ → ℂ) : ℕ :=
-  if meromorphicOrderAt (cuspFunction h f) 0 < 0 then
-    Int.natAbs ((meromorphicOrderAt (cuspFunction h f) 0).untopD 0)
-  else 0
+  Int.toNat (-(meromorphicOrderAt (cuspFunction h f) 0).untopD 0)
 
-/-- Closed formula for the pole order without the if-then-else: it is the positive part of
-minus the meromorphic order (with junk value `0` when the order is `⊤`). -/
+/-- Expand the pole order as the positive part of the negated meromorphic order. -/
 lemma poleOrder_eq_toNat_neg_meromorphicOrderAt (h : ℝ) (f : ℍ → ℂ) :
-    poleOrder h f = Int.toNat (-(meromorphicOrderAt (cuspFunction h f) 0).untopD 0) := by
-  unfold UpperHalfPlane.poleOrder
-  cases meromorphicOrderAt (cuspFunction h f) 0 with
-  | top => simp
-  | coe k =>
-      simp only [WithTop.coe_lt_zero, WithTop.untopD_coe]
-      split <;> omega
+    poleOrder h f = Int.toNat (-(meromorphicOrderAt (cuspFunction h f) 0).untopD 0) :=
+  rfl
 
 /-- A meromorphic order of `-r` at the cusp reads off as pole order `r` (valid for `r = 0`
 as well). -/
@@ -190,7 +188,10 @@ lemma poleOrder_eq_of_meromorphicOrderAt_eq {h : ℝ} {f : ℍ → ℂ} {r : ℕ
 particular when it is `⊤`). -/
 lemma poleOrder_eq_zero_of_meromorphicOrderAt_nonneg {h : ℝ} {f : ℍ → ℂ}
     (hord : 0 ≤ meromorphicOrderAt (cuspFunction h f) 0) : poleOrder h f = 0 := by
-  simp [UpperHalfPlane.poleOrder, not_lt_of_ge hord]
+  rw [poleOrder_eq_toNat_neg_meromorphicOrderAt, Int.toNat_eq_zero, neg_nonpos]
+  cases h : meromorphicOrderAt (cuspFunction h f) 0 with
+  | top => simp
+  | coe k => simpa [h] using hord
 
 /-- For `r ≠ 0`, the pole order is `r` exactly when the meromorphic order at the cusp is
 `-r`. -/
@@ -203,7 +204,7 @@ lemma poleOrder_eq_iff {h : ℝ} {f : ℍ → ℂ} {r : ℕ} (hr : r ≠ 0) : po
       simp only [WithTop.untopD_coe, WithTop.coe_eq_coe]
       omega
 
-/-- The pole order is less than `m > 0` exactly when the meromorphic order at the cusp is
+/-- The pole order is less than `0 < m` exactly when the meromorphic order at the cusp is
 greater than `-m`. -/
 lemma poleOrder_lt_iff {h : ℝ} {f : ℍ → ℂ} {m : ℕ} (hm : 0 < m) : poleOrder h f < m ↔
       ((-(m : ℤ) : ℤ) : WithTop ℤ) < meromorphicOrderAt (cuspFunction h f) 0 := by
@@ -239,20 +240,25 @@ lemma poleOrder_neg (h : ℝ) (f : ℍ → ℂ) : poleOrder h (fun τ ↦ -f τ)
 
 /-- Enlarging the period by `m ≠ 0` multiplies the meromorphic order at the cusp by `m`. -/
 lemma meromorphicOrderAt_cuspFunction_nat_mul {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ → ℂ}
-    (hmero : MeromorphicAt (cuspFunction h f) (0 : ℂ))
     (hfper : Periodic (f ∘ UpperHalfPlane.ofComplex) h) :
     meromorphicOrderAt (cuspFunction ((m : ℝ) * h) f) (0 : ℂ) =
       meromorphicOrderAt (cuspFunction h f) (0 : ℂ) * m := by
-  rw [meromorphicOrderAt_congr (cuspFunction_nat_mul_eventuallyEq hfper)]
-  simpa using meromorphicOrderAt_comp_const_mul_pow hmero one_ne_zero hm
+  by_cases hmero : MeromorphicAt (cuspFunction h f) 0
+  · rw [meromorphicOrderAt_congr (cuspFunction_nat_mul_eventuallyEq hfper)]
+    simpa using meromorphicOrderAt_comp_const_mul_pow hmero one_ne_zero hm
+  rw [meromorphicOrderAt_of_not_meromorphicAt hmero, zero_mul]
+  exact meromorphicOrderAt_of_not_meromorphicAt fun h' ↦
+    hmero (meromorphicAt_cuspFunction_of_nat_mul hm h' hfper)
 
-/-- Enlarging the period by `m ≠ 0` multiplies the pole order by `m`. -/
-lemma poleOrder_nat_mul {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ → ℂ}
-    (hmero : MeromorphicAt (cuspFunction h f) (0 : ℂ))
+/-- Scaling the period by `m` multiplies the pole order by `m`. -/
+lemma poleOrder_nat_mul {h : ℝ} {m : ℕ} {f : ℍ → ℂ}
     (hfper : Periodic (f ∘ UpperHalfPlane.ofComplex) h) :
     poleOrder ((m : ℝ) * h) f = m * poleOrder h f := by
+  rcases eq_or_ne m 0 with rfl | hm
+  · simpa using poleOrder_eq_zero_of_analyticAt (analyticAt_cuspFunction_of_nonpos
+      (f := f) (le_refl (0 : ℝ)))
   rw [poleOrder_eq_toNat_neg_meromorphicOrderAt, poleOrder_eq_toNat_neg_meromorphicOrderAt,
-    meromorphicOrderAt_cuspFunction_nat_mul hm hmero hfper, WithTop.untopD_zero_mul,
+    meromorphicOrderAt_cuspFunction_nat_mul hm hfper, WithTop.untopD_zero_mul,
     ← WithTop.coe_natCast, WithTop.untopD_coe, ← neg_mul]
   by_cases ho : 0 ≤ -(meromorphicOrderAt (cuspFunction h f) 0).untopD 0
   · rw [Int.toNat_mul ho (Int.natCast_nonneg _), Int.toNat_natCast, Nat.mul_comm]
@@ -299,7 +305,7 @@ lemma toQExpansion_of_poleOrder_eq_zero {h : ℝ} {f : ℍ → ℂ} (h0 : poleOr
   rw [toQExpansion_of_poleOrder_eq_zero (poleOrder_const h a), qExpansion_const]
 
 /-- An explicit regularization expresses the original cusp function as a negative power of
-`q` times the regularized cusp function, on a punctured neighbourhood of zero. -/
+`q` times the regularized cusp function, on a punctured neighborhood of zero. -/
 lemma cuspFunction_eventuallyEq_zpow_mul_of_regularization {h : ℝ} (hh : 0 < h) {f g : ℍ → ℂ}
     {N : ℕ} (hg : g = fun τ : ℍ ↦ (𝕢 h τ) ^ N * f τ) : cuspFunction h f =ᶠ[𝓝[≠] 0]
       fun q ↦ q ^ (-(N : ℤ)) * cuspFunction h g q := by
@@ -308,13 +314,15 @@ lemma cuspFunction_eventuallyEq_zpow_mul_of_regularization {h : ℝ} (hh : 0 < h
     with q hqg (hq : q ≠ 0)
   rw [hqg, zpow_neg, zpow_natCast, inv_mul_cancel_left₀ (pow_ne_zero N hq)]
 
-/-- An analytic regularization by `q ^ N` makes the original cusp function meromorphic.
+/-- A meromorphic regularization by `q ^ N` makes the original cusp function meromorphic.
 The regularized value may vanish. -/
-lemma meromorphicAt_cuspFunction_of_regularization {h : ℝ} (hh : 0 < h) {f g : ℍ → ℂ} {N : ℕ}
-    (hg : g = fun τ : ℍ ↦ (𝕢 h τ) ^ N * f τ) (hgan : AnalyticAt ℂ (cuspFunction h g) 0) :
+lemma meromorphicAt_cuspFunction_of_regularization {h : ℝ} {f g : ℍ → ℂ} {N : ℕ}
+    (hg : g = fun τ : ℍ ↦ (𝕢 h τ) ^ N * f τ) (hgmer : MeromorphicAt (cuspFunction h g) 0) :
     MeromorphicAt (cuspFunction h f) 0 :=
-  (((MeromorphicAt.id (0 : ℂ)).zpow (-(N : ℤ))).mul hgan.meromorphicAt).congr
-    (cuspFunction_eventuallyEq_zpow_mul_of_regularization hh hg).symm
+  (lt_or_ge 0 h).elim
+    (fun hh ↦ (((MeromorphicAt.id (0 : ℂ)).zpow (-(N : ℤ))).mul hgmer).congr
+      (cuspFunction_eventuallyEq_zpow_mul_of_regularization hh hg).symm)
+    (fun hh ↦ (analyticAt_cuspFunction_of_nonpos hh).meromorphicAt)
 
 /-- If multiplication by `q ^ N` gives an analytic cusp function with nonzero value at zero,
 then the original cusp function has signed meromorphic order `-N`. -/
@@ -344,10 +352,10 @@ lemma cuspFunction_poleRemoved_eq (h : ℝ) (f : ℍ → ℂ) {q : ℂ} (hq0 : q
   rcases lt_or_ge 0 h with hh | hh
   · exact cuspFunction_qpow_mul_eq hh f hq0 hqnorm
   · have hpole : poleOrder h f = 0 :=
-      poleOrder_eq_zero_of_analyticAt (analyticAt_cuspFunction_of_not_pos hh)
+      poleOrder_eq_zero_of_analyticAt (analyticAt_cuspFunction_of_nonpos hh)
     simp [poleRemoved_of_poleOrder_eq_zero hpole, hpole]
 
-/-- On a punctured neighbourhood of `0`, the cusp function of the pole-removed function is
+/-- On a punctured neighborhood of `0`, the cusp function of the pole-removed function is
 `q ^ poleOrder h f` times the cusp function of `f`. -/
 lemma cuspFunction_poleRemoved_eventuallyEq (h : ℝ) (f : ℍ → ℂ) :
     cuspFunction h (poleRemoved h f) =ᶠ[𝓝[≠] 0] fun q ↦ q ^ poleOrder h f * cuspFunction h f q :=
@@ -406,7 +414,8 @@ lemma laurentqExpansion.coeff_eq_zero_of_lt {h : ℝ} {f : ℍ → ℂ} {n : ℤ
   simp [laurentqExpansion.coeff_eq_HahnSeries_add, PowerSeries.coeff_coe]
 
 /-- From `-poleOrder h f` on, the Laurent coefficients are those of `toQExpansion h f`. -/
-lemma laurentqExpansion.coeff_of_geq {h : ℝ} {f : ℍ → ℂ} {n : ℤ} (hn : -(poleOrder h f : ℤ) ≤ n) :
+lemma laurentqExpansion.coeff_of_neg_poleOrder_le {h : ℝ} {f : ℍ → ℂ} {n : ℤ}
+    (hn : -(poleOrder h f : ℤ) ≤ n) :
     (laurentqExpansion h f).coeff n = (toQExpansion h f).coeff (Int.toNat (n + poleOrder h f)) := by
   rw [laurentqExpansion.coeff_eq_HahnSeries_add, PowerSeries.coeff_coe, ite_eq_right (by omega)]
   congr 2
@@ -425,12 +434,12 @@ lemma laurentqExpansion.coeff_neg_poleOrder_add' {h : ℝ} {f : ℍ → ℂ} {M 
   subst hM
   exact laurentqExpansion.coeff_neg_poleOrder_add h f n
 
-/-- `laurentqExpansion.coeff_of_geq` with the pole order given by an equation. -/
-lemma laurentqExpansion.coeff_of_geq' {h : ℝ} {f : ℍ → ℂ} {M : ℕ} {n : ℤ} (hM : poleOrder h f = M)
-    (hn : -(M : ℤ) ≤ n) :
+/-- `laurentqExpansion.coeff_of_neg_poleOrder_le` with the pole order given by an equation. -/
+lemma laurentqExpansion.coeff_of_neg_poleOrder_le' {h : ℝ} {f : ℍ → ℂ} {M : ℕ} {n : ℤ}
+    (hM : poleOrder h f = M) (hn : -(M : ℤ) ≤ n) :
     (laurentqExpansion h f).coeff n = (toQExpansion h f).coeff (Int.toNat (n + M)) := by
   subst hM
-  exact laurentqExpansion.coeff_of_geq hn
+  exact laurentqExpansion.coeff_of_neg_poleOrder_le hn
 
 /-- Every Laurent coefficient, as an `if`: zero below `-poleOrder h f`, a coefficient of
 `toQExpansion h f` from there on. -/
@@ -439,7 +448,7 @@ lemma laurentqExpansion.coeff_of_qExpansion (h : ℝ) (f : ℍ → ℂ) (n : ℤ
       else (toQExpansion h f).coeff (Int.toNat (n + poleOrder h f)) := by
   split_ifs with hlt
   · exact laurentqExpansion.coeff_eq_zero_of_lt hlt
-  · exact laurentqExpansion.coeff_of_geq (le_of_not_gt hlt)
+  · exact laurentqExpansion.coeff_of_neg_poleOrder_le (le_of_not_gt hlt)
 
 /-- The Laurent coefficient at `-poleOrder h f` is the constant term of `toQExpansion h f`. -/
 @[simp] lemma laurentqExpansion.coeff_neg_poleOrder (h : ℝ) (f : ℍ → ℂ) :
@@ -532,11 +541,10 @@ lemma laurentqExpansion.eq_qExpansion_iff {h : ℝ} {f : ℍ → ℂ} :
 
 /-! ### The Cauchy integral formula for the Laurent coefficients -/
 
-/-- Cauchy's formula for q-expansion coefficients, for a cusp function holomorphic on a closed
-disc of radius `R` (mathlib's `qExpansion_coeff_eq_circleIntegral` instead assumes `f` periodic,
-holomorphic on `ℍ` and bounded at `i∞`). -/
-lemma qExpansion_coeff_eq_circleIntegral_of_differentiableOn {g : ℍ → ℂ} {R : ℝ} (hR : 0 < R)
-    (hDiff : DifferentiableOn ℂ (cuspFunction h g) (Metric.closedBall 0 R)) (n : ℕ) :
+/-- Cauchy's formula for the coefficients of a cusp function holomorphic on the open disc
+and continuous on its closure. -/
+lemma qExpansion_coeff_eq_circleIntegral_of_diffContOnCl {g : ℍ → ℂ} {R : ℝ} (hR : 0 < R)
+    (hDiff : DiffContOnCl ℂ (cuspFunction h g) (Metric.ball 0 R)) (n : ℕ) :
     (qExpansion h g).coeff n =
       ((2 * π * I)⁻¹ * ∮ z in C(0, R), cuspFunction h g z / z ^ (n + 1)) := by
   have hci := hDiff.circleIntegral_one_div_sub_center_pow_smul hR n
@@ -545,16 +553,16 @@ lemma qExpansion_coeff_eq_circleIntegral_of_differentiableOn {g : ℍ → ℂ} {
   simp_rw [qExpansion, PowerSeries.coeff_mk, ← hci, sub_zero, smul_eq_mul,
     one_div_mul_eq_div, div_eq_inv_mul]
 
-/-- There is a radius `0 < R < 1` on whose closed disc the pole-removed cusp function is
-holomorphic, supplying a contour for the Cauchy coefficient formula. -/
-lemma exists_pos_lt_one_differentiableOn_closedBall_to_analyticAt {h : ℝ} {f : ℍ → ℂ}
-    (hmero : MeromorphicAt (cuspFunction h f) (0 : ℂ)) : ∃ R : ℝ, 0 < R ∧ R < 1 ∧
-      DifferentiableOn ℂ (cuspFunction h (poleRemoved h f)) (Metric.closedBall 0 R) := by
-  obtain ⟨R0, hR0pos, hR0⟩ :=
-    (analyticAt_cuspFunction_poleRemoved hmero).exists_ball_analyticOnNhd
-  refine ⟨min (R0 / 2) (1 / 2), by positivity, by linarith [min_le_right (R0 / 2) (1 / 2)], ?_⟩
-  exact hR0.analyticOn.differentiableOn.mono (Metric.closedBall_subset_ball
-    (by linarith [min_le_left (R0 / 2) (1 / 2)]))
+/-- An analytic map is differentiable on a closed ball of radius in `(0, 1)` at the given point. -/
+lemma exists_pos_lt_one_differentiableOn_closedBall_of_analyticAt {𝕜 E F : Type*}
+    [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F] {g : E → F} {x : E}
+    (hg : AnalyticAt 𝕜 g x) :
+    ∃ R : ℝ, 0 < R ∧ R < 1 ∧ DifferentiableOn 𝕜 g (Metric.closedBall x R) := by
+  obtain ⟨R0, hR0pos, hR0⟩ := hg.exists_ball_analyticOnNhd
+  obtain ⟨R, hR, hlt⟩ := exists_between (lt_min hR0pos zero_lt_one)
+  exact ⟨R, hR, (lt_min_iff.mp hlt).2, hR0.analyticOn.differentiableOn.mono
+    (Metric.closedBall_subset_ball (lt_min_iff.mp hlt).1)⟩
 
 /- On a circle of radius `0 < R < 1`, dividing the pole-removed cusp function by `z ^ a` is
 the same as dividing the original cusp function by `z ^ (a - poleOrder h f)`. -/
@@ -600,19 +608,33 @@ private lemma circleIntegral_cuspFunction_poleRemoved_div_pow_eq {h : ℝ} {f : 
   change cuspFunction h (poleRemoved h f) z / z ^ (m + 1) = cuspFunction h f z / z ^ (n + 1)
   rw [← zpow_natCast z (m + 1), Nat.cast_add, Nat.cast_one, hdiv]
 
+/-- Every Laurent coefficient is given by Cauchy's formula on all sufficiently small circles. -/
+lemma eventually_laurentqExpansion_coeff_eq_circleIntegral {h : ℝ} {f : ℍ → ℂ}
+    (hmero : MeromorphicAt (cuspFunction h f) 0) :
+    ∀ᶠ R in 𝓝[>] (0 : ℝ), ∀ n : ℤ, (laurentqExpansion h f).coeff n =
+      (2 * π * I)⁻¹ * ∮ z in C(0, R), cuspFunction h f z / z ^ (n + 1) := by
+  obtain ⟨r, hrpos, hrlt1, hd⟩ :=
+    exists_pos_lt_one_differentiableOn_closedBall_of_analyticAt
+      (analyticAt_cuspFunction_poleRemoved hmero)
+  filter_upwards [Ioo_mem_nhdsGT hrpos] with R ⟨hRpos, hR⟩ n
+  have hRlt1 := hR.trans hrlt1
+  have hDiff := hd.mono (Metric.closedBall_subset_closedBall hR.le)
+  by_cases hn : n < -(poleOrder h f : ℤ)
+  · rw [laurentqExpansion.coeff_eq_zero_of_lt hn,
+      circleIntegral_cuspFunction_div_zpow_eq_zero hRpos hRlt1 hDiff hn, mul_zero]
+  · rw [laurentqExpansion.coeff_of_neg_poleOrder_le (le_of_not_gt hn), UpperHalfPlane.toQExpansion,
+      qExpansion_coeff_eq_circleIntegral_of_diffContOnCl hRpos
+        (hDiff.diffContOnCl_ball (Set.Subset.refl _)) _,
+      circleIntegral_cuspFunction_poleRemoved_div_pow_eq hRpos hRlt1
+        (Int.toNat_of_nonneg (by omega))]
+
 /-- Cauchy integral formula for the Laurent q-expansion: on a suitable circle every
 integer-indexed coefficient is the standard contour integral of the cusp function. -/
 lemma laurentqExpansion_coeff_eq_circleIntegral {h : ℝ} {f : ℍ → ℂ}
     (hmero : MeromorphicAt (cuspFunction h f) (0 : ℂ)) : ∃ R : ℝ, 0 < R ∧ R < 1 ∧ ∀ n : ℤ,
       (laurentqExpansion h f).coeff n =
       ((2 * π * I)⁻¹ * ∮ z in C(0, R), cuspFunction h f z / z ^ (n + 1)) := by
-  obtain ⟨R, hRpos, hRlt1, hDiff⟩ :=
-    exists_pos_lt_one_differentiableOn_closedBall_to_analyticAt (h := h) (f := f) hmero
-  refine ⟨R, hRpos, hRlt1, fun n ↦ ?_⟩
-  by_cases hn : n < -(poleOrder h f : ℤ)
-  · rw [laurentqExpansion.coeff_eq_zero_of_lt hn,
-      circleIntegral_cuspFunction_div_zpow_eq_zero hRpos hRlt1 hDiff hn, mul_zero]
-  · rw [laurentqExpansion.coeff_of_geq (le_of_not_gt hn), UpperHalfPlane.toQExpansion,
-      qExpansion_coeff_eq_circleIntegral_of_differentiableOn hRpos hDiff _,
-      circleIntegral_cuspFunction_poleRemoved_div_pow_eq hRpos hRlt1
-        (Int.toNat_of_nonneg (by omega))]
+  have hr : ∀ᶠ R in 𝓝[>] (0 : ℝ), 0 < R ∧ R < 1 := Ioo_mem_nhdsGT zero_lt_one
+  obtain ⟨R, ⟨hRpos, hRlt1⟩, heq⟩ :=
+    (hr.and (eventually_laurentqExpansion_coeff_eq_circleIntegral hmero)).exists
+  exact ⟨R, hRpos, hRlt1, heq⟩

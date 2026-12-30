@@ -8,11 +8,11 @@ module
 public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.NormalForm
 
 /-!
-# Normalising meromorphic maps in one-variable charts
+# Normalizing meromorphic maps in one-variable charts
 
 At each point the punctured germ determines exactly one value in normal form. For a map
 meromorphic everywhere, these local choices give a global map in normal form. The exceptional
-points are discrete because a meromorphic map is continuous in a punctured neighbourhood of
+points are discrete because a meromorphic map is continuous in a punctured neighborhood of
 each point. Thus the construction works in the preferred charts without any assumptions on
 transition maps or completeness of the target.
 -/
@@ -27,7 +27,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {f g : M → E} {x : M}
 
-/-- A meromorphic map is continuous at all sufficiently close points other than the centre. -/
+/-- A meromorphic map is continuous at all sufficiently close points other than the center. -/
 theorem MMeromorphicAt.eventually_continuousAt (hf : MMeromorphicAt 𝕜 f x) :
     ∀ᶠ y in 𝓝[≠] x, ContinuousAt f y := by
   let e := chartAt 𝕜 x
@@ -46,13 +46,13 @@ theorem MMeromorphicAt.mmeromorphicNFAt_of_continuousAt (hf : MMeromorphicAt �
       (mem_chart_source 𝕜 x)).mp hc)).meromorphicNFAt
 
 variable (𝕜) in
-/-- Normalise the value of a map at each point in its preferred chart.
+/-- Normalize the value of a map at each point in its preferred chart.
 At a point where the map fails to be meromorphic the default value is zero. -/
 noncomputable def toMMeromorphicNF (f : M → E) (x : M) : E :=
   let e := extChartAt 𝓘(𝕜) x
   toMeromorphicNFAt (f ∘ e.symm) (e x) (e x)
 
-/-- Among maps with the same punctured germ, normal form prescribes the value at the centre. -/
+/-- Among maps with the same punctured germ, normal form prescribes the value at the center. -/
 theorem MMeromorphicAt.mmeromorphicNFAt_iff_of_eventuallyEq (hf : MMeromorphicAt 𝕜 f x)
     (hgf : g =ᶠ[𝓝[≠] x] f) : MMeromorphicNFAt 𝕜 g x ↔ g x = toMMeromorphicNF 𝕜 f x := by
   let e := chartAt 𝕜 x
@@ -85,17 +85,17 @@ theorem mmeromorphicAt_iff_existsUnique_update [DecidableEq M] (f : M → E) (x 
   · rintro ⟨c, hc, -⟩
     exact hc.mmeromorphicAt.congr (hu c)
 
-/-- Normalisation preserves values at points already in normal form. -/
+/-- Normalization preserves values at points already in normal form. -/
 theorem MMeromorphicNFAt.toMMeromorphicNF_apply (hf : MMeromorphicNFAt 𝕜 f x) :
     toMMeromorphicNF 𝕜 f x = f x :=
   ((hf.mmeromorphicAt.mmeromorphicNFAt_iff_of_eventuallyEq .rfl).mp hf).symm
 
-/-- Normalisation fixes a map in normal form. -/
+/-- Normalization fixes a map in normal form. -/
 theorem MMeromorphicNF.toMMeromorphicNF_eq_self (hf : MMeromorphicNF 𝕜 f) :
     toMMeromorphicNF 𝕜 f = f :=
   funext fun x ↦ (hf x).toMMeromorphicNF_apply
 
-/-- A representative with the same punctured germ agrees at the centre exactly when
+/-- A representative with the same punctured germ agrees at the center exactly when
 it too is in normal form. -/
 theorem MMeromorphicNFAt.apply_eq_iff_mmeromorphicNFAt (hf : MMeromorphicNFAt 𝕜 f x)
     (h : f =ᶠ[𝓝[≠] x] g) : f x = g x ↔ MMeromorphicNFAt 𝕜 g x := by
@@ -108,12 +108,12 @@ theorem MMeromorphic.eventually_mmeromorphicNFAt (hf : MMeromorphic 𝕜 f) :
   eventually_codiscrete_iff_forall_eventually_nhdsNE.mpr fun x ↦
     (hf x).eventually_continuousAt.mono fun y hy ↦ (hf y).mmeromorphicNFAt_of_continuousAt hy
 
-/-- A meromorphic map and its normalisation have the same punctured germ at every point. -/
+/-- A meromorphic map and its normalization have the same punctured germ at every point. -/
 theorem MMeromorphic.eventuallyEq_toMMeromorphicNF (hf : MMeromorphic 𝕜 f) :
     f =ᶠ[codiscrete M] toMMeromorphicNF 𝕜 f :=
   hf.eventually_mmeromorphicNFAt.mono fun _ hx ↦ hx.toMMeromorphicNF_apply.symm
 
-/-- Pointwise normalisation of a meromorphic map gives a map in normal form everywhere. -/
+/-- Pointwise normalization of a meromorphic map gives a map in normal form everywhere. -/
 theorem MMeromorphic.mmeromorphicNF_toMMeromorphicNF (hf : MMeromorphic 𝕜 f) :
     MMeromorphicNF 𝕜 (toMMeromorphicNF 𝕜 f) :=
   fun x ↦ ((hf x).mmeromorphicNFAt_iff_of_eventuallyEq
@@ -125,12 +125,12 @@ theorem MMeromorphicNF.eq_of_eventuallyEq (hf : MMeromorphicNF 𝕜 f) (hg : MMe
   funext fun x ↦ ((hf x).apply_eq_iff_mmeromorphicNFAt
     (hfg.filter_mono (nhdsNE_le_codiscrete x))).mpr (hg x)
 
-/-- Applying normalisation twice to a meromorphic map gives the first normalisation. -/
+/-- Applying normalization twice to a meromorphic map gives the first normalization. -/
 theorem MMeromorphic.toMMeromorphicNF_idem (hf : MMeromorphic 𝕜 f) :
     toMMeromorphicNF 𝕜 (toMMeromorphicNF 𝕜 f) = toMMeromorphicNF 𝕜 f :=
   hf.mmeromorphicNF_toMMeromorphicNF.toMMeromorphicNF_eq_self
 
-/-- Normalisation preserves the meromorphic order at every point. -/
+/-- Normalization preserves the meromorphic order at every point. -/
 theorem MMeromorphic.mmeromorphicOrderAt_toMMeromorphicNF (hf : MMeromorphic 𝕜 f) (x : M) :
     mmeromorphicOrderAt 𝕜 (toMMeromorphicNF 𝕜 f) x = mmeromorphicOrderAt 𝕜 f x :=
   mmeromorphicOrderAt_congr (hf.eventuallyEq_toMMeromorphicNF.symm.filter_mono

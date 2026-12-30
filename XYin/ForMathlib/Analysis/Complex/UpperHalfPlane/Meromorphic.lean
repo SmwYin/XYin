@@ -34,8 +34,8 @@ theorem chartAt_symm_eq_ofComplex (τ : ℍ) : (chartAt ℂ τ).symm = ofComplex
 /-- The extended chart uses the same inverse `ofComplex` as the preferred chart. -/
 theorem extChartAt_symm_eq_ofComplex (τ : ℍ) : ⇑(extChartAt 𝓘(ℂ) τ).symm = ofComplex := rfl
 
-/-- The extended chart sends its center to the underlying complex number. -/
-theorem extChartAt_apply_eq_coe (τ : ℍ) : extChartAt 𝓘(ℂ) τ τ = (τ : ℂ) := rfl
+/-- The extended chart sends every point to its underlying complex number. -/
+theorem extChartAt_apply_eq_coe (τ z : ℍ) : extChartAt 𝓘(ℂ) τ z = (z : ℂ) := rfl
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f g : ℍ → E} {τ : ℍ}
 
@@ -74,44 +74,37 @@ theorem mmeromorphicNFOn_iff {s : Set ℍ} :
   rw [MeromorphicNFOn, Set.forall_mem_image]
   rfl
 
-/-- The two ways to normalise a meromorphic map agree on the upper half-plane. -/
+/-- The two ways to normalize a meromorphic map agree on the upper half-plane. -/
 theorem toMMeromorphicNF_apply (hf : MMeromorphic ℂ f) (τ : ℍ) :
     toMMeromorphicNF ℂ f τ = toMeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet τ :=
   (toMeromorphicNFOn_eq_toMeromorphicNFAt (mmeromorphic_iff.mp hf) τ.im_pos).symm
 
-/-- A complex function on `ℍ` is holomorphic iff it is meromorphic in normal form without poles. -/
-theorem mdifferentiable_iff_mmeromorphicNF {f : ℍ → ℂ} :
+/-- A Banach space valued map on `ℍ` is holomorphic iff it is in normal form without poles. -/
+theorem mdifferentiable_iff_mmeromorphicNF [CompleteSpace E] :
     MDiff f ↔ MMeromorphicNF ℂ f ∧ ∀ τ : ℍ, 0 ≤ mmeromorphicOrderAt ℂ f τ :=
   Complex.mdifferentiable_iff_mmeromorphicNF
 
 /-- A holomorphic function on `ℍ` has normal form in the upper half-plane coordinate. -/
-theorem _root_.MDifferentiable.meromorphicNFOn_comp_ofComplex {f : ℍ → ℂ} (hf : MDiff f) :
+theorem _root_.MDifferentiable.meromorphicNFOn_comp_ofComplex [CompleteSpace E] (hf : MDiff f) :
     MeromorphicNFOn (f ∘ ofComplex) upperHalfPlaneSet :=
   mmeromorphicNF_iff.mp hf.mmeromorphicNF
 
-/-- Punctured neighbourhoods in `ℍ` correspond to punctured neighbourhoods in `ℂ`. -/
+/-- Punctured neighborhoods in `ℍ` correspond to punctured neighborhoods in `ℂ`. -/
 theorem eventually_nhdsNE_comp_ofComplex_iff {p : ℍ → Prop} {τ : ℍ} :
     (∀ᶠ z in 𝓝[≠] (τ : ℂ), p (ofComplex z)) ↔ ∀ᶠ w in 𝓝[≠] τ, p w := by
-  have h := isOpenEmbedding_coe.map_nhdsWithin_preimage_eq {(τ : ℂ)}ᶜ τ
-  rw [Set.preimage_compl, ← Set.image_singleton,
-    Set.preimage_image_eq _ isOpenEmbedding_coe.injective, Set.image_singleton] at h
-  rw [← h, eventually_map]
+  rw [eventually_nhdsWithin_iff, ← isOpenEmbedding_coe.map_nhds_eq, eventually_map,
+    eventually_nhdsWithin_iff]
   simp
 
 /-- The codiscrete filters on the two models of the upper half-plane correspond. -/
 theorem eventually_codiscreteWithin_comp_ofComplex_iff {p : ℍ → Prop} :
     (∀ᶠ z in codiscreteWithin upperHalfPlaneSet, p (ofComplex z)) ↔ ∀ᶠ τ in codiscrete ℍ, p τ := by
-  rw [eventually_codiscreteWithin_iff_forall_eventually_nhdsNE,
-    eventually_codiscrete_iff_forall_eventually_nhdsNE]
-  constructor
-  · intro h τ
-    exact eventually_nhdsNE_comp_ofComplex_iff.mp
-      (((isOpen_upperHalfPlaneSet.eventually_mem τ.im_pos).filter_mono nhdsWithin_le_nhds).mp
-        (h τ τ.im_pos))
-  · intro h z hz
-    exact (eventually_nhdsNE_comp_ofComplex_iff.mpr (h ⟨z, hz⟩)).mono fun _ hw _ ↦ hw
+  have h := isEmbedding_coe.image_mem_codiscreteWithin_range
+    (s := ((↑) : ℍ → ℂ) ⁻¹' {z | p (ofComplex z)})
+  rw [Set.image_preimage_eq_inter_range, range_coe, inter_mem_iff] at h
+  simpa [eventually_iff, self_mem_codiscreteWithin] using h
 
-/-- Two maps in normal form with the same punctured germ agree at the centre. -/
+/-- Two maps in normal form with the same punctured germ agree at the center. -/
 theorem apply_eq_of_eventuallyEq_nhdsNE (hf : MeromorphicNFAt (f ∘ ofComplex) τ)
     (hg : MeromorphicNFAt (g ∘ ofComplex) τ) (h : ∀ᶠ w in 𝓝[≠] τ, f w = g w) : f τ = g τ :=
   (((mmeromorphicNFAt_iff.mpr hf).eventuallyEq_nhdsNE_iff_eventuallyEq_nhds

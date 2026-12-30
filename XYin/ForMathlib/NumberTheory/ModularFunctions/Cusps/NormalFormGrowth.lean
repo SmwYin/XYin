@@ -26,7 +26,8 @@ open scoped Topology UpperHalfPlane Manifold
 namespace UpperHalfPlane
 
 /-- A function holomorphic near infinity is analytic near infinity. -/
-theorem eventually_analyticAt_of_eventually_mdifferentiableAt {f : ℍ → ℂ}
+theorem eventually_analyticAt_of_eventually_mdifferentiableAt
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {f : ℍ → E}
     (h : ∀ᶠ τ in atImInfty, MDiffAt f τ) :
     ∀ᶠ τ : ℍ in atImInfty, AnalyticAt ℂ (f ∘ ofComplex) τ := by
   obtain ⟨A, hA⟩ := (atImInfty_mem _).1 h
@@ -34,7 +35,10 @@ theorem eventually_analyticAt_of_eventually_mdifferentiableAt {f : ℍ → ℂ}
   rw [Complex.analyticAt_iff_eventually_differentiableAt]
   filter_upwards [continuousAt_const.eventually_lt Complex.continuous_im.continuousAt hτ,
     isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos] with z hz hz'
-  exact mdifferentiableAt_iff.mp (hA ⟨z, hz'⟩ hz.le)
+  have hd : MDiffAt f (ofComplex z) := by
+    rw [ofComplex_apply_of_im_pos hz']
+    exact hA ⟨z, hz'⟩ hz.le
+  exact mdifferentiableAt_iff_differentiableAt.mp (hd.comp z (mdifferentiableAt_ofComplex hz'))
 
 /-- A meromorphic function in normal form with exponential growth is analytic sufficiently high
 in the upper half-plane. -/

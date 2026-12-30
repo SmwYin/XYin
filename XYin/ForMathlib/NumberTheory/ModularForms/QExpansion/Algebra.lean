@@ -35,13 +35,17 @@ lemma qExpansionAt_mul [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ k₁)
 
 /-- Holomorphy and boundedness of the slash transforms imply multiplicativity. -/
 lemma qExpansionAt_mul_of_mdifferentiable [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ k₁)
-    (g : SlashInvariantForm Γ k₂) (hh : 0 < Γ.strictWidthAt γ) (hfhol : MDiff ((f : ℍ → ℂ) ∣[k₁] γ))
+    (g : SlashInvariantForm Γ k₂)
+    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k₁] γ))
     (hfbdd : IsBoundedAtImInfty (f ∣[k₁] γ)) (hghol : MDiff ((g : ℍ → ℂ) ∣[k₂] γ))
     (hgbdd : IsBoundedAtImInfty (g ∣[k₂] γ)) :
-    (f.mul g).qExpansionAt γ = f.qExpansionAt γ * g.qExpansionAt γ :=
-  f.qExpansionAt_mul g
-    (analyticAt_cuspFunction_zero hh (f.periodic_slash_strictWidthAt γ) hfhol hfbdd)
-    (analyticAt_cuspFunction_zero hh (g.periodic_slash_strictWidthAt γ) hghol hgbdd)
+    (f.mul g).qExpansionAt γ = f.qExpansionAt γ * g.qExpansionAt γ := by
+  rcases lt_or_ge 0 (Γ.strictWidthAt γ) with hh | hh
+  · exact f.qExpansionAt_mul g
+      (analyticAt_cuspFunction_zero hh (f.periodic_slash_strictWidthAt γ) hfhol hfbdd)
+      (analyticAt_cuspFunction_zero hh (g.periodic_slash_strictWidthAt γ) hghol hgbdd)
+  exact f.qExpansionAt_mul g (analyticAt_cuspFunction_of_nonpos hh)
+    (analyticAt_cuspFunction_of_nonpos hh)
 
 /-- A q-expansion determines a form of a fixed weight when its slash transform is
 holomorphic on the upper half-plane and bounded at infinity. -/

@@ -6,7 +6,9 @@ Authors: Xiangmiao Yin
 module
 
 public import Mathlib.NumberTheory.ModularForms.NormTrace
-public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
+
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
 # Power series q-expansions at cusp representatives
@@ -52,15 +54,16 @@ lemma strictWidthAt_one : Γ.strictWidthAt 1 = Γ.strictWidthInfty := by
 lemma strictWidthAt_nonneg (γ : SL(2, ℤ)) : 0 ≤ Γ.strictWidthAt γ :=
   strictWidthInfty_nonneg _
 
-/-- Left multiplication by an element of the level group preserves the strict width. -/
-lemma strictWidthAt_mul_left (γ δ : SL(2, ℤ)) (hδ : (δ : GL (Fin 2) ℝ) ∈ Γ) :
+/-- Left multiplication by an element of the normalizer preserves the strict width. -/
+lemma strictWidthAt_mul_left (γ δ : SL(2, ℤ)) (hδ : (δ : GL (Fin 2) ℝ) ∈ normalizer Γ) :
     Γ.strictWidthAt (δ * γ) = Γ.strictWidthAt γ := by
   unfold strictWidthAt
   apply congrArg Subgroup.strictWidthInfty
   change ConjAct.toConjAct (Matrix.SpecialLinearGroup.mapGL ℝ (δ * γ))⁻¹ • Γ = _
   rw [map_mul, mul_inv_rev, map_mul, mul_smul]
   congr 1
-  exact Γ.conjAct_pointwise_smul_eq_self (Γ.le_normalizer (Γ.inv_mem hδ))
+  apply Γ.conjAct_pointwise_smul_eq_self
+  exact inv_mem hδ
 
 /-- An arithmetic group has positive strict width at every integral cusp representative. -/
 lemma strictWidthAt_pos [Γ.IsArithmetic] (γ : SL(2, ℤ)) : 0 < Γ.strictWidthAt γ := by
@@ -72,6 +75,17 @@ lemma strictWidthAt_pos [Γ.IsArithmetic] (γ : SL(2, ℤ)) : 0 < Γ.strictWidth
   exact Subgroup.strictWidthInfty_pos _
 
 end Subgroup
+
+namespace UpperHalfPlane
+
+/-- Scaling commutes with q-expansion when the cusp function is continuous at zero. -/
+lemma qExpansion_smul_of_continuousAt {f : ℍ → ℂ} {h : ℝ}
+    (hf : ContinuousAt (cuspFunction h f) 0) (a : ℂ) :
+    qExpansion h (a • f) = a • qExpansion h f := by
+  ext m
+  simp [qExpansion_coeff, cuspFunction_smul hf, iteratedDeriv_const_smul_field, mul_left_comm]
+
+end UpperHalfPlane
 
 namespace SlashInvariantForm
 
@@ -103,7 +117,7 @@ lemma qExpansionAt_zero : (0 : SlashInvariantForm Γ k).qExpansionAt γ = 0 := b
 /-- Left multiplication by the level group preserves the chosen q-expansion. -/
 lemma qExpansionAt_mul_left (δ : SL(2, ℤ)) (hδ : (δ : GL (Fin 2) ℝ) ∈ Γ) :
     f.qExpansionAt (δ * γ) = f.qExpansionAt γ := by
-  simp only [qExpansionAt, Γ.strictWidthAt_mul_left γ δ hδ,
+  simp only [qExpansionAt, Γ.strictWidthAt_mul_left γ δ (Γ.le_normalizer hδ),
     SlashAction.slash_mul, SL_slash f δ,
     slash_action_eqn f _ hδ]
 
@@ -123,9 +137,11 @@ variable {γ}
 
 /-- The constant coefficient is the value at infinity of the slash transform. -/
 lemma qExpansionAt_coeff_zero (hh : 0 < Γ.strictWidthAt γ)
-    (hf : AnalyticAt ℂ (cuspFunction (Γ.strictWidthAt γ) (f ∣[k] γ)) 0) :
-    (f.qExpansionAt γ).coeff 0 = valueAtInfty (f ∣[k] γ) :=
-  qExpansion_coeff_zero hh hf (f.periodic_slash_strictWidthAt γ)
+    (hf : ContinuousAt (cuspFunction (Γ.strictWidthAt γ) (f ∣[k] γ)) 0) :
+    (f.qExpansionAt γ).coeff 0 = valueAtInfty (f ∣[k] γ) := by
+  simpa [qExpansionAt, qExpansion_coeff, valueAtInfty] using
+    (tendsto_atImInfty_of_continuousAt_cuspFunction hh
+      (f.periodic_slash_strictWidthAt γ) hf).limUnder_eq.symm
 
 /-- With holomorphy and boundedness at infinity, the series sums to the slash transform. -/
 lemma hasSum_qExpansionAt (hh : 0 < Γ.strictWidthAt γ) (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ))
@@ -151,10 +167,10 @@ lemma qExpansionAt_add (g : SlashInvariantForm Γ k)
     (f + g).qExpansionAt γ = f.qExpansionAt γ + g.qExpansionAt γ := by
   simpa [qExpansionAt] using qExpansion_add hf hg
 
-/-- Negating a form negates its q-expansion when the cusp function is analytic at zero. -/
-lemma qExpansionAt_neg (hf : AnalyticAt ℂ (cuspFunction (Γ.strictWidthAt γ) (f ∣[k] γ)) 0) :
+/-- Negating a form negates its q-expansion when the cusp function is continuous at zero. -/
+lemma qExpansionAt_neg (hf : ContinuousAt (cuspFunction (Γ.strictWidthAt γ) (f ∣[k] γ)) 0) :
     (-f).qExpansionAt γ = -f.qExpansionAt γ := by
-  simpa [qExpansionAt] using qExpansion_neg hf
+  simpa [qExpansionAt] using qExpansion_smul_of_continuousAt hf (-1)
 
 /-- Subtraction commutes with q-expansion when both cusp functions are analytic at zero. -/
 lemma qExpansionAt_sub (g : SlashInvariantForm Γ k)
@@ -163,10 +179,10 @@ lemma qExpansionAt_sub (g : SlashInvariantForm Γ k)
     (f - g).qExpansionAt γ = f.qExpansionAt γ - g.qExpansionAt γ := by
   simpa [qExpansionAt, sub_eq_add_neg] using qExpansion_sub hf hg
 
-/-- Complex scaling commutes with q-expansion when the cusp function is analytic at zero. -/
+/-- Complex scaling commutes with q-expansion for cusp functions continuous at zero. -/
 lemma qExpansionAt_smul [Γ.HasDetOne] (a : ℂ)
-    (hf : AnalyticAt ℂ (cuspFunction (Γ.strictWidthAt γ) (f ∣[k] γ)) 0) :
+    (hf : ContinuousAt (cuspFunction (Γ.strictWidthAt γ) (f ∣[k] γ)) 0) :
     (a • f).qExpansionAt γ = a • f.qExpansionAt γ := by
-  simpa [qExpansionAt, SL_smul_slash] using qExpansion_smul hf a
+  simpa [qExpansionAt, SL_smul_slash] using qExpansion_smul_of_continuousAt hf a
 
 end SlashInvariantForm

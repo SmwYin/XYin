@@ -17,6 +17,20 @@ example : Function.Surjective (PowerSeries.map (Int.castRingHom (ZMod 2))) :=
   fun f ↦ (PowerSeries.mem_range_map_iff_coeff _ f).mpr fun n ↦
     ZMod.intCast_surjective (f.coeff n)
 
+-- A lift still maps back correctly in positive characteristic.
+example (f : PowerSeries (ZMod 2)) :
+    ∃ g : PowerSeries ℤ, PowerSeries.map (algebraMap ℤ (ZMod 2)) g = f := by
+  have hf : IsIntegralPowerSeries f :=
+    (isIntegralPowerSeries_iff_coeff f).mpr fun n ↦ by
+      obtain ⟨z, hz⟩ := ZMod.intCast_surjective (f.coeff n)
+      exact ⟨z, hz.symm⟩
+  exact ⟨toIntegralPowerSeries hf, map_toIntegralPowerSeries hf⟩
+
+example {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A] {x y : PowerSeries A}
+    (hx : PowerSeries.HasCoeffsIn R A x) (hy : PowerSeries.HasCoeffsIn R A y) :
+    PowerSeries.HasCoeffsIn R A ((x * y) ^ 3) :=
+  (hx.mul hy).pow 3
+
 -- The constant divisor may be zero.
 example {R : Type*} [Semiring R] (f : PowerSeries R) :
     PowerSeries.C (0 : R) ∣ f ↔ ∀ n, f.coeff n = 0 := by
@@ -37,5 +51,5 @@ example (f g : ModularForm Γ k) (c : ℂ) :
 example (f : ModularForm Γ k) :
     f ∈ modularFormQExpansionSubmodule ℕ k h hh hΓ ↔
       ∀ n : ℕ, ∃ a : ℕ, (qExpansion h f).coeff n = a := by
-  rw [mem_modularFormQExpansionSubmodule, hasCoeffsIn_iff_coeff]
+  rw [mem_modularFormQExpansionSubmodule, PowerSeries.hasCoeffsIn_iff_coeff]
   simp

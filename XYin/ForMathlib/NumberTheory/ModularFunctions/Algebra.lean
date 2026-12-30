@@ -12,8 +12,8 @@ public import XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction
 # The field of modular functions
 
 The field elements of modular functions for `Γ` form an additive subgroup of the meromorphic
-function field on the upper half-plane, a subring if `Γ` has determinants in `{±1}`, and a
-subfield if moreover `Γ` is discrete. We transport these structures to `ModularFunction Γ`.
+function field on the upper half-plane, and form a subfield if `Γ` has determinants in `{±1}`.
+We transport these structures to `ModularFunction Γ`.
 
 Since canonical representatives take the value zero at poles, pointwise addition and
 multiplication can destroy normal form. We define these operations on `ModularFunction Γ`
@@ -30,7 +30,7 @@ operations away from a discrete set. Negation and inversion agree pointwise ever
 * `AddCommGroup`, `CommRing` and `Field` instances on `ModularFunction Γ`, and the ring
   homomorphism `ModularFunction.toMeromorphicFieldRingHom`.
 * `ModularFunction.range_toMeromorphicField`: the field elements of modular functions for a
-  discrete `Γ` with determinants in `{±1}` form the subfield `ModularFunction.subfield Γ`.
+  group `Γ` with determinants in `{±1}` form the subfield `ModularFunction.subfield Γ`.
 * `ModularFunction.precomp_toMeromorphicField`: field elements of modular functions are fixed by
   precomposition with integral elements of `Γ`.
 * For `Γ` of determinant one, the `ℂ`-algebra structure on `ModularFunction Γ` and the algebra
@@ -46,12 +46,6 @@ noncomputable section
 
 namespace UpperHalfPlane
 
-/-- The slash action preserves agreement away from discrete subsets of `ℍ`. -/
-theorem slash_eventuallyEq_codiscrete {f g : ℍ → ℂ} (k : ℤ) (γ : GL (Fin 2) ℝ)
-    (h : f =ᶠ[codiscrete ℍ] g) : f ∣[k] γ =ᶠ[codiscrete ℍ] g ∣[k] γ := by
-  rw [eventuallyEq_codiscrete_iff_forall_eventuallyEq_nhdsNE] at h ⊢
-  exact fun τ ↦ slash_eventuallyEq_nhdsNE k γ (h (γ • τ))
-
 /-- A function in normal form which agrees away from a discrete set with a function invariant
 under the weight-zero slash action of `γ` is itself invariant. -/
 theorem slash_zero_eq_of_eventuallyEq_codiscrete {f g : ℍ → ℂ} {γ : GL (Fin 2) ℝ}
@@ -60,15 +54,37 @@ theorem slash_zero_eq_of_eventuallyEq_codiscrete {f g : ℍ → ℂ} {γ : GL (F
   (hf.slash_zero γ).eq_of_eventuallyEq hf
     ((slash_eventuallyEq_codiscrete 0 γ hfg).trans (hg.symm ▸ hfg.symm))
 
-/-- A function in normal form which agrees away from a discrete set with a function of
-exponential growth, holomorphic near infinity, has exponential growth. -/
+/-- Near infinity, a normal representative inherits exponential growth from a function
+dominating its norm on punctured neighborhoods. -/
+theorem IsOfExponentialGrowth.of_eventually_norm_le_nhdsNE {f g : ℍ → ℂ}
+    (hg : IsOfExponentialGrowth g) (hf : ∀ᶠ τ in atImInfty, MMeromorphicNFAt ℂ f τ)
+    (hfg : ∀ᶠ τ in atImInfty, ∀ᶠ z in 𝓝[≠] τ, ‖f z‖ ≤ ‖g z‖) : IsOfExponentialGrowth f := by
+  obtain ⟨ρ, -, hb⟩ := isOfExponentialGrowth_iff_isBigO.1 hg
+  obtain ⟨C, hC⟩ := hb.bound
+  obtain ⟨A, hA⟩ := (atImInfty_mem _).1 hC
+  refine of_isBigO_exp (ρ := ρ) (Asymptotics.IsBigO.of_bound C ?_)
+  filter_upwards [preimage_mem_comap (Ioi_mem_atTop A), hf, hfg] with τ (hτ : A < τ.im) hfτ hfgτ
+  -- At poles the representative is zero. At regular points pass to the limit.
+  by_cases h : f τ = 0
+  · rw [h, norm_zero]
+    exact (norm_nonneg _).trans (hA τ hτ.le)
+  have hd := hfτ.mdifferentiableAt_of_order_nonneg
+    (hfτ.mmeromorphicOrderAt_nonneg_of_ne_zero h)
+  have hc : ContinuousAt (fun z : ℍ ↦ C * ‖Real.exp (ρ * z.im)‖) τ := by fun_prop
+  apply le_of_tendsto_of_tendsto (hd.continuousAt.norm.continuousWithinAt (s := {τ}ᶜ))
+    hc.continuousWithinAt
+  filter_upwards [hfgτ, eventually_nhdsWithin_of_eventually_nhds
+    (continuousAt_const.eventually_lt continuous_im.continuousAt hτ)] with z hz hzA
+  exact hz.trans (hA z hzA.le)
+
+/-- A normal representative inherits exponential growth from any function agreeing with it
+away from a discrete set. -/
 theorem IsOfExponentialGrowth.of_eventuallyEq_codiscrete {f g : ℍ → ℂ}
-    (hg : IsOfExponentialGrowth g) (hf : MMeromorphicNF ℂ f) (hgd : ∀ᶠ τ in atImInfty, MDiffAt g τ)
+    (hg : IsOfExponentialGrowth g) (hf : MMeromorphicNF ℂ f)
     (hfg : f =ᶠ[codiscrete ℍ] g) : IsOfExponentialGrowth f := by
   rw [eventuallyEq_codiscrete_iff_forall_eventuallyEq_nhdsNE] at hfg
-  refine hg.congr ((eventually_analyticAt_of_eventually_mdifferentiableAt hgd).mono
-    fun τ hτ ↦ ?_)
-  exact (apply_eq_of_eventuallyEq_nhdsNE (hf τ) hτ.meromorphicNFAt (hfg τ)).symm
+  exact hg.of_eventually_norm_le_nhdsNE (Eventually.of_forall hf)
+    (Eventually.of_forall fun τ ↦ (hfg τ).mono fun _ h ↦ le_of_eq (congrArg norm h))
 
 end UpperHalfPlane
 
@@ -83,13 +99,11 @@ theorem eventually_mdifferentiableAt (hc : c.IsOfExponentialGrowthAt f) (hf : MM
   eventually_mdifferentiableAt_of_meromorphicNFOn_of_exponential_bound
     (mmeromorphicNF_iff.mp (hf.slash_zero γ)) (hc γ hγ)
 
-/-- A function in normal form which agrees away from a discrete set with a function of
-exponential growth at a cusp, whose scaling transforms are holomorphic near infinity, has
-exponential growth at that cusp. -/
+/-- A normal representative inherits exponential growth at a cusp from any function agreeing
+with it away from a discrete set. -/
 theorem of_eventuallyEq_codiscrete (hg : c.IsOfExponentialGrowthAt g) (hf : MMeromorphicNF ℂ f)
-    (hgd : ∀ γ : GL (Fin 2) ℝ, γ • ∞ = c → ∀ᶠ τ in atImInfty, MDiffAt (g ∣[(0 : ℤ)] γ) τ)
     (hfg : f =ᶠ[codiscrete ℍ] g) : c.IsOfExponentialGrowthAt f := fun γ hγ ↦
-  (hg γ hγ).of_eventuallyEq_codiscrete (hf.slash_zero γ) (hgd γ hγ)
+  (hg γ hγ).of_eventuallyEq_codiscrete (hf.slash_zero γ)
     (slash_eventuallyEq_codiscrete 0 γ hfg)
 
 end OnePoint.IsOfExponentialGrowthAt
@@ -122,11 +136,7 @@ theorem add (ha : IsModular Γ a) (hb : IsModular Γ b) : IsModular Γ (a + b) :
   have hfg := toFun_add_eventuallyEq a b
   refine ⟨fun γ hγ ↦ slash_zero_eq_of_eventuallyEq_codiscrete hNF hfg ?_, fun c hc ↦ ?_⟩
   · rw [SlashAction.add_slash, ha.1 γ hγ, hb.1 γ hγ]
-  · refine ((ha.2 c hc).add (hb.2 c hc)).of_eventuallyEq_codiscrete hNF (fun γ hγ ↦ ?_) hfg
-    filter_upwards [(ha.2 c hc).eventually_mdifferentiableAt (mmeromorphicNF_toFun a) hγ,
-      (hb.2 c hc).eventually_mdifferentiableAt (mmeromorphicNF_toFun b) hγ] with τ h₁ h₂
-    rw [SlashAction.add_slash]
-    exact h₁.add h₂
+  · exact ((ha.2 c hc).add (hb.2 c hc)).of_eventuallyEq_codiscrete hNF hfg
 
 private theorem mul_slash_zero (g : GL (Fin 2) ℝ) (f f' : ℍ → ℂ) :
     (f * f') ∣[(0 : ℤ)] g = ((|g.det.val| : ℝ) : ℂ) • (f ∣[(0 : ℤ)] g * f' ∣[(0 : ℤ)] g) := by
@@ -148,20 +158,16 @@ theorem mul [Γ.HasDetPlusMinusOne] (ha : IsModular Γ a) (hb : IsModular Γ b) 
   refine ⟨fun γ hγ ↦ slash_zero_eq_of_eventuallyEq_codiscrete hNF hfg ?_, fun c hc ↦ ?_⟩
   · rw [mul_slash_zero, ha.1 γ hγ, hb.1 γ hγ, Subgroup.HasDetPlusMinusOne.abs_det hγ,
       Complex.ofReal_one, one_smul]
-  · refine ((ha.2 c hc).mul (hb.2 c hc)).of_eventuallyEq_codiscrete hNF (fun γ hγ ↦ ?_) hfg
-    filter_upwards [(ha.2 c hc).eventually_mdifferentiableAt (mmeromorphicNF_toFun a) hγ,
-      (hb.2 c hc).eventually_mdifferentiableAt (mmeromorphicNF_toFun b) hγ] with τ h₁ h₂
-    rw [mul_slash_zero]
-    exact (h₁.mul h₂).const_smul _
+  · exact ((ha.2 c hc).mul (hb.2 c hc)).of_eventuallyEq_codiscrete hNF hfg
 
 /-- Inversion preserves modularity when the group admits positive periods at its cusps. -/
-theorem inv [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] (ha : IsModular Γ a) : IsModular Γ a⁻¹ := by
+theorem inv [Γ.HasDetPlusMinusOne] (ha : IsModular Γ a) : IsModular Γ a⁻¹ := by
   rw [IsModular, toFun_inv]
   refine ⟨fun γ hγ ↦ ?_, fun c hc ↦ ?_⟩
   · rw [ModularForm.inv_slash_zero, ha.1 γ hγ, ← sq_abs,
       Subgroup.HasDetPlusMinusOne.abs_det hγ, one_pow, inv_one, one_smul]
-  · exact OnePoint.IsOfExponentialGrowthAt.inv ⟨toFun a, ha.1⟩ (mmeromorphicNF_toFun a) hc
-      (ha.2 c hc)
+  · exact OnePoint.IsOfExponentialGrowthAt.inv (⟨toFun a, ha.1⟩ : SlashInvariantForm Γ 0)
+      (mmeromorphicNF_toFun a) hc (ha.2 c hc)
 
 end IsModular
 
@@ -245,17 +251,17 @@ theorem mem_subring_iff [Γ.HasDetPlusMinusOne] {a : MeromorphicField} :
 
 variable (Γ) in
 /-- The field elements of modular functions for `Γ`, as a subfield of the meromorphic field. -/
-def subfield [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] : Subfield MeromorphicField where
+def subfield [Γ.HasDetPlusMinusOne] : Subfield MeromorphicField where
   __ := subring Γ
   inv_mem' _ := .inv
 
 /-- Membership in the subfield requires precisely the slash and growth conditions. -/
-theorem mem_subfield_iff [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] {a : MeromorphicField} :
+theorem mem_subfield_iff [Γ.HasDetPlusMinusOne] {a : MeromorphicField} :
     a ∈ subfield Γ ↔ IsModular Γ a :=
   Iff.rfl
 
 /-- The field elements of modular functions form the subfield `ModularFunction.subfield Γ`. -/
-theorem range_toMeromorphicField [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] :
+theorem range_toMeromorphicField [Γ.HasDetPlusMinusOne] :
     Set.range (toMeromorphicField (Γ := Γ)) = subfield Γ :=
   Set.ext fun _ ↦ isModular_iff_exists.symm
 
@@ -351,16 +357,19 @@ theorem coe_add_eq_toMMeromorphicNF (f g : ModularFunction Γ) :
 
 /-- Evaluation commutes with addition precisely where the pointwise
 sum already has normal form. -/
-theorem add_apply_eq_iff_meromorphicNFAt (f g : ModularFunction Γ) (τ : ℍ) :
+theorem add_apply_eq_iff_mmeromorphicNFAt (f g : ModularFunction Γ) (τ : ℍ) :
     (f + g) τ = f τ + g τ ↔ MMeromorphicNFAt ℂ (fun z : ℍ ↦ f z + g z) τ :=
   ((f + g).mmeromorphicNF τ).apply_eq_iff_mmeromorphicNFAt
     ((coe_add_eventuallyEq f g).filter_mono (nhdsNE_le_codiscrete τ))
+
+/-- Compatibility spelling for `add_apply_eq_iff_mmeromorphicNFAt`. -/
+alias add_apply_eq_iff_meromorphicNFAt := add_apply_eq_iff_mmeromorphicNFAt
 
 /-- The sum can be evaluated pointwise at a common regular point. -/
 theorem add_apply_of_order_nonneg (f g : ModularFunction Γ) {τ : ℍ}
     (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : 0 ≤ mmeromorphicOrderAt ℂ ⇑g τ) :
     (f + g) τ = f τ + g τ :=
-  (f.add_apply_eq_iff_meromorphicNFAt g τ).mpr <|
+  (f.add_apply_eq_iff_mmeromorphicNFAt g τ).mpr <|
     ((f.mmeromorphic.add g.mmeromorphic) τ).mmeromorphicNFAt_of_continuousAt
       ((f.continuousAt_of_order_nonneg hf).add (g.continuousAt_of_order_nonneg hg))
 
@@ -438,16 +447,19 @@ theorem coe_mul_eq_toMMeromorphicNF (f g : ModularFunction Γ) :
 
 /-- Evaluation commutes with multiplication precisely where the pointwise
 product already has normal form. -/
-theorem mul_apply_eq_iff_meromorphicNFAt (f g : ModularFunction Γ) (τ : ℍ) :
+theorem mul_apply_eq_iff_mmeromorphicNFAt (f g : ModularFunction Γ) (τ : ℍ) :
     (f * g) τ = f τ * g τ ↔ MMeromorphicNFAt ℂ (fun z : ℍ ↦ f z * g z) τ :=
   ((f * g).mmeromorphicNF τ).apply_eq_iff_mmeromorphicNFAt
     ((coe_mul_eventuallyEq f g).filter_mono (nhdsNE_le_codiscrete τ))
+
+/-- Compatibility spelling for `mul_apply_eq_iff_mmeromorphicNFAt`. -/
+alias mul_apply_eq_iff_meromorphicNFAt := mul_apply_eq_iff_mmeromorphicNFAt
 
 /-- The product can be evaluated pointwise at a common regular point. -/
 theorem mul_apply_of_order_nonneg (f g : ModularFunction Γ) {τ : ℍ}
     (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : 0 ≤ mmeromorphicOrderAt ℂ ⇑g τ) :
     (f * g) τ = f τ * g τ :=
-  (f.mul_apply_eq_iff_meromorphicNFAt g τ).mpr <|
+  (f.mul_apply_eq_iff_mmeromorphicNFAt g τ).mpr <|
     ((f.mmeromorphic.mul g.mmeromorphic) τ).mmeromorphicNFAt_of_continuousAt
       ((f.continuousAt_of_order_nonneg hf).mul (g.continuousAt_of_order_nonneg hg))
 
@@ -481,7 +493,7 @@ end Ring
 
 section Field
 
-variable [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne]
+variable [Γ.HasDetPlusMinusOne]
 
 instance : Inv (ModularFunction Γ) :=
   ⟨fun f ↦ ofMeromorphicField _ f.isModular_toMeromorphicField.inv⟩
@@ -561,17 +573,33 @@ instance : Field (ModularFunction Γ) :=
 theorem coe_inv (f : ModularFunction Γ) : ⇑f⁻¹ = (⇑f)⁻¹ := by
   simpa only [toFun_toMeromorphicField] using! toFun_inv f.toMeromorphicField
 
-/-- Division is pointwise at a regular point of the numerator where the denominator is
-nonzero. A nonzero value of the normal representative already rules out a pole. -/
+/-- Division is pointwise wherever the numerator and the reciprocal of the denominator
+are regular. This includes poles of the denominator. -/
 theorem div_apply_of_order_nonneg (f g : ModularFunction Γ) {τ : ℍ}
-    (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : g τ ≠ 0) :
+    (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : 0 ≤ mmeromorphicOrderAt ℂ ⇑(g⁻¹) τ) :
     (f / g) τ = f τ / g τ := by
-  have hi : g⁻¹ τ ≠ 0 := by simp [coe_inv, hg]
-  rw [div_eq_mul_inv, div_eq_mul_inv,
-    f.mul_apply_of_order_nonneg g⁻¹ hf
-      (((g⁻¹).mmeromorphicNF τ).mmeromorphicOrderAt_nonneg_of_ne_zero hi), coe_inv, Pi.inv_apply]
+  rw [div_eq_mul_inv, div_eq_mul_inv, f.mul_apply_of_order_nonneg g⁻¹ hf hg,
+    coe_inv, Pi.inv_apply]
 
-/-- For a discrete group the field image is the subfield of modular elements. -/
+/-- A nonzero denominator suffices for pointwise division of normal representatives,
+even if the numerator has a pole and therefore takes the value zero. -/
+theorem div_apply_of_ne_zero (f g : ModularFunction Γ) {τ : ℍ} (hg : g τ ≠ 0) :
+    (f / g) τ = f τ / g τ := by
+  by_cases hf : f τ = 0
+  · rw [hf, zero_div]
+    by_contra hfg
+    have hg' : g ≠ 0 := fun h ↦ hg (by simp [h])
+    have h := (f / g).mul_apply_of_order_nonneg g
+      (((f / g).mmeromorphicNF τ).mmeromorphicOrderAt_nonneg_of_ne_zero hfg)
+      ((g.mmeromorphicNF τ).mmeromorphicOrderAt_nonneg_of_ne_zero hg)
+    rw [div_mul_cancel₀ _ hg', hf] at h
+    exact (mul_ne_zero hfg hg) h.symm
+  · have hi : g⁻¹ τ ≠ 0 := by simp [coe_inv, hg]
+    exact f.div_apply_of_order_nonneg g
+      ((f.mmeromorphicNF τ).mmeromorphicOrderAt_nonneg_of_ne_zero hf)
+      (((g⁻¹).mmeromorphicNF τ).mmeromorphicOrderAt_nonneg_of_ne_zero hi)
+
+/-- The field image is the subfield of modular elements. -/
 theorem fieldRange_toMeromorphicFieldRingHom :
     (toMeromorphicFieldRingHom Γ).fieldRange = subfield Γ :=
   SetLike.coe_injective range_toMeromorphicField

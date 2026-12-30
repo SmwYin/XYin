@@ -147,7 +147,8 @@ lemma strictWidthAt_eq_of_cuspOrbit_eq (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteInde
   obtain ⟨δ, hδ, m, rfl | rfl⟩ := ModularGroup.exists_eq_mul_T_zpow_of_cuspOrbit_eq Γ h
   all_goals
     simp only [strictWidthAt_neg, strictWidthAt_mul_T_zpow]
-    exact (Γ : Subgroup (GL (Fin 2) ℝ)).strictWidthAt_mul_left γ δ ⟨δ, hδ, rfl⟩
+    apply (Γ : Subgroup (GL (Fin 2) ℝ)).strictWidthAt_mul_left
+    exact Subgroup.le_normalizer ⟨δ, hδ, rfl⟩
 
 /-- The strict width at an integral cusp representative is an integer. -/
 lemma exists_intCast_strictWidthAt (Γ : Subgroup SL(2, ℤ)) (γ : SL(2, ℤ)) :

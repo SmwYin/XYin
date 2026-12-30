@@ -9,8 +9,6 @@ public import Mathlib.RingTheory.PowerSeries.Expand
 
 public import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic
 
-import Mathlib.Analysis.Complex.TaylorSeries
-
 /-!
 # Algebra of Laurent q-expansions
 
@@ -42,16 +40,18 @@ local notation "𝕢" => Periodic.qParam
 /-! ### Multiplication by powers of `𝕢` -/
 
 /-- Multiplying by `𝕢 h τ ^ n` preserves analyticity of the cusp function at `0`. -/
-lemma analyticAt_cuspFunction_qpow_mul {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
+lemma analyticAt_cuspFunction_qpow_mul {h : ℝ} {f : ℍ → ℂ}
     (hf : AnalyticAt ℂ (cuspFunction h f) 0) (n : ℕ) :
-    AnalyticAt ℂ (cuspFunction h (fun τ ↦ (𝕢 h τ) ^ n * f τ)) 0 :=
-  analyticAt_cuspFunction_of_eventuallyEq ((analyticAt_id.pow n).mul hf)
-    (cuspFunction_qpow_mul_eventuallyEq hh f n)
+    AnalyticAt ℂ (cuspFunction h (fun τ ↦ (𝕢 h τ) ^ n * f τ)) 0 := by
+  rcases lt_or_ge 0 h with hh | hh
+  · exact analyticAt_cuspFunction_of_eventuallyEq ((analyticAt_id.pow n).mul hf)
+      (cuspFunction_qpow_mul_eventuallyEq hh f n)
+  exact analyticAt_cuspFunction_of_nonpos hh
 
 /-- The cusp function of `τ ↦ 𝕢 h τ ^ n` is analytic at `0`. -/
-lemma analyticAt_cuspFunction_qParam_pow {h : ℝ} (hh : 0 < h) (n : ℕ) :
+lemma analyticAt_cuspFunction_qParam_pow {h : ℝ} (n : ℕ) :
     AnalyticAt ℂ (cuspFunction h (fun τ : ℍ ↦ (𝕢 h τ) ^ n)) 0 := by
-  simpa using analyticAt_cuspFunction_qpow_mul hh (analyticAt_cuspFunction_const h 1) n
+  simpa using analyticAt_cuspFunction_qpow_mul (analyticAt_cuspFunction_const h 1) n
 
 /-- The q-expansion of `τ ↦ 𝕢 h τ ^ n` is the monomial `X ^ n`. -/
 lemma qExpansion_qParam_pow {h : ℝ} (hh : 0 < h) (n : ℕ) :
@@ -68,12 +68,12 @@ lemma qExpansion_qpow_mul {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ} (hf : Analyti
     (n : ℕ) : qExpansion h (fun τ ↦ (𝕢 h τ) ^ n * f τ) =
       (PowerSeries.X : PowerSeries ℂ) ^ n * qExpansion h f := by
   simpa only [Pi.mul_def, qExpansion_qParam_pow hh n] using
-    qExpansion_mul (analyticAt_cuspFunction_qParam_pow hh n) hf
+    qExpansion_mul (analyticAt_cuspFunction_qParam_pow (h := h) n) hf
 
 /-- The Laurent q-expansion of `τ ↦ 𝕢 h τ ^ n` is the monomial `q ^ n`. -/
 lemma laurentqExpansion_qParam_pow {h : ℝ} (hh : 0 < h) (n : ℕ) :
     laurentqExpansion h (fun τ : ℍ ↦ (𝕢 h τ) ^ n) = HahnSeries.single (n : ℤ) 1 := by
-  rw [laurentqExpansion.eq_qExpansion_of_analyticAt (analyticAt_cuspFunction_qParam_pow hh n),
+  rw [laurentqExpansion.eq_qExpansion_of_analyticAt (analyticAt_cuspFunction_qParam_pow (h := h) n),
     qExpansion_qParam_pow hh n, HahnSeries.ofPowerSeries_X_pow]
 
 /-! ### The shifted presentation -/
@@ -96,7 +96,7 @@ private lemma qpow_mul_eq_qpow_sub_mul_poleRemoved {h : ℝ} {f : ℍ → ℂ} {
   rw [poleRemoved_apply, ← mul_assoc, ← pow_add, Nat.sub_add_cancel hN]
 
 /-- The Laurent q-expansion is independent of the chosen denominator exponent: any
-`N ≥ poleOrder h f` gives the same series via the shifted presentation. -/
+`poleOrder h f ≤ N` gives the same series via the shifted presentation. -/
 lemma laurentqExpansion_eq_shiftedLaurent {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) {N : ℕ} (hN : poleOrder h f ≤ N) :
     laurentqExpansion h f = shiftedLaurent h N f := by
@@ -107,11 +107,11 @@ lemma laurentqExpansion_eq_shiftedLaurent {h : ℝ} (hh : 0 < h) {f : ℍ → �
     toQExpansion]
 
 /-- Every exponent at least the pole order gives an analytic regularization at the cusp. -/
-lemma analyticAt_cuspFunction_qpow_of_poleOrder_le {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
+lemma analyticAt_cuspFunction_qpow_of_poleOrder_le {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) {N : ℕ} (hN : poleOrder h f ≤ N) :
     AnalyticAt ℂ (cuspFunction h (fun τ ↦ (𝕢 h τ) ^ N * f τ)) 0 := by
   rw [qpow_mul_eq_qpow_sub_mul_poleRemoved hN]
-  exact analyticAt_cuspFunction_qpow_mul hh (analyticAt_cuspFunction_poleRemoved hf) _
+  exact analyticAt_cuspFunction_qpow_mul (analyticAt_cuspFunction_poleRemoved hf) _
 
 /- The shifted presentation is additive at a common shift `N`. -/
 private lemma shiftedLaurent_add {h : ℝ} {f g : ℍ → ℂ} {N : ℕ}
@@ -133,9 +133,15 @@ private lemma shiftedLaurent_mul {h : ℝ} {f g : ℍ → ℂ} {A B : ℕ}
 /-! ### Ring operations -/
 
 /-- Laurent q-expansion respects pointwise addition of cusp-meromorphic functions. -/
-lemma laurentqExpansion_add {h : ℝ} (hh : 0 < h) {f g : ℍ → ℂ}
+lemma laurentqExpansion_add {h : ℝ} {f g : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (hg : MeromorphicAt (cuspFunction h g) 0) :
     laurentqExpansion h (fun τ ↦ f τ + g τ) = laurentqExpansion h f + laurentqExpansion h g := by
+  rcases le_or_gt h 0 with hh | hh
+  · have ha (F : ℍ → ℂ) := analyticAt_cuspFunction_of_nonpos (f := F) hh
+    rw [laurentqExpansion.eq_qExpansion_of_analyticAt (ha _),
+      laurentqExpansion.eq_qExpansion_of_analyticAt (ha f),
+      laurentqExpansion.eq_qExpansion_of_analyticAt (ha g), ← map_add,
+      ← qExpansion_add (ha f) (ha g), Pi.add_def]
   -- rewrite all three expansions with a common shift dominating all three pole orders
   set N := poleOrder h f + poleOrder h g + poleOrder h (fun τ ↦ f τ + g τ)
   have hfN : poleOrder h f ≤ N := by lia
@@ -143,21 +149,27 @@ lemma laurentqExpansion_add {h : ℝ} (hh : 0 < h) {f g : ℍ → ℂ}
   rw [laurentqExpansion_eq_shiftedLaurent hh (meromorphicAt_cuspFunction_add hf hg)
       (N := N) (by lia),
     laurentqExpansion_eq_shiftedLaurent hh hf hfN, laurentqExpansion_eq_shiftedLaurent hh hg hgN]
-  exact shiftedLaurent_add (analyticAt_cuspFunction_qpow_of_poleOrder_le hh hf hfN)
-    (analyticAt_cuspFunction_qpow_of_poleOrder_le hh hg hgN)
+  exact shiftedLaurent_add (analyticAt_cuspFunction_qpow_of_poleOrder_le hf hfN)
+    (analyticAt_cuspFunction_qpow_of_poleOrder_le hg hgN)
 
 /-- Laurent q-expansion respects pointwise multiplication of cusp-meromorphic functions. -/
-lemma laurentqExpansion_mul {h : ℝ} (hh : 0 < h) {f g : ℍ → ℂ}
+lemma laurentqExpansion_mul {h : ℝ} {f g : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (hg : MeromorphicAt (cuspFunction h g) 0) :
     laurentqExpansion h (fun τ ↦ f τ * g τ) = laurentqExpansion h f * laurentqExpansion h g := by
+  rcases le_or_gt h 0 with hh | hh
+  · have ha (F : ℍ → ℂ) := analyticAt_cuspFunction_of_nonpos (f := F) hh
+    rw [laurentqExpansion.eq_qExpansion_of_analyticAt (ha _),
+      laurentqExpansion.eq_qExpansion_of_analyticAt (ha f),
+      laurentqExpansion.eq_qExpansion_of_analyticAt (ha g), ← map_mul,
+      ← qExpansion_mul (ha f) (ha g), Pi.mul_def]
   -- split the total shift so that it also dominates the product's pole order
   set A := poleOrder h f + poleOrder h (fun τ ↦ f τ * g τ)
   have hfA : poleOrder h f ≤ A := Nat.le_add_right _ _
   rw [laurentqExpansion_eq_shiftedLaurent hh (meromorphicAt_cuspFunction_mul hf hg)
       (N := A + poleOrder h g) (by lia),
     laurentqExpansion_eq_shiftedLaurent hh hf hfA, laurentqExpansion_eq_shiftedLaurent hh hg le_rfl]
-  exact shiftedLaurent_mul (analyticAt_cuspFunction_qpow_of_poleOrder_le hh hf hfA)
-    (analyticAt_cuspFunction_qpow_of_poleOrder_le hh hg le_rfl)
+  exact shiftedLaurent_mul (analyticAt_cuspFunction_qpow_of_poleOrder_le hf hfA)
+    (analyticAt_cuspFunction_qpow_of_poleOrder_le hg le_rfl)
 
 /-- The Laurent q-expansion of a constant function is the corresponding constant series. -/
 @[simp] lemma laurentqExpansion_const (h : ℝ) (a : ℂ) :
@@ -174,40 +186,44 @@ lemma laurentqExpansion_mul {h : ℝ} (hh : 0 < h) {f g : ℍ → ℂ}
   rw [Pi.one_def, laurentqExpansion_const, map_one]
 
 /-- Laurent q-expansion commutes with multiplication by a constant. -/
-lemma laurentqExpansion_const_mul {h : ℝ} (hh : 0 < h) (a : ℂ) {f : ℍ → ℂ}
+lemma laurentqExpansion_const_mul {h : ℝ} (a : ℂ) {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) :
     laurentqExpansion h (fun τ ↦ a * f τ) = HahnSeries.C a * laurentqExpansion h f := by
-  rw [laurentqExpansion_mul hh (meromorphicAt_cuspFunction_const h a) hf,
+  rw [laurentqExpansion_mul (meromorphicAt_cuspFunction_const h a) hf,
     laurentqExpansion_const]
 
 /-- Laurent q-expansion commutes with scalar multiplication. -/
-lemma laurentqExpansion_smul {h : ℝ} (hh : 0 < h) (a : ℂ) {f : ℍ → ℂ}
+lemma laurentqExpansion_smul {R : Type*} [SMulZeroClass R ℂ] [IsScalarTower R ℂ ℂ]
+    {h : ℝ} (a : R) {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) :
-    laurentqExpansion h (a • f) = a • laurentqExpansion h f :=
-  (laurentqExpansion_const_mul hh a hf).trans HahnSeries.C_mul_eq_smul
+    laurentqExpansion h (a • f) = a • laurentqExpansion h f := by
+  have hmul := (laurentqExpansion_const_mul (a • (1 : ℂ)) hf).trans HahnSeries.C_mul_eq_smul
+  ext n
+  simpa only [Pi.smul_def, smul_mul_assoc, one_mul, HahnSeries.coeff_smul, smul_eq_mul] using
+    congrArg (fun L : LaurentSeries ℂ ↦ L.coeff n) hmul
 
 /-- Laurent q-expansion respects pointwise negation. -/
-lemma laurentqExpansion_neg {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
+lemma laurentqExpansion_neg {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) :
     laurentqExpansion h (fun τ ↦ -f τ) = -laurentqExpansion h f := by
-  simpa using laurentqExpansion_const_mul hh (-1) hf
+  simpa using laurentqExpansion_const_mul (-1) hf
 
 /-- Laurent q-expansion respects pointwise subtraction. -/
-lemma laurentqExpansion_sub {h : ℝ} (hh : 0 < h) {f g : ℍ → ℂ}
+lemma laurentqExpansion_sub {h : ℝ} {f g : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (hg : MeromorphicAt (cuspFunction h g) 0) :
     laurentqExpansion h (fun τ ↦ f τ - g τ) = laurentqExpansion h f - laurentqExpansion h g := by
-  simpa only [sub_eq_add_neg, laurentqExpansion_neg hh hg] using
-    laurentqExpansion_add hh hf (meromorphicAt_cuspFunction_neg hg)
+  simpa only [sub_eq_add_neg, laurentqExpansion_neg hg] using
+    laurentqExpansion_add hf (meromorphicAt_cuspFunction_neg hg)
 
 /-- Laurent q-expansion respects pointwise powers. -/
-lemma laurentqExpansion_pow {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
+lemma laurentqExpansion_pow {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (n : ℕ) :
     laurentqExpansion h (fun τ ↦ f τ ^ n) = laurentqExpansion h f ^ n := by
   induction n with
   | zero => simp
   | succ n ih =>
       simpa only [pow_succ, ih] using
-        laurentqExpansion_mul hh (meromorphicAt_cuspFunction_pow hf n) hf
+        laurentqExpansion_mul (meromorphicAt_cuspFunction_pow hf n) hf
 
 /- A map which is multiplicative on a multiplicatively closed predicate commutes with finite
 products of elements satisfying the predicate. -/
@@ -218,91 +234,91 @@ private theorem map_finset_prod_of_mul {ι M N : Type*} [CommMonoid M] [CommMono
     {L : M → N} (hp_one : p 1) (hp_mul : ∀ a b, p a → p b → p (a * b)) (hL_one : L 1 = 1)
     (hL_mul : ∀ a b, p a → p b → L (a * b) = L a * L b) (s : Finset ι) {f : ι → M}
     (hf : ∀ i ∈ s, p (f i)) : L (∏ i ∈ s, f i) = ∏ i ∈ s, L (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using hL_one
-  | insert a s ha ih =>
-      have hs : ∀ i ∈ s, p (f i) := fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
-      rw [Finset.prod_insert ha, Finset.prod_insert ha,
-        hL_mul _ _ (hf a (Finset.mem_insert_self a s)) (Finset.prod_induction _ p hp_mul hp_one hs),
-        ih hs]
+  have h := Finset.prod_hom_rel (s := s.attach)
+    (r := fun a b ↦ p a ∧ L a = b) (f := fun i : s ↦ f i) (g := fun i : s ↦ L (f i))
+    ⟨hp_one, hL_one⟩ fun i b c hbc ↦
+      ⟨hp_mul _ _ (hf i i.property) hbc.1, by rw [hL_mul _ _ (hf i i.property) hbc.1, hbc.2]⟩
+  simpa only [Finset.prod_attach s f, Finset.prod_attach s (fun i ↦ L (f i))] using h.2
 
 /-- Laurent q-expansion commutes with a finite pointwise sum. -/
-lemma laurentqExpansion_finset_sum {h : ℝ} (hh : 0 < h) {I : Type*} (s : Finset I) {f : I → ℍ → ℂ}
+lemma laurentqExpansion_finset_sum {h : ℝ} {I : Type*} (s : Finset I) {f : I → ℍ → ℂ}
     (hf : ∀ i ∈ s, MeromorphicAt (cuspFunction h (f i)) 0) :
     laurentqExpansion h (∑ i ∈ s, f i) = ∑ i ∈ s, laurentqExpansion h (f i) :=
   map_finset_sum_of_add (p := fun F ↦ MeromorphicAt (cuspFunction h F) 0)
     (meromorphicAt_cuspFunction_const h 0) (fun _ _ ↦ meromorphicAt_cuspFunction_add)
-    (laurentqExpansion_zero h) (fun _ _ ↦ laurentqExpansion_add hh) s hf
+    (laurentqExpansion_zero h) (fun _ _ ↦ laurentqExpansion_add) s hf
 
 /-- Laurent q-expansion commutes with a finite pointwise product. -/
-lemma laurentqExpansion_finset_prod {h : ℝ} (hh : 0 < h) {I : Type*} (s : Finset I) {f : I → ℍ → ℂ}
+lemma laurentqExpansion_finset_prod {h : ℝ} {I : Type*} (s : Finset I) {f : I → ℍ → ℂ}
     (hf : ∀ i ∈ s, MeromorphicAt (cuspFunction h (f i)) 0) :
     laurentqExpansion h (∏ i ∈ s, f i) = ∏ i ∈ s, laurentqExpansion h (f i) :=
   map_finset_prod_of_mul (p := fun F ↦ MeromorphicAt (cuspFunction h F) 0)
     (meromorphicAt_cuspFunction_const h 1) (fun _ _ ↦ meromorphicAt_cuspFunction_mul)
-    (laurentqExpansion_one h) (fun _ _ ↦ laurentqExpansion_mul hh) s hf
+    (laurentqExpansion_one h) (fun _ _ ↦ laurentqExpansion_mul) s hf
 
 /-- Laurent q-expansion commutes with evaluating a polynomial: the Laurent q-expansion of
 `τ ↦ P.eval (f τ)` is `P` evaluated at the Laurent q-expansion of `f`. -/
-theorem laurentqExpansion_polynomial_eval {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}
+theorem laurentqExpansion_polynomial_eval {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (P : Polynomial ℂ) :
     laurentqExpansion h (fun τ ↦ P.eval (f τ)) =
       P.eval₂ (HahnSeries.C : ℂ →+* LaurentSeries ℂ) (laurentqExpansion h f) := by
   induction P using Polynomial.induction_on' with
   | add P Q hP hQ =>
       simpa only [Polynomial.eval_add, Polynomial.eval₂_add, hP, hQ] using
-        laurentqExpansion_add hh (meromorphicAt_cuspFunction_polynomial_eval hf P)
+        laurentqExpansion_add (meromorphicAt_cuspFunction_polynomial_eval hf P)
           (meromorphicAt_cuspFunction_polynomial_eval hf Q)
   | monomial n a =>
       simpa only [Polynomial.eval_monomial, Polynomial.eval₂_monomial,
-        laurentqExpansion_pow hh hf] using
-        laurentqExpansion_const_mul hh a (meromorphicAt_cuspFunction_pow hf n)
+        laurentqExpansion_pow hf] using
+        laurentqExpansion_const_mul a (meromorphicAt_cuspFunction_pow hf n)
 
 /-! ### Enlarging the period -/
 
-/- The formal Taylor series `∑ (F⁽ⁿ⁾(0)/n!) Xⁿ` of a function at `0`; for cusp functions
-this is `qExpansion` (`analyticTaylor_cuspFunction`). -/
-private def analyticTaylor (F : ℂ → ℂ) : PowerSeries ℂ :=
-  PowerSeries.mk fun n ↦ (n.factorial : ℂ)⁻¹ * iteratedDeriv n F 0
+section Taylor
 
-private lemma analyticTaylor_cuspFunction (h : ℝ) (f : ℍ → ℂ) :
-    analyticTaylor (cuspFunction h f) = qExpansion h f :=
-  rfl
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+
+/- The formal Taylor series `∑ (F⁽ⁿ⁾(0)/n!) Xⁿ` of a function at `0`; for cusp functions
+this is definitionally `qExpansion`. -/
+private def analyticTaylor (F : 𝕜 → 𝕜) : PowerSeries 𝕜 :=
+  PowerSeries.mk fun n ↦ (n.factorial : 𝕜)⁻¹ * iteratedDeriv n F 0
+
+variable [CompleteSpace 𝕜] [CharZero 𝕜]
 
 /- If `F` agrees near `0` with `G ∘ (· ^ m)`, then `F` is represented at `0` by the `m`-fold
 expansion of the Taylor series of `G`. -/
-private lemma hasFPowerSeriesAt_expand_analyticTaylor {G : ℂ → ℂ} {m : ℕ} (hm : m ≠ 0)
-    (hG : AnalyticAt ℂ G 0) {F : ℂ → ℂ} (hEq : F =ᶠ[𝓝 (0 : ℂ)] G ∘ fun q : ℂ ↦ q ^ m) :
-    HasFPowerSeriesAt F (FormalMultilinearSeries.ofScalars ℂ
+private lemma hasFPowerSeriesAt_expand_analyticTaylor {G : 𝕜 → 𝕜} {m : ℕ} (hm : m ≠ 0)
+    (hG : AnalyticAt 𝕜 G 0) {F : 𝕜 → 𝕜} (hEq : F =ᶠ[𝓝 (0 : 𝕜)] G ∘ fun q : 𝕜 ↦ q ^ m) :
+    HasFPowerSeriesAt F (FormalMultilinearSeries.ofScalars 𝕜
       (fun n ↦ ((analyticTaylor G).expand m hm).coeff n)) 0 := by
-  obtain ⟨R, hR, hGR⟩ := hG.exists_ball_analyticOnNhd
-  have hpow : Tendsto (fun q : ℂ ↦ q ^ m) (𝓝 0) (𝓝 0) := by
-    simpa [hm] using ((continuous_pow m).continuousAt (x := (0 : ℂ))).tendsto
+  have hpow : Tendsto (fun q : 𝕜 ↦ q ^ m) (𝓝 0) (𝓝 0) := by
+    simpa [hm] using ((continuous_pow m).continuousAt (x := (0 : 𝕜))).tendsto
   rw [hasFPowerSeriesAt_iff]
-  filter_upwards [hpow (Metric.ball_mem_nhds (0 : ℂ) hR), hEq] with q hq hqEq
+  filter_upwards [hpow.eventually (hasFPowerSeriesAt_iff.mp hG.hasFPowerSeriesAt), hEq]
+    with q hq hqEq
   simp only [zero_add, hqEq, Function.comp_apply, FormalMultilinearSeries.coeff_ofScalars]
   -- Reindex the Taylor sum of `G` at `q ^ m` along the injection `n ↦ m * n`.
   apply ((mul_right_injective₀ hm).hasSum_iff ?_).mp
-  · simpa [Function.comp_def, pow_mul, analyticTaylor, smul_eq_mul, mul_left_comm] using
-      Complex.hasSum_taylorSeries_on_ball hGR.analyticOn.differentiableOn hq
+  · simpa [Function.comp_def, pow_mul, analyticTaylor, FormalMultilinearSeries.coeff_ofScalars,
+      div_eq_inv_mul] using hq
   · intro n hn
     rw [PowerSeries.coeff_expand_of_not_dvd _ _ _ (fun ⟨k, hk⟩ ↦ hn ⟨k, hk.symm⟩), smul_zero]
 
 /- If `F(q) = G(q ^ m)` near `0`, the Taylor series of `F` is the `m`-fold expansion
 (`X ↦ X ^ m` substitution) of the Taylor series of `G`. -/
-private lemma analyticTaylor_comp_pow {F G : ℂ → ℂ} {m : ℕ} (hm : m ≠ 0) (hF : AnalyticAt ℂ F 0)
-    (hG : AnalyticAt ℂ G 0) (hEq : F =ᶠ[𝓝 (0 : ℂ)] G ∘ fun q : ℂ ↦ q ^ m) :
+private lemma analyticTaylor_comp_pow {F G : 𝕜 → 𝕜} {m : ℕ} (hm : m ≠ 0)
+    (hG : AnalyticAt 𝕜 G 0) (hEq : F =ᶠ[𝓝 (0 : 𝕜)] G ∘ fun q : 𝕜 ↦ q ^ m) :
     analyticTaylor F = (analyticTaylor G).expand m hm := by
+  have h := hasFPowerSeriesAt_expand_analyticTaylor hm hG hEq
   ext n
   simpa [analyticTaylor, FormalMultilinearSeries.coeff_ofScalars, div_eq_inv_mul] using
-    congrArg (fun p ↦ p.coeff n) (hF.hasFPowerSeriesAt.eq_formalMultilinearSeries
-      (hasFPowerSeriesAt_expand_analyticTaylor hm hG hEq))
+    congrArg (fun p ↦ p.coeff n) (h.analyticAt.hasFPowerSeriesAt.eq_formalMultilinearSeries h)
+
+end Taylor
 
 /- On a punctured neighborhood of `0`, the pole-removed cusp function for the enlarged
 period `m * h` is the pole-removed cusp function for period `h` composed with `q ↦ q ^ m`. -/
 private lemma cuspFunction_poleRemoved_nat_mul_eventuallyEq {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ → ℂ}
-    (hmero : MeromorphicAt (cuspFunction h f) 0)
     (hfper : Periodic (f ∘ UpperHalfPlane.ofComplex) h) :
     cuspFunction ((m : ℝ) * h) (poleRemoved ((m : ℝ) * h) f) =ᶠ[𝓝[≠] (0 : ℂ)]
       (cuspFunction h (poleRemoved h f)) ∘ fun q : ℂ ↦ q ^ m := by
@@ -310,7 +326,7 @@ private lemma cuspFunction_poleRemoved_nat_mul_eventuallyEq {h : ℝ} {m : ℕ} 
   rw [Function.comp_apply, cuspFunction_poleRemoved_eq _ _ hq0 hqnorm,
     cuspFunction_poleRemoved_eq _ _ (pow_ne_zero _ hq0)
       (by simpa using pow_lt_one₀ (norm_nonneg q) hqnorm hm),
-    poleOrder_nat_mul hm hmero hfper, cuspFunction_nat_mul_eq_cuspFunction_pow hfper hq0,
+    poleOrder_nat_mul (m := m) hfper, cuspFunction_nat_mul_eq_cuspFunction_pow hfper hq0,
     pow_mul]
 
 /-- Enlarging a period by `m` expands the pole-removed q-expansion by `X ↦ X^m`. -/
@@ -318,15 +334,12 @@ lemma toQExpansion_nat_mul {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ → ℂ}
     (hmero : MeromorphicAt (cuspFunction h f) 0)
     (hfper : Periodic (f ∘ UpperHalfPlane.ofComplex) h) :
     toQExpansion ((m : ℝ) * h) f = (toQExpansion h f).expand m hm := by
-  have hFan := analyticAt_cuspFunction_poleRemoved
-    (meromorphicAt_cuspFunction_nat_mul hm hmero hfper)
   have hGan := analyticAt_cuspFunction_poleRemoved hmero
   have hGcomp : ContinuousAt ((cuspFunction h (poleRemoved h f)) ∘ fun q : ℂ ↦ q ^ m) 0 :=
     ContinuousAt.comp (by simpa [hm] using hGan.continuousAt) (continuous_pow m).continuousAt
-  simpa only [analyticTaylor_cuspFunction, toQExpansion] using
-    analyticTaylor_comp_pow hm hFan hGan
-      ((hFan.continuousAt.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE hGcomp).mp
-        (cuspFunction_poleRemoved_nat_mul_eventuallyEq hm hmero hfper))
+  have he := cuspFunction_poleRemoved_nat_mul_eventuallyEq hm hfper
+  exact analyticTaylor_comp_pow hm hGan
+    (eventuallyEq_nhds_of_eventuallyEq_nhdsNE he (cuspFunction_apply_zero_eq he hGcomp))
 
 /-- For `m ≠ 0`, multiplication by `m` as an order embedding of `ℤ`. Extending the domain of a
 Laurent series along it (`HahnSeries.embDomain`) substitutes `q ↦ q ^ m`. -/
@@ -363,7 +376,7 @@ theorem laurentqExpansion_nat_mul {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ �
   rw [UpperHalfPlane.laurentqExpansion, UpperHalfPlane.laurentqExpansion,
     HahnSeries.embDomain_mul _ (fun _ _ ↦ by simp [mul_add]), HahnSeries.embDomain_single,
     ← HahnSeries.ofPowerSeries_expand, ← toQExpansion_nat_mul hm hmero hfper,
-    poleOrder_nat_mul hm hmero hfper, natMulOrderEmbedding_apply, Nat.cast_mul, mul_neg]
+    poleOrder_nat_mul (m := m) hfper, natMulOrderEmbedding_apply, Nat.cast_mul, mul_neg]
 
 /-- The coefficient at `m * k` for period `m * h` is the coefficient at `k` for period `h`. -/
 lemma laurentqExpansion_nat_mul_coeff {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ → ℂ}

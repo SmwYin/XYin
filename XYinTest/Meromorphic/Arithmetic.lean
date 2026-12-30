@@ -31,4 +31,4 @@ example {ι : Type*} {t : Finset ι} {F : ι → M → 𝕜}
   (MMeromorphic.sum h).div (MMeromorphic.prod h)
 
 example (hu : MMeromorphic 𝕜 u) (hv : MMeromorphic 𝕜 v) :
-    u * v ∈ MMeromorphic.subring 𝕜 M := hu.mul hv
+    u * v ∈ MMeromorphic.subring 𝕜 M 𝕜 := hu.mul hv

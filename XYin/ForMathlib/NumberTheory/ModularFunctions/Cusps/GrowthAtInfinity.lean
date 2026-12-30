@@ -131,9 +131,9 @@ theorem mul (hf : IsOfExponentialGrowth f) (hg : IsOfExponentialGrowth g) :
   rw [← Real.exp_add, add_mul]
 
 /-- A bounded scalar action preserves exponential growth for each fixed scalar. -/
-theorem smul {R : Type*} [SeminormedRing R] [Module R ℂ] [IsBoundedSMul R ℂ] (c : R)
+theorem smul {R : Type*} [SeminormedAddGroup R] [SMulZeroClass R ℂ] [IsBoundedSMul R ℂ] (c : R)
     (hf : IsOfExponentialGrowth f) : IsOfExponentialGrowth (c • f) :=
-  hf.of_isBigO (.const_smul_self c)
+  hf.of_isBigO (IsBigO.of_bound ‖c‖ <| Eventually.of_forall fun _ ↦ norm_smul_le c _)
 
 /-- A complex scalar preserves exponential growth even when the scalar vanishes. -/
 theorem const_mul (c : ℂ) (hf : IsOfExponentialGrowth f) : IsOfExponentialGrowth fun τ ↦ c * f τ :=

@@ -28,7 +28,7 @@ example : ⇑(f + g) = toMMeromorphicNF ℂ (fun τ ↦ f τ + g τ) :=
   f.coe_add_eq_toMMeromorphicNF g
 
 example (τ : ℍ) : (f + g) τ = f τ + g τ ↔ MMeromorphicNFAt ℂ (⇑f + ⇑g) τ :=
-  f.add_apply_eq_iff_meromorphicNFAt g τ
+  f.add_apply_eq_iff_mmeromorphicNFAt g τ
 
 variable [Γ.HasDetPlusMinusOne]
 
@@ -39,14 +39,14 @@ example : ⇑(f * g) = toMMeromorphicNF ℂ (fun τ ↦ f τ * g τ) :=
   f.coe_mul_eq_toMMeromorphicNF g
 
 example (τ : ℍ) : (f * g) τ = f τ * g τ ↔ MMeromorphicNFAt ℂ (⇑f * ⇑g) τ :=
-  f.mul_apply_eq_iff_meromorphicNFAt g τ
+  f.mul_apply_eq_iff_mmeromorphicNFAt g τ
 
 -- At regular points the three evaluation rules combine without chart calculations.
-example [DiscreteTopology Γ] {τ : ℍ} (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : g τ ≠ 0) :
+example {τ : ℍ} (hf : 0 ≤ mmeromorphicOrderAt ℂ ⇑f τ) (hg : g τ ≠ 0) :
     (f + g) τ + (f * g) τ + (f / g) τ = (f τ + g τ) + f τ * g τ + f τ / g τ := by
   have h := (g.mmeromorphicNF τ).mmeromorphicOrderAt_nonneg_of_ne_zero hg
   rw [f.add_apply_of_order_nonneg g hf h, f.mul_apply_of_order_nonneg g hf h,
-    f.div_apply_of_order_nonneg g hf hg]
+    f.div_apply_of_ne_zero g hg]
 
 end
 
@@ -67,6 +67,6 @@ example : jModularFunction * jModularFunction⁻¹ = 1 ∧
     norm_num at hz
   have hp := mul_inv_cancel₀ hj
   refine ⟨hp, ?_⟩
-  have h := jModularFunction.mul_apply_eq_iff_meromorphicNFAt jModularFunction⁻¹ ρ
+  have h := jModularFunction.mul_apply_eq_iff_mmeromorphicNFAt jModularFunction⁻¹ ρ
   rw [hp, ModularFunction.coe_one, ModularFunction.coe_inv, coe_jModularFunction] at h
   exact h.not.mp (by simp [j_apply_rho])

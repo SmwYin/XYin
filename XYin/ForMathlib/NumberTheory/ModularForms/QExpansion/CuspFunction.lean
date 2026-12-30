@@ -18,7 +18,7 @@ change of cusp functions. If `φ` is analytic and fixes zero, meromorphy is pres
 
 * `cuspFunction_comp_eventuallyEq`, `cuspFunction_comp₂_eventuallyEq`:
   away from `q = 0` the cusp function is computed pointwise,
-  so it commutes with every pointwise operation on a punctured neighbourhood of `0`.
+  so it commutes with every pointwise operation on a punctured neighborhood of `0`.
 * `meromorphicAt_cuspFunction_add`, `_mul`, `_neg`, `_sub`, `_const_mul`, `_pow`, `_inv`,
   `_div`, `_polynomial_eval`, `_finset_sum`, `_finset_prod`: meromorphy at the cusp is closed
   under pointwise operations.
@@ -39,15 +39,23 @@ theorem UpperHalfPlane.tendsto_atImInfty_of_continuousAt_cuspFunction {h : ℝ} 
   simpa only [Function.comp_def, eq_cuspFunction _ hh.ne' hper] using
     hf.tendsto.comp (qParam_tendsto_atImInfty hh)
 
+/-- If `f` tends to `a` at `i∞`, then its cusp function takes the value `a` at `q = 0`. -/
+lemma cuspFunction_apply_zero_of_tendsto {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ} {a : ℂ}
+    (hf : Tendsto f atImInfty (𝓝 a)) : cuspFunction h f 0 = a := by
+  simpa [cuspFunction, Periodic.cuspFunction, comp_def] using
+    (hf.comp (tendsto_comap_im_ofComplex.comp (Periodic.invQParam_tendsto hh))).limUnder_eq
+
 /-! ### The punctured unit disc and the transport lemmas -/
 
-/-- The open unit disc is a punctured neighbourhood of `0`. -/
-lemma norm_lt_one_mem_nhdsNE_zero : {q : ℂ | ‖q‖ < 1} ∈ 𝓝[≠] (0 : ℂ) :=
+/-- The open unit ball belongs to the punctured neighborhood filter at zero. -/
+lemma norm_lt_one_mem_nhdsNE_zero {E : Type*} [SeminormedAddCommGroup E] :
+    {q : E | ‖q‖ < 1} ∈ 𝓝[≠] (0 : E) :=
   nhdsWithin_le_nhds <| by
-    simpa [Metric.ball, dist_eq_norm] using Metric.ball_mem_nhds (0 : ℂ) zero_lt_one
+    simpa [Metric.ball, dist_eq_norm] using Metric.ball_mem_nhds (0 : E) zero_lt_one
 
-/-- Points of a small punctured neighbourhood of `0` are nonzero and lie in the unit disc. -/
-lemma eventually_ne_zero_and_norm_lt_one : ∀ᶠ q : ℂ in 𝓝[≠] 0, q ≠ 0 ∧ ‖q‖ < 1 :=
+/-- Points sufficiently close to zero in the punctured neighborhood lie in the unit ball. -/
+lemma eventually_ne_zero_and_norm_lt_one {E : Type*} [SeminormedAddCommGroup E] :
+    ∀ᶠ q : E in 𝓝[≠] 0, q ≠ 0 ∧ ‖q‖ < 1 :=
   eventually_mem_nhdsWithin.and norm_lt_one_mem_nhdsNE_zero
 
 /-- Away from `q = 0` the cusp function is computed pointwise. -/
@@ -55,13 +63,13 @@ lemma cuspFunction_apply_of_ne_zero (h : ℝ) (f : ℍ → ℂ) {q : ℂ} (hq : 
     cuspFunction h f q = f (ofComplex (Periodic.invQParam h q)) :=
   Periodic.cuspFunction_eq_of_nonzero _ _ hq
 
-/-- **Transport lemma**: on a punctured neighbourhood of `0`, the cusp function of `f` is
+/-- **Transport lemma**: on a punctured neighborhood of `0`, the cusp function of `f` is
 `f ∘ ofComplex ∘ invQParam h`. -/
 lemma cuspFunction_eventuallyEq_comp (h : ℝ) (f : ℍ → ℂ) :
     cuspFunction h f =ᶠ[𝓝[≠] 0] f ∘ ofComplex ∘ Periodic.invQParam h := by
   filter_upwards [self_mem_nhdsWithin] with q hq using cuspFunction_apply_of_ne_zero h f hq
 
-/-- If the cusp function of `f` agrees with `G` on a punctured neighbourhood of `0` and `G` is
+/-- If the cusp function of `f` agrees with `G` on a punctured neighborhood of `0` and `G` is
 continuous at `0`, then the (`limUnder`-defined) value of the cusp function at `0` is `G 0`. -/
 lemma cuspFunction_apply_zero_eq {h : ℝ} {f : ℍ → ℂ} {G : ℂ → ℂ}
     (hEq : cuspFunction h f =ᶠ[𝓝[≠] (0 : ℂ)] G) (hG : ContinuousAt G 0) :
@@ -69,7 +77,7 @@ lemma cuspFunction_apply_zero_eq {h : ℝ} {f : ℍ → ℂ} {G : ℂ → ℂ}
   rw [cuspFunction, Periodic.cuspFunction_zero_eq_limUnder_nhds_ne]
   exact ((tendsto_nhdsWithin_of_tendsto_nhds hG.tendsto).congr' hEq.symm).limUnder_eq
 
-/-- If the cusp function of `f` agrees on a punctured neighbourhood of `0` with a function `G`
+/-- If the cusp function of `f` agrees on a punctured neighborhood of `0` with a function `G`
 analytic at `0`, then the cusp function is itself analytic at `0`. -/
 lemma analyticAt_cuspFunction_of_eventuallyEq {h : ℝ} {f : ℍ → ℂ} {G : ℂ → ℂ}
     (hG : AnalyticAt ℂ G 0) (hEq : cuspFunction h f =ᶠ[𝓝[≠] (0 : ℂ)] G) :
@@ -133,17 +141,17 @@ end UpperHalfPlane
 
 /-- For a nonpositive period the cusp function is constant (a junk value) near `0`, hence
 analytic there. -/
-lemma analyticAt_cuspFunction_of_not_pos {h : ℝ} {f : ℍ → ℂ} (hh : h ≤ 0) :
+lemma analyticAt_cuspFunction_of_nonpos {h : ℝ} {f : ℍ → ℂ} (hh : h ≤ 0) :
     AnalyticAt ℂ (cuspFunction h f) 0 :=
   analyticAt_const.congr (UpperHalfPlane.cuspFunction_eventuallyEq_const_of_nonpos hh f).symm
 
-/-- The cusp function commutes with post-composition, on a punctured neighbourhood of `0`. -/
+/-- The cusp function commutes with post-composition, on a punctured neighborhood of `0`. -/
 lemma cuspFunction_comp_eventuallyEq (h : ℝ) (φ : ℂ → ℂ) (f : ℍ → ℂ) :
     cuspFunction h (fun τ ↦ φ (f τ)) =ᶠ[𝓝[≠] 0] fun q ↦ φ (cuspFunction h f q) := by
   filter_upwards [self_mem_nhdsWithin] with q hq
   simp only [cuspFunction_apply_of_ne_zero h _ hq]
 
-/-- The cusp function commutes with binary pointwise operations, on a punctured neighbourhood
+/-- The cusp function commutes with binary pointwise operations, on a punctured neighborhood
 of `0`. -/
 lemma cuspFunction_comp₂_eventuallyEq (h : ℝ) (op : ℂ → ℂ → ℂ) (f g : ℍ → ℂ) :
     cuspFunction h (fun τ ↦ op (f τ) (g τ)) =ᶠ[𝓝[≠] 0]
@@ -210,9 +218,11 @@ lemma meromorphicAt_cuspFunction_const_mul {h : ℝ} (a : ℂ) {f : ℍ → ℂ}
   meromorphicAt_cuspFunction_mul (meromorphicAt_cuspFunction_const h a) hf
 
 /-- Cusp meromorphicity is preserved by scalar multiplication. -/
-lemma meromorphicAt_cuspFunction_smul {h : ℝ} (a : ℂ) {f : ℍ → ℂ}
-    (hf : MeromorphicAt (cuspFunction h f) 0) : MeromorphicAt (cuspFunction h (a • f)) 0 :=
-  meromorphicAt_cuspFunction_const_mul a hf
+lemma meromorphicAt_cuspFunction_smul {R : Type*} [SMul R ℂ] [IsScalarTower R ℂ ℂ]
+    {h : ℝ} (a : R) {f : ℍ → ℂ}
+    (hf : MeromorphicAt (cuspFunction h f) 0) : MeromorphicAt (cuspFunction h (a • f)) 0 := by
+  simpa only [Pi.smul_def, smul_mul_assoc, one_mul] using
+    meromorphicAt_cuspFunction_const_mul (a • (1 : ℂ)) hf
 
 /-- Cusp meromorphicity is preserved by pointwise powers. -/
 lemma meromorphicAt_cuspFunction_pow {h : ℝ} {f : ℍ → ℂ} (hf : MeromorphicAt (cuspFunction h f) 0)
@@ -259,7 +269,7 @@ lemma cuspFunction_qpow_mul_eq {h : ℝ} (hh : 0 < h) (f : ℍ → ℂ) {n : ℕ
     ofComplex_apply_of_im_pos (Periodic.im_invQParam_pos_of_norm_lt_one hh hqnorm hq0),
     Periodic.qParam_right_inv hh.ne' hq0]
 
-/-- On a punctured neighbourhood of `0`, the cusp function of `𝕢 h τ ^ n * f τ` is `q ^ n`
+/-- On a punctured neighborhood of `0`, the cusp function of `𝕢 h τ ^ n * f τ` is `q ^ n`
 times the cusp function of `f`. -/
 lemma cuspFunction_qpow_mul_eventuallyEq {h : ℝ} (hh : 0 < h) (f : ℍ → ℂ) (n : ℕ) :
     cuspFunction h (fun τ ↦ (𝕢 h τ) ^ n * f τ) =ᶠ[𝓝[≠] 0] fun q ↦ q ^ n * cuspFunction h f q :=

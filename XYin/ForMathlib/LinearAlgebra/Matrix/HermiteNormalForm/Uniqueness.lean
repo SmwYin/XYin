@@ -17,8 +17,8 @@ is a complete invariant of row equivalence over `ℤ`.
 
 ## Main results
 
-* `Matrix.IsRowEchelon.eq_zero_of_vecMul_eq_zero`: over a semiring without zero divisors, a vector
-  annihilating a row echelon matrix on the left vanishes on the nonzero rows.
+* `Matrix.IsRowEchelon.eq_zero_of_vecMul_eq_zero`: a left kernel vector vanishes on the
+  nonzero rows when there are no zero divisors. No unit or associativity is required.
 * `Matrix.IsHermiteNormalForm.eq_of_rowEquivalent`: row equivalent matrices in Hermite normal form
   are equal.
 * `Matrix.existsUnique_rowEquivalent_isHermiteNormalForm`: every integer matrix is row equivalent
@@ -44,21 +44,32 @@ namespace Matrix
 
 variable {m n : Type*}
 
-/-- If `x ᵥ* A = 0` for a row echelon matrix over a semiring without zero divisors, then `x`
-vanishes on the nonzero rows of `A`. Over a ring this gives linear independence of those rows. -/
-theorem IsRowEchelon.eq_zero_of_vecMul_eq_zero {R : Type*} [Semiring R] [NoZeroDivisors R]
-    [Fintype m] [LinearOrder m] [LT n] [WellFoundedLT n] {A : Matrix m n R} (hA : A.IsRowEchelon)
+/-- A left kernel vector vanishes on every nonzero row when each has a leading entry
+with trivial left annihilator. -/
+theorem IsRowEchelon.eq_zero_of_vecMul_eq_zero_of_pivots {R : Type*} [NonUnitalNonAssocSemiring R]
+    [Fintype m] [LinearOrder m] [LT n] {A : Matrix m n R} (hA : A.IsRowEchelon)
+    (hp : ∀ i, A i ≠ 0 → ∃ c, A.IsLeadingEntry i c ∧ ∀ a, a * A i c = 0 → a = 0)
     {x : m → R} (hx : x ᵥ* A = 0) {i : m} (hi : A i ≠ 0) : x i = 0 := by
   induction i using WellFoundedLT.induction with
   | ind i ih =>
-    obtain ⟨c, hc⟩ := row_ne_zero_iff_exists_isLeadingEntry.1 hi
+    obtain ⟨c, hc, hreg⟩ := hp i hi
     have hsum : ∑ k, x k * A k c = 0 := congrFun hx c
     rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i)] at hsum
-    · exact (mul_eq_zero.1 hsum).resolve_right hc.2
+    · exact hreg _ hsum
     · intro k _ hk
       obtain hlt | hlt := hk.lt_or_gt
       · rw [ih k hlt fun h ↦ hi (hA.row_eq_zero_of_lt hlt h), zero_mul]
       · rw [hA hlt hc.1, mul_zero]
+
+/-- If `x ᵥ* A = 0` and `A` is in row echelon form over a non-unital non-associative semiring
+without zero divisors, then `x` vanishes on the nonzero rows of `A`. -/
+theorem IsRowEchelon.eq_zero_of_vecMul_eq_zero {R : Type*} [NonUnitalNonAssocSemiring R]
+    [NoZeroDivisors R]
+    [Fintype m] [LinearOrder m] [LT n] [WellFoundedLT n] {A : Matrix m n R} (hA : A.IsRowEchelon)
+    {x : m → R} (hx : x ᵥ* A = 0) {i : m} (hi : A i ≠ 0) : x i = 0 := by
+  refine hA.eq_zero_of_vecMul_eq_zero_of_pivots (fun k hk ↦ ?_) hx hi
+  obtain ⟨c, hc⟩ := row_ne_zero_iff_exists_isLeadingEntry.1 hk
+  exact ⟨c, hc, fun _ h ↦ (mul_eq_zero.1 h).resolve_right hc.2⟩
 
 section Fin
 
@@ -144,6 +155,7 @@ private theorem IsHermiteNormalForm.last_eq_of_submatrix_eq {A B : Matrix m (Fin
   have hsame {k : m} (j : Fin l) : A k j.castSucc = B k j.castSucc := congrFun₂ hsub k j
   let S : Finset m := {k | ∀ j : Fin l, A k j.castSucc = 0}
   have hS {k : m} : k ∈ S ↔ ∀ j : Fin l, A k j.castSucc = 0 := by simp [S]
+  -- If every row has a nonzero prefix, the common prefix determines the last column.
   obtain hemp | hne := S.eq_empty_or_nonempty
   · have hd := dvd_sub_last hA.submatrix_castSucc.isRowEchelon U hU hsub (g := 0)
       (fun k hk ↦ by simpa [hemp] using hS.2 hk) i
@@ -154,6 +166,7 @@ private theorem IsHermiteNormalForm.last_eq_of_submatrix_eq {A B : Matrix m (Fin
   have hminA (k : m) (hk : ∀ j : Fin l, A k j.castSucc = 0) : i₀ ≤ k := S.min'_le _ (hS.2 hk)
   have hminB (k : m) (hk : ∀ j : Fin l, B k j.castSucc = 0) : i₀ ≤ k :=
     hminA k fun j ↦ (hsame j).trans (hk j)
+  -- At the first vanishing prefix, mutual divisibility identifies the two pivots.
   have hdA := dvd_sub_last hA.submatrix_castSucc.isRowEchelon U hU hsub
     (dvd_last_of_forall_le hA.isRowEchelon hi₀ hminA)
   have hdB := dvd_sub_last hB.submatrix_castSucc.isRowEchelon U⁻¹ (inv_smul_eq_iff.mpr hU.symm)

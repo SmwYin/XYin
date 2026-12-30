@@ -133,8 +133,9 @@ instance [h₁U : Fact (IsPreconnected U)] [h₂U : Fact U.Nontrivial] :
 The germ of a function meromorphic on a preperfect set `U` vanishes iff the function has
 infinite order at every point of `U`.
 -/
-theorem coe_eq_zero_iff (hf : MeromorphicOn f U) (hU : Preperfect U) :
-    (f : Germ (codiscreteWithin U) 𝕜) = 0 ↔ ∀ x ∈ U, meromorphicOrderAt f x = ⊤ := by
+theorem coe_eq_zero_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {f : 𝕜 → E}
+    (hf : MeromorphicOn f U) (hU : Preperfect U) :
+    (f : Germ (codiscreteWithin U) E) = 0 ↔ ∀ x ∈ U, meromorphicOrderAt f x = ⊤ := by
   rw [← Germ.coe_zero, Germ.coe_eq]
   exact hf.eventuallyEq_zero_codiscreteWithin_iff_forall_meromorphicOrderAt_eq_top hU
 
@@ -173,9 +174,7 @@ noncomputable instance instField [h₁U : Fact (IsPreconnected U)] [h₂U : Fact
 
 /-- On a preconnected set with at least two points, the ring of meromorphic germs is a domain. -/
 theorem isDomain (h₁U : IsPreconnected U) (h₂U : U.Nontrivial) : IsDomain (germRing 𝕜 U) :=
-  have : Fact (IsPreconnected U) := ⟨h₁U⟩
-  have : Fact U.Nontrivial := ⟨h₂U⟩
-  inferInstance
+  (isField h₁U h₂U).isDomain
 
 end GermRing
 

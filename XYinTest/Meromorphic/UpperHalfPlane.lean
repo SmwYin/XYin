@@ -14,7 +14,7 @@ namespace Meromorphy.UpperHalfPlaneExamples
 
 -- The preferred chart of `ℍ` and its inverse are the inclusion and `ofComplex`.
 example (τ : ℍ) : (chartAt ℂ τ).symm = ofComplex := rfl
-example (τ : ℍ) : extChartAt 𝓘(ℂ) τ τ = (τ : ℂ) := extChartAt_apply_eq_coe τ
+example (τ z : ℍ) : extChartAt 𝓘(ℂ) τ z = (z : ℂ) := extChartAt_apply_eq_coe τ z
 
 -- The normal-form predicate has a coordinate description analogous to `MDiff`.
 example (f : ℍ → ℂ) : MDiff f ↔ DifferentiableOn ℂ (f ∘ ofComplex) upperHalfPlaneSet :=
@@ -28,6 +28,10 @@ example (f : ℂ → ℂ) (x : ℂ) : MMeromorphicNFAt ℂ f x ↔ MeromorphicNF
 -- Holomorphic functions are precisely normal representatives without poles.
 example (f : ℍ → ℂ) (hf : MDiff f) : MMeromorphicNF ℂ f := hf.mmeromorphicNF
 example (f : ℍ → ℂ) : MDiff f ↔ MMeromorphicNF ℂ f ∧ ∀ τ, 0 ≤ mmeromorphicOrderAt ℂ f τ :=
+  mdifferentiable_iff_mmeromorphicNF
+
+example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] (f : ℍ → E) :
+    MDiff f ↔ MMeromorphicNF ℂ f ∧ ∀ τ, 0 ≤ mmeromorphicOrderAt ℂ f τ :=
   mdifferentiable_iff_mmeromorphicNF
 
 -- The coordinate condition already has addition and multiplication theorems.

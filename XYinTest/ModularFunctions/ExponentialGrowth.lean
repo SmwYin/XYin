@@ -44,14 +44,19 @@ example (f : ModularFunction Γ) :
     ∃ a : MeromorphicField, MeromorphicField.toFun a = f :=
   ⟨f.toMeromorphicField, f.toFun_toMeromorphicField⟩
 
-example [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0)
+example [Γ.HasDetPlusMinusOne] (f : SlashInvariantForm Γ 0)
     (hf : MMeromorphicNF ℂ (f : ℍ → ℂ)) :
     (∀ c, IsCusp c Γ → c.IsExpBoundedAt f 0) ↔
       ∀ c, IsCusp c Γ → c.IsMeromorphicAt f :=
-  f.exp_bounded_at_cusps_zero_iff hf
+  SlashInvariantForm.exp_bounded_at_cusps_zero_iff f hf
 
-example [DiscreteTopology Γ] [Γ.HasDetPlusMinusOne] : Field (ModularFunction Γ) :=
+-- A positive period suffices, even without a least positive period.
+example [Γ.HasDetPlusMinusOne] : Field (ModularFunction Γ) :=
   inferInstance
+
+example [Γ.HasDetPlusMinusOne] (f g : ModularFunction Γ) {τ : ℍ} (hg : g τ ≠ 0) :
+    (f / g) τ = f τ / g τ :=
+  f.div_apply_of_ne_zero g hg
 
 example : Field (ModularFunction 𝒮ℒ) := inferInstance
 

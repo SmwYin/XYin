@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.PowerSeries.Order
 
 We use `PowerSeries.order`, valued in `ℕ∞`, so that the zero series has order infinity.
 The vanishing order is independent of the representative of a cusp orbit under the
-global holomorphy and boundedness hypotheses for the power series expansion.
+assumption that the original cusp function is continuous at zero.
 -/
 
 @[expose] public noncomputable section
@@ -47,12 +47,13 @@ variable {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
 lemma qExpansionAt_order_eq_of_cuspOrbit_eq
     (h : cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ'⁻¹⟧ =
       cosetToCuspOrbit (Γ : Subgroup (GL (Fin 2) ℝ)) ⟦γ⁻¹⟧)
-    (hfhol : MDiff ((f : ℍ → ℂ) ∣[k] γ)) (hfbdd : IsBoundedAtImInfty (f ∣[k] γ)) :
+    (hf : ContinuousAt
+      (cuspFunction ((Γ : Subgroup (GL (Fin 2) ℝ)).strictWidthAt γ) (f ∣[k] γ)) 0) :
     (f.qExpansionAt γ').order = (f.qExpansionAt γ).order := by
   apply ENat.eq_of_forall_natCast_le_iff
   intro n
   simp only [PowerSeries.nat_le_order_iff,
-    f.qExpansionAt_coeff_eq_zero_iff_of_cuspOrbit_eq h hfhol hfbdd]
+    f.qExpansionAt_coeff_eq_zero_iff_of_cuspOrbit_eq h hf]
 
 end IntegralSubgroup
 

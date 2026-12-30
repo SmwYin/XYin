@@ -59,7 +59,7 @@ theorem hasse_qExpansion_principle {P : Polynomial ℂ}
       HahnSeries.coeffSubring (Int.castRingHom ℂ).range) :
     P ∈ Polynomial.lifts (Int.castRingHom ℂ) :=
   mem_lifts_of_eval₂_mem <| by
-    rwa [← laurentqExpansion_polynomial_eval one_pos j_cuspFunction_meromorphicAt P]
+    rwa [← laurentqExpansion_polynomial_eval j_cuspFunction_meromorphicAt P]
 
 private def coxNegativeRoot (m : ℕ+) (σ : CoxMatrix m) : ℍ → ℂ :=
   -(fun τ ↦ j (σ.act τ))
@@ -75,9 +75,8 @@ private theorem coxNegativeRoot_cuspMeromorphicAt_aux (m : ℕ+) (σ : CoxMatrix
 private theorem coxNegativeRoot_laurentqExpansion_aux (m : ℕ+) (σ : CoxMatrix m) :
     laurentqExpansion ((m : ℕ) : ℝ) (coxNegativeRoot m σ) =
       coxNegativeRootSeries m σ := by
-  have hmpos : (0 : ℝ) < (m : ℕ) := by exact_mod_cast PNat.pos m
   simpa [coxNegativeRoot, coxNegativeRootSeries] using!
-    (laurentqExpansion_neg hmpos (coxRoot_cuspMeromorphicAt m σ)).trans
+    (laurentqExpansion_neg (coxRoot_cuspMeromorphicAt m σ)).trans
       (congrArg Neg.neg (laurentqExpansion_coxAction m σ))
 
 /-- The width-`m` Laurent expansion of a Cox-product coefficient is the corresponding
@@ -86,7 +85,6 @@ theorem coxPhiFunction_coeff_laurentqExpansion_widthM (m : ℕ+) (n : ℕ) :
     laurentqExpansion ((m : ℕ) : ℝ) ((coxPhiFunction m).coeff n) =
       (formalCoxPolynomial m (zeta m)).coeff n := by
   classical
-  have hmpos : (0 : ℝ) < (m : ℕ) := by exact_mod_cast PNat.pos m
   by_cases hn : n ≤ Fintype.card (CoxMatrix m)
   · have hfunction : (coxPhiFunction m).coeff n =
         ∑ t ∈ (Finset.univ : Finset (CoxMatrix m)).powersetCard
@@ -102,10 +100,10 @@ theorem coxPhiFunction_coeff_laurentqExpansion_widthM (m : ℕ+) (n : ℕ) :
         (coxNegativeRootSeries m) hn
       simpa [formalCoxPolynomial, coxNegativeRootSeries, sub_eq_add_neg,
         Polynomial.C_neg] using hcoeff
-    rw [hfunction, hformal, laurentqExpansion_finset_sum hmpos]
+    rw [hfunction, hformal, laurentqExpansion_finset_sum]
     · apply Finset.sum_congr rfl
       intro t _
-      rw [laurentqExpansion_finset_prod hmpos]
+      rw [laurentqExpansion_finset_prod]
       · exact Finset.prod_congr rfl fun σ _ ↦ coxNegativeRoot_laurentqExpansion_aux m σ
       · exact fun σ _ ↦ coxNegativeRoot_cuspMeromorphicAt_aux m σ
     · exact fun t _ ↦ meromorphicAt_cuspFunction_finset_prod

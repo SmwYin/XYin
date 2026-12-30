@@ -271,7 +271,7 @@ lemma qOverDelta_qexpansion_link :
     exact isUnit_one
   apply hAunit.mul_left_cancel
   rw [← deltaOverQ_qexpansion_link, ← map_mul, qoverDelta_mul_eq_one, map_one,
-    deltaOverQ_qexpansion_link, ← coeTo_integralDeltaOverQ]
+    deltaOverQ_qexpansion_link, ← map_integralDeltaOverQ]
   exact integralDeltaOverQ_mul_qExpansion_qOverDelta.symm
 
 /-! ### The regularized `j`-function -/
@@ -297,7 +297,7 @@ coefficient `c(n - 1)` of `j`. -/
 theorem qjQExpansion_link :
     mapAlgHom (Algebra.ofId ℤ ℂ) qjQExpansion = qExpansion 1 qj := by
   rw [qjQExpansion, qj_series_eq, map_mul, map_pow, E₄_int_link, qOverDelta_qexpansion_link,
-    ← E₄_pow_three_qExpansion, ← qExpansion_mul E₄_pow_three_cuspFunction_analyticAt
+    ← E₄_pow_three_qExpansion, ← qExpansion_mul (E₄_pow_cuspFunction_analyticAt 3)
       qOverDelta_cuspFunction_analyticAt, E₄_pow_three_mul_qOverDelta_eq_qj]
 
 /-- Coefficientwise form of `qjQExpansion_link`. -/

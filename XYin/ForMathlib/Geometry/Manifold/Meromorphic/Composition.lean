@@ -33,14 +33,18 @@ section Pullback
 variable {f : N → E} {g : M → N} {x : M}
 
 /-- The preferred coordinate expression of an analytic map is analytic. -/
-theorem ContMDiffAt.analyticAt_chart_comp (hg : ContMDiffAt 𝓘(𝕜) 𝓘(𝕜) ω g x) :
-    AnalyticAt 𝕜 (chartAt 𝕜 (g x) ∘ g ∘ (chartAt 𝕜 x).symm) (chartAt 𝕜 x x) := by
+theorem ContMDiffAt.analyticAt_chart_comp
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+    {N : Type*} [TopologicalSpace N] [ChartedSpace F N] {g : M → N} {x : M}
+    (hg : ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜, F) ω g x) :
+    AnalyticAt 𝕜 (chartAt F (g x) ∘ g ∘ (chartAt E x).symm) (chartAt E x x) := by
   have hd := (contMDiffAt_iff.mp hg).2
   simp only [modelWithCornersSelf_coe, range_id, contDiffWithinAt_univ] at hd
   exact hd.analyticAt
 
-/- In a neighbourhood of the chart centre, the target chart cancels its inverse. -/
-private theorem chart_comp_eventuallyEq {α : Type*} (f : N → α) (hg : ContinuousAt g x) :
+/- In a neighborhood of the chart center, the target chart cancels its inverse. -/
+private theorem chart_comp_eventuallyEq_aux {α : Type*} (f : N → α) (hg : ContinuousAt g x) :
     (f ∘ (chartAt 𝕜 (g x)).symm) ∘ (chartAt 𝕜 (g x) ∘ g ∘ (chartAt 𝕜 x).symm)
       =ᶠ[𝓝 (chartAt 𝕜 x x)] (f ∘ g) ∘ (chartAt 𝕜 x).symm := by
   have ht := hg.tendsto.comp ((chartAt 𝕜 x).tendsto_symm (mem_chart_source 𝕜 x))
@@ -54,7 +58,7 @@ theorem MMeromorphicAt.comp_contMDiffAt (hf : MMeromorphicAt 𝕜 f (g x))
       ((chartAt 𝕜 (g x) ∘ g ∘ (chartAt 𝕜 x).symm) (chartAt 𝕜 x x)) := by
     simpa [MMeromorphicAt] using hf
   exact (hf'.comp_analyticAt hg.analyticAt_chart_comp).congr
-    ((chart_comp_eventuallyEq f hg.continuousAt).filter_mono nhdsWithin_le_nhds)
+    ((chart_comp_eventuallyEq_aux f hg.continuousAt).filter_mono nhdsWithin_le_nhds)
 
 /-- Analytic pullback preserves the normal form, including at a ramification point. -/
 theorem MMeromorphicNFAt.comp_contMDiffAt (hf : MMeromorphicNFAt 𝕜 f (g x))
@@ -62,7 +66,7 @@ theorem MMeromorphicNFAt.comp_contMDiffAt (hf : MMeromorphicNFAt 𝕜 f (g x))
   have hf' : MeromorphicNFAt (f ∘ (chartAt 𝕜 (g x)).symm)
       ((chartAt 𝕜 (g x) ∘ g ∘ (chartAt 𝕜 x).symm) (chartAt 𝕜 x x)) := by
     simpa [MMeromorphicNFAt] using hf
-  exact (meromorphicNFAt_congr (chart_comp_eventuallyEq f hg.continuousAt)).mp
+  exact (meromorphicNFAt_congr (chart_comp_eventuallyEq_aux f hg.continuousAt)).mp
     (hf'.comp_analyticAt hg.analyticAt_chart_comp)
 
 /-- Pull back a globally meromorphic function along an analytic map. -/
@@ -150,12 +154,12 @@ section Regularity
 variable {f : M → E} {x : M}
 
 /-- In the preferred chart, an analytic vector-valued map is analytic over the base field. -/
-theorem ContMDiffAt.analyticAt_comp_chart_symm (hf : ContMDiffAt 𝓘(𝕜) 𝓘(𝕜, E) ω f x) :
-    AnalyticAt 𝕜 (f ∘ (chartAt 𝕜 x).symm) (chartAt 𝕜 x x) := by
-  rw [contMDiffAt_iff_source] at hf
-  simp only [modelWithCornersSelf_coe, range_id, contMDiffWithinAt_univ,
-    contMDiffAt_iff_contDiffAt] at hf
-  exact hf.analyticAt
+theorem ContMDiffAt.analyticAt_comp_chart_symm
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace F M] {f : M → E} {x : M}
+    (hf : ContMDiffAt 𝓘(𝕜, F) 𝓘(𝕜, E) ω f x) :
+    AnalyticAt 𝕜 (f ∘ (chartAt F x).symm) (chartAt F x x) :=
+  hf.analyticAt_chart_comp
 
 /-- Analyticity at `x` already supplies the value required by meromorphic normal form. -/
 theorem ContMDiffAt.mmeromorphicNFAt (hf : ContMDiffAt 𝓘(𝕜) 𝓘(𝕜, E) ω f x) :
@@ -195,7 +199,7 @@ theorem contMDiff_iff_mmeromorphicNF [IsManifold 𝓘(𝕜) ω M] :
       contMDiffAt_symm_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas x) hz
     have hfy := (hf (e.symm z)).mmeromorphicOrderAt_nonneg_iff_analyticAt.mp (ho _)
     exact (hfy.comp (x := z) (f := chartAt 𝕜 (e.symm z) ∘ e.symm) hg.analyticAt_chart_comp).congr
-      (chart_comp_eventuallyEq f hg.continuousAt)
+      (chart_comp_eventuallyEq_aux f hg.continuousAt)
   rw [contMDiffAt_iff_source]
   simp only [modelWithCornersSelf_coe, range_id, contMDiffWithinAt_univ, contMDiffAt_iff_contDiffAt]
   exact (ha.contDiffOn e.open_target.uniqueDiffOn).contDiffAt

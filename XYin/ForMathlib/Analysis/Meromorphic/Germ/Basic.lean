@@ -20,7 +20,7 @@ gives a field in which changing values on a discrete exceptional set preserves e
 * `Field` constructs `MeromorphicOn.germRing 𝕜 U` and its conditional field instance.
 * The separate `XYin.PhD.Meromorphic.Germ.Divisor` develops orders, valuations and divisors.
 * `NormalForm` constructs the canonical representative `MeromorphicOn.GermRing.toNF`.
-* `Analysis.Complex.UpperHalfPlane.MeromorphicField` specialises this construction to `ℍ` and
+* `Analysis.Complex.UpperHalfPlane.MeromorphicField` specializes this construction to `ℍ` and
   provides the maps `toFun` and `ofMeromorphic`.
 
 ## Implementation notes
@@ -127,9 +127,10 @@ theorem Preperfect.codiscreteWithin_neBot (hS : Preperfect S) (hne : S.Nonempty)
 
 /-- The filter `codiscreteWithin S` is nontrivial if `S` is preconnected and has at least two
 points. -/
-theorem IsPreconnected.codiscreteWithin_neBot [T1Space X] (hS : IsPreconnected S)
+theorem IsPreconnected.codiscreteWithin_neBot (hS : IsPreconnected S)
     (h2S : S.Nontrivial) : (codiscreteWithin S).NeBot :=
-  (hS.preperfect_of_nontrivial h2S).codiscreteWithin_neBot h2S.nonempty
+  codiscreteWithin_neBot_iff.mpr fun h ↦
+    h2S.not_subsingleton (hS.isDiscrete_iff_subsingleton.mp h)
 
 end NeBot
 
@@ -147,7 +148,7 @@ they identify the invertible germs.
 section VanishingGerms
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
-  [NormedSpace 𝕜 E] {𝕜' : Type*} [NormedField 𝕜'] [NormedAlgebra 𝕜 𝕜']
+  [NormedSpace 𝕜 E] {𝕜' : Type*} [NormedDivisionRing 𝕜'] [NormedAlgebra 𝕜 𝕜']
   {f : 𝕜 → E} {s : 𝕜 → 𝕜'} {U : Set 𝕜}
 
 /--

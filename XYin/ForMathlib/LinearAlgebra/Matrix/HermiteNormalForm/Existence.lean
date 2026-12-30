@@ -92,11 +92,12 @@ theorem rowEquivalent : RowEquivalent A h.H := ⟨h.U, h.H_eq.symm⟩
 
 /-- The determinant of the change of rows is a unit in `ℤ`. -/
 theorem isUnit_det_U : IsUnit (h.U : Matrix m m ℤ).det :=
-  (Matrix.isUnit_iff_isUnit_det _).1 h.U.isUnit
+  isUnits_det_units h.U
 
 /-- The matrix `A` is recovered from its Hermite normal form using the inverse of `U`. -/
 theorem eq_inv_mul : A = ((h.U⁻¹ : GL m ℤ) : Matrix m m ℤ) * h.H := by
-  rw [h.H_eq, ← Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mul]
+  change A = h.U⁻¹ • h.H
+  exact (inv_smul_eq_iff.mpr h.H_eq).symm
 
 end HermiteNormalForm.Decomposition
 
@@ -233,12 +234,11 @@ end RowOps
 
 section Exists
 
-variable [LinearOrder m]
-
 /- If the first `l` columns of `B` are in Hermite normal form then so is `B`, as long as its last
 column satisfies the echelon, positivity and reducedness conditions on the rows which vanish on
 the first `l` columns. -/
-private theorem isHermiteNormalForm_of_submatrix_castSucc {l : ℕ} {B : Matrix m (Fin (l + 1)) ℤ}
+private theorem isHermiteNormalForm_of_submatrix_castSucc [LT m] {l : ℕ}
+    {B : Matrix m (Fin (l + 1)) ℤ}
     (h : (B.submatrix id Fin.castSucc).IsHermiteNormalForm)
     (he : ∀ ⦃i₁ i₂⦄, i₁ < i₂ → (∀ j : Fin l, B i₁ j.castSucc = 0) → B i₂ (Fin.last l) = 0)
     (hp : ∀ ⦃i⦄, (∀ j : Fin l, B i j.castSucc = 0) → B i (Fin.last l) ≠ 0 →
@@ -261,7 +261,7 @@ private theorem isHermiteNormalForm_of_submatrix_castSucc {l : ℕ} {B : Matrix 
     | last => exact (hp (hzero hc) hc.2).2 hlt
     | cast j => exact h.mem_Ico hlt (hlead hc)
 
-variable [Fintype m]
+variable [LinearOrder m] [Fintype m]
 
 /- Reduce the entries above the last pivot by subtracting multiples of row `i₀`. Since this row
 vanishes on the first `l` columns, the reduction leaves their normal form unchanged. -/

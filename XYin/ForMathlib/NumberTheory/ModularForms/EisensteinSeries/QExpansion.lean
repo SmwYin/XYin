@@ -22,9 +22,8 @@ open scoped ArithmeticFunction.sigma
 noncomputable section
 
 /-- The `q`-expansion of `E₄`: `E₄ = 1 + 240 ∑ σ₃(m) qᵐ`. -/
-lemma E₄_q_exp : (fun m ↦ (qExpansion 1 E₄).coeff m) =
-    fun m ↦ if m = 0 then 1 else (240 : ℂ) * (σ 3 m) := by
-  funext m
+lemma ModularForm.E₄_qExpansion_coeff (m : ℕ) :
+    (qExpansion 1 E₄).coeff m = if m = 0 then 1 else (240 : ℂ) * (σ 3 m) := by
   convert E_qExpansion_coeff (show 3 ≤ 4 by decide) (show Even 4 from ⟨2, rfl⟩) m using 1
   norm_num [E₄, ModularForm.E, show bernoulli 4 = -1 / 30 by
     norm_num [bernoulli_eq_bernoulli'_of_ne_one], div_eq_mul_inv]
@@ -32,15 +31,11 @@ lemma E₄_q_exp : (fun m ↦ (qExpansion 1 E₄).coeff m) =
 /-- The Bernoulli number of index six is `1/42`. -/
 @[simp]
 theorem bernoulli'_six : bernoulli' 6 = 1 / 42 := by
-  rw [bernoulli'_def]
-  norm_num [Finset.sum_range_succ, bernoulli'_eq_zero_of_odd (show Odd 5 by decide),
-    show Nat.choose 6 2 = 15 by decide, show Nat.choose 6 4 = 15 by decide]
+  decide +kernel
 
 /-- The `q`-expansion of `E₆`: `E₆ = 1 - 504 ∑ σ₅(m) qᵐ`. -/
-lemma E₆_q_exp : (fun m ↦ (qExpansion 1 E₆).coeff m) =
-    fun m ↦ if m = 0 then 1 else -(504 : ℂ) * (σ 5 m) := by
-  funext m
+lemma ModularForm.E₆_qExpansion_coeff (m : ℕ) :
+    (qExpansion 1 E₆).coeff m = if m = 0 then 1 else -(504 : ℂ) * (σ 5 m) := by
   convert E_qExpansion_coeff (show 3 ≤ 6 by decide) (show Even 6 from ⟨3, rfl⟩) m using 1
   norm_num [E₆, ModularForm.E, show bernoulli 6 = 1 / 42 by
     norm_num [bernoulli_eq_bernoulli'_of_ne_one], div_eq_mul_inv]
-

@@ -41,15 +41,25 @@ theorem ModularForm.SL_slash_zero_eq_iff {f : ℍ → ℂ} {γ : SL(2, ℤ)} :
     f ∣[(0 : ℤ)] γ = f ↔ ∀ τ, f (γ • τ) = f τ := by
   rw [SL_slash_zero_eq, funext_iff]
 
+/-- Pointwise inversion negates the slash weight and contributes a determinant factor. -/
+theorem ModularForm.inv_slash (k : ℤ) (f : ℍ → ℂ) (g : GL (Fin 2) ℝ) :
+    f⁻¹ ∣[-k] g = (g.det.val ^ 2)⁻¹ • (f ∣[k] g)⁻¹ := by
+  have hd : ((|g.det.val| : ℝ) : ℂ) ≠ 0 := by exact_mod_cast abs_ne_zero.mpr g.det_ne_zero
+  have he : ((|g.det.val| : ℝ) : ℂ) ^ (-k - 1) =
+      (((|g.det.val| : ℝ) : ℂ) ^ 2)⁻¹ * (((|g.det.val| : ℝ) : ℂ) ^ (k - 1))⁻¹ := by
+    rw [← zpow_natCast, ← zpow_neg, ← zpow_neg, ← zpow_add₀ hd]
+    congr 1
+    omega
+  funext τ
+  rw [← sq_abs g.det.val]
+  simp only [slash_apply, Pi.inv_apply, map_inv₀, Pi.smul_apply, neg_neg, mul_inv,
+    Complex.real_smul, he, Complex.ofReal_inv, Complex.ofReal_pow, zpow_neg, inv_inv]
+  ring
+
 /-- The weight-zero slash action of the pointwise inverse. -/
 theorem ModularForm.inv_slash_zero (f : ℍ → ℂ) (g : GL (Fin 2) ℝ) :
     f⁻¹ ∣[(0 : ℤ)] g = (g.det.val ^ 2)⁻¹ • (f ∣[(0 : ℤ)] g)⁻¹ := by
-  have hd : ((|g.det.val| : ℝ) : ℂ) ≠ 0 := by exact_mod_cast abs_ne_zero.mpr g.det_ne_zero
-  funext τ
-  simp only [slash_apply, Pi.inv_apply, map_inv₀, Pi.smul_apply, zero_sub, neg_zero, zpow_zero,
-    mul_one, zpow_neg_one, mul_inv, inv_inv, Complex.real_smul]
-  rw [← sq_abs, Complex.ofReal_inv, Complex.ofReal_pow]
-  field_simp
+  simpa only [neg_zero] using ModularForm.inv_slash 0 f g
 
 namespace UpperHalfPlane
 
@@ -67,6 +77,12 @@ theorem slash_eventuallyEq_nhdsNE {f g : ℍ → ℂ} (k : ℤ) (γ : GL (Fin 2)
   filter_upwards [((Homeomorph.smul γ).map_punctured_nhds_eq τ).le h]
     with w (hw : f (γ • w) = g (γ • w))
   simp only [slash_apply, hw]
+
+/-- The slash action preserves agreement away from discrete subsets of `ℍ`. -/
+theorem slash_eventuallyEq_codiscrete {f g : ℍ → ℂ} (k : ℤ) (γ : GL (Fin 2) ℝ)
+    (h : f =ᶠ[codiscrete ℍ] g) : f ∣[k] γ =ᶠ[codiscrete ℍ] g ∣[k] γ := by
+  rw [eventuallyEq_codiscrete_iff_forall_eventuallyEq_nhdsNE] at h ⊢
+  exact fun τ ↦ slash_eventuallyEq_nhdsNE k γ (h (γ • τ))
 
 private lemma mmeromorphicNF_slash_zero_of_pos {f : ℍ → ℂ} (hf : MMeromorphicNF ℂ f)
     {g : GL (Fin 2) ℝ} (hg : 0 < g.det.val) : MMeromorphicNF ℂ (f ∣[(0 : ℤ)] g) := by

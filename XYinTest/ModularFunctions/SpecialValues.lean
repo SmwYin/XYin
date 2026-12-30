@@ -29,7 +29,7 @@ lemma coe_t : ⇑t = fun z ↦ j z - j UpperHalfPlane.I := by
   have h : MDiff (fun z : ℍ ↦ j z - j UpperHalfPlane.I) :=
     j_mdifferentiable.sub mdifferentiable_const
   funext z
-  have he := jModularFunction.add_apply_eq_iff_meromorphicNFAt
+  have he := jModularFunction.add_apply_eq_iff_mmeromorphicNFAt
     (algebraMap ℂ (ModularFunction 𝒮ℒ) (-j UpperHalfPlane.I)) z
   simp only [t, coe_jModularFunction, ModularFunction.coe_algebraMap, sub_eq_add_neg] at he ⊢
   exact he.mpr (h.mmeromorphicNF z)
