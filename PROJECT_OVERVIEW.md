@@ -189,6 +189,8 @@ The default `lake build` follows [XYin](XYin.lean) and [XYinTest](XYinTest.lean)
 [Cox](XYin/PhD/Cox.lean) includes Sections 11.B–C and
 [Theorem 11.1](XYin/PhD/Cox/Theorem11_1/Main.lean). The default tests include
 the [meromorphy comparisons](XYinTest/Comparison.lean).
+The [declaration ledger](progress/forMathlib-review.tsv) follows the reviewed declarations
+through changes of name, statement and module. The original inventory below remains historical.
 
 The shared [modular function field](XYin/ForMathlib/NumberTheory/ModularFunctions/Algebra.lean)
 and [bundled j](XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean)
@@ -209,7 +211,8 @@ are also in ForMathlib. The PhD modules extend these APIs.
   [ChangeRepresentative](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/ChangeRepresentative.lean)
   use the same [slash action formulas](XYin/ForMathlib/NumberTheory/ModularForms/SlashActions.lean).
 - [PowerSeries/Basic](XYin/ForMathlib/RingTheory/PowerSeries/Basic.lean) gives coefficientwise
-  criteria for images and divisibility by constants. [HasCoeffsIn](XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean)
+  criteria for images and divisibility by constants, including multivariate series and
+  localisation. [HasCoeffsIn](XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean)
   uses them to lift coefficients and divide out common factors in the
   [discriminant q-expansion](XYin/ForMathlib/NumberTheory/ModularForms/Discriminant/QExpansion.lean).
 - [PowerSeries/BaseChange](XYin/PhD/PowerSeries/BaseChange.lean) and
@@ -220,8 +223,14 @@ are also in ForMathlib. The PhD modules extend these APIs.
   extract the initial coefficients. [Tests](XYinTest/ModularForms/QExpansion.lean) cover
   linearity, coefficient restrictions and non-injective base change.
 - [ModularForms/Eisenstein](XYin/PhD/ModularForms/Eisenstein.lean) handles the imaginary axis and boundedness.
+- [Laurent coefficients](XYin/ForMathlib/Analysis/Complex/LaurentCoeff.lean) treats complex
+  Banach space values. The [formal recovery theorem](XYin/ForMathlib/RingTheory/LaurentSeries.lean)
+  works over any semiring. The two results meet in the
+  [cusp expansion](XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Basic.lean).
 - [JFunction/Lattice](XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Lattice.lean)
-  proves invariance under scaling and change of period basis.
+  proves the scaling formulas on complex additive subgroups and normalises full lattices.
+  [Weierstrass uniqueness](XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass/Uniqueness.lean)
+  uses the [quadratic differential equation](XYin/ForMathlib/Analysis/ODE/Quadratic.lean).
   [Cox/LatticeJ](XYin/PhD/Cox/LatticeJ.lean) proves homothety classification, the orbit criterion and surjectivity.
 - [General Hermite normal form](XYin/ForMathlib/LinearAlgebra/Matrix/HermiteNormalForm)
   supplies existence and uniqueness for finite integer matrices. The

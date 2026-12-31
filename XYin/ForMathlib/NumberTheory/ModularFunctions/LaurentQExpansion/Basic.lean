@@ -5,9 +5,9 @@ Authors: Xiangmiao Yin
 -/
 module
 
-public import Mathlib.Analysis.Meromorphic.Order
-public import Mathlib.RingTheory.LaurentSeries
-
+public import Mathlib.Analysis.Meromorphic.TrailingCoefficient
+public import XYin.ForMathlib.Analysis.Complex.LaurentCoeff
+public import XYin.ForMathlib.RingTheory.LaurentSeries
 public import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 
 import Mathlib.Analysis.Complex.OpenMapping
@@ -396,17 +396,6 @@ lemma analyticAt_cuspFunction_iff_poleOrder_eq_zero {h : ℝ} {f : ℍ → ℂ}
 
 /-! ### Coefficients of the Laurent q-expansion -/
 
-/-- Multiplying a power series by a Laurent monomial shifts its coefficients by any
-integer exponent `a`, with zero coefficients below `a`. -/
-theorem HahnSeries.coeff_single_mul_powerSeries {R : Type*} [Semiring R]
-    (P : PowerSeries R) (r : R) (a n : ℤ) :
-    (HahnSeries.single a r * (P : LaurentSeries R)).coeff n =
-      if n < a then 0 else r * P.coeff (n - a).toNat := by
-  simp only [HahnSeries.coeff_single_mul, PowerSeries.coeff_coe, sub_neg, mul_ite, mul_zero]
-  split
-  · rfl
-  · rw [show (n - a).natAbs = (n - a).toNat by omega]
-
 /-- Every Laurent coefficient, as an `if`: zero below `-poleOrder h f`, a coefficient of
 `toQExpansion h f` from there on. -/
 lemma laurentqExpansion.coeff_of_qExpansion (h : ℝ) (f : ℍ → ℂ) (n : ℤ) :
@@ -484,17 +473,37 @@ lemma meromorphicAt_cuspFunction_of_poleOrder_ne_zero {h : ℝ} {f : ℍ → ℂ
   rw [meromorphicOrderAt_cuspFunction_eq_neg_poleOrder h0]
   simpa using h0
 
+private lemma coeff_of_order {h : ℝ} {g : ℍ → ℂ} {F : ℂ → ℂ} {n : ℤ}
+    (hm : MeromorphicAt F 0) (ho : meromorphicOrderAt F 0 = n)
+    (he : cuspFunction h g =ᶠ[𝓝[≠] 0] fun q ↦ q ^ (-n) * F q) :
+    (qExpansion h g).coeff 0 = meromorphicTrailingCoeffAt F 0 := by
+  have ht : Tendsto (fun q ↦ q ^ (-n) * F q) (𝓝[≠] 0) (𝓝 (meromorphicTrailingCoeffAt F 0)) := by
+    simpa [ho, Pi.smul_def, smul_eq_mul] using! hm.tendsto_nhds_meromorphicTrailingCoeffAt
+  have eq : cuspFunction h g 0 = meromorphicTrailingCoeffAt F 0 := by
+    rw [cuspFunction, Periodic.cuspFunction_zero_eq_limUnder_nhds_ne]
+    exact (ht.congr' he.symm).limUnder_eq
+  simpa [qExpansion_coeff] using eq
+
+/-- Read the leading coefficient by cancelling the signed order, even at a zero. -/
+theorem qExpansion_coeff_zero_of_order {f g : ℍ → ℂ} (hh : 0 < h) {n : ℤ}
+    (hf : MeromorphicAt (cuspFunction h f) 0)
+    (hn : meromorphicOrderAt (cuspFunction h f) 0 = n)
+    (he : g =ᶠ[atImInfty] fun τ ↦ (𝕢 h τ) ^ (-n) * f τ) :
+    (qExpansion h g).coeff 0 = meromorphicTrailingCoeffAt (cuspFunction h f) 0 ∧
+      (qExpansion h g).coeff 0 ≠ 0 := by
+  have e := coeff_of_order (h := h) (g := g) hf hn
+    (cuspFunction_eventuallyEq_of_qParam hh (g := f) (Φ := fun q z ↦ q ^ (-n) * z) he)
+  exact ⟨e, e ▸ hf.meromorphicTrailingCoeffAt_ne_zero (by simp [hn])⟩
+
 /-- At a genuine pole, the leading coefficient of the Laurent q-expansion does not vanish. -/
 lemma toQExpansion_coeff_zero_ne {h : ℝ} {f : ℍ → ℂ} (h0 : poleOrder h f ≠ 0) :
     (toQExpansion h f).coeff 0 ≠ 0 := by
-  have hmero := meromorphicAt_cuspFunction_of_poleOrder_ne_zero h0
-  have ha := analyticAt_cuspFunction_poleRemoved hmero
-  suffices cuspFunction h (poleRemoved h f) 0 ≠ 0 by
-    simpa [UpperHalfPlane.toQExpansion, qExpansion_coeff] using this
-  rw [← ha.analyticOrderAt_eq_zero, ← ENat.map_natCast_eq_zero (α := ℤ),
-    ← ha.meromorphicOrderAt_eq, meromorphicOrderAt_cuspFunction_poleRemoved hmero,
-    meromorphicOrderAt_cuspFunction_eq_neg_poleOrder h0]
-  simp
+  have hm := meromorphicAt_cuspFunction_of_poleOrder_ne_zero h0
+  have ho := meromorphicOrderAt_cuspFunction_eq_neg_poleOrder h0
+  have he := coeff_of_order (h := h) (g := poleRemoved h f) (n := -(poleOrder h f : ℤ)) hm
+    (by simpa using ho) (by simpa using cuspFunction_poleRemoved_eventuallyEq h f)
+  rw [toQExpansion, he]
+  exact hm.meromorphicTrailingCoeffAt_ne_zero (by simp [ho])
 
 /-- At a genuine pole, `toQExpansion h f` is nonzero. -/
 lemma toQExpansion_ne_zero {h : ℝ} {f : ℍ → ℂ} (h0 : poleOrder h f ≠ 0) :
@@ -508,27 +517,19 @@ lemma laurentqExpansion.ne_zero {h : ℝ} {f : ℍ → ℂ} (h0 : poleOrder h f 
     rw [laurentqExpansion.coeff_neg_poleOrder]
     exact toQExpansion_coeff_zero_ne h0
 
+/-- The negative and positive parts of the Laurent order recover the pole order and
+the missing initial zeros of the power series, including in the holomorphic case. -/
+lemma laurentqExpansion.recover (h : ℝ) (f : ℍ → ℂ) :
+    poleOrder h f = (-(laurentqExpansion h f).order).toNat ∧
+    toQExpansion h f = PowerSeries.X ^ (laurentqExpansion h f).order.toNat *
+      (laurentqExpansion h f).powerSeriesPart :=
+  LaurentSeries.recover_of_eq_single_mul_powerSeries rfl toQExpansion_coeff_zero_ne
+
 /-- A genuine pole of order `r` gives a Laurent q-expansion of order `-r`. -/
 lemma laurentqExpansion.order_eq_neg_poleOrder {h : ℝ} {f : ℍ → ℂ} (h0 : poleOrder h f ≠ 0) :
     (laurentqExpansion h f).order = -(poleOrder h f : ℤ) := by
-  refine le_antisymm (HahnSeries.order_le_of_coeff_ne_zero ?_) (le_of_not_gt fun hlt ↦ ?_)
-  · rw [laurentqExpansion.coeff_neg_poleOrder]
-    exact toQExpansion_coeff_zero_ne h0
-  · exact HahnSeries.coeff_order_eq_zero.not.2 (laurentqExpansion.ne_zero h0)
-      (laurentqExpansion.coeff_eq_zero_of_lt hlt)
-
-/-- `laurentqExpansion.order_eq_neg_poleOrder`, solved for the pole order. -/
-lemma laurentqExpansion.poleOrder_to_order {h : ℝ} {f : ℍ → ℂ} (h0 : poleOrder h f ≠ 0) :
-    poleOrder h f = -(laurentqExpansion h f).order := by
-  rw [laurentqExpansion.order_eq_neg_poleOrder h0, neg_neg]
-
-/-- At a genuine pole, `toQExpansion h f` is the power-series part of the Laurent
-q-expansion. -/
-lemma laurentqExpansion.toQExpansion_eq_powerSeriesPart {h : ℝ} {f : ℍ → ℂ}
-    (h0 : poleOrder h f ≠ 0) : toQExpansion h f = (laurentqExpansion h f).powerSeriesPart := by
-  ext n
-  rw [LaurentSeries.powerSeriesPart_coeff, laurentqExpansion.order_eq_neg_poleOrder h0,
-    laurentqExpansion.coeff_neg_poleOrder_add]
+  have := (laurentqExpansion.recover h f).1
+  omega
 
 /-- The formal Laurent and ordinary q-expansions agree exactly when `poleOrder h f = 0`.
 This equality alone does not imply analyticity, since `poleOrder` also defaults to zero
@@ -541,92 +542,17 @@ lemma laurentqExpansion.eq_qExpansion_iff {h : ℝ} {f : ℍ → ℂ} :
 
 /-! ### The Cauchy integral formula for the Laurent coefficients -/
 
-/-- Cauchy's formula for the coefficients of a cusp function holomorphic on the open disc
-and continuous on its closure. -/
-lemma qExpansion_coeff_eq_circleIntegral_of_diffContOnCl {g : ℍ → ℂ} {R : ℝ} (hR : 0 < R)
-    (hDiff : DiffContOnCl ℂ (cuspFunction h g) (Metric.ball 0 R)) (n : ℕ) :
-    (qExpansion h g).coeff n =
-      ((2 * π * I)⁻¹ * ∮ z in C(0, R), cuspFunction h g z / z ^ (n + 1)) := by
-  have hci := hDiff.circleIntegral_one_div_sub_center_pow_smul hR n
-  rw [smul_eq_mul, div_eq_mul_inv, mul_assoc, mul_comm,
-    ← div_eq_iff two_pi_I_ne_zero] at hci
-  simp_rw [qExpansion, PowerSeries.coeff_mk, ← hci, sub_zero, smul_eq_mul,
-    one_div_mul_eq_div, div_eq_inv_mul]
-
-/-- An analytic map is differentiable on a closed ball of radius in `(0, 1)` at the given point. -/
-lemma exists_pos_lt_one_differentiableOn_closedBall_of_analyticAt {𝕜 E F : Type*}
-    [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F] {g : E → F} {x : E}
-    (hg : AnalyticAt 𝕜 g x) :
-    ∃ R : ℝ, 0 < R ∧ R < 1 ∧ DifferentiableOn 𝕜 g (Metric.closedBall x R) := by
-  obtain ⟨R0, hR0pos, hR0⟩ := hg.exists_ball_analyticOnNhd
-  obtain ⟨R, hR, hlt⟩ := exists_between (lt_min hR0pos zero_lt_one)
-  exact ⟨R, hR, (lt_min_iff.mp hlt).2, hR0.analyticOn.differentiableOn.mono
-    (Metric.closedBall_subset_ball (lt_min_iff.mp hlt).1)⟩
-
-/- On a circle of radius `0 < R < 1`, dividing the pole-removed cusp function by `z ^ a` is
-the same as dividing the original cusp function by `z ^ (a - poleOrder h f)`. -/
-private lemma cuspFunction_poleRemoved_div_zpow_eq_of_mem_sphere (h : ℝ) (f : ℍ → ℂ) {R : ℝ}
-    (hRpos : 0 < R) (hRlt1 : R < 1) {z : ℂ} (hz : z ∈ Metric.sphere (0 : ℂ) R) (a : ℤ) :
-    cuspFunction h (poleRemoved h f) z / z ^ a =
-      cuspFunction h f z / z ^ (a - (poleOrder h f : ℤ)) := by
-  have hznorm : ‖z‖ = R := mem_sphere_zero_iff_norm.mp hz
-  have hz0 : z ≠ 0 := norm_pos_iff.mp (hznorm.trans_gt hRpos)
-  rw [cuspFunction_poleRemoved_eq h f hz0 (hznorm ▸ hRlt1), ← zpow_natCast z, zpow_sub₀ hz0,
-    div_div_eq_mul_div, mul_comm]
-
-/- Below the principal-part cutoff the contour integrand of the cusp function extends
-holomorphically over the disc, so its circle integral vanishes. -/
-private lemma circleIntegral_cuspFunction_div_zpow_eq_zero {h : ℝ} {f : ℍ → ℂ} {R : ℝ}
-    (hRpos : 0 < R) (hRlt1 : R < 1)
-    (hDiff : DifferentiableOn ℂ (cuspFunction h (poleRemoved h f)) (Metric.closedBall 0 R)) {n : ℤ}
-    (hn : n < -(poleOrder h f : ℤ)) : (∮ z in C(0, R), cuspFunction h f z / z ^ (n + 1)) = 0 := by
-  obtain ⟨k, hk⟩ : ∃ k : ℕ, (k : ℤ) = -(n + poleOrder h f + 1) :=
-    ⟨_, Int.toNat_of_nonneg (by omega)⟩
-  have hEqOn : Set.EqOn (fun z : ℂ ↦ cuspFunction h f z / z ^ (n + 1))
-      (fun z : ℂ ↦ z ^ k * cuspFunction h (poleRemoved h f) z) (Metric.sphere (0 : ℂ) R) := by
-    intro z hz
-    have hdiv := cuspFunction_poleRemoved_div_zpow_eq_of_mem_sphere h f hRpos hRlt1 hz
-      (n + poleOrder h f + 1)
-    rw [show n + (poleOrder h f : ℤ) + 1 - poleOrder h f = n + 1 by omega] at hdiv
-    change cuspFunction h f z / z ^ (n + 1) = z ^ k * cuspFunction h (poleRemoved h f) z
-    rw [← hdiv, div_eq_mul_inv, ← zpow_neg, ← hk, zpow_natCast, mul_comm]
-  rw [circleIntegral.integral_congr hRpos.le hEqOn]
-  exact DiffContOnCl.circleIntegral_eq_zero hRpos.le
-    (((differentiableOn_id.pow k).mul hDiff).diffContOnCl_ball Subset.rfl)
-
-/- At or above the principal-part cutoff the contour integrals of the pole-removed and the original
-cusp functions agree after the exponent shift by `poleOrder h f`. -/
-private lemma circleIntegral_cuspFunction_poleRemoved_div_pow_eq {h : ℝ} {f : ℍ → ℂ} {R : ℝ}
-    (hRpos : 0 < R) (hRlt1 : R < 1) {m : ℕ} {n : ℤ} (hm : (m : ℤ) = n + poleOrder h f) :
-    (∮ z in C(0, R), cuspFunction h (poleRemoved h f) z / z ^ (m + 1)) =
-      ∮ z in C(0, R), cuspFunction h f z / z ^ (n + 1) := by
-  refine circleIntegral.integral_congr hRpos.le fun z hz ↦ ?_
-  have hdiv := cuspFunction_poleRemoved_div_zpow_eq_of_mem_sphere h f hRpos hRlt1 hz
-    ((m : ℤ) + 1)
-  rw [show (m : ℤ) + 1 - poleOrder h f = n + 1 by omega] at hdiv
-  change cuspFunction h (poleRemoved h f) z / z ^ (m + 1) = cuspFunction h f z / z ^ (n + 1)
-  rw [← zpow_natCast z (m + 1), Nat.cast_add, Nat.cast_one, hdiv]
-
 /-- Every Laurent coefficient is given by Cauchy's formula on all sufficiently small circles. -/
 lemma eventually_laurentqExpansion_coeff_eq_circleIntegral {h : ℝ} {f : ℍ → ℂ}
     (hmero : MeromorphicAt (cuspFunction h f) 0) :
     ∀ᶠ R in 𝓝[>] (0 : ℝ), ∀ n : ℤ, (laurentqExpansion h f).coeff n =
       (2 * π * I)⁻¹ * ∮ z in C(0, R), cuspFunction h f z / z ^ (n + 1) := by
-  obtain ⟨r, hrpos, hrlt1, hd⟩ :=
-    exists_pos_lt_one_differentiableOn_closedBall_of_analyticAt
-      (analyticAt_cuspFunction_poleRemoved hmero)
-  filter_upwards [Ioo_mem_nhdsGT hrpos] with R ⟨hRpos, hR⟩ n
-  have hRlt1 := hR.trans hrlt1
-  have hDiff := hd.mono (Metric.closedBall_subset_closedBall hR.le)
-  by_cases hn : n < -(poleOrder h f : ℤ)
-  · rw [laurentqExpansion.coeff_eq_zero_of_lt hn,
-      circleIntegral_cuspFunction_div_zpow_eq_zero hRpos hRlt1 hDiff hn, mul_zero]
-  · rw [laurentqExpansion.coeff_of_neg_poleOrder_le (le_of_not_gt hn), UpperHalfPlane.toQExpansion,
-      qExpansion_coeff_eq_circleIntegral_of_diffContOnCl hRpos
-        (hDiff.diffContOnCl_ball (Set.Subset.refl _)) _,
-      circleIntegral_cuspFunction_poleRemoved_div_pow_eq hRpos hRlt1
-        (Int.toNat_of_nonneg (by omega))]
+  have he := (analyticAt_cuspFunction_poleRemoved hmero).eventually_laurentCoeff_eq_circleIntegral
+    (f := cuspFunction h f) (m := poleOrder h f)
+    (by simpa only [sub_zero, zpow_natCast, smul_eq_mul] using
+      cuspFunction_poleRemoved_eventuallyEq h f)
+  simpa only [laurentqExpansion.coeff_of_qExpansion, toQExpansion, qExpansion_coeff,
+    show ∀ a b : ℤ, a + b < 0 ↔ a < -b by omega, sub_zero, smul_eq_mul, one_div_mul_eq_div] using he
 
 /-- Cauchy integral formula for the Laurent q-expansion: on a suitable circle every
 integer-indexed coefficient is the standard contour integral of the cusp function. -/

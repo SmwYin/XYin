@@ -5,6 +5,7 @@ Authors: Xiangmiao Yin
 -/
 module
 
+public import XYin.ForMathlib.NumberTheory.ModularForms.EllipticPoints
 public import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
 
 /-!
@@ -35,52 +36,17 @@ lemma j_eq_1728_iff (τ : ℍ) : j τ = 1728 ↔ E₆ τ = 0 := by
   rw [← sub_eq_zero, j_sub_1728_eq]
   simp [discriminant_ne_zero]
 
-/-- A nontrivial automorphy factor at a fixed point forces vanishing there. -/
-lemma SlashInvariantFormClass.apply_eq_zero_of_smul_eq_of_denom_zpow_ne_one
-    {F : Type*} [FunLike F ℍ ℂ] {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetOne] {k : ℤ}
-    [SlashInvariantFormClass F Γ k] (f : F) {γ : GL (Fin 2) ℝ} (hγ : γ ∈ Γ)
-    {z : ℍ} (hz : γ • z = z) (hd : denom γ z ^ k ≠ 1) : f z = 0 := by
-  have h := slash_action_eqn'' f hγ z
-  rw [hz] at h
-  by_contra hn
-  exact hd (mul_right_cancel₀ hn (by simpa using h.symm))
-
-/-- A level-one slash-invariant form of weight 6 vanishes at `I`. -/
-lemma SlashInvariantFormClass.apply_I_eq_zero_of_weight_6 {F : Type*} [FunLike F ℍ ℂ]
-    [SlashInvariantFormClass F 𝒮ℒ 6] (f : F) : f UpperHalfPlane.I = 0 := by
-  apply SlashInvariantFormClass.apply_eq_zero_of_smul_eq_of_denom_zpow_ne_one f
-    (Γ := 𝒮ℒ) (γ := (S : SL(2, ℤ))) ⟨S, rfl⟩ (stabilizer_I.mpr (by simp))
-  rw [denom_S]
-  norm_num
-
 /-- The weight-six Eisenstein series vanishes at the elliptic point `i`. -/
 lemma E₆_apply_I : E₆ UpperHalfPlane.I = 0 :=
-  SlashInvariantFormClass.apply_I_eq_zero_of_weight_6 E₆
+  apply_I_eq_zero_of_slash_S (slash_action_eqn E₆ _ ⟨S, rfl⟩) (by decide)
 
 /-- The classical modular invariant takes the value `1728` at `i`. -/
 lemma j_apply_I : j UpperHalfPlane.I = 1728 :=
   (j_eq_1728_iff UpperHalfPlane.I).2 E₆_apply_I
 
-/-- A level-one slash-invariant form of weight 4 vanishes at `ρ`. -/
-lemma SlashInvariantFormClass.apply_rho_eq_zero_of_weight_4 {F : Type*} [FunLike F ℍ ℂ]
-    [SlashInvariantFormClass F 𝒮ℒ 4] (f : F) : f ρ = 0 := by
-  apply SlashInvariantFormClass.apply_eq_zero_of_smul_eq_of_denom_zpow_ne_one f
-    (Γ := 𝒮ℒ) (γ := (S * T : SL(2, ℤ))) ⟨S * T, rfl⟩ (stabilizer_ρ.mpr (by simp))
-  have hden : denom (S * T : SL(2, ℤ)) (ρ : ℂ) = (ρ : ℂ) + 1 := by
-    norm_num [denom, Matrix.SpecialLinearGroup.coe_mul, coe_S, coe_T, Matrix.mul_apply,
-      Fin.sum_univ_two, Matrix.map_apply]
-  rw [hden, zpow_ofNat]
-  have hpower : ((ρ : ℂ) + 1) ^ 4 = (ρ : ℂ) ^ 2 := by
-    linear_combination ((ρ : ℂ) ^ 2 + 3 * ρ + 1) * ρ_sq
-  rw [hpower]
-  intro hscalar
-  rcases sq_eq_one_iff.mp hscalar with he | he
-  · exact ρ.ne_intCast 1 (by simpa using he)
-  · exact ρ.ne_intCast (-1) (by simpa using he)
-
 /-- The weight-four Eisenstein series vanishes at the cubic elliptic point `ρ`. -/
 lemma E₄_apply_rho : E₄ ρ = 0 :=
-  SlashInvariantFormClass.apply_rho_eq_zero_of_weight_4 E₄
+  apply_rho_eq_zero_of_slash_ST (slash_action_eqn E₄ _ ⟨S * T, rfl⟩) (by decide)
 
 /-- The classical modular invariant vanishes at `ρ = (-1 + i√3) / 2`. -/
 lemma j_apply_rho : j ρ = 0 := (j_eq_zero_iff ρ).2 E₄_apply_rho

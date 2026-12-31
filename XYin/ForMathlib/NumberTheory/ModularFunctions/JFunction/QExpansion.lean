@@ -22,6 +22,7 @@ and identifies the pole and convergent Laurent q-expansion of `j` at infinity.
 
 * `deltaOverQ`, `deltaOverQ⁻¹`: the unit `Δ / q = ∏ (1 - qⁿ)²⁴` and its inverse.
 * `qj`: the regularized function obtained by multiplying `j` by the q-parameter.
+* `integralJ`: the integral Laurent series of `j`, obtained by shifting the integral lift of `qj`.
 * `qjCoeffs`: the integral coefficients of the q-expansion of `qj`.
 
 ## Main results
@@ -247,6 +248,23 @@ lemma j_toQExpansion : toQExpansion 1 j = qExpansion 1 qj :=
 
 /-! ### The Laurent q-expansion of `j` -/
 
+/-- The integral Laurent series of `j` is the integral lift of `qj` shifted down by one. -/
+def integralJ : LaurentSeries ℤ :=
+  HahnSeries.single (-1) 1 * (toIntegralPowerSeries qj_isIntegralPowerSeries : LaurentSeries ℤ)
+
+/-- All coefficients of the integral series, including those below the simple pole. -/
+theorem integralJ_coeff (n : ℤ) :
+    integralJ.coeff n = if n < -1 then 0 else qjCoeffs (n + 1).toNat := by
+  rw [integralJ, HahnSeries.coeff_single_mul_powerSeries, one_mul, sub_neg_eq_add]
+  rfl
+
+/-- Extending scalars recovers the entire analytic Laurent expansion at width one. -/
+theorem map_integralJ : integralJ.map (Int.castRingHom ℂ) = laurentqExpansion 1 j := by
+  ext n
+  simp only [HahnSeries.map_coeff, integralJ_coeff, laurentqExpansion.coeff_of_qExpansion,
+    j_poleOrder, j_toQExpansion, Nat.cast_one, Int.coe_castRingHom, Int.cast_ite,
+    Int.cast_zero, qjCoeffs_cast]
+
 /-- The Laurent q-expansion of `j` has no coefficients below degree `-1`. -/
 theorem j_laurentQExpansion_coeff_eq_zero_of_lt_neg_one {n : ℤ} (hn : n < -1) :
     (laurentqExpansion 1 j).coeff n = 0 :=
@@ -270,8 +288,8 @@ below the simple pole at `-1`, and from there on they are the coefficients `qjCo
 regularization `qj`, shifted by one. -/
 theorem j_laurentQExpansion_coeff (n : ℤ) : (laurentqExpansion 1 j).coeff n =
       ((if n < -1 then 0 else qjCoeffs (n + 1).toNat : ℤ) : ℂ) := by
-  rw [laurentqExpansion.coeff_of_qExpansion, j_poleOrder, j_toQExpansion, Nat.cast_one,
-    Int.cast_ite, Int.cast_zero, qjCoeffs_cast]
+  rw [← map_integralJ, HahnSeries.map_coeff, integralJ_coeff]
+  rfl
 
 /-- Every Laurent coefficient at positive integral width belongs to any subring of ℂ. -/
 theorem j_laurentQExpansion_coeff_mem_of_width {m : ℕ} (hm : m ≠ 0) (S : Subring ℂ) (n : ℤ) :

@@ -7,6 +7,7 @@ module
 
 public import XYin.ForMathlib.Analysis.Complex.UpperHalfPlane.Meromorphic
 public import XYin.ForMathlib.Analysis.Meromorphic.Complex
+public import XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass.Uniqueness
 public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.OrderChart
 public import XYin.ForMathlib.LinearAlgebra.LinearIndependent.AddSmul
 public import XYin.ForMathlib.LinearAlgebra.Matrix.HermiteNormalForm.Uniqueness

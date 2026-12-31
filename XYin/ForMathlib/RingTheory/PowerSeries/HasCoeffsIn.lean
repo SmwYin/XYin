@@ -108,13 +108,9 @@ lemma HasCoeffsIn.inv_smul_of_dvd {R K : Type*} [CommSemiring R] [DivisionSemiri
     [Algebra R K] {c : R} {f : PowerSeries K} {g : PowerSeries R}
     (hg : PowerSeries.map (algebraMap R K) g = f) (hd : ∀ n : ℕ, c ∣ g.coeff n) :
     HasCoeffsIn R K ((algebraMap R K c)⁻¹ • f) := by
-  by_cases hc : algebraMap R K c = 0
-  · rw [hc, inv_zero, zero_smul]
-    exact (mapSubalgebra R K).zero_mem
   subst f
-  obtain ⟨q, rfl⟩ := PowerSeries.C_dvd_iff.mpr hd
-  rw [map_mul, PowerSeries.map_C, ← PowerSeries.smul_eq_C_mul, inv_smul_smul₀ hc]
-  exact ⟨q, rfl⟩
+  exact MvPowerSeries.inv_smul_mem_range_map_of_dvd (φ := algebraMap R K) (g := g)
+    ((Finsupp.uniqueEquiv ()).forall_congr_left.mpr hd)
 
 /-- Over a commutative base ring, the base-change subalgebra is closed under negation. -/
 lemma HasCoeffsIn.neg {R A : Type*} [CommRing R] [Ring A] [Algebra R A] {x : PowerSeries A}

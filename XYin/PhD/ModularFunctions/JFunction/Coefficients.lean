@@ -114,4 +114,27 @@ theorem j_laurentQExpansion_coeff_two : (laurentqExpansion 1 j).coeff 2 = 214937
 theorem j_laurentQExpansion_coeff_three : (laurentqExpansion 1 j).coeff 3 = 864299970 := by
   simpa [← qjCoeffs_cast, qjCoeffs_four] using j_laurentQExpansion_coeff_sub_one 4
 
+open Filter Function
+open scoped Topology
+local notation "𝕢" => Periodic.qParam
+
+private lemma tendsto_j_sub_sum_div_qParam_pow (m : ℕ) :
+    Tendsto (fun z : ℍ ↦ (j z - ∑ n ∈ Finset.range m, (qjCoeffs n : ℂ) *
+      𝕢 1 z ^ ((n : ℤ) - 1)) / 𝕢 1 z ^ ((m : ℤ) - 1)) atImInfty (𝓝 (qjCoeffs m : ℂ)) := by
+  simp only [sub_eq_add_neg]
+  exact tendsto_atImInfty_of_hasSum_laurentqExpansion (f := j) (r := -1)
+    (c := fun n ↦ (qjCoeffs n : ℂ)) one_pos
+    (fun z ↦ by simpa only [sub_eq_add_neg] using hasSum_j_qjCoeffs z) m
+
+/-- Subtracting the principal part of `j` leaves a function tending to `744` at the cusp. -/
+theorem tendsto_j_sub_qParam_inv_atImInfty :
+    Tendsto (fun z : ℍ ↦ j z - (𝕢 1 z)⁻¹) atImInfty (𝓝 744) := by
+  simpa [qjCoeffs_zero, qjCoeffs_one] using tendsto_j_sub_sum_div_qParam_pow 1
+
+/-- The next term after `q⁻¹ + 744` in `j` is asymptotic to `196884 q`. -/
+theorem tendsto_j_sub_qParam_inv_sub_744_div_qParam_atImInfty :
+    Tendsto (fun z : ℍ ↦ (j z - (𝕢 1 z)⁻¹ - 744) / 𝕢 1 z) atImInfty (𝓝 196884) := by
+  simpa [Finset.sum_range_succ, qjCoeffs_zero, qjCoeffs_one, qjCoeffs_two, sub_add_eq_sub_sub]
+    using tendsto_j_sub_sum_div_qParam_pow 2
+
 end

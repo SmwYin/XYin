@@ -28,7 +28,7 @@
       "categoryId": "formathlib",
       "parentId": null,
       "label": "Analysis",
-      "description": "Shared results on meromorphy, limits of cusp functions, complex lattices and Weierstrass elliptic functions."
+      "description": "Meromorphic germs, Banach-valued Cauchy formulas, iterated derivatives and the differential equation for the Weierstrass function."
     },
     {
       "id": "fm-analysis-meromorphic",
@@ -196,7 +196,7 @@
       "categoryId": "formathlib",
       "parentId": "fm-number-theory",
       "label": "j-function",
-      "description": "The analytic and bundled j-function and its supporting Delta and Eisenstein q-expansions."
+      "description": "The modular invariant j, its integral Laurent series, elliptic points, lattice normalisation and the comparison with elliptic curves."
     },
     {
       "id": "fm-linear-algebra-hnf",
@@ -382,13 +382,15 @@
       "id": "fm-laurent",
       "projectId": "fm-number-theory-laurent",
       "label": "Shared Laurent q-expansions",
-      "description": "Laurent expansion is a complex algebra homomorphism on functions meromorphic at the cusp. The library covers integer shifts, changes of width, convergence and uniqueness.",
+      "description": "Laurent expansion preserves inversion, division and integral powers even for a zero germ. Signed orders recover the leading coefficient. One sufficiently small circle computes all the coefficients of a regularised germ.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
         "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra",
-        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence",
+        "XYin.ForMathlib.Analysis.Complex.LaurentCoeff",
+        "XYin.ForMathlib.RingTheory.LaurentSeries"
       ],
       "kind": "library",
       "targetId": null
@@ -416,7 +418,7 @@
       "id": "fm-j",
       "projectId": "fm-number-theory-j",
       "label": "Shared j-function",
-      "description": "The analytic j-function is a level-one modular function. Its cusp order at width one is −1 and its Laurent coefficients are integral at every positive integral width. The lattice invariant agrees with j and is invariant under scaling and change of basis.",
+      "description": "The integral Laurent series of j specialises to the analytic expansion. A change of width reindexes the same series in Cox. A single slash identity controls values and signed orders at elliptic points. Lattice sums give the scaling and period-ratio formulas.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -424,7 +426,10 @@
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.EllipticCurve",
-        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction",
+        "XYin.ForMathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion",
+        "XYin.ForMathlib.NumberTheory.ModularForms.EllipticPoints",
+        "XYin.ForMathlib.NumberTheory.ModularForms.Discriminant.QExpansion"
       ],
       "kind": "library",
       "targetId": null
@@ -446,7 +451,7 @@
       "id": "fm-coeffs",
       "projectId": "fm-ring-theory-coeffs",
       "label": "Power series and HasCoeffsIn",
-      "description": "Coefficientwise criteria for images and divisibility, lifts of power series and common factors. HasCoeffsIn is independent of modular forms.",
+      "description": "Coefficientwise divisibility controls scalar multiplication after a change of semiring, including localisation. The Eisenstein series criterion uses the linear coefficient to lift the entire expansion.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -460,14 +465,15 @@
       "id": "fm-mero-analysis",
       "projectId": "fm-analysis-meromorphic",
       "label": "One-variable meromorphy",
-      "description": "Polynomial evaluation, complex conjugation and iterated derivatives at poles. Normal representatives agreeing arbitrarily close to a point agree throughout a neighbourhood. A norm bound along any nontrivial filter approaching the point off the centre excludes a pole.",
+      "description": "Polynomial evaluation, complex conjugation and iterated derivatives at poles. Normal representatives agreeing arbitrarily close to a point agree throughout a neighbourhood. A norm bound along any nontrivial filter approaching the point off the centre excludes a pole. Agreement on a punctured germ propagates across a connected component when the difference is meromorphic.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
         "XYin.ForMathlib.Analysis.Meromorphic.Basic",
         "XYin.ForMathlib.Analysis.Meromorphic.NormalForm",
         "XYin.ForMathlib.Analysis.Meromorphic.Complex",
-        "XYin.ForMathlib.Analysis.Meromorphic.Deriv"
+        "XYin.ForMathlib.Analysis.Meromorphic.Deriv",
+        "XYin.ForMathlib.Analysis.Meromorphic.IsolatedZeros"
       ],
       "kind": "library",
       "targetId": null
@@ -949,6 +955,18 @@
       "pattern": "XYin/ForMathlib/RingTheory/**/*.lean",
       "projectId": "fm-ring-theory-coeffs",
       "approachId": "fm-coeffs"
+    },
+    {
+      "id": "fm-elliptic-points",
+      "pattern": "XYin/ForMathlib/NumberTheory/ModularForms/EllipticPoints.lean",
+      "projectId": "fm-number-theory-j",
+      "approachId": "fm-j"
+    },
+    {
+      "id": "fm-formal-laurent",
+      "pattern": "XYin/ForMathlib/RingTheory/LaurentSeries.lean",
+      "projectId": "fm-number-theory-laurent",
+      "approachId": "fm-laurent"
     },
     {
       "id": "fm-entry",
@@ -1481,10 +1499,12 @@
       "targetPaths": [
         "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Basic.lean",
         "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Algebra.lean",
-        "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean"
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean",
+        "XYin/ForMathlib/RingTheory/LaurentSeries.lean",
+        "XYin/ForMathlib/Analysis/Complex/LaurentCoeff.lean"
       ],
       "stage": "complete",
-      "notes": "CuspFunction defines cuspMeromorphicSubalgebra. LaurentQExpansion.Algebra defines laurentqExpansionAlgHom. Cox applies Polynomial.coeff_map to compare the analytic and formal products for all degrees at once.",
+      "notes": "The cusp expansion homomorphism supports integral descent. Signed shifts, coefficient recovery and the Banach-valued contour formula also apply independently of modular functions.",
       "consumerProjectIds": [
         "foundation-j",
         "cox-11bc"
@@ -1621,7 +1641,7 @@
         "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean"
       ],
       "stage": "complete",
-      "notes": "Cox uses the shared modular-function field, jModularFunction, eventual differentiability at cusps and lattice invariance of j. The homothety classification, alternative bundles and cusp coordinates remain in PhD.",
+      "notes": "Cox uses the shared modular function field and the level-one modular function j. Alternative bundles and cusp coordinates remain in PhD.",
       "consumerProjectIds": [
         "foundation-modular-api",
         "foundation-mf-comparisons",
@@ -1638,14 +1658,41 @@
       "title": "Scaling and basis invariance of the lattice j-invariant",
       "sourcePaths": [],
       "targetPaths": [
-        "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Lattice.lean"
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Lattice.lean",
+        "XYin/ForMathlib/Analysis/Calculus/IteratedDeriv.lean",
+        "XYin/ForMathlib/Analysis/Meromorphic/IsolatedZeros.lean",
+        "XYin/ForMathlib/Analysis/ODE/Quadratic.lean",
+        "XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass/Uniqueness.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/EllipticCurve.lean"
       ],
       "stage": "complete",
-      "notes": "The two scaling equivalence formulas, PeriodPair.j_smul and PeriodPair.j_congr moved from XYin/PhD/Cox/LatticeJ.lean. That file still proves the classification up to homothety, the orbit criterion and surjectivity.",
+      "notes": "ForMathlib handles scaling of complex subgroups, normalisation of full lattices, uniqueness from g₂ and g₃, and the common elliptic model. Homothetic periods have equal j. Cox/LatticeJ proves the converse, the orbit criterion and surjectivity.",
       "consumerProjectIds": [
         "cox-11bc"
       ],
       "adoptedProjectIds": [
+        "cox-11bc"
+      ]
+    },
+    {
+      "id": "migration-integral-j",
+      "title": "Integral Laurent series and elliptic points",
+      "sourcePaths": [],
+      "targetPaths": [
+        "XYin/ForMathlib/NumberTheory/ModularForms/EllipticPoints.lean",
+        "XYin/ForMathlib/NumberTheory/ModularForms/EisensteinSeries/QExpansion.lean",
+        "XYin/ForMathlib/NumberTheory/ModularForms/Discriminant/QExpansion.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/QExpansion.lean",
+        "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Properties.lean"
+      ],
+      "stage": "complete",
+      "notes": "Cox reindexes integralJ after changing the coefficient ring. The single-matrix slash identities control values and signed orders at elliptic points. The numerical limits at the cusp use the verified coefficients in PhD.",
+      "consumerProjectIds": [
+        "foundation-j",
+        "cox-11bc"
+      ],
+      "adoptedProjectIds": [
+        "foundation-j",
         "cox-11bc"
       ]
     }

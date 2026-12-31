@@ -10,32 +10,46 @@ public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 /-!
 # q-expansions of the normalized level-one Eisenstein series
 
-The coefficient formulas for `E₄` and `E₆`, with the Bernoulli value needed for weight six.
-These formulas were originally proved in `XYin.PhD.ModularForms.Eisenstein`.
+For a semiring homomorphism `φ : R →+* ℂ`, the q-expansion of a normalised Eisenstein
+series of even weight at least four lifts to `R⟦X⟧` exactly when its linear coefficient
+lies in the range of `φ`. If `φ` is injective, this determines every coefficient of the lift.
 -/
 
-@[expose] public section
+public section
 
-open ModularForm EisensteinSeries UpperHalfPlane ArithmeticFunction
+open ModularForm UpperHalfPlane ArithmeticFunction
 open scoped ArithmeticFunction.sigma
 
-noncomputable section
+namespace EisensteinSeries
 
-/-- The `q`-expansion of `E₄`: `E₄ = 1 + 240 ∑ σ₃(m) qᵐ`. -/
-lemma ModularForm.E₄_qExpansion_coeff (m : ℕ) :
-    (qExpansion 1 E₄).coeff m = if m = 0 then 1 else (240 : ℂ) * (σ 3 m) := by
-  convert E_qExpansion_coeff (show 3 ≤ 4 by decide) (show Even 4 from ⟨2, rfl⟩) m using 1
-  norm_num [E₄, ModularForm.E, show bernoulli 4 = -1 / 30 by
-    norm_num [bernoulli_eq_bernoulli'_of_ne_one], div_eq_mul_inv]
+variable {R : Type*} [Semiring R] {k : ℕ}
 
-/-- The Bernoulli number of index six is `1/42`. -/
-@[simp]
-theorem bernoulli'_six : bernoulli' 6 = 1 / 42 := by
-  decide +kernel
+private lemma map_mk_eq_E_qExpansion {hk : 3 ≤ k} (he : Even k) {φ : R →+* ℂ} {c : R}
+    (hc : φ c = (qExpansion 1 (E hk)).coeff 1) :
+    PowerSeries.map φ (PowerSeries.mk fun n ↦ if n = 0 then 1 else c * (σ (k - 1) n : R)) =
+      qExpansion 1 (E hk) := by
+  ext n
+  simp [apply_ite φ, hc, E_qExpansion_coeff hk he]
 
-/-- The `q`-expansion of `E₆`: `E₆ = 1 - 504 ∑ σ₅(m) qᵐ`. -/
-lemma ModularForm.E₆_qExpansion_coeff (m : ℕ) :
-    (qExpansion 1 E₆).coeff m = if m = 0 then 1 else -(504 : ℂ) * (σ 5 m) := by
-  convert E_qExpansion_coeff (show 3 ≤ 6 by decide) (show Even 6 from ⟨3, rfl⟩) m using 1
-  norm_num [E₆, ModularForm.E, show bernoulli 6 = 1 / 42 by
-    norm_num [bernoulli_eq_bernoulli'_of_ne_one], div_eq_mul_inv]
+/-- A normalised Eisenstein series of even weight lifts through a coefficient map exactly
+when its first nonconstant coefficient lifts. -/
+lemma E_qExpansion_mem_range_map_iff (hk : 3 ≤ k) (he : Even k) (φ : R →+* ℂ) :
+    qExpansion 1 (E hk) ∈ Set.range (PowerSeries.map φ) ↔
+      (qExpansion 1 (E hk)).coeff 1 ∈ Set.range φ := by
+  constructor
+  · rintro ⟨p, hp⟩
+    exact ⟨p.coeff 1, congrArg (PowerSeries.coeff 1) hp⟩
+  · rintro ⟨c, hc⟩
+    exact ⟨_, map_mk_eq_E_qExpansion he hc⟩
+
+/-- If the coefficient map is injective, a lift of the linear coefficient determines all
+coefficients of a lift of the Eisenstein series. -/
+lemma coeff_of_map_eq_E_qExpansion {φ : R →+* ℂ} (hi : Function.Injective φ)
+    {hk : 3 ≤ k} (he : Even k) {p : PowerSeries R}
+    (hp : PowerSeries.map φ p = qExpansion 1 (E hk)) {c : R}
+    (hc : φ c = (qExpansion 1 (E hk)).coeff 1) (n : ℕ) :
+    p.coeff n = if n = 0 then 1 else c * (σ (k - 1) n : R) := by
+  rw [PowerSeries.map_injective φ hi (hp.trans (map_mk_eq_E_qExpansion he hc).symm),
+    PowerSeries.coeff_mk]
+
+end EisensteinSeries

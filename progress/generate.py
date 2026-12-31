@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from copy import deepcopy
+import csv
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -450,6 +451,21 @@ def _cox_ticket_scope(tickets: list[dict], files: dict) -> list[str]:
 
 def _historical_records(root: Path, files: dict) -> tuple[list, list, list]:
     evidence, boards, warnings = [], [], []
+    review_rel = "progress/forMathlib-review.tsv"
+    review = root / review_rel
+    if review.is_file():
+        try:
+            with review.open(encoding="utf-8-sig", newline="") as stream:
+                rows = list(csv.DictReader(stream, delimiter="\t", strict=True))
+            current = [r for r in rows if r["当前文件"]]
+            assessed = sum(bool(r["原评估"]) and r["原评估"] != "未独立评估" for r in rows)
+            boards.append({"id": "formathlib-review", "label": "ForMathlib · stages 1–5",
+                           "sourcePath": review_rel,
+                           "counts": {"Current declarations": len(current),
+                                      "Retired names": len(rows) - len(current),
+                                      "Original assessments": assessed}})
+        except (OSError, UnicodeError, csv.Error, KeyError) as exc:
+            warnings.append(f"Could not read {review_rel} ({exc})")
     overview = root / "PROJECT_OVERVIEW.md"
     if overview.is_file():
         content = overview.read_text(encoding="utf-8")

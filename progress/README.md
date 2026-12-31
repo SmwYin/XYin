@@ -2,6 +2,39 @@
 
 A local, configuration-driven workspace for Lean source files and existing task records. It **does not move or modify Lean files, or run Lean / Lake builds**. It has no network dependencies or third-party frontend packages.
 
+## ForMathlib declaration ledger
+
+[forMathlib-review.tsv](forMathlib-review.tsv) covers stages 1–5. The Evidence view
+counts current declarations, retired names and historical assessments separately.
+One historical assessment can refer to a declaration that has since been removed.
+
+| ID | Meaning |
+| --- | --- |
+| 001–319 | Independent assessments of the original declarations at `0ed6363` |
+| P01–P04 | Earlier independent assessments carried over unchanged |
+| H01–H29 | Private helpers recorded for context |
+| N… | Declarations added to the inventory later, including helpers and moves from PhD |
+
+Keep IDs, original assessments and original paths stable. Use the batch column for
+A (Laurent expansions), B (coefficient lifts), C (j and elliptic points) or D (period
+lattices and Weierstrass functions). A blank batch records work outside these four
+groups. For a retired name, clear the current file and record its replacement.
+Give each new declaration its own row, with the full Lean name and current file.
+A new or generalised theorem needs a separate assessment before submission.
+
+After updating the Lean files and the ledger, run `lake --wfail build XYin.ForMathlib`
+and then `python3 -B progress/check_review.py` from the repository root. The checker
+compares source declarations in the listed modules with Lean's compiled environment.
+It ignores local notation and generated proof terms. Refreshing the Dashboard only
+reads the ledger and does not invoke Lean.
+
+After building `XYin.PhD.Cox.Theorem11_1.Main`, use
+`python3 -B progress/check_review.py --refresh-cox` to update the `Cox 11.1` column.
+The markers `i` and `ii` follow local declarations in the types and bodies of the
+compiled proofs. An import alone does not count as use.
+The dash marks a current declaration absent from both proofs. Retired names have
+`不适用` in this column.
+
 ## Open the workspace
 
 From the repository root, run the local server with Python 3.10 or later:

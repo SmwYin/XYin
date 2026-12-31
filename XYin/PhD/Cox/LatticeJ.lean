@@ -3,6 +3,7 @@ Copyright (c) 2026 Xiangmiao Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
+import XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass.Uniqueness
 import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice
 import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.ModularFunction
 import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties
@@ -25,18 +26,13 @@ noncomputable section
 
 namespace PeriodPair
 
-/-- Cox Theorem 10.9, easy direction. -/
-theorem j_eq_of_homothetic {L M : PeriodPair} (h : L.Homothetic M) : L.j = M.j := by
-  obtain ⟨a, ha⟩ := h
-  exact (L.j_smul a).symm.trans (j_congr ha)
-
 private lemma j_eq_zero_iff_g₂_eq_zero_aux {L : PeriodPair} (hΔ : L.discriminant ≠ 0) :
     L.j = 0 ↔ L.g₂ = 0 := by
-  simp [j, hΔ]
+  simp [j_eq, hΔ]
 
 private lemma j_eq_1728_iff_g₃_eq_zero_aux {L : PeriodPair} (hΔ : L.discriminant ≠ 0) :
     L.j = 1728 ↔ L.g₃ = 0 := by
-  rw [j, div_eq_iff hΔ, discriminant]
+  rw [j_eq, div_eq_iff hΔ, discriminant_eq]
   constructor
   · intro h
     have h2 : L.g₃ ^ 2 = 0 := by linear_combination h / 46656
@@ -60,10 +56,10 @@ private theorem homothetic_of_j_eq_of_g₂_eq_zero_aux {L M : PeriodPair} (h : L
     rw [← h]
     exact (j_eq_zero_iff_g₂_eq_zero_aux hΔL).mpr hg₂L
   have hg₃L : L.g₃ ≠ 0 := fun h₃ ↦ hΔL <| by
-    rw [discriminant, hg₂L, h₃]
+    rw [discriminant_eq, hg₂L, h₃]
     ring
   have hg₃M : M.g₃ ≠ 0 := fun h₃ ↦ hΔM <| by
-    rw [discriminant, hg₂M, h₃]
+    rw [discriminant_eq, hg₂M, h₃]
     ring
   obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq (L.g₃ / M.g₃) (n := 6) (by norm_num)
   have hc0 : c ≠ 0 := fun hc0 ↦ div_ne_zero hg₃L hg₃M (by simpa [hc0] using hc.symm)
@@ -78,7 +74,7 @@ private theorem homothetic_of_j_eq_of_g₃_eq_zero_aux {L M : PeriodPair} (h : L
     rw [← h]
     exact (j_eq_1728_iff_g₃_eq_zero_aux hΔL).mpr hg₃L
   have hg₂M : M.g₂ ≠ 0 := fun h₂ ↦ hΔM <| by
-    rw [discriminant, hg₃M, h₂]
+    rw [discriminant_eq, hg₃M, h₂]
     ring
   obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq (L.g₂ / M.g₂) (n := 4) (by norm_num)
   have hc0 : c ≠ 0 := fun hc0 ↦ div_ne_zero hg₂L hg₂M (by simpa [hc0] using hc.symm)
@@ -98,7 +94,7 @@ private theorem homothetic_of_j_eq_of_g₂_ne_zero_of_g₃_ne_zero_aux {L M : Pe
       rw [h]
       exact (j_eq_1728_iff_g₃_eq_zero_aux hΔM).mpr h0
   have hcross : L.g₂ ^ 3 * M.g₃ ^ 2 = M.g₂ ^ 3 * L.g₃ ^ 2 := by
-    rw [j, j, div_eq_div_iff hΔL hΔM, discriminant, discriminant] at h
+    rw [j_eq, j_eq, div_eq_div_iff hΔL hΔM, discriminant_eq, discriminant_eq] at h
     linear_combination -h / 46656
   obtain ⟨c, hc⟩ :=
     IsAlgClosed.exists_pow_nat_eq (L.g₃ * M.g₂ / (M.g₃ * L.g₂)) (n := 2) (by norm_num)

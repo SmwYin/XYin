@@ -45,3 +45,29 @@ example (P : Polynomial ℤ) :
 example (n : ℤ) : ∃ a : ℤ, (a : ℂ) = (laurentqExpansion 3 j).coeff n := by
   simpa using j_laurentQExpansion_coeff_mem_of_width (m := 3) (by decide)
     (Int.castRingHom ℂ).range n
+
+-- Laurent inversion is also valid for a zero germ and for a pole.
+example (h : ℝ) :
+    laurentqExpansion h ((0 : ℍ → ℂ)⁻¹) = 0 := by
+  rw [laurentqExpansion_inv (f := 0) (meromorphicAt_cuspFunction_const h 0)]
+  simp
+
+example : laurentqExpansion 1 (j / j) = 1 := by
+  rw [laurentqExpansion_div j_cuspFunction_meromorphicAt j_cuspFunction_meromorphicAt,
+    div_self (laurentqExpansion.ne_zero (by simp [j_poleOrder]))]
+
+example : laurentqExpansion 1 (fun τ ↦ Function.Periodic.qParam 1 τ ^ (-3 : ℤ)) =
+    HahnSeries.single (-3) 1 :=
+  laurentqExpansion_qParam_zpow one_pos _
+
+-- A zero of positive order contributes a power of X in the recovered power series.
+example {R : Type*} [Semiring R] (P : PowerSeries R) :
+    P = PowerSeries.X ^ (P : LaurentSeries R).order.toNat *
+      LaurentSeries.powerSeriesPart (P : LaurentSeries R) :=
+  (LaurentSeries.recover_of_eq_single_mul_powerSeries (p := 0) (P := P)
+    (L := (P : LaurentSeries R)) (by simp) (by simp)).2
+
+-- The integral lift exists even over the semiring of natural numbers for E₄.
+example : qExpansion 1 ModularForm.E₄ ∈ Set.range (PowerSeries.map (Nat.castRingHom ℂ)) :=
+  (EisensteinSeries.E_qExpansion_mem_range_map_iff (show 3 ≤ 4 by decide) ⟨2, rfl⟩
+    (Nat.castRingHom ℂ)).mpr ⟨240, by simp [ModularForm.E₄_qExpansion_coeff_one]⟩

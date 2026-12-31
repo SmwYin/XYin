@@ -26,9 +26,15 @@ modular forms repository. The current focus is **Cox Theorem 11.1**.
   covers local changes of q-parameter, limits at the cusp and inversion at nonzero cusp values.
   Its `UpperHalfPlane.cuspMeromorphicSubalgebra h` is the domain of the
   [Laurent expansion homomorphism](XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Algebra.lean)
-  `UpperHalfPlane.laurentqExpansionAlgHom h`.
+  `UpperHalfPlane.laurentqExpansionAlgHom h`. Laurent expansion also preserves reciprocals,
+  quotients and integral powers, including for the zero germ.
   [Integral descent](XYin/PhD/Cox/ModularPolynomial/IntegralDescent.lean) uses this map to
   compare coefficients of the analytic and formal Cox products in every degree.
+- [The integral Laurent series of j](XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/QExpansion.lean)
+  is `integralJ`. [Cox matrices](XYin/PhD/Cox/CoxMatrices/LaurentExpansion.lean)
+  change its coefficient ring and reindex its exponents to obtain the expansion at width `m`.
+  [Elliptic points](XYin/ForMathlib/NumberTheory/ModularForms/EllipticPoints.lean) treats
+  vanishing and signed orders under a single slash transformation.
 - [Coefficients](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Coefficients.lean)
   provides the linear q-expansion map and coefficient submodules. For power series alone,
   import [HasCoeffsIn](XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean).
@@ -36,6 +42,8 @@ modular forms repository. The current focus is **Cox Theorem 11.1**.
   Integer lifts exist over any target ring when the coefficients are integer images.
 - The [Dashboard](progress/index.html) shows the import graph, alternative implementations
   and historical records. See the [Dashboard guide](progress/README.md) to refresh it.
+  The [declaration ledger](progress/forMathlib-review.tsv) tracks the decisions and
+  replacement APIs from stages 1–5 of the ForMathlib review.
 
 ## Build
 

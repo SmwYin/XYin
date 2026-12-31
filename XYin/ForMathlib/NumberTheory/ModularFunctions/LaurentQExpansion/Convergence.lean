@@ -16,7 +16,7 @@ converges throughout the punctured unit disc and reconstructs the function on th
 The coefficients are uniquely determined by this reconstruction and a lower support bound.
 -/
 
-open Complex Function LaurentSeries ModularForm Set UpperHalfPlane
+open Complex Filter Function LaurentSeries ModularForm Set UpperHalfPlane
 open scoped Manifold Topology
 
 public noncomputable section
@@ -110,6 +110,19 @@ lemma hasSum_laurentqExpansion {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ} (hfper :
   simpa only [eq_cuspFunction τ hh.ne' hfper] using
     hasSum_laurentqExpansion_of_norm_lt hh hfper hfhol hfmero
       (Periodic.qParam_ne_zero τ) (Periodic.norm_qParam_lt_one hh τ.im_pos)
+
+/-- For any integer starting exponent `r`, subtract the first `m` terms and divide by
+`q^(m + r)` to recover the next coefficient as the limit at infinity. -/
+lemma UpperHalfPlane.tendsto_atImInfty_of_hasSum_laurentqExpansion {h : ℝ} (hh : 0 < h)
+    {f : ℍ → ℂ} {c : ℕ → ℂ} {r : ℤ}
+    (hs : ∀ z : ℍ, HasSum (fun n : ℕ ↦ c n * 𝕢 h z ^ ((n : ℤ) + r)) (f z)) (m : ℕ) :
+    Tendsto (fun z : ℍ ↦ (f z - ∑ n ∈ Finset.range m, c n * 𝕢 h z ^ ((n : ℤ) + r)) /
+      𝕢 h z ^ ((m : ℤ) + r)) atImInfty (𝓝 (c m)) := by
+  refine tendsto_atImInfty_of_hasSum_qExpansion (c := fun n ↦ c (m + n)) hh fun z ↦ ?_
+  refine (((hasSum_nat_add_iff' m).mpr (hs z)).div_const _).congr_fun fun n ↦ ?_
+  rw [Nat.add_comm m n, Nat.cast_add, add_assoc, zpow_add₀ (Periodic.qParam_ne_zero _),
+    zpow_natCast, ← mul_assoc, mul_div_cancel_right₀ _ (zpow_ne_zero _ (Periodic.qParam_ne_zero _))]
+  rfl
 
 /-- A sufficient pole-clearing exponent identifies Laurent coefficients with Taylor coefficients. -/
 lemma laurentqExpansion_coeff_natCast_sub_of_poleOrder_le {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}

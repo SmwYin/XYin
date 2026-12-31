@@ -24,6 +24,8 @@ those obtained from the enlarged period `m * h`.
   addition and multiplication of cusp-meromorphic functions; together with
   `laurentqExpansion_zero`, `_one`, `_const`, `_const_mul`, `_smul`, `_neg`, `_sub`, `_pow`,
   `_finset_sum` and `_finset_prod` it behaves like a ring homomorphism.
+* `laurentqExpansion_inv`, `laurentqExpansion_div`, `laurentqExpansion_zpow`: no nonzero
+  constant coefficient or nonzero germ is required.
 * `laurentqExpansion_polynomial_eval`: the Laurent q-expansion of `τ ↦ P.eval (f τ)` is
   `P.eval₂ HahnSeries.C (laurentqExpansion h f)`.
 * `toQExpansion_nat_mul`, `laurentqExpansion_nat_mul`: enlarging the period from `h` to `m * h`
@@ -81,9 +83,9 @@ lemma laurentqExpansion_qParam_pow {h : ℝ} (hh : 0 < h) (n : ℕ) :
 /-! ### The shifted presentation -/
 
 /-- The "shift by `N`" presentation of a Laurent expansion:
-`q ^ (-N)` times the power series of `𝕢 h τ ^ N * f τ`. For any `N` at least the pole order
-this recovers the Laurent q-expansion (`laurentqExpansion_eq_shiftedLaurent`), so sums and
-products can be computed with one common denominator exponent. -/
+`q ^ (-N)` times the power series of `𝕢 h τ ^ N * f τ`. For `0 < h` and a meromorphic cusp
+function this recovers the Laurent q-expansion whenever `poleOrder h f ≤ N`
+(`laurentqExpansion_eq_shiftedLaurent`). -/
 def shiftedLaurent (h : ℝ) (N : ℕ) (f : ℍ → ℂ) : LaurentSeries ℂ :=
   HahnSeries.single (-(N : ℤ)) 1 *
     (HahnSeries.ofPowerSeries ℤ ℂ)
@@ -248,6 +250,52 @@ lemma laurentqExpansion_pow {h : ℝ} {f : ℍ → ℂ}
     laurentqExpansion h (fun τ ↦ f τ ^ n) = laurentqExpansion h f ^ n := by
   simpa only [laurentqExpansionAlgHom_apply, Subalgebra.coe_pow, Pi.pow_def] using
     map_pow (laurentqExpansionAlgHom h) ⟨f, hf⟩ n
+
+/-- The pointwise reciprocal expands to the reciprocal Laurent series, including when
+the germ vanishes identically. Both sides use the convention `0⁻¹ = 0`. -/
+lemma laurentqExpansion_inv {h : ℝ} {f : ℍ → ℂ}
+    (hf : MeromorphicAt (cuspFunction h f) 0) :
+    laurentqExpansion h f⁻¹ = (laurentqExpansion h f)⁻¹ := by
+  have aux {g : ℍ → ℂ} (hg : MeromorphicAt (cuspFunction h g) 0) :
+      laurentqExpansion h g * laurentqExpansion h g⁻¹ * laurentqExpansion h g =
+        laurentqExpansion h g := by
+    have hi : MeromorphicAt (cuspFunction h g⁻¹) 0 := meromorphicAt_cuspFunction_inv hg
+    rw [← laurentqExpansion_mul hg hi,
+      ← laurentqExpansion_mul (meromorphicAt_cuspFunction_mul hg hi) hg]
+    simp only [Pi.inv_apply, mul_inv_mul_cancel]
+  by_cases hz : laurentqExpansion h f = 0
+  · have hi : MeromorphicAt (cuspFunction h f⁻¹) 0 := meromorphicAt_cuspFunction_inv hf
+    simpa [hz] using (aux hi).symm
+  · apply mul_left_cancel₀ hz
+    rw [mul_inv_cancel₀ hz]
+    exact mul_right_cancel₀ hz ((aux hf).trans (one_mul _).symm)
+
+/-- Laurent expansion preserves pointwise division, with no nonvanishing hypothesis. -/
+lemma laurentqExpansion_div {h : ℝ} {f g : ℍ → ℂ}
+    (hf : MeromorphicAt (cuspFunction h f) 0) (hg : MeromorphicAt (cuspFunction h g) 0) :
+    laurentqExpansion h (f / g) = laurentqExpansion h f / laurentqExpansion h g := by
+  rw [div_eq_mul_inv, div_eq_mul_inv, ← laurentqExpansion_inv hg]
+  exact laurentqExpansion_mul hf (meromorphicAt_cuspFunction_inv hg)
+
+/-- Laurent expansion respects pointwise integral powers. -/
+lemma laurentqExpansion_zpow {h : ℝ} {f : ℍ → ℂ}
+    (hf : MeromorphicAt (cuspFunction h f) 0) (k : ℤ) :
+    laurentqExpansion h (fun τ ↦ f τ ^ k) = laurentqExpansion h f ^ k := by
+  obtain ⟨n, rfl | rfl⟩ := k.eq_nat_or_neg
+  · simpa only [zpow_natCast] using laurentqExpansion_pow hf n
+  · simp only [zpow_neg, zpow_natCast]
+    rw [← laurentqExpansion_pow hf, ← laurentqExpansion_inv (meromorphicAt_cuspFunction_pow hf n)]
+    rfl
+
+/-- Every integral power of the local parameter expands to a single monomial. -/
+lemma laurentqExpansion_qParam_zpow {h : ℝ} (hh : 0 < h) (k : ℤ) :
+    laurentqExpansion h (fun τ ↦ 𝕢 h τ ^ k) = HahnSeries.single k 1 := by
+  obtain ⟨n, rfl | rfl⟩ := k.eq_nat_or_neg
+  · simpa only [zpow_natCast] using laurentqExpansion_qParam_pow hh n
+  · simp only [zpow_neg, zpow_natCast]
+    have ha := (analyticAt_cuspFunction_qParam_pow (h := h) n).meromorphicAt
+    exact (laurentqExpansion_inv ha).trans (by
+      rw [laurentqExpansion_qParam_pow hh, HahnSeries.inv_single, inv_one])
 
 /-- Laurent q-expansion commutes with a finite pointwise sum. -/
 lemma laurentqExpansion_finset_sum {h : ℝ} {I : Type*} (s : Finset I) {f : I → ℍ → ℂ}

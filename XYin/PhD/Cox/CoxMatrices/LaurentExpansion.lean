@@ -4,10 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xiangmiao Yin
 -/
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
+import XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion
 import XYin.PhD.Cox.CoxMatrices.Basic
 import XYin.PhD.Cox.LaurentSeriesAux
-import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra
 
 /-!
 # Laurent expansions of the Cox roots
@@ -46,65 +45,70 @@ theorem zeta_ne_zero (m : ℕ+) : zeta m ≠ 0 :=
 /-- The integral Laurent coefficients `c(n)` of the analytic `j`-function
 (`j = ∑ₙ c(n) qⁿ`, see `jIntCoeff_spec`): they vanish below the simple pole at `-1`, and from
 there on they are the coefficients `qjCoeffs` of `q · j`, shifted by one. -/
-def jIntCoeff (n : ℤ) : ℤ :=
-  if n < -1 then 0 else qjCoeffs (n + 1).toNat
+abbrev jIntCoeff (n : ℤ) : ℤ := integralJ.coeff n
 
 /-- `jIntCoeff n` is the `n`-th Laurent `q`-expansion coefficient of `j`. -/
 theorem jIntCoeff_spec (n : ℤ) :
-    (laurentqExpansion 1 j).coeff n = (jIntCoeff n : ℂ) :=
-  j_laurentQExpansion_coeff n
+    (laurentqExpansion 1 j).coeff n = (jIntCoeff n : ℂ) := by
+  rw [← map_integralJ, HahnSeries.map_coeff]
+  rfl
 
 /-- The residue of `j` at its simple pole: `c(-1) = 1`. -/
 theorem jIntCoeff_neg_one : jIntCoeff (-1) = 1 := by
-  simp [jIntCoeff, qjCoeffs_zero]
+  simp [jIntCoeff, integralJ_coeff, qjCoeffs_zero]
 
 /-- The integral Laurent coefficients of `j` vanish below its simple pole. -/
 theorem jIntCoeff_eq_zero_of_lt {n : ℤ} (hn : n < -(1 : ℤ)) : jIntCoeff n = 0 :=
-  if_pos hn
+  (integralJ_coeff n).trans (ite_eq_left hn)
 
 /-- The Laurent coefficient `c(n - 1)` of `j` is the `n`-th coefficient of `q · j`. -/
 theorem jIntCoeff_sub_one (n : ℕ) : jIntCoeff ((n : ℤ) - 1) = qjCoeffs n := by
-  rw [jIntCoeff, if_neg (by omega), sub_add_cancel, Int.toNat_natCast]
+  rw [jIntCoeff, integralJ_coeff, ite_eq_right (by omega), sub_add_cancel, Int.toNat_natCast]
 
 /-! ### The Laurent series of `j` in the width-`m` local parameter -/
 
 /-- The power series `∑ₙ c(n - 1) qⁿ` of `q · j`, where `j = ∑ₙ c(n) qⁿ`, with coefficients in an
 arbitrary ring. -/
 def jUnitPowerSeries (R : Type*) [Ring R] : PowerSeries R :=
-  PowerSeries.mk fun n ↦ (jIntCoeff ((n : ℤ) - 1) : R)
+  PowerSeries.map (Int.castRingHom R)
+    (IntegralPowerSeries.toIntegralPowerSeries qj_isIntegralPowerSeries)
 
 @[simp]
 theorem coeff_jUnitPowerSeries (R : Type*) [Ring R] (n : ℕ) :
-    PowerSeries.coeff n (jUnitPowerSeries R) = (jIntCoeff ((n : ℤ) - 1) : R) :=
-  PowerSeries.coeff_mk _ _
+    PowerSeries.coeff n (jUnitPowerSeries R) = (jIntCoeff ((n : ℤ) - 1) : R) := by
+  rw [jIntCoeff_sub_one]
+  rfl
 
 /-- The Laurent expansion of `j` in the width-`m` local parameter `t = q^(1/m)`, with
 coefficients in an arbitrary ring: the coefficient of `tᵏ` is `c(k/m)` when `m ∣ k` and
 `-m ≤ k`, and zero otherwise, where `j = ∑ₙ c(n) qⁿ`. -/
 def jLaurentSeriesWidth (R : Type*) [Ring R] (m : ℕ+) : LaurentSeries R :=
-  HahnSeries.ofSuppBddBelow
-    (fun k ↦ if (m : ℤ) ∣ k ∧ -(m : ℤ) ≤ k then (jIntCoeff (k / m) : R) else 0)
-    ⟨-(m : ℤ), fun _ hk ↦ by_contra fun h ↦ hk (if_neg fun h' ↦ h h'.2)⟩
-
-theorem jLaurentSeriesWidth_coeff (R : Type*) [Ring R] (m : ℕ+) (k : ℤ) :
-    (jLaurentSeriesWidth R m).coeff k =
-      if (m : ℤ) ∣ k ∧ -(m : ℤ) ≤ k then (jIntCoeff (k / m) : R) else 0 :=
-  rfl
+  HahnSeries.embDomain (natMulOrderEmbedding m m.ne_zero) (integralJ.map (Int.castRingHom R))
 
 @[simp]
 theorem jLaurentSeriesWidth_coeff_mul (R : Type*) [Ring R] (m : ℕ+) (q : ℤ) :
     (jLaurentSeriesWidth R m).coeff ((m : ℤ) * q) = (jIntCoeff q : R) := by
-  have hm : (0 : ℤ) < m := by positivity
-  rw [jLaurentSeriesWidth_coeff, Int.mul_ediv_cancel_left _ hm.ne']
-  split_ifs with h
-  · rfl
-  · rw [jIntCoeff_eq_zero_of_lt, Int.cast_zero]
-    by_contra hq
-    exact h ⟨dvd_mul_right _ _, by nlinarith⟩
+  rw [jLaurentSeriesWidth, ← natMulOrderEmbedding_apply _ m.ne_zero,
+    HahnSeries.embDomain_coeff, HahnSeries.map_coeff]
+  rfl
 
 theorem jLaurentSeriesWidth_coeff_of_not_dvd (R : Type*) [Ring R] (m : ℕ+) {k : ℤ}
     (hk : ¬(m : ℤ) ∣ k) : (jLaurentSeriesWidth R m).coeff k = 0 :=
-  if_neg fun h ↦ hk h.1
+  HahnSeries.embDomain_of_notMem_range fun ⟨q, hq⟩ ↦ hk ⟨q, hq.symm⟩
+
+theorem jLaurentSeriesWidth_coeff (R : Type*) [Ring R] (m : ℕ+) (k : ℤ) :
+    (jLaurentSeriesWidth R m).coeff k =
+      if (m : ℤ) ∣ k ∧ -(m : ℤ) ≤ k then (jIntCoeff (k / m) : R) else 0 := by
+  by_cases hk : (m : ℤ) ∣ k
+  · obtain ⟨q, rfl⟩ := hk
+    have hm : (0 : ℤ) < m := by positivity
+    rw [jLaurentSeriesWidth_coeff_mul, Int.mul_ediv_cancel_left _ hm.ne']
+    split_ifs with h
+    · rfl
+    · rw [jIntCoeff_eq_zero_of_lt, Int.cast_zero]
+      by_contra hq
+      exact h ⟨dvd_mul_right _ _, by nlinarith⟩
+  · rw [jLaurentSeriesWidth_coeff_of_not_dvd _ _ hk, ite_eq_right fun h ↦ hk h.1]
 
 @[simp]
 theorem jLaurentSeriesWidth_map {R S : Type*} [Ring R] [Ring S] (f : R →+* S) (m : ℕ+) :
@@ -116,7 +120,7 @@ theorem jLaurentSeriesWidth_map {R S : Type*} [Ring R] [Ring S] (f : R →+* S) 
 theorem jLaurentSeriesWidth_order (R : Type*) [Ring R] [Nontrivial R] (m : ℕ+) :
     (jLaurentSeriesWidth R m).order = -(m : ℤ) := by
   refine HahnSeries.order_eq_of_coeff_ne_zero_of_forall_lt ?_
-    fun k hk ↦ if_neg fun h ↦ (not_le.2 hk) h.2
+    fun k hk ↦ by rw [jLaurentSeriesWidth_coeff, ite_eq_right fun h ↦ (not_le.2 hk) h.2]
   rw [← mul_neg_one, jLaurentSeriesWidth_coeff_mul, jIntCoeff_neg_one, Int.cast_one]
   exact one_ne_zero
 
@@ -142,16 +146,8 @@ theorem jLaurentSeriesWidth_eq_single_mul_expand (R : Type*) [CommRing R] (m : �
 width-`m` cusp. -/
 theorem jLaurentSeriesWidth_complex (m : ℕ+) :
     jLaurentSeriesWidth ℂ m = laurentqExpansion ((m : ℕ) : ℝ) j := by
-  have h := laurentqExpansion_nat_mul (h := 1) m.ne_zero j_cuspFunction_meromorphicAt
-    j_periodic
-  rw [mul_one] at h
-  ext k
-  rw [h]
-  rcases em ((m : ℤ) ∣ k) with ⟨q, rfl⟩ | hk
-  · rw [jLaurentSeriesWidth_coeff_mul, ← natMulOrderEmbedding_apply _ m.ne_zero,
-      HahnSeries.embDomain_coeff, jIntCoeff_spec]
-  · rw [jLaurentSeriesWidth_coeff_of_not_dvd _ _ hk,
-      HahnSeries.embDomain_of_notMem_range fun ⟨q, hq⟩ ↦ hk ⟨q, hq.symm⟩]
+  rw [jLaurentSeriesWidth, map_integralJ,
+    ← laurentqExpansion_nat_mul m.ne_zero j_cuspFunction_meromorphicAt j_periodic, mul_one]
 
 /-- The integral width-`m` series recovers the analytic Laurent expansion over `ℂ`. -/
 theorem jLaurentSeriesWidth_map_complex (m : ℕ+) :
@@ -178,7 +174,7 @@ noncomputable def transformedJSeries {K : Type*} [Field K] {m : ℕ+}
       then (jIntCoeff (k / (σ.a : ℤ) ^ 2) : K) *
         ζ ^ (((σ.a : ℤ) * (σ.b : ℤ)) * (k / (σ.a : ℤ) ^ 2))
       else 0)
-    ⟨-((σ.a : ℤ) ^ 2), fun _ hk ↦ by_contra fun h ↦ hk (if_neg fun h' ↦ h h'.2)⟩
+    ⟨-((σ.a : ℤ) ^ 2), fun _ hk ↦ by_contra fun h ↦ hk (ite_eq_right fun h' ↦ h h'.2)⟩
 
 theorem transformedJSeries_coeff {K : Type*} [Field K] {m : ℕ+}
     (ζ : K) (σ : CoxMatrix m) (k : ℤ) :
@@ -212,7 +208,7 @@ theorem transformedJSeries_order {K : Type*} [Field K] {m : ℕ+} (ζ : K) (hζ 
     (σ : CoxMatrix m) : (transformedJSeries ζ σ).order = -((σ.a : ℤ) ^ 2) :=
   HahnSeries.order_eq_of_coeff_ne_zero_of_forall_lt
     (by rw [transformedJSeries_coeff_neg_sq]; exact zpow_ne_zero _ hζ)
-    fun _ hk ↦ if_neg fun h ↦ (not_le.2 hk) h.2
+    fun _ hk ↦ ite_eq_right fun h ↦ (not_le.2 hk) h.2
 
 /-- The leading coefficient of a transformed root series is its phase from Cox (11.13). -/
 theorem transformedJSeries_leadingCoeff {K : Type*} [Field K] {m : ℕ+} (ζ : K) (hζ : ζ ≠ 0)
@@ -336,7 +332,7 @@ private theorem toQExpansion_coxAction_aux (m : ℕ+) (σ : CoxMatrix m) :
       exact hn ⟨k, rfl⟩
     simp [P, PowerSeries.coeff_expand, hnotdvd]
   -- `qExpansion_coeff_unique` is stated for `FunLike` types; view `g` as one.
-  letI : FunLike (ℍ → ℂ) ℍ ℂ := { coe := id, coe_injective := fun _ _ h ↦ h }
+  let : FunLike (ℍ → ℂ) ℍ ℂ := { coe := id, coe_injective := fun _ _ h ↦ h }
   ext n
   exact (qExpansion_coeff_unique g (by positivity) hgan hsum n).symm
 
@@ -372,7 +368,7 @@ private theorem laurentqExpansion_coxAction_coeff_aux
         zeta m ^ (((σ.a : ℤ) * (σ.b : ℤ)) * (k / (r : ℤ))) else 0
   by_cases hk : k < -(r : ℤ)
   · simp [hk, not_le_of_gt hk]
-  rw [if_neg hk, toQExpansion_coxAction_aux]
+  rw [ite_eq_right hk, toQExpansion_coxAction_aux]
   have hkge : 0 ≤ k + (r : ℤ) := by lia
   by_cases hdiv : (r : ℤ) ∣ k
   · obtain ⟨t, rfl⟩ := hdiv
@@ -384,7 +380,7 @@ private theorem laurentqExpansion_coxAction_coeff_aux
     have hjcoeff : (qExpansion 1 qj).coeff (Int.toNat (t + 1)) = (jIntCoeff t : ℂ) :=
       (j_laurentQExpansion_coeff_of_neg_one_le ht).symm.trans (jIntCoeff_spec t)
     simp only [Int.mul_ediv_cancel_left _ hrpos.ne', dvd_mul_right,
-      le_of_not_gt hk, and_self, if_true]
+      le_of_not_gt hk, and_self, ite_true]
     change (η⁻¹ • (PowerSeries.rescale η (qExpansion 1 qj)).expand r
       (pow_ne_zero _ σ.a_pos.ne')).coeff (Int.toNat ((r : ℤ) * t + r)) = _
     rw [hindex]

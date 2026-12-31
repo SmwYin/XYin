@@ -49,7 +49,7 @@ theorem weierstrassCurve_c₆ (L : PeriodPair) : L.weierstrassCurve.c₆ = 216 *
 
 /-- The Weierstrass and period-lattice discriminants have the same normalization. -/
 theorem weierstrassCurve_Δ (L : PeriodPair) : L.weierstrassCurve.Δ = L.discriminant := by
-  rw [WeierstrassCurve.Δ_of_isShortNF, weierstrassCurve, discriminant]
+  rw [WeierstrassCurve.Δ_of_isShortNF, weierstrassCurve, discriminant_eq]
   ring
 
 instance (L : PeriodPair) : L.weierstrassCurve.IsElliptic :=
@@ -58,7 +58,7 @@ instance (L : PeriodPair) : L.weierstrassCurve.IsElliptic :=
 /-- The Mathlib elliptic-curve invariant of the lattice model is Cox's lattice invariant. -/
 @[simp]
 theorem weierstrassCurve_j (L : PeriodPair) : L.weierstrassCurve.j = L.j := by
-  rw [WeierstrassCurve.j_eq, weierstrassCurve_c₄, weierstrassCurve_Δ, PeriodPair.j]
+  rw [WeierstrassCurve.j_eq, weierstrassCurve_c₄, weierstrassCurve_Δ, PeriodPair.j_eq]
   ring
 
 end PeriodPair
@@ -66,13 +66,10 @@ end PeriodPair
 namespace UpperHalfPlane
 
 /-- The short Weierstrass model attached to the normalized lattice `[1, τ]`. -/
-def ellipticCurve (τ : ℍ) : WeierstrassCurve ℂ := (periodPair τ).weierstrassCurve
-
-instance (τ : ℍ) : (ellipticCurve τ).IsElliptic :=
-  inferInstanceAs (periodPair τ).weierstrassCurve.IsElliptic
+abbrev ellipticCurve (τ : ℍ) : WeierstrassCurve ℂ := (periodPair τ).weierstrassCurve
 
 /-- The Mathlib `j`-invariant of the normalized elliptic curve is the analytic modular `j`. -/
-@[simp]
+@[simp high]
 theorem ellipticCurve_j (τ : ℍ) : (ellipticCurve τ).j = _root_.j τ :=
   (periodPair τ).weierstrassCurve_j.trans (j_eq_periodPair_j τ).symm
 

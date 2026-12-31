@@ -321,6 +321,20 @@ class DiscoveryTests(unittest.TestCase):
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_declaration_board_keeps_old_assessments_separate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture(root)
+            ledger = root / "progress/forMathlib-review.tsv"
+            ledger.write_text("当前文件\t原评估\nA.lean\tYES-add-as-is\n"
+                              "\tNO-mathlib-has-it\nB.lean\t未独立评估\nB.lean\t\n",
+                              encoding="utf-8")
+            board = next(b for b in collect_snapshot(root)["boards"]
+                         if b["id"] == "formathlib-review")
+            self.assertEqual(board["counts"], {"Current declarations": 3,
+                                                "Retired names": 1,
+                                                "Original assessments": 2})
+
     def test_cox_board_follows_moved_modules_only_when_they_exist(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

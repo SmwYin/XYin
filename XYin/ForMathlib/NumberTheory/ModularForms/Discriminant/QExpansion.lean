@@ -34,25 +34,20 @@ proves the divisibility needed to define the integral Ramanujan tau coefficients
 @[expose] public section
 
 open Complex ModularForm ModularFormClass ArithmeticFunction UpperHalfPlane IntegralPowerSeries
+open EisensteinSeries
 open scoped MatrixGroups
 
 noncomputable section
 
-private lemma E₄_qExpansion_coeff_intCast (n : ℕ) :
-    (qExpansion 1 E₄).coeff n = ((if n = 0 then 1 else 240 * (sigma 3 n : ℤ) : ℤ) : ℂ) := by
-  simpa using ModularForm.E₄_qExpansion_coeff n
-
-private lemma E₆_qExpansion_coeff_intCast (n : ℕ) :
-    (qExpansion 1 E₆).coeff n = ((if n = 0 then 1 else -504 * (sigma 5 n : ℤ) : ℤ) : ℂ) := by
-  simpa using ModularForm.E₆_qExpansion_coeff n
-
 /-- The q-expansion of the normalized weight-four Eisenstein series has integral coefficients. -/
 lemma E₄_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 E₄) :=
-  (isIntegralPowerSeries_iff_coeff _).2 fun n ↦ ⟨_, E₄_qExpansion_coeff_intCast n⟩
+  (E_qExpansion_mem_range_map_iff (show 3 ≤ 4 by decide) ⟨2, rfl⟩ (algebraMap ℤ ℂ)).mpr
+    ⟨240, by simp [E₄_qExpansion_coeff_one]⟩
 
 /-- The q-expansion of the normalized weight-six Eisenstein series has integral coefficients. -/
 lemma E₆_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 E₆) :=
-  (isIntegralPowerSeries_iff_coeff _).2 fun n ↦ ⟨_, E₆_qExpansion_coeff_intCast n⟩
+  (E_qExpansion_mem_range_map_iff (show 3 ≤ 6 by decide) ⟨3, rfl⟩ (algebraMap ℤ ℂ)).mpr
+    ⟨-504, by simp [E₆_qExpansion_coeff_one]⟩
 
 /-- The integral q-expansion of the normalized weight-four Eisenstein series. -/
 def integralE4 : PowerSeries ℤ := toIntegralPowerSeries E₄_isIntegralPowerSeries
@@ -62,13 +57,15 @@ def integralE6 : PowerSeries ℤ := toIntegralPowerSeries E₆_isIntegralPowerSe
 
 /-- The coefficients of `integralE4`: `E₄ = 1 + 240 ∑ σ₃(n) qⁿ`. -/
 lemma integralE4_coeff (n : ℕ) :
-    integralE4.coeff n = if n = 0 then 1 else 240 * (sigma 3 n : ℤ) := by
-  exact_mod_cast (coeff_toIntegralPowerSeries_cast _ n).trans (E₄_qExpansion_coeff_intCast n)
+    integralE4.coeff n = if n = 0 then 1 else 240 * (sigma 3 n : ℤ) :=
+  coeff_of_map_eq_E_qExpansion (Int.cast_injective (α := ℂ)) (show Even 4 from ⟨2, rfl⟩)
+    (map_toIntegralPowerSeries E₄_isIntegralPowerSeries) (by simp [E₄_qExpansion_coeff_one]) n
 
 /-- The coefficients of `integralE6`: `E₆ = 1 - 504 ∑ σ₅(n) qⁿ`. -/
 lemma integralE6_coeff (n : ℕ) :
-    integralE6.coeff n = if n = 0 then 1 else -504 * (sigma 5 n : ℤ) := by
-  exact_mod_cast (coeff_toIntegralPowerSeries_cast _ n).trans (E₆_qExpansion_coeff_intCast n)
+    integralE6.coeff n = if n = 0 then 1 else -504 * (sigma 5 n : ℤ) :=
+  coeff_of_map_eq_E_qExpansion (Int.cast_injective (α := ℂ)) (show Even 6 from ⟨3, rfl⟩)
+    (map_toIntegralPowerSeries E₆_isIntegralPowerSeries) (by simp [E₆_qExpansion_coeff_one]) n
 
 private lemma twelve_dvd_weighted_sigma_aux (n : ℕ) : 12 ∣ 5 * sigma 3 n + 7 * sigma 5 n := by
   have h (d : ℕ) : 12 ∣ 5 * d ^ 3 + 7 * d ^ 5 := by

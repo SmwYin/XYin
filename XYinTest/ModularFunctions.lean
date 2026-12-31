@@ -8,6 +8,7 @@ import XYinTest.ModularFunctions.Comparison
 import XYinTest.ModularFunctions.CuspCoordinates
 import XYinTest.ModularFunctions.CuspGrowth
 import XYinTest.ModularFunctions.CuspGrowthCoordinates
+import XYinTest.ModularFunctions.Elliptic
 import XYinTest.ModularFunctions.ExponentialGrowth
 import XYinTest.ModularFunctions.LaurentQExpansion
 import XYinTest.ModularFunctions.SlashInvariant
