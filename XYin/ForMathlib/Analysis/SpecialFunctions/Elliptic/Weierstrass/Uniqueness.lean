@@ -8,8 +8,10 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import XYin.ForMathlib.Analysis.Calculus.IteratedDeriv
 public import XYin.ForMathlib.Analysis.Meromorphic.IsolatedZeros
+public import XYin.ForMathlib.Analysis.ODE.FirstIntegral
 public import XYin.ForMathlib.Analysis.ODE.Quadratic
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Uniqueness theorem for complex lattices
@@ -48,38 +50,28 @@ variable (L : PeriodPair)
 the zeros of `℘'`. -/
 theorem hasDerivAt_derivWeierstrassP (x : ℂ) (hx : x ∉ L.lattice) :
     HasDerivAt ℘'[L] (6 * ℘[L] x ^ 2 - L.g₂ / 2) x := by
-  have hp := L.analyticOnNhd_derivWeierstrassP x hx
-  have hq : ContinuousAt (fun z ↦ 6 * ℘[L] z ^ 2 - L.g₂ / 2) x :=
-    (continuousAt_const.mul ((L.analyticOnNhd_weierstrassP x hx).continuousAt.pow 2)).sub
-      continuousAt_const
-  -- Cancel ℘' near x and use continuity to allow ℘'(x) = 0.
-  have hne : ∀ᶠ z in 𝓝[≠] x, ℘'[L] z ≠ 0 := by
-    rw [← L.deriv_weierstrassP]
+  have hne : ∀ᶠ z in 𝓝[≠] x, deriv ℘[L] z ≠ 0 := by
     apply MeromorphicOn.eventually_deriv_ne_zero_of_order (U := Set.univ) (x := 0) (n := -2)
     · exact L.meromorphic_weierstrassP.meromorphicOn.deriv
     · simp [connectedComponentIn_univ, PreconnectedSpace.connectedComponent_eq_univ]
     · norm_num
     · simpa using L.order_weierstrassP 0 (zero_mem _)
+  let g : ℂ → ℂ := fun y ↦ 4 * y ^ 3 - L.g₂ * y - L.g₃
+  have hg : AnalyticAt ℂ g (℘[L] x) := by unfold g; fun_prop
+  have hd := ContDiffAt.two_mul_deriv_deriv_of_sq_eq
+    (L.analyticOnNhd_weierstrassP x hx).contDiffAt hg.contDiffAt
+    (hne.frequently.filter_mono nhdsWithin_le_nhds) (by
+      filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hx] with z hz
+      rw [L.deriv_weierstrassP]
+      exact L.derivWeierstrassP_sq z hz)
+  have hp := hasDerivAt_id' (℘[L] x)
+  have h₂ := (((hp.fun_pow 3).const_mul (4 : ℂ)).fun_sub (hp.const_mul L.g₂)).sub_const L.g₃
+  unfold g at hd
+  rw [L.deriv_weierstrassP, h₂.deriv] at hd
+  push_cast at hd
   suffices deriv ℘'[L] x = 6 * ℘[L] x ^ 2 - L.g₂ / 2 by
-    exact this ▸ hp.differentiableAt.hasDerivAt
-  refine tendsto_nhds_unique_of_eventuallyEq
-    (hp.deriv.continuousAt.continuousWithinAt (s := {x}ᶜ))
-    hq.continuousWithinAt ?_
-  filter_upwards [mem_nhdsWithin_of_mem_nhds (L.isClosed_lattice.isOpen_compl.mem_nhds hx), hne]
-    with z hz hz'
-  have hev : (fun w ↦ ℘'[L] w ^ 2) =ᶠ[𝓝 z]
-      fun w ↦ 4 * ℘[L] w ^ 3 - L.g₂ * ℘[L] w - L.g₃ := by
-    filter_upwards [L.isClosed_lattice.isOpen_compl.mem_nhds hz] with w hw
-    exact L.derivWeierstrassP_sq w hw
-  have hP : HasDerivAt ℘[L] (℘'[L] z) z := by
-    simpa using (L.analyticOnNhd_weierstrassP z hz).differentiableAt.hasDerivAt
-  have h1 := (L.analyticOnNhd_derivWeierstrassP z hz).differentiableAt.hasDerivAt.fun_pow 2
-  have h2 := (((hP.fun_pow 3).const_mul (4 : ℂ)).fun_sub (hP.const_mul L.g₂)).sub_const L.g₃
-  apply mul_left_cancel₀ (a := 2 * ℘'[L] z) (by simpa using hz')
-  have hder := hev.deriv_eq
-  rw [h1.deriv, h2.deriv] at hder
-  push_cast at hder
-  linear_combination hder
+    exact this ▸ (L.analyticOnNhd_derivWeierstrassP x hx).differentiableAt.hasDerivAt
+  linear_combination hd / 2
 
 /-! ### The coefficient recursion -/
 

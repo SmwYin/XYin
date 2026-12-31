@@ -38,6 +38,32 @@ lemma eventually_ne_zero_and_norm_lt_one {E : Type*} [SeminormedAddCommGroup E] 
     ∀ᶠ q : E in 𝓝[≠] 0, q ≠ 0 ∧ ‖q‖ < 1 :=
   Metric.mem_nhdsWithin_iff.mpr ⟨1, zero_lt_one, fun _ h ↦ ⟨h.2, mem_ball_zero_iff.mp h.1⟩⟩
 
+/-- The inverse parameter gives a preimage in the upper half-plane on the punctured disc. -/
+lemma UpperHalfPlane.qParam_ofComplex_invQParam {h : ℝ} (hh : 0 < h) {q : ℂ}
+    (hq : q ≠ 0) (hn : ‖q‖ < 1) : 𝕢 h (ofComplex (Periodic.invQParam h q)) = q := by
+  rw [ofComplex_apply_of_im_pos (Periodic.im_invQParam_pos_of_norm_lt_one hh hn hq),
+    Periodic.qParam_right_inv hh.ne' hq]
+
+/-- The positive-width q-parameter maps the filter at infinity onto the punctured
+neighbourhood filter of zero. -/
+theorem UpperHalfPlane.map_qParam_atImInfty {h : ℝ} (hh : 0 < h) :
+    Filter.map (fun τ : ℍ ↦ 𝕢 h τ) atImInfty = 𝓝[≠] (0 : ℂ) := by
+  have ht := tendsto_comap_im_ofComplex.comp (Periodic.invQParam_tendsto hh)
+  refine le_antisymm ((Periodic.qParam_tendsto hh).comp tendsto_coe_atImInfty)
+    (le_trans ?_ (map_mono ht))
+  have he : (fun τ : ℍ ↦ 𝕢 h τ) ∘ (ofComplex ∘ Periodic.invQParam h) =ᶠ[𝓝[≠] 0] id :=
+    eventually_ne_zero_and_norm_lt_one.mono fun _ hq ↦ qParam_ofComplex_invQParam hh hq.1 hq.2
+  rw [map_map, map_congr he, map_id]
+
+/-- If a function factors through the q-parameter near infinity, its limits are exactly
+the punctured limits of the factor. No topology on the codomain is required. -/
+theorem UpperHalfPlane.tendsto_iff_of_eventuallyEq_comp_qParam {α : Type*} {h : ℝ}
+    {f : ℍ → α} {G : ℂ → α} {l : Filter α} (hh : 0 < h)
+    (he : f =ᶠ[atImInfty] fun τ ↦ G (𝕢 h τ)) :
+    Tendsto G (𝓝[≠] 0) l ↔ Tendsto f atImInfty l := by
+  rw [← map_qParam_atImInfty hh, tendsto_map'_iff]
+  exact tendsto_congr' he.symm
+
 /-- Away from `q = 0` the cusp function is computed pointwise. -/
 lemma cuspFunction_apply_of_ne_zero (h : ℝ) (f : ℍ → ℂ) {q : ℂ} (hq : q ≠ 0) :
     cuspFunction h f q = f (ofComplex (Periodic.invQParam h q)) :=
@@ -59,8 +85,8 @@ The target filter can describe either a finite limit or escape to infinity. -/
 theorem UpperHalfPlane.tendsto_cuspFunction_iff {h : ℝ} {f : ℍ → ℂ} {l : Filter ℂ}
     (hh : 0 < h) (hper : Periodic (f ∘ ofComplex) h) :
     Tendsto (cuspFunction h f) (𝓝[≠] 0) l ↔ Tendsto f atImInfty l :=
-  ⟨fun hc ↦ (hc.comp ((Periodic.qParam_tendsto hh).comp tendsto_coe_atImInfty)).congr
-    fun τ ↦ eq_cuspFunction τ hh.ne' hper, tendsto_cuspFunction hh⟩
+  tendsto_iff_of_eventuallyEq_comp_qParam hh
+    (Eventually.of_forall fun τ ↦ (eq_cuspFunction τ hh.ne' hper).symm)
 
 /-- A periodic function whose cusp function is continuous at `0` tends at `i∞` to the value of
 its cusp function at `0`. -/
@@ -137,8 +163,7 @@ theorem eventually_cuspFunction_of_qParam (hh : 0 < h) {g : ℍ → ℂ} {P : �
   have ht := tendsto_comap_im_ofComplex.comp (Periodic.invQParam_tendsto hh)
   filter_upwards [ht.eventually he, eventually_ne_zero_and_norm_lt_one] with q hq ⟨hq0, hqn⟩
   simpa only [comp_apply, cuspFunction_apply_of_ne_zero _ _ hq0,
-    ofComplex_apply_of_im_pos (Periodic.im_invQParam_pos_of_norm_lt_one hh hqn hq0),
-    Periodic.qParam_right_inv hh.ne' hq0] using hq
+    qParam_ofComplex_invQParam hh hq0 hqn] using hq
 
 /-- Near the cusp, a relation between `f`, the q-parameter and `g` need only hold for
 sufficiently large imaginary parts. No periodicity is required. -/
@@ -158,8 +183,7 @@ theorem cuspFunction_comp_eq_of_qParam (hh : 0 < h) (hk : k ≠ 0)
     {q : ℂ} (hq : q ≠ 0) (hq' : ‖q‖ < 1) :
     cuspFunction h (f ∘ T) q = cuspFunction k f (φ q) := by
   rw [cuspFunction_apply_of_ne_zero _ _ hq, comp_apply, ← eq_cuspFunction _ hk hf, hT,
-    ofComplex_apply_of_im_pos (Periodic.im_invQParam_pos_of_norm_lt_one hh hq' hq),
-    Periodic.qParam_right_inv hh.ne' hq]
+    qParam_ofComplex_invQParam hh hq hq']
 
 /-- For punctured germs, the change of parameter need only hold near infinity. -/
 theorem cuspFunction_comp_eventuallyEq_of_eventually_qParam (hh : 0 < h) (hk : k ≠ 0)
@@ -370,8 +394,7 @@ lemma cuspFunction_qpow_mul_eq {h : ℝ} (hh : 0 < h) (f : ℍ → ℂ) {n : ℕ
     (hqnorm : ‖q‖ < 1) :
     cuspFunction h (fun τ ↦ (𝕢 h τ) ^ n * f τ) q = q ^ n * cuspFunction h f q := by
   rw [cuspFunction_apply_of_ne_zero h _ hq0, cuspFunction_apply_of_ne_zero h _ hq0,
-    ofComplex_apply_of_im_pos (Periodic.im_invQParam_pos_of_norm_lt_one hh hqnorm hq0),
-    Periodic.qParam_right_inv hh.ne' hq0]
+    qParam_ofComplex_invQParam hh hq0 hqnorm]
 
 /-- On a punctured neighborhood of `0`, the cusp function of `𝕢 h τ ^ n * f τ` is `q ^ n`
 times the cusp function of `f`. -/

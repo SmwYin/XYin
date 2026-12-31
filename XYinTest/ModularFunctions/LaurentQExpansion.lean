@@ -82,6 +82,12 @@ example {R : Type*} [Semiring R] (P : PowerSeries R) :
   (LaurentSeries.recover_of_eq_single_mul_powerSeries (p := 0) (P := P)
     (L := (P : LaurentSeries R)) (by simp) (by simp)).2
 
+-- Before the shift there are only zeros. No unit or associative multiplication is needed.
+example {R : Type*} [NonUnitalNonAssocSemiring R] (x : HahnSeries ℕ R) (r : R) :
+    (HahnSeries.single (-2 : ℤ) r *
+      HahnSeries.embDomain (Nat.castOrderEmbedding (α := ℤ)) x).coeff (-3) = 0 := by
+  rw [HahnSeries.coeff_single_mul_embDomain_natCast_int, ite_eq_left (by decide)]
+
 -- The integral lift exists even over the semiring of natural numbers for E₄.
 example : qExpansion 1 ModularForm.E₄ ∈ Set.range (PowerSeries.map (Nat.castRingHom ℂ)) :=
   (EisensteinSeries.E_qExpansion_mem_range_map_iff (show 3 ≤ 4 by decide)
@@ -92,3 +98,10 @@ example {R : Type*} [Semiring R] (φ : R →+* ℂ) :
     qExpansion 1 (ModularForm.E (show 3 ≤ 3 from le_rfl)) ∈ Set.range (PowerSeries.map φ) ↔
       (qExpansion 1 (ModularForm.E (show 3 ≤ 3 from le_rfl))).coeff 1 ∈ Set.range φ :=
   EisensteinSeries.E_qExpansion_mem_range_map_iff le_rfl φ
+
+-- In weight three the constant coefficient vanishes. Only two coefficient lifts are given.
+example {R : Type*} [Semiring R] {φ : R →+* ℂ} (hi : Function.Injective φ) {x c : R}
+    (hc : φ c = (qExpansion 1 (ModularForm.E (show 3 ≤ 3 from le_rfl))).coeff 1)
+    (hx : φ x = (qExpansion 1 (ModularForm.E (show 3 ≤ 3 from le_rfl))).coeff 0) : x = 0 := by
+  simpa [show ¬ Even (3 : ℕ) by decide] using
+    EisensteinSeries.eq_of_map_eq_E_qExpansion_coeff hi hc hx

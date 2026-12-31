@@ -52,6 +52,21 @@ example {f : ℝ → ℝ} (hf : MeromorphicNFAt f 0) {C : ℝ}
     (hb : ∀ᶠ x in 𝓝[>] (0 : ℝ), ‖f x‖ ≤ C) : AnalyticAt ℝ f 0 :=
   (hf.analyticAt_iff_isBoundedUnder_norm (nhdsGT_le_nhdsNE 0)).2 ⟨C, hb⟩
 
+-- The full neighbourhood frequently avoids the centre, although it also contains it.
+example {f : 𝕜 → E} {x : 𝕜} (hf : MeromorphicNFAt f x) :
+    AnalyticAt 𝕜 f x ↔ (𝓝 x).IsBoundedUnder (· ≤ ·) (fun z ↦ ‖f z‖) := by
+  apply hf.analyticAt_iff_isBoundedUnder_norm_of_frequently_ne le_rfl
+  rw [frequently_iff_neBot]
+  change (𝓝[≠] x).NeBot
+  infer_instance
+
+-- Boundedness of the original function gives analyticity of its normal representative.
+example {f : 𝕜 → E} {x : 𝕜} (hf : MeromorphicAt f x)
+    {l : Filter 𝕜} (hl : l ≤ 𝓝 x) (hne : ∃ᶠ z in l, z ≠ x) :
+    AnalyticAt 𝕜 (toMeromorphicNFAt f x) x ↔ l.IsBoundedUnder (· ≤ ·) (fun z ↦ ‖f z‖) :=
+  hf.meromorphicOrderAt_nonneg_iff_analyticAt_toMeromorphicNFAt.symm.trans
+    (hf.meromorphicOrderAt_nonneg_iff_isBoundedUnder_norm hl hne)
+
 -- Agreement arbitrarily close to the centre determines the vector value at the centre.
 example {f g : 𝕜 → E} (hf : MeromorphicNFAt f 0) (hg : MeromorphicNFAt g 0)
     (he : ∃ᶠ z in 𝓝[≠] (0 : 𝕜), f z = g z) : f 0 = g 0 :=

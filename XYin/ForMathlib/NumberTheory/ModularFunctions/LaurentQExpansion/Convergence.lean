@@ -129,8 +129,9 @@ lemma laurentqExpansion_coeff_natCast_sub_of_poleOrder_le {h : ℝ} (hh : 0 < h)
     (hfmero : MeromorphicAt (cuspFunction h f) 0) {N : ℕ} (hN : poleOrder h f ≤ N) (n : ℕ) :
     (laurentqExpansion h f).coeff ((n : ℤ) - N) =
       (qExpansion h (fun τ : ℍ ↦ 𝕢 h τ ^ N * f τ)).coeff n := by
-  simp [laurentqExpansion_eq_shiftedLaurent hh hfmero hN, shiftedLaurent,
-    HahnSeries.coeff_single_mul, PowerSeries.coeff_coe]
+  rw [laurentqExpansion_eq_shiftedLaurent hh hfmero hN, shiftedLaurent,
+    HahnSeries.coeff_single_mul_powerSeries, ite_eq_right (by omega)]
+  simp
 
 /-- A convergent expansion in nonnegative powers makes the cusp germ analytic at zero. -/
 lemma UpperHalfPlane.analyticAt_cuspFunction_of_hasSum_qExpansion {h : ℝ} (hh : 0 < h)
@@ -142,9 +143,9 @@ lemma UpperHalfPlane.analyticAt_cuspFunction_of_hasSum_qExpansion {h : ℝ} (hh 
   rcases eq_or_ne q 0 with rfl | hq0
   · rw [cuspFunction_apply_zero_of_tendsto hh (tendsto_atImInfty_of_hasSum_qExpansion hh hf)]
     simpa +contextual [zero_pow_eq] using hasSum_ite_eq 0 (c 0)
-  have hi := Periodic.im_invQParam_pos_of_norm_lt_one hh (mem_ball_zero_iff.mp hq) hq0
-  rw [cuspFunction_apply_of_ne_zero _ _ hq0, ofComplex_apply_of_im_pos hi]
-  simpa [Periodic.qParam_right_inv hh.ne' hq0, mul_comm] using hf ⟨Periodic.invQParam h q, hi⟩
+  rw [cuspFunction_apply_of_ne_zero _ _ hq0]
+  simpa [qParam_ofComplex_invQParam hh hq0 (mem_ball_zero_iff.mp hq), mul_comm] using
+    hf (ofComplex (Periodic.invQParam h q))
 
 /-- A lower-bounded Laurent expansion reconstructing a function has its canonical coefficients. -/
 lemma laurentqExpansion_coeff_unique {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}

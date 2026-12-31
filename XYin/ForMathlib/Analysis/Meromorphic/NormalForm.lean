@@ -47,17 +47,39 @@ theorem MeromorphicNFOn.eqOn_of_eventuallyEq_codiscreteWithin {g : 𝕜 → E}
   exact (he.filter_mono (nhdsWithin_le_codiscreteWithin hx)).frequently.filter_mono
     (nhdsWithin_mono x (sdiff_subset_compl U {x}))
 
+/-- A meromorphic function has nonnegative order at `x` exactly when its norm is bounded
+along a filter approaching `x` that frequently avoids `x`. The value at `x` is arbitrary. -/
+theorem MeromorphicAt.meromorphicOrderAt_nonneg_iff_isBoundedUnder_norm
+    (hf : MeromorphicAt f x) {l : Filter 𝕜} (hl : l ≤ 𝓝 x) (hne : ∃ᶠ z in l, z ≠ x) :
+    0 ≤ meromorphicOrderAt f x ↔ l.IsBoundedUnder (· ≤ ·) (fun z ↦ ‖f z‖) := by
+  constructor
+  · intro ho
+    obtain ⟨c, hc⟩ := tendsto_nhds_of_meromorphicOrderAt_nonneg hf ho
+    apply IsBoundedUnder.mono hl
+    rw [← nhdsNE_sup_pure x, IsBoundedUnder, map_sup, map_pure]
+    exact isBounded_sup hc.norm.isBoundedUnder_le ⟨‖f x‖, by simp⟩
+  · intro hb
+    have := frequently_iff_neBot.mp hne
+    have h : l ⊓ principal {z | z ≠ x} ≤ 𝓝[≠] x := inf_le_inf_right _ hl
+    exact le_of_not_gt fun ho ↦ not_isBoundedUnder_of_tendsto_atTop
+      ((tendsto_norm_atTop_iff_cobounded.mpr
+        (tendsto_cobounded_of_meromorphicOrderAt_neg ho)).mono_left h) (hb.mono inf_le_left)
+
+/-- A normal representative is analytic at `x` exactly when its norm is bounded along
+a filter that approaches `x` and frequently avoids it. -/
+theorem MeromorphicNFAt.analyticAt_iff_isBoundedUnder_norm_of_frequently_ne
+    (hf : MeromorphicNFAt f x) {l : Filter 𝕜} (hl : l ≤ 𝓝 x) (hne : ∃ᶠ z in l, z ≠ x) :
+    AnalyticAt 𝕜 f x ↔ l.IsBoundedUnder (· ≤ ·) (fun z ↦ ‖f z‖) :=
+  hf.meromorphicOrderAt_nonneg_iff_analyticAt.symm.trans
+    (hf.meromorphicAt.meromorphicOrderAt_nonneg_iff_isBoundedUnder_norm hl hne)
+
 /-- A normal representative is analytic at `x` exactly when its norm is bounded along
 a given nontrivial filter approaching `x` through the punctured neighborhood. -/
 theorem MeromorphicNFAt.analyticAt_iff_isBoundedUnder_norm (hf : MeromorphicNFAt f x)
     {l : Filter 𝕜} [l.NeBot] (hl : l ≤ 𝓝[≠] x) :
-    AnalyticAt 𝕜 f x ↔ l.IsBoundedUnder (· ≤ ·) (fun z ↦ ‖f z‖) := by
-  refine ⟨fun ha ↦ (ha.continuousAt.norm.tendsto.mono_left
-    (hl.trans nhdsWithin_le_nhds)).isBoundedUnder_le, fun hb ↦ ?_⟩
-  apply hf.meromorphicOrderAt_nonneg_iff_analyticAt.mp
-  exact le_of_not_gt fun ho ↦ not_isBoundedUnder_of_tendsto_atTop
-    ((tendsto_norm_atTop_iff_cobounded.mpr
-      (tendsto_cobounded_of_meromorphicOrderAt_neg ho)).mono_left hl) hb
+    AnalyticAt 𝕜 f x ↔ l.IsBoundedUnder (· ≤ ·) (fun z ↦ ‖f z‖) :=
+  hf.analyticAt_iff_isBoundedUnder_norm_of_frequently_ne (hl.trans nhdsWithin_le_nhds)
+    (eventually_mem_nhdsWithin.filter_mono hl).frequently
 
 variable {g : 𝕜 → ℝ}
 

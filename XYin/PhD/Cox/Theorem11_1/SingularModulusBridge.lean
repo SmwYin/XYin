@@ -63,13 +63,14 @@ theorem idealJ_isSingularModulus (I : (FractionalIdeal O⁰ K)ˣ) :
   let τH : UpperHalfPlane := ⟨(τ : ℂ), him⟩
   have hαC : ((α : K) : ℂ) ≠ 0 := by simp
   let a : ℂˣ := Units.mk0 ((α : K) : ℂ) hαC
-  have hL : (a • UpperHalfPlane.periodPair τH).lattice =
+  have hL : a • τH.periodPair.lattice =
       complexLattice O (I : FractionalIdeal O⁰ K) := by
-    rw [PeriodPair.lattice, complexLattice, hcoord, Submodule.smul_span, Set.smul_set_insert,
-      Set.smul_set_singleton, Submodule.map_span, Set.image_pair]
-    simp [a, τH, UpperHalfPlane.periodPair]
+    rw [Units.smul_def, PeriodPair.lattice, complexLattice, hcoord, Submodule.smul_span,
+      Submodule.smul_span, Submodule.map_span]
+    simp [Set.smul_set_insert, Set.smul_set_singleton, a, τH, UpperHalfPlane.periodPair]
   refine ⟨τH, ⟨⟨A, B, C, ?_, hD, hprim⟩⟩, ?_⟩
   · simpa using congrArg (fun w : K => (w : ℂ)) hq
-  · rw [idealJ_eq_of_lattice_eq O I _ hL, PeriodPair.j_smul, j_eq_periodPair_j]
+  · rw [idealJ, PeriodPair.j, periodPair_lattice]
+    exact ZLattice.j_eq_of_mem_orbit (τ := τH) (MulAction.mem_orbit_iff.mpr ⟨a, hL⟩)
 
 end Cox.Order

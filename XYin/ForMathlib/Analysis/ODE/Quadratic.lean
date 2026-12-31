@@ -74,6 +74,39 @@ theorem sq_mul_deriv_deriv_of_quadratic_ode {c : 𝕜 → 𝕜} (h0 : f 0 = 0)
   simpa only [sub_zero] using sq_mul_deriv_deriv_of_quadratic_ode_at
     (a := 0) (f := f) (c := c) (by simp [h0]) hf (by simpa only [sub_zero] using h)
 
+/-- At any centre, a regularised quadratic differential equation gives a recurrence in which
+the forcing term contributes its derivative of order `n`. The equation itself expresses the
+forcing term locally in terms of `f` and its second derivative. -/
+theorem iteratedDeriv_of_regularized_quadratic_ode_at {A B x : 𝕜} {d : 𝕜 → 𝕜} {n : ℕ}
+    (hf : ContDiffAt 𝕜 n f x) (hd : ContDiffAt 𝕜 n (deriv (deriv f)) x)
+    (h : (fun z ↦ (z - x) ^ 2 * deriv (deriv f) z) =ᶠ[𝓝 x]
+      fun z ↦ A * ((z - x) ^ 2 * (f z * f z)) + B * f z - d z) :
+    ((n : 𝕜) * ((n : 𝕜) - 1) - B) * iteratedDeriv n f x =
+      A * ((n : 𝕜) * ((n : 𝕜) - 1)) * (∑ k ∈ Finset.range (n - 1),
+        ((n - 2).choose k : 𝕜) * iteratedDeriv k f x * iteratedDeriv (n - 2 - k) f x)
+        - iteratedDeriv n d x := by
+  have hsq (g : 𝕜 → 𝕜) (hg : ContDiffAt 𝕜 n g x) :
+      iteratedDeriv n (fun z ↦ (z - x) ^ 2 * g z) x =
+        (n : 𝕜) * ((n : 𝕜) - 1) * iteratedDeriv (n - 2) g x := by
+    simpa only [smul_eq_mul, Nat.cast_descFactorial_two] using
+      iteratedDeriv_sub_pow_smul (m := 2) (n := n) (hg.of_le (Nat.cast_le.mpr (Nat.sub_le n 1)))
+  have he : d =ᶠ[𝓝 x] fun z ↦ A * ((z - x) ^ 2 * (f z * f z)) + B * f z -
+      (z - x) ^ 2 * deriv (deriv f) z := by
+    filter_upwards [h] with z hz
+    rw [hz, sub_sub_cancel]
+  have key := he.iteratedDeriv_eq n
+  rw [iteratedDeriv_fun_sub (by fun_prop) (by fun_prop),
+    iteratedDeriv_fun_add (by fun_prop) (by fun_prop),
+    iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field,
+    hsq (fun z ↦ f z * f z) (by fun_prop), hsq _ hd] at key
+  rcases lt_or_ge n 2 with hn | hn
+  · rcases (show n = 0 ∨ n = 1 by lia) with rfl | rfl <;> simpa using key.symm
+  · have hf' : ContDiffAt 𝕜 (↑(n - 2 : ℕ)) f x :=
+      hf.of_le (Nat.cast_le.mpr (Nat.sub_le n 2))
+    rw [← iteratedDeriv_succ', ← iteratedDeriv_succ', show n - 2 + 1 + 1 = n by lia,
+      iteratedDeriv_fun_mul hf' hf', show n - 2 + 1 = n - 1 by lia] at key
+    linear_combination key
+
 /-- The coefficient recurrence for the regular part when the forcing term is affine.
 The constant term contributes only in degree two and the linear term only in degree three. -/
 theorem iteratedDeriv_of_regularized_quadratic_ode {a b : 𝕜} {n : ℕ}
@@ -84,27 +117,12 @@ theorem iteratedDeriv_of_regularized_quadratic_ode {a b : 𝕜} {n : ℕ}
       6 * ((n : 𝕜) * ((n : 𝕜) - 1)) * (∑ k ∈ Finset.range (n - 1),
         ((n - 2).choose k : 𝕜) * iteratedDeriv k f 0 * iteratedDeriv (n - 2 - k) f 0)
         - a * (if n = 2 then (2 : 𝕜) else 0) - b * (if n = 3 then (6 : 𝕜) else 0) := by
-  have hsq (g : 𝕜 → 𝕜) (hg : ContDiffAt 𝕜 n g 0) :
-      iteratedDeriv n (fun z ↦ z ^ 2 * g z) 0 =
-        (n : 𝕜) * ((n : 𝕜) - 1) * iteratedDeriv (n - 2) g 0 := by
-    simpa only [sub_zero, smul_eq_mul, Nat.cast_descFactorial_two] using
-      iteratedDeriv_sub_pow_smul (m := 2) hg
-  have key := h.iteratedDeriv_eq n
-  have hc (z : 𝕜) : (a + b * z) * z ^ 2 = a * z ^ 2 + b * z ^ 3 := by ring
-  simp_rw [hc, ← sub_sub] at key
-  rw [hsq _ hd, iteratedDeriv_fun_sub (by fun_prop) (by fun_prop),
-    iteratedDeriv_fun_sub (by fun_prop) (by fun_prop),
-    iteratedDeriv_fun_add (by fun_prop) (by fun_prop),
-    iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field,
-    iteratedDeriv_const_mul_field, iteratedDeriv_const_mul_field,
-    iteratedDeriv_fun_pow_zero, iteratedDeriv_fun_pow_zero,
-    hsq (fun z ↦ f z * f z) (by fun_prop)] at key
+  have key := iteratedDeriv_of_regularized_quadratic_ode_at (A := 6) (B := 12)
+    (d := fun z ↦ a * z ^ 2 + b * z ^ 3) hf hd (by
+      have he (z : 𝕜) : (a + b * z) * z ^ 2 = a * z ^ 2 + b * z ^ 3 := by ring
+      simpa only [sub_zero, he] using h)
+  rw [iteratedDeriv_fun_add (by fun_prop) (by fun_prop), iteratedDeriv_const_mul_field,
+    iteratedDeriv_const_mul_field, iteratedDeriv_fun_pow_zero, iteratedDeriv_fun_pow_zero,
+    ← sub_sub] at key
   norm_num [Nat.factorial] at key
-  rcases lt_or_ge n 2 with hn | hn
-  · rcases (show n = 0 ∨ n = 1 by lia) with rfl | rfl <;> simp_all
-  · have hf' : ContDiffAt 𝕜 (↑(n - 2 : ℕ)) f 0 :=
-      hf.of_le (by exact_mod_cast Nat.sub_le n 2)
-    rw [← iteratedDeriv_succ', ← iteratedDeriv_succ', show n - 2 + 1 + 1 = n by lia,
-      iteratedDeriv_fun_mul hf' hf', show n - 2 + 1 = n - 1 by lia] at key
-    simp only [mul_ite, mul_zero]
-    linear_combination key
+  simpa only [mul_ite, mul_zero] using key

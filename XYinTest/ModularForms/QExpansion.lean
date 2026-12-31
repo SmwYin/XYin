@@ -7,10 +7,20 @@ module
 
 import Mathlib.Data.ZMod.Basic
 import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 
 /-! # Coefficient maps and fixed-weight q-expansions -/
 
 open IntegralPowerSeries UpperHalfPlane
+
+-- The values below a fixed height are arbitrary, and the target needs no topology.
+open Filter Topology in
+example {α : Type*} (G : ℂ → α) (f : ℍ → α) (l : Filter α) (Y : ℝ) :
+    Tendsto G (𝓝[≠] 0) l ↔
+      Tendsto (fun τ : ℍ ↦ if Y ≤ τ.im then G (Function.Periodic.qParam 1 τ) else f τ)
+        atImInfty l := by
+  apply tendsto_iff_of_eventuallyEq_comp_qParam one_pos
+  exact (atImInfty_mem _).mpr ⟨Y, fun τ hτ ↦ ite_eq_left hτ⟩
 
 -- The divisibility argument behind coefficient lifting needs no addition or unit in R.
 example {R K : Type*} [Semigroup R] [GroupWithZero K] (φ : R →ₙ* K) (d x : R) :

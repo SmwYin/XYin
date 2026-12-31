@@ -182,8 +182,8 @@ theorem coxMatrix_toPeriodPair_lattice (m : ℕ+) (τ : ℍ) (σ : CoxMatrix m) 
 `j`-value. -/
 theorem CoxMatrix.toCyclicSublattice_j {m : ℕ+} (σ : CoxMatrix m) (τ : ℍ) :
     (σ.toCyclicSublattice τ).j = j (σ.act τ) :=
-  (PeriodPair.j_congr (coxMatrix_toPeriodPair_lattice m τ σ)).trans
-    ((PeriodPair.j_smul _ σ.dUnit).trans (j_eq_periodPair_j _).symm)
+  ZLattice.j_eq_of_mem_orbit (A := (σ.toCyclicSublattice τ).toPeriodPair.lattice) (τ := σ.act τ)
+    (PeriodPair.homothetic_iff_mem_orbit.mp ⟨σ.dUnit, (coxMatrix_toPeriodPair_lattice m τ σ).symm⟩)
 
 /-- Root classification over a normalized lattice, the local form of Theorem 11.23. -/
 theorem modularPolynomialC_zero_iff_normalizedCyclicSublattice

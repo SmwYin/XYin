@@ -48,7 +48,64 @@ example (τ : ℍ) : τ.ellipticCurve.j = j τ := by simp
 example (S : Submonoid ℂˣ) : MulAction S PeriodPair :=
   PeriodPair.mulActionOfDistribMulAction S
 
-open scoped Pointwise in
+open scoped Pointwise
+
+-- Rank one permits exponent two, even at a centre in the subgroup.
+example (A : Submodule ℤ ℝ) [DiscreteTopology A] (x : A) :
+    Summable fun y : A ↦ (((y : ℝ) - x) ^ 2)⁻¹ := by
+  have h := ZLattice.finrank_le_real_finrank A
+  rw [Module.finrank_self] at h
+  exact ZLattice.summable_inv_pow_sub A (by omega) x
+
+-- The translated identity covers positive as well as negative integer powers.
+example (s : Set ℝ) (a : ℝˣ) (x : ℝ) :
+    (∑' y : ↥(a • s : Set ℝ), ((y : ℝ) - a * x) ^ (3 : ℤ)) =
+      (a : ℝ) ^ (3 : ℤ) * ∑' y : s, ((y : ℝ) - x) ^ (3 : ℤ) :=
+  tsum_zpow_sub_smul s a x 3
+
 example {L M : PeriodPair} (a : ℂˣ) (h : a • L.lattice = M.lattice) (x : ℂ) (n : ℕ) :
     M.sumInvPow (a * x) n = ((a : ℂ) ^ n)⁻¹ * L.sumInvPow x n :=
   ZLattice.tsum_inv_pow_sub_smul a h x n
+
+-- The zero scaling collapses the lattice and its discriminant.
+example (A : Submodule ℤ ℂ) : ZLattice.discriminant ((0 : ℂ) • A) = 0 := by
+  rw [ZLattice.discriminant_smul_complex]
+  simp
+
+-- Reversing the generators does not require a new period ratio.
+example (τ : ℍ) (a : ℂˣ) (L : PeriodPair)
+    (h : L.lattice = Submodule.span ℤ {a * (τ : ℂ), (a : ℂ)}) :
+    L.discriminant ≠ 0 ∧ L.j = j τ := by
+  have ho : L.lattice ∈ MulAction.orbit ℂˣ τ.periodPair.lattice := by
+    refine MulAction.mem_orbit_iff.mpr ⟨a, ?_⟩
+    rw [h, Units.smul_def, PeriodPair.lattice, Submodule.smul_span]
+    simp [UpperHalfPlane.periodPair, Set.smul_set_insert, Set.smul_set_singleton, Set.pair_comm]
+  exact ⟨ZLattice.discriminant_ne_zero_of_mem_orbit ho, ZLattice.j_eq_of_mem_orbit ho⟩
+
+-- The centred factor gives a derivative even though the absolute value has a corner at zero.
+example : deriv (fun z : ℝ ↦ z * |z|) 0 = 0 := by
+  have hg : ContDiffAt ℝ 0 (fun z : ℝ ↦ |z|) 0 :=
+    (contDiff_zero.mpr continuous_abs).contDiffAt
+  simpa using iteratedDeriv_sub_pow_smul (n := 1) (m := 1) (g := fun z : ℝ ↦ |z|) (x := 0) hg
+
+-- At order one the quadratic term drops out, even with an arbitrary forcing term.
+open Filter Topology in
+example {f d : ℝ → ℝ} {A B x : ℝ} (hf : ContDiffAt ℝ 1 f x)
+    (hd : ContDiffAt ℝ 1 (deriv (deriv f)) x)
+    (h : (fun z ↦ (z - x) ^ 2 * deriv (deriv f) z) =ᶠ[𝓝 x]
+      fun z ↦ A * ((z - x) ^ 2 * (f z * f z)) + B * f z - d z) :
+    B * deriv f x = deriv d x := by
+  simpa using iteratedDeriv_of_regularized_quadratic_ode_at (n := 1) hf hd h
+
+-- For f(x) = x² the first integral (f')² = 4f still determines f'' at the critical point.
+open Filter Topology in
+example : 2 * deriv (deriv (fun x : ℝ ↦ x ^ 2)) 0 = 4 := by
+  have hne : ∀ᶠ z in 𝓝[≠] (0 : ℝ), deriv (fun x : ℝ ↦ x ^ 2) z ≠ 0 := by
+    filter_upwards [self_mem_nhdsWithin] with z (hz : z ≠ 0)
+    simp [hz]
+  refine (ContDiffAt.two_mul_deriv_deriv_of_sq_eq (g := fun y ↦ 4 * y)
+    (by fun_prop) (by fun_prop) (hne.frequently.filter_mono nhdsWithin_le_nhds) ?_).trans ?_
+  · filter_upwards with z
+    simp
+    ring
+  · simp

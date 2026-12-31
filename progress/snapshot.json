@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T16:12:57.755776+00:00",
+  "generatedAt": "2026-12-31T16:48:47.076784+00:00",
   "repoRoot": "/Users/dfa25dxu/Projects/Lean/XYin",
   "git": {
     "branch": "PhD_Experiment",
-    "head": "6189a045a21d024ed380090a45867217e24a9e1b",
+    "head": "9a97ec7daaf8e09b4941ae40c6e7f997f7fadea9",
     "dirty": true
   },
   "toolchain": "leanprover/lean4:v4.35.0",
@@ -35,12 +35,29 @@
       "sha256": "5fe6f357ede0221e87ff31eefed02d7329e1f62cbf82379f035a2338fc21088a"
     },
     {
+      "path": "XYin/ForMathlib/Algebra/Module/ZLattice/Summable.lean",
+      "module": "XYin.ForMathlib.Algebra.Module.ZLattice.Summable",
+      "imports": [
+        "Mathlib.Algebra.Module.ZLattice.Summable"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Algebra.Module.ZLattice.Summable",
+          "line": 8
+        }
+      ],
+      "lines": 43,
+      "sha256": "83af1d2d506db5979bbcb393bf11eef402dc7f0ed296b23e954629f0d4d44645"
+    },
+    {
       "path": "XYin/ForMathlib/Analysis/Calculus/IteratedDeriv.lean",
       "module": "XYin.ForMathlib.Analysis.Calculus.IteratedDeriv",
       "imports": [
         "Mathlib.Analysis.Calculus.IteratedDeriv.Defs",
         "Mathlib.Analysis.Analytic.IteratedFDeriv",
+        "Mathlib.Analysis.Calculus.ContDiff.Deriv",
         "Mathlib.Analysis.Calculus.Deriv.Pow",
+        "Mathlib.Analysis.Calculus.Deriv.Slope",
         "Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas"
       ],
       "importEntries": [
@@ -53,16 +70,24 @@
           "line": 9
         },
         {
-          "module": "Mathlib.Analysis.Calculus.Deriv.Pow",
+          "module": "Mathlib.Analysis.Calculus.ContDiff.Deriv",
           "line": 10
         },
         {
-          "module": "Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas",
+          "module": "Mathlib.Analysis.Calculus.Deriv.Pow",
           "line": 11
+        },
+        {
+          "module": "Mathlib.Analysis.Calculus.Deriv.Slope",
+          "line": 12
+        },
+        {
+          "module": "Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas",
+          "line": 13
         }
       ],
-      "lines": 161,
-      "sha256": "7ef538f44b3730b86e526325058f61fc4ee85b298e3646113be8f11f54620f6f"
+      "lines": 203,
+      "sha256": "e9916f822347f214a357e0cc3f92553928e8b03ce24de7e85fb60a806bba351a"
     },
     {
       "path": "XYin/ForMathlib/Analysis/Complex/LaurentCoeff.lean",
@@ -316,8 +341,33 @@
           "line": 9
         }
       ],
-      "lines": 147,
-      "sha256": "5c7a039a505ce4fd3b72ab79da43791303bba388ea4d0ffed5f7bee25e73dc23"
+      "lines": 169,
+      "sha256": "a9e6f22025576d4ab0a4570576039f201bff32a44dc0deec78b43cce488615f1"
+    },
+    {
+      "path": "XYin/ForMathlib/Analysis/ODE/FirstIntegral.lean",
+      "module": "XYin.ForMathlib.Analysis.ODE.FirstIntegral",
+      "imports": [
+        "Mathlib.Analysis.Calculus.ContDiff.Deriv",
+        "Mathlib.Analysis.Calculus.Deriv.Comp",
+        "Mathlib.Analysis.Calculus.Deriv.Pow"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.Calculus.ContDiff.Deriv",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.Analysis.Calculus.Deriv.Comp",
+          "line": 9
+        },
+        {
+          "module": "Mathlib.Analysis.Calculus.Deriv.Pow",
+          "line": 10
+        }
+      ],
+      "lines": 43,
+      "sha256": "91b8e06fa457f8a5fa3cc59eb0763f76588a9dc91b5400bf369f1450c19b0a30"
     },
     {
       "path": "XYin/ForMathlib/Analysis/ODE/Quadratic.lean",
@@ -361,8 +411,38 @@
           "line": 14
         }
       ],
-      "lines": 110,
-      "sha256": "d95636d58cfecdffdcc5a99d34974e5cff68fe7d6eb50fa69fcc31c67c0ba8c8"
+      "lines": 128,
+      "sha256": "076b92401c0736abbc1c7b8b7276d170bc763c987f9e216768c04f84b6f96a64"
+    },
+    {
+      "path": "XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Lattice.lean",
+      "module": "XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Lattice",
+      "imports": [
+        "Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass",
+        "Mathlib.GroupTheory.GroupAction.Defs",
+        "XYin.ForMathlib.Algebra.Module.ZLattice.Summable",
+        "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Scaling"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.GroupTheory.GroupAction.Defs",
+          "line": 9
+        },
+        {
+          "module": "XYin.ForMathlib.Algebra.Module.ZLattice.Summable",
+          "line": 11
+        },
+        {
+          "module": "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Scaling",
+          "line": 12
+        }
+      ],
+      "lines": 215,
+      "sha256": "98cbb4df07b5a614bb6c77b0961c073069d753a83df80f1fe944734dd228803a"
     },
     {
       "path": "XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass/Uniqueness.lean",
@@ -371,8 +451,10 @@
         "Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass",
         "XYin.ForMathlib.Analysis.Calculus.IteratedDeriv",
         "XYin.ForMathlib.Analysis.Meromorphic.IsolatedZeros",
+        "XYin.ForMathlib.Analysis.ODE.FirstIntegral",
         "XYin.ForMathlib.Analysis.ODE.Quadratic",
-        "Mathlib.Analysis.Calculus.Deriv.Pow"
+        "Mathlib.Analysis.Calculus.Deriv.Pow",
+        "Mathlib.Tactic.LinearCombination"
       ],
       "importEntries": [
         {
@@ -388,16 +470,24 @@
           "line": 10
         },
         {
-          "module": "XYin.ForMathlib.Analysis.ODE.Quadratic",
+          "module": "XYin.ForMathlib.Analysis.ODE.FirstIntegral",
           "line": 11
         },
         {
-          "module": "Mathlib.Analysis.Calculus.Deriv.Pow",
+          "module": "XYin.ForMathlib.Analysis.ODE.Quadratic",
           "line": 12
+        },
+        {
+          "module": "Mathlib.Analysis.Calculus.Deriv.Pow",
+          "line": 13
+        },
+        {
+          "module": "Mathlib.Tactic.LinearCombination",
+          "line": 14
         }
       ],
-      "lines": 172,
-      "sha256": "d0a3d6a176f4860e97e99f94b1572ed5e8c1423b17b90da83d00d0a13e87fdbb"
+      "lines": 164,
+      "sha256": "894e9560a08317654591d343538942f88ae411c5b59563eca2ed839ca367c0bb"
     },
     {
       "path": "XYin/ForMathlib/Geometry/Manifold/Meromorphic/Arithmetic.lean",
@@ -701,8 +791,8 @@
           "line": 8
         }
       ],
-      "lines": 60,
-      "sha256": "36a1cda935326db31a9294be9e3679711215c7cdc1f7ee8e42885395f71a9805"
+      "lines": 73,
+      "sha256": "3a9108fa7e163d0dc15c9ef2ec6d6a1f85b8b8948aae97428d87cd61242589ee"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularForms/EllipticPoints.lean",
@@ -866,8 +956,8 @@
           "line": 11
         }
       ],
-      "lines": 380,
-      "sha256": "c2cf65638d87334e0f8ce7f4758192ef0bf2bd84c7c1a555e9e8d4140f0db574"
+      "lines": 403,
+      "sha256": "41a42a7017845e24631e70189859002eb8b9512ddaec291ee52ebd26fddf7c53"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspRepresentatives.lean",
@@ -1263,31 +1353,26 @@
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Lattice.lean",
       "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice",
       "imports": [
-        "Mathlib.Algebra.Module.Submodule.Pointwise",
-        "Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass",
         "Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing",
+        "XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Lattice",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Basic"
       ],
       "importEntries": [
         {
-          "module": "Mathlib.Algebra.Module.Submodule.Pointwise",
+          "module": "Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing",
           "line": 8
         },
         {
-          "module": "Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass",
-          "line": 9
-        },
-        {
-          "module": "Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing",
+          "module": "XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Lattice",
           "line": 10
         },
         {
           "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Basic",
-          "line": 12
+          "line": 11
         }
       ],
-      "lines": 356,
-      "sha256": "8d3aafede84d44ef40d4c1eed5a78343bd007e2cdc901e0786f44fef6e604595"
+      "lines": 227,
+      "sha256": "e4da5f29400b51573c62d4cc88c8f39fb5f4a54ffdfd85376e2946bd4d1a24c2"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/ModularFunction.lean",
@@ -1446,8 +1531,8 @@
           "line": 9
         }
       ],
-      "lines": 184,
-      "sha256": "757459857484cfda493ec36140a71e201ddbe45ca536ad6ef7a0379e677f4d19"
+      "lines": 185,
+      "sha256": "8160a1666726db8f0d1d1eb9917522044df78bb6e6f926452542c3266008318c"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/NormalFormSlash.lean",
@@ -1486,8 +1571,8 @@
           "line": 8
         }
       ],
-      "lines": 87,
-      "sha256": "3a9b10506ec2123d036138af1c2f552b536ad55ed51b7f90319cfe89b3624c9e"
+      "lines": 106,
+      "sha256": "f1d7126591668909dde5996ddf5789d618a99d68f0b503d78d84ed98fc431f43"
     },
     {
       "path": "XYin/ForMathlib/RingTheory/PowerSeries/Basic.lean",
@@ -1533,6 +1618,26 @@
       ],
       "lines": 157,
       "sha256": "06be806ded18d26ff2f9f864f03c6a595f92213a0f53a1bc161c786c44e42d84"
+    },
+    {
+      "path": "XYin/ForMathlib/Topology/Algebra/InfiniteSum/Scaling.lean",
+      "module": "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Scaling",
+      "imports": [
+        "Mathlib.Algebra.Module.Submodule.Pointwise",
+        "Mathlib.Topology.Algebra.InfiniteSum.Module"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Algebra.Module.Submodule.Pointwise",
+          "line": 8
+        },
+        {
+          "module": "Mathlib.Topology.Algebra.InfiniteSum.Module",
+          "line": 9
+        }
+      ],
+      "lines": 57,
+      "sha256": "65c477fc6d2796fae6cf43d963fa6493c5df1fbe7b220c694811a0a5938633dc"
     },
     {
       "path": "XYin/ForMathlib.lean",
@@ -1807,7 +1912,7 @@
         }
       ],
       "lines": 229,
-      "sha256": "23b5e36949ca4da64e911087dec0268ca225a3b728b73d90590789bf6703f9a2"
+      "sha256": "cae81eecebd067ccda13d6aeb6937792725792c55a712e62ebecbe3bc3c644ad"
     },
     {
       "path": "XYin/PhD/Cox/CyclicSublattice.lean",
@@ -1831,8 +1936,8 @@
           "line": 9
         }
       ],
-      "lines": 355,
-      "sha256": "986b144d892cce34f6ab9bc70a0912a2abe59bb59a701bbab9faa1d746ab3499"
+      "lines": 353,
+      "sha256": "c3f5807e467ac67309925f9dae827fb9dec852446b6053fe3ea7f182d379a68c"
     },
     {
       "path": "XYin/PhD/Cox/DiagonalLaurent.lean",
@@ -8531,8 +8636,8 @@
           "line": 8
         }
       ],
-      "lines": 75,
-      "sha256": "b6fa802a3e9cc6bd4e65d83c76d34a56c8b3d42fb835cfc2cb7e6a85dbf8d616"
+      "lines": 76,
+      "sha256": "a98952e6cad5649c7ca01d063916830a5f6deb77377e4240939df74890ffacee"
     },
     {
       "path": "XYin/PhD/Cox/Theorem11_1/Splitting.lean",
@@ -13981,8 +14086,8 @@
           "line": 10
         }
       ],
-      "lines": 118,
-      "sha256": "cfc7dfd4bda4d364d9e12d5c0f55e965718aa6d89a8e2fb1579f84a835a7074d"
+      "lines": 133,
+      "sha256": "bea9a091e4afdc4f7c35524155185e3fdf510205fb566e7ace84b38e3a43ace4"
     },
     {
       "path": "XYinTest/Meromorphic/Polynomial.lean",
@@ -14094,7 +14199,8 @@
       "module": "XYinTest.ModularForms.QExpansion",
       "imports": [
         "Mathlib.Data.ZMod.Basic",
-        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients"
+        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients",
+        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction"
       ],
       "importEntries": [
         {
@@ -14104,10 +14210,14 @@
         {
           "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients",
           "line": 9
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
+          "line": 10
         }
       ],
-      "lines": 60,
-      "sha256": "868a45e6ba9150c98c50c459b603a6e7fa8c509d0e3cd2b7fb5eccbdd91a438d"
+      "lines": 70,
+      "sha256": "63eb1bc96051f7949c964953b71e76dfa17043f7d37c1ce31c7f953c57f2b04d"
     },
     {
       "path": "XYinTest/ModularFunctions/Arithmetic.lean",
@@ -14216,8 +14326,8 @@
           "line": 10
         }
       ],
-      "lines": 54,
-      "sha256": "c4c9f19e2da1505c5037d2563cc19630c81935a17067a7770b76aaee949ecc2e"
+      "lines": 111,
+      "sha256": "f39be6b4a30b3b3552aaa9c476f386199e50c6cc02d3f19f1f2302de1d73bbef"
     },
     {
       "path": "XYinTest/ModularFunctions/ExponentialGrowth.lean",
@@ -14261,8 +14371,8 @@
           "line": 8
         }
       ],
-      "lines": 94,
-      "sha256": "db0a55e8ad0f30f907f722cdc8c93bf9d0bd8102af378ec90c1a23d7c23bdf65"
+      "lines": 107,
+      "sha256": "10dfaa23b8a05cc2f57010e825671820a19be27e453935cdbc73a9741d90f8d7"
     },
     {
       "path": "XYinTest/ModularFunctions/SlashInvariant.lean",
@@ -14896,13 +15006,13 @@
       "label": "ForMathlib · stages 1–5",
       "sourcePath": "progress/forMathlib-review.tsv",
       "counts": {
-        "Current declarations": 402,
-        "Retired names": 66,
+        "Current declarations": 430,
+        "Retired names": 68,
         "Original assessments": 323,
         "Follow-up assessments": 82,
         "Retired after follow-up": 10,
         "Kept after follow-up": 3,
-        "Generalised after follow-up": 24,
+        "Generalised after follow-up": 43,
         "Reused after follow-up": 2
       }
     },
@@ -14920,7 +15030,7 @@
     "The Cox board header contains an old summary. This dashboard recalculates individual ticket statuses; task completion is separate from current build evidence."
   ],
   "forMathlibImportCheck": {
-    "checkedFiles": 65,
+    "checkedFiles": 69,
     "violations": []
   },
   "importResolution": {

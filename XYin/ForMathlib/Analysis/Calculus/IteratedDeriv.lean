@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Analytic.IteratedFDeriv
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
@@ -150,12 +152,52 @@ theorem iteratedDerivWithin_sub_pow_smul {s : Set 𝕜} {x : 𝕜} {n m : ℕ} {
     rw [Finset.mem_range] at hm
     simp [Nat.choose_eq_zero_of_lt (show n < m by lia)]
 
+/-- At the centre, the factor `z - x` allows one more derivative than is assumed of `g`. -/
+theorem hasDerivAt_iteratedDeriv_sub_smul {x : 𝕜} {n : ℕ} {g : 𝕜 → E}
+    (hg : ContDiffAt 𝕜 n g x) :
+    HasDerivAt (iteratedDeriv n (fun z ↦ (z - x) • g z))
+      (((n + 1 : ℕ) : 𝕜) • iteratedDeriv n g x) x := by
+  induction n generalizing g with
+  | zero =>
+    simp only [iteratedDeriv_zero, zero_add, Nat.cast_one, one_smul]
+    rw [hasDerivAt_iff_tendsto_slope]
+    refine (tendsto_congr' ?_).mpr (hg.continuousAt.continuousWithinAt (s := {x}ᶜ))
+    filter_upwards [self_mem_nhdsWithin] with y (hy : y ≠ x)
+    simp [slope_def_module, inv_smul_smul₀ (sub_ne_zero.mpr hy)]
+  | succ n ih =>
+    have hd : ContDiffAt 𝕜 n (deriv g) x := hg.derivWithin (by simp)
+    have hdg : DifferentiableAt 𝕜 (iteratedDeriv n g) x := by
+      rw [iteratedDeriv_eq_equiv_comp, LinearIsometryEquiv.comp_differentiableAt_iff]
+      exact hg.differentiableAt_iteratedFDeriv (Nat.cast_lt.mpr n.lt_succ_self)
+    have h := (ih hd).add hdg.hasDerivAt
+    rw [← iteratedDeriv_succ', ← iteratedDeriv_succ] at h
+    rw [iteratedDeriv_succ', Nat.cast_succ (n + 1), add_smul, one_smul]
+    apply h.congr_of_eventuallyEq
+    have he : deriv (fun z ↦ (z - x) • g z) =ᶠ[𝓝 x] fun z ↦ (z - x) • deriv g z + g z := by
+      filter_upwards [hg.eventually (by simp)] with z hz
+      rw [deriv_fun_smul (by fun_prop) (hz.differentiableAt (by simp))]
+      simp
+    refine (he.iteratedDeriv n).trans ?_
+    filter_upwards [hd.eventually (by simp), hg.eventually (by simp)] with y hy hy'
+    exact iteratedDeriv_fun_add (by fun_prop) (hy'.of_le (by simp))
+
 /-- The derivative of order `n` of `(z - x)^m • g z` at the centre. For `n < m` the
 descending factorial is zero. -/
 theorem iteratedDeriv_sub_pow_smul {x : 𝕜} {n m : ℕ} {g : 𝕜 → E}
-    (hg : ContDiffAt 𝕜 n g x) :
+    (hg : ContDiffAt 𝕜 (↑(n - 1 : ℕ)) g x) :
     iteratedDeriv n (fun z ↦ (z - x) ^ m • g z) x =
       (n.descFactorial m : 𝕜) • iteratedDeriv (n - m) g x := by
-  simpa only [iteratedDerivWithin_univ] using
-    iteratedDerivWithin_sub_pow_smul (s := univ) (m := m)
-      (by rw [insert_eq_of_mem (mem_univ x)]; exact uniqueDiffOn_univ) hg.contDiffWithinAt
+  cases n with
+  | zero => cases m <;> simp
+  | succ n =>
+    cases m with
+    | zero => simp
+    | succ m =>
+      simp only [Nat.succ_sub_one] at hg
+      have hg' : ContDiffAt 𝕜 n (fun z ↦ (z - x) ^ m • g z) x := by fun_prop
+      have h := iteratedDerivWithin_sub_pow_smul (s := univ) (m := m)
+        (by rw [insert_eq_of_mem (mem_univ x)]; exact uniqueDiffOn_univ) hg.contDiffWithinAt
+      simp only [iteratedDerivWithin_univ] at h
+      simp_rw [pow_succ', mul_smul]
+      rw [iteratedDeriv_succ, (hasDerivAt_iteratedDeriv_sub_smul hg').deriv, h,
+        Nat.succ_descFactorial_succ, Nat.cast_mul, mul_smul, Nat.succ_sub_succ_eq_sub]

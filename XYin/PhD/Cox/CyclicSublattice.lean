@@ -216,12 +216,9 @@ theorem scale_toPeriodPair_lattice (a : ℂˣ) (S : CyclicSublattice L m) :
     ← S.toPeriodPair_lattice, map_lattice_mulLeftLinearEquiv]
 
 /-- Scaling leaves the sublattice `j`-invariant unchanged. -/
-theorem j_scale (a : ℂˣ) (S : CyclicSublattice L m) : (S.scale a).j = S.j := by
-  change (S.scale a).toPeriodPair.j = S.toPeriodPair.j
-  calc
-    (S.scale a).toPeriodPair.j = (a • S.toPeriodPair).j :=
-      PeriodPair.j_congr (scale_toPeriodPair_lattice a S)
-    _ = S.toPeriodPair.j := PeriodPair.j_smul S.toPeriodPair a
+theorem j_scale (a : ℂˣ) (S : CyclicSublattice L m) : (S.scale a).j = S.j :=
+  (PeriodPair.j_eq_of_homothetic (L := S.toPeriodPair) (M := (S.scale a).toPeriodPair)
+    ⟨a, (scale_toPeriodPair_lattice a S).symm⟩).symm
 
 private noncomputable def carrierEquiv (S : CyclicSublattice L m) :
     S.carrier ≃ₗ[ℤ] S.toPeriodPair.lattice :=
@@ -344,7 +341,8 @@ theorem dual_toPeriodPair_lattice (S : CyclicSublattice L m) :
 
 /-- The dual sublattice `mL ⊂ L'` has the `j`-invariant of `L`. -/
 theorem dual_sub_j (S : CyclicSublattice L m) : S.dual.j = L.j :=
-  (PeriodPair.j_congr S.dual_toPeriodPair_lattice).trans (L.j_smul (indexUnit m))
+  (PeriodPair.j_eq_of_homothetic (L := L) (M := S.dual.toPeriodPair)
+    ⟨indexUnit m, S.dual_toPeriodPair_lattice.symm⟩).symm
 
 /-- The `j`-invariant of a sublattice is that of its period pair. -/
 theorem dual_base_j (S : CyclicSublattice L m) : S.toPeriodPair.j = S.j :=

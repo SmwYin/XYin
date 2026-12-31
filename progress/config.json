@@ -28,14 +28,14 @@
       "categoryId": "formathlib",
       "parentId": null,
       "label": "Algebra",
-      "description": "Multiplicative maps, integer powers and divisibility in semigroups."
+      "description": "Multiplicative maps, divisibility in semigroups, discrete subgroups and their ranks."
     },
     {
       "id": "fm-analysis",
       "categoryId": "formathlib",
       "parentId": null,
       "label": "Analysis",
-      "description": "Meromorphic germs, Banach-valued Cauchy formulas, iterated derivatives and the differential equation for the Weierstrass function."
+      "description": "Meromorphic germs, Cauchy formulas, iterated derivatives, complex lattice invariants and the Weierstrass differential equation."
     },
     {
       "id": "fm-analysis-meromorphic",
@@ -78,6 +78,13 @@
       "parentId": null,
       "label": "RingTheory",
       "description": "General algebra interfaces, including coefficient rings for power series."
+    },
+    {
+      "id": "fm-topology",
+      "categoryId": "formathlib",
+      "parentId": null,
+      "label": "Topology",
+      "description": "Topological algebra and the behaviour of infinite sums under reindexing and scaling."
     },
     {
       "id": "foundation",
@@ -382,10 +389,65 @@
       "targetId": null
     },
     {
+      "id": "fm-complex-lattice",
+      "projectId": "fm-analysis",
+      "label": "Complex lattice invariants",
+      "description": "Weights of Eisenstein sums and the discriminant under scaling, and invariance of j on the orbits of nonzero scalars.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Lattice"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
+      "id": "fm-ode",
+      "projectId": "fm-analysis",
+      "label": "Differential equations and lattice uniqueness",
+      "description": "A centred factor lowers the differentiability requirement by one. A first integral determines the second derivative even at a critical point if noncritical points accumulate there. The quadratic recurrence applies at any centre and gives the Weierstrass recurrence used for lattice uniqueness.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.Analysis.Calculus.IteratedDeriv",
+        "XYin.ForMathlib.Analysis.ODE.FirstIntegral",
+        "XYin.ForMathlib.Analysis.ODE.Quadratic",
+        "XYin.ForMathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass.Uniqueness"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
+      "id": "fm-subgroup-rank",
+      "projectId": "fm-algebra",
+      "label": "Discrete subgroups",
+      "description": "The rank bounds the exponent needed for convergence of translated inverse power sums.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.Algebra.Module.ZLattice.Summable"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
+      "id": "fm-sum-scaling",
+      "projectId": "fm-topology",
+      "label": "Scaling infinite sums",
+      "description": "A change of variables for scalar multiples gives integer power sums over sets, translated sums and inverse powers on submodules.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Scaling"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
       "id": "fm-qexp",
       "projectId": "fm-number-theory-qexp",
       "label": "Shared q-expansions",
-      "description": "Limits at infinity and punctured cusp limits agree for periodic functions of positive width. This library covers local changes of parameter, inversion at a nonzero cusp value, quotients of slash-invariant forms and coefficient restrictions at arbitrary cusps.",
+      "description": "The q-parameter of positive width maps the filter at infinity onto the punctured neighbourhood of zero. Limits agree whenever a function factors through the parameter near infinity. The library also treats inversion, quotients and changes of cusp.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -402,7 +464,7 @@
       "id": "fm-laurent",
       "projectId": "fm-number-theory-laurent",
       "label": "Shared Laurent q-expansions",
-      "description": "Laurent expansion preserves inversion, division and integral powers even for a zero germ. Monomials shift coefficient indices. A lift of the regular part gives a lift of the full series. One sufficiently small circle computes every coefficient of a regularised germ.",
+      "description": "Laurent expansion preserves inversion, division and integral powers even for a zero germ. Shifting a Hahn series only requires a nonunital, nonassociative semiring. The power series specialisation gives the coefficient and recovery formulas for q-expansions.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -471,7 +533,7 @@
       "id": "fm-coeffs",
       "projectId": "fm-ring-theory-coeffs",
       "label": "Power series and HasCoeffsIn",
-      "description": "Coefficientwise divisibility controls scalar multiplication after a change of semiring, including localisation. For level-one Eisenstein series of any weight at least three, lifting the linear coefficient suffices to lift the entire expansion.",
+      "description": "Coefficientwise divisibility controls scalar multiplication after a change of semiring, including localisation. For level-one Eisenstein series of weight at least three, a lift of the linear coefficient gives a lift in every degree. An injective map determines each lift uniquely.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -485,7 +547,7 @@
       "id": "fm-mero-analysis",
       "projectId": "fm-analysis-meromorphic",
       "label": "One-variable meromorphy",
-      "description": "Polynomial evaluation, complex conjugation and iterated derivatives at poles. Normal representatives agreeing arbitrarily close to a point agree throughout a neighbourhood. A norm bound along any nontrivial filter approaching the point off the centre excludes a pole. Agreement on a punctured germ propagates across a connected component when the difference is meromorphic.",
+      "description": "Polynomial evaluation, conjugation and derivatives at poles. A norm bound along a filter approaching the centre and frequently avoiding it characterises nonnegative order. For a normal representative it characterises analyticity. Agreement of meromorphic germs propagates across a connected component.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -878,6 +940,12 @@
       "id": "fm-algebra",
       "pattern": "XYin/ForMathlib/Algebra/**/*.lean",
       "projectId": "fm-algebra",
+      "approachId": null
+    },
+    {
+      "id": "fm-hom",
+      "pattern": "XYin/ForMathlib/Algebra/Group/**/*.lean",
+      "projectId": "fm-algebra",
       "approachId": "fm-hom"
     },
     {
@@ -885,6 +953,54 @@
       "pattern": "XYin/ForMathlib/Analysis/**/*.lean",
       "projectId": "fm-analysis",
       "approachId": null
+    },
+    {
+      "id": "fm-topology",
+      "pattern": "XYin/ForMathlib/Topology/**/*.lean",
+      "projectId": "fm-topology",
+      "approachId": null
+    },
+    {
+      "id": "fm-complex-lattice",
+      "pattern": "XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Lattice.lean",
+      "projectId": "fm-analysis",
+      "approachId": "fm-complex-lattice"
+    },
+    {
+      "id": "fm-iterated-deriv",
+      "pattern": "XYin/ForMathlib/Analysis/Calculus/IteratedDeriv.lean",
+      "projectId": "fm-analysis",
+      "approachId": "fm-ode"
+    },
+    {
+      "id": "fm-first-integral",
+      "pattern": "XYin/ForMathlib/Analysis/ODE/FirstIntegral.lean",
+      "projectId": "fm-analysis",
+      "approachId": "fm-ode"
+    },
+    {
+      "id": "fm-regularised-ode",
+      "pattern": "XYin/ForMathlib/Analysis/ODE/Quadratic.lean",
+      "projectId": "fm-analysis",
+      "approachId": "fm-ode"
+    },
+    {
+      "id": "fm-weierstrass-uniqueness",
+      "pattern": "XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass/Uniqueness.lean",
+      "projectId": "fm-analysis",
+      "approachId": "fm-ode"
+    },
+    {
+      "id": "fm-subgroup-rank",
+      "pattern": "XYin/ForMathlib/Algebra/Module/ZLattice/Summable.lean",
+      "projectId": "fm-algebra",
+      "approachId": "fm-subgroup-rank"
+    },
+    {
+      "id": "fm-sum-scaling",
+      "pattern": "XYin/ForMathlib/Topology/Algebra/InfiniteSum/Scaling.lean",
+      "projectId": "fm-topology",
+      "approachId": "fm-sum-scaling"
     },
     {
       "id": "fm-mero-analysis",
@@ -1684,15 +1800,19 @@
       "title": "Scaling and basis invariance of the lattice j-invariant",
       "sourcePaths": [],
       "targetPaths": [
+        "XYin/ForMathlib/Algebra/Module/ZLattice/Summable.lean",
+        "XYin/ForMathlib/Topology/Algebra/InfiniteSum/Scaling.lean",
+        "XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Lattice.lean",
         "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Lattice.lean",
         "XYin/ForMathlib/Analysis/Calculus/IteratedDeriv.lean",
         "XYin/ForMathlib/Analysis/Meromorphic/IsolatedZeros.lean",
+        "XYin/ForMathlib/Analysis/ODE/FirstIntegral.lean",
         "XYin/ForMathlib/Analysis/ODE/Quadratic.lean",
         "XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass/Uniqueness.lean",
         "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/EllipticCurve.lean"
       ],
       "stage": "complete",
-      "notes": "ForMathlib handles scaling of complex subgroups, normalisation of full lattices, uniqueness from g₂ and g₃, and the common elliptic model. Homothetic periods have equal j. Cox/LatticeJ proves the converse, the orbit criterion and surjectivity.",
+      "notes": "The comparison with Eisenstein series uses the scaled lattice, independently of the ordered generators. The discriminant formula includes the zero scalar. Nonzero scalings preserve j. Cox uses the orbit formulas for cyclic sublattices and singular moduli, and proves the converse and surjectivity.",
       "consumerProjectIds": [
         "cox-11bc"
       ],
@@ -1729,7 +1849,8 @@
     "Geometry",
     "LinearAlgebra",
     "NumberTheory",
-    "RingTheory"
+    "RingTheory",
+    "Topology"
   ],
   "targets": [
     {
