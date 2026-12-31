@@ -23,10 +23,46 @@ example (h : ℝ) (f : ℍ → ℂ) (hf : AnalyticAt ℂ (cuspFunction h f) 0)
     (h₀ : cuspFunction h f 0 = 1) : qExpansion h f⁻¹ = (qExpansion h f)⁻¹ :=
   qExpansion_inv hf (by rw [h₀]; exact one_ne_zero)
 
+-- Both analytic cusp germs can vanish, so the product need not be one.
+example (h : ℝ) : qExpansion h ((0 : ℍ → ℂ)⁻¹) = 0 := by
+  have ha : AnalyticAt ℂ (cuspFunction h (0 : ℍ → ℂ)) 0 := analyticAt_cuspFunction_const h 0
+  have hz : (0 : ℍ → ℂ)⁻¹ = 0 := by ext; exact inv_zero
+  rw [qExpansion_inv_of_analyticAt_inv ha (by rwa [hz]), qExpansion_zero]
+  exact PowerSeries.inv_eq_zero.mpr (map_zero _)
+
+open Function Filter
+open scoped Topology
+
+-- The perturbation q changes the germ but leaves its constant coefficient unchanged.
+example : let g : ℍ → ℂ := fun τ ↦ 1 + Periodic.qParam 1 τ
+          (qExpansion 1 g).coeff 0 = 1 ∧ ¬ (cuspFunction 1 g =ᶠ[𝓝[≠] 0] fun _ ↦ 1) := by
+  intro g
+  have he : cuspFunction 1 g =ᶠ[𝓝[≠] 0] fun q ↦ 1 + q :=
+    cuspFunction_eventuallyEq_of_eventuallyEq_comp_qParam one_pos (Eventually.of_forall fun _ ↦ rfl)
+  have ht : Tendsto (fun q ↦ cuspFunction 1 g q - q ^ (-(0 : ℤ)) * 1) (𝓝[≠] 0) (𝓝 0) := by
+    apply (tendsto_id.mono_left nhdsWithin_le_nhds).congr'
+    filter_upwards [he] with q hq
+    simp [hq]
+  have h := qExpansion_coeff_zero_of_order_of_tendsto_sub (h := 1) (g := g) (F := fun _ ↦ 1)
+    (n := 0) (.const 1 0) (by simp [meromorphicOrderAt_const]) ht
+  refine ⟨by simpa using h.1, ?_⟩
+  intro e
+  obtain ⟨q, hq, hne⟩ := ((he.symm.trans e).and self_mem_nhdsWithin).exists
+  exact hne (by simpa using hq)
+
 -- The two sides of an arbitrary signed shift agree at the boundary exponent.
 example {R : Type*} [Semiring R] (P : PowerSeries R) (r : R) (a : ℤ) :
     (HahnSeries.single a r * (P : LaurentSeries R)).coeff a = r * P.coeff 0 := by
   simp [HahnSeries.coeff_single_mul_powerSeries]
+
+-- Integer weights and a general summation filter also work for a group action.
+example {ι G M : Type*} [Group G] [AddCommMonoid M] [TopologicalSpace M]
+    [DistribMulAction G M] [ContinuousConstSMul G M] {q : G} {a : ι → M} {b : M}
+    (w : ι → ℤ) (L : SummationFilter ι) :
+    HasSum (fun i ↦ q ^ (w i + 1) • a i) b L ↔
+      HasSum (fun i ↦ q ^ w i • a i) (q⁻¹ • b) L := by
+  simpa only [sub_neg_eq_add, zpow_neg_one] using
+    hasSum_zpow_sub_smul_iff (q := q) (a := a) (b := b) (L := L) w (-1)
 
 -- A negative shift multiplies the sum by q.
 example {a : ℕ → ℂ} {q b : ℂ} (hq : q ≠ 0) (hs : HasSum (fun n ↦ a n * q ^ n) b) :
@@ -40,6 +76,16 @@ example (P : Polynomial ℤ) :
       P.eval₂ (Int.castRingHom (LaurentSeries ℂ)) (laurentqExpansion 1 j) := by
   rw [laurentqExpansion_polynomial_eval₂ _ j_cuspFunction_meromorphicAt]
   congr 1
+
+-- The coefficients themselves can be arbitrary cusp-meromorphic functions.
+example {h : ℝ} {f : ℍ → ℂ} (hf : MeromorphicAt (cuspFunction h f) 0)
+    (P : Polynomial (cuspMeromorphicSubalgebra h)) :
+    laurentqExpansion h (fun τ ↦ P.eval₂
+      ((Pi.evalRingHom (fun _ : ℍ ↦ ℂ) τ).comp
+        (cuspMeromorphicSubalgebra h).val.toRingHom) (f τ)) =
+      P.eval₂ (laurentqExpansionAlgHom h).toRingHom (laurentqExpansion h f) := by
+  simpa only [RingHom.comp_id] using
+    laurentqExpansion_polynomial_eval₂_of_cuspMeromorphic (RingHom.id _) hf P
 
 -- Integer coefficients persist at a wider cusp, including negative exponents.
 example (n : ℤ) : ∃ a : ℤ, (a : ℂ) = (laurentqExpansion 3 j).coeff n := by

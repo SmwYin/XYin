@@ -49,13 +49,42 @@ lemma smul_mem_range_map_of_dvd {φ : R →+* A} {c : R} {g : MvPowerSeries σ R
     b • map φ g ∈ Set.range (map φ) :=
   (mem_range_map_iff_coeff φ _).mpr fun n ↦ mul_mem_range_of_dvd hb (hd n)
 
+section Localization
+
+variable {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+  {M : Submonoid R} [IsLocalization M S]
+
+/-- A fraction times a mapped series lifts exactly when each coefficient satisfies
+the cross-multiplied equality after multiplication by some element of the submonoid.
+The extra multiplier allows the localisation map to have a kernel. -/
+lemma mk'_smul_mem_range_map_iff (r : R) (c : M) (g : MvPowerSeries σ R) :
+    IsLocalization.mk' S r c • map (algebraMap R S) g ∈ Set.range (map (algebraMap R S)) ↔
+      ∀ n, ∃ q : R, ∃ t : M, (t : R) * ((c : R) * q) = (t : R) * (r * g.coeff n) := by
+  rw [mem_range_map_iff_coeff]
+  refine forall_congr' fun n ↦ ?_
+  rw [Set.mem_range]
+  refine exists_congr fun q ↦ ?_
+  rw [← IsLocalization.eq_iff_exists M S, map_mul, map_mul, coeff_smul, coeff_map,
+    ← (IsLocalization.map_units S c).mul_right_inj, ← mul_assoc, IsLocalization.mk'_spec']
+
+/-- A fraction preserves the lift if the denominator divides the product of the numerator
+with each coefficient. -/
+lemma mk'_smul_mem_range_map_of_dvd_mul (r : R) (c : M) {g : MvPowerSeries σ R}
+    (hd : ∀ n, (c : R) ∣ r * g.coeff n) :
+    IsLocalization.mk' S r c • map (algebraMap R S) g ∈ Set.range (map (algebraMap R S)) := by
+  apply (mk'_smul_mem_range_map_iff r c g).mpr
+  intro n
+  obtain ⟨q, hq⟩ := hd n
+  exact ⟨q, 1, by rw [hq]⟩
+
 /-- A fraction in a localisation can be applied to a mapped series when its denominator
 divides all coefficients of the source series. -/
-lemma mk'_smul_mem_range_map_of_dvd {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
-    {M : Submonoid R} [IsLocalization M S] (r : R) (c : M) {g : MvPowerSeries σ R}
+lemma mk'_smul_mem_range_map_of_dvd (r : R) (c : M) {g : MvPowerSeries σ R}
     (hd : ∀ n, (c : R) ∣ g.coeff n) :
     IsLocalization.mk' S r c • map (algebraMap R S) g ∈ Set.range (map (algebraMap R S)) :=
-  smul_mem_range_map_of_dvd ⟨r, (IsLocalization.mk'_spec S r c).symm⟩ hd
+  mk'_smul_mem_range_map_of_dvd_mul r c fun n ↦ dvd_mul_of_dvd_right (hd n) r
+
+end Localization
 
 /-- Dividing a mapped series by the image of a common coefficient divisor preserves the
 range, including when the divisor maps to zero. -/

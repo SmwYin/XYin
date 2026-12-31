@@ -27,8 +27,8 @@ those obtained from the enlarged period `m * h`.
   `_finset_sum` and `_finset_prod` it behaves like a ring homomorphism.
 * `laurentqExpansion_inv`, `laurentqExpansion_div`, `laurentqExpansion_zpow`: no nonzero
   constant coefficient or nonzero germ is required.
-* `laurentqExpansion_polynomial_eval`: the Laurent q-expansion of `τ ↦ P.eval (f τ)` is
-  `P.eval₂ HahnSeries.C (laurentqExpansion h f)`.
+* `laurentqExpansion_polynomial_eval₂_of_cuspMeromorphic` allows polynomial coefficients
+  that are meromorphic at the cusp. The constant case gives `laurentqExpansion_polynomial_eval`.
 * `toQExpansion_nat_mul`, `laurentqExpansion_nat_mul`: enlarging the period from `h` to `m * h`
   substitutes `q ↦ q ^ m` in the expansion, i.e. extends the domain of the Laurent series along
   `k ↦ m * k` (`HahnSeries.embDomain`); `laurentqExpansion_nat_mul_coeff` and
@@ -251,19 +251,15 @@ the germ vanishes identically. Both sides use the convention `0⁻¹ = 0`. -/
 lemma laurentqExpansion_inv {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) :
     laurentqExpansion h f⁻¹ = (laurentqExpansion h f)⁻¹ := by
-  have aux {g : ℍ → ℂ} (hg : MeromorphicAt (cuspFunction h g) 0) :
-      laurentqExpansion h g * laurentqExpansion h g⁻¹ * laurentqExpansion h g =
-        laurentqExpansion h g := by
-    have hi : MeromorphicAt (cuspFunction h g⁻¹) 0 := meromorphicAt_cuspFunction_inv hg
-    rw [← laurentqExpansion_mul hg hi,
-      ← laurentqExpansion_mul (meromorphicAt_cuspFunction_mul hg hi) hg]
-    simp only [Pi.inv_apply, mul_inv_mul_cancel]
-  by_cases hz : laurentqExpansion h f = 0
-  · have hi : MeromorphicAt (cuspFunction h f⁻¹) 0 := meromorphicAt_cuspFunction_inv hf
-    simpa [hz] using (aux hi).symm
-  · apply mul_left_cancel₀ hz
-    rw [mul_inv_cancel₀ hz]
-    exact mul_right_cancel₀ hz ((aux hf).trans (one_mul _).symm)
+  have H := map_eq_inv_of_mul_mul_eq_self (laurentqExpansionAlgHom h)
+    (x := ⟨f, hf⟩) (y := ⟨f⁻¹, meromorphicAt_cuspFunction_inv hf⟩)
+    (by apply Subtype.ext; funext z; exact mul_inv_mul_cancel (f z))
+    (by
+      apply Subtype.ext
+      funext z
+      change (f z)⁻¹ * f z * (f z)⁻¹ = (f z)⁻¹
+      simpa only [inv_inv] using mul_inv_mul_cancel ((f z)⁻¹))
+  simpa only [laurentqExpansionAlgHom_apply] using H
 
 /-- Laurent expansion preserves pointwise division, with no nonvanishing hypothesis. -/
 lemma laurentqExpansion_div {h : ℝ} {f g : ℍ → ℂ}
@@ -338,28 +334,45 @@ lemma laurentqExpansion_finset_prod {h : ℝ} {I : Type*} (s : Finset I) {f : I 
   simpa only [laurentqExpansionAlgHom_apply, F,
     Finset.prod_attach s (fun i ↦ laurentqExpansion h (f i))] using! H
 
-/-- Laurent q-expansion commutes with evaluating a polynomial: the Laurent q-expansion of
-`τ ↦ P.eval (f τ)` is `P` evaluated at the Laurent q-expansion of `f`. -/
-theorem laurentqExpansion_polynomial_eval {h : ℝ} {f : ℍ → ℂ}
-    (hf : MeromorphicAt (cuspFunction h f) 0) (P : Polynomial ℂ) :
-    laurentqExpansion h (fun τ ↦ P.eval (f τ)) =
-      P.eval₂ (HahnSeries.C : ℂ →+* LaurentSeries ℂ) (laurentqExpansion h f) := by
+/-- Laurent expansion commutes with polynomial evaluation even when the coefficients
+vary with the argument and are meromorphic at the cusp. -/
+theorem laurentqExpansion_polynomial_eval₂_of_cuspMeromorphic {R : Type*} [Semiring R] {h : ℝ}
+    (σ : R →+* cuspMeromorphicSubalgebra h) {f : ℍ → ℂ}
+    (hf : MeromorphicAt (cuspFunction h f) 0) (P : Polynomial R) :
+    laurentqExpansion h (fun τ ↦ P.eval₂
+      (((Pi.evalRingHom (fun _ : ℍ ↦ ℂ) τ).comp
+        (cuspMeromorphicSubalgebra h).val.toRingHom).comp σ) (f τ)) =
+      P.eval₂ ((laurentqExpansionAlgHom h).toRingHom.comp σ) (laurentqExpansion h f) := by
   let F : cuspMeromorphicSubalgebra h := ⟨f, hf⟩
-  have H := (Polynomial.aeval_algHom_apply (laurentqExpansionAlgHom h) F P).symm
-  rw [laurentqExpansionAlgHom_apply, Polynomial.aeval_subalgebra_coe,
-    Polynomial.aeval_pi_apply] at H
-  have hc : (HahnSeries.C : ℂ →+* LaurentSeries ℂ) = algebraMap ℂ (LaurentSeries ℂ) :=
-    RingHom.ext fun r ↦ (LaurentSeries.algebraMap_apply ℂ r).symm
-  rw [hc]
-  exact H
+  let e := (cuspMeromorphicSubalgebra h).val.toRingHom
+  have he : e (P.eval₂ σ F) =
+      fun τ ↦ P.eval₂ (((Pi.evalRingHom (fun _ : ℍ ↦ ℂ) τ).comp e).comp σ) (f τ) := by
+    funext τ
+    exact Polynomial.hom_eval₂ P σ ((Pi.evalRingHom (fun _ : ℍ ↦ ℂ) τ).comp e) F
+  rw [← he]
+  exact Polynomial.hom_eval₂ P σ (laurentqExpansionAlgHom h).toRingHom F
 
 /-- Laurent expansion commutes with evaluation after mapping coefficients to the complex numbers. -/
 theorem laurentqExpansion_polynomial_eval₂ {R : Type*} [Semiring R] (σ : R →+* ℂ)
     {h : ℝ} {f : ℍ → ℂ} (hf : MeromorphicAt (cuspFunction h f) 0) (P : Polynomial R) :
     laurentqExpansion h (fun τ ↦ P.eval₂ σ (f τ)) =
       P.eval₂ ((HahnSeries.C : ℂ →+* LaurentSeries ℂ).comp σ) (laurentqExpansion h f) := by
-  simpa only [Polynomial.eval_map, Polynomial.eval₂_map] using
-    laurentqExpansion_polynomial_eval hf (P.map σ)
+  let ρ := (algebraMap ℂ (cuspMeromorphicSubalgebra h)).comp σ
+  have hs : (laurentqExpansionAlgHom h).toRingHom.comp ρ =
+      (HahnSeries.C : ℂ →+* LaurentSeries ℂ).comp σ := by
+    ext a : 1
+    exact laurentqExpansion_const h (σ a)
+  have ht := laurentqExpansion_polynomial_eval₂_of_cuspMeromorphic ρ hf P
+  rw [hs] at ht
+  exact ht
+
+/-- Laurent q-expansion commutes with evaluating a polynomial: the Laurent q-expansion of
+`τ ↦ P.eval (f τ)` is `P` evaluated at the Laurent q-expansion of `f`. -/
+theorem laurentqExpansion_polynomial_eval {h : ℝ} {f : ℍ → ℂ}
+    (hf : MeromorphicAt (cuspFunction h f) 0) (P : Polynomial ℂ) :
+    laurentqExpansion h (fun τ ↦ P.eval (f τ)) =
+      P.eval₂ (HahnSeries.C : ℂ →+* LaurentSeries ℂ) (laurentqExpansion h f) :=
+  laurentqExpansion_polynomial_eval₂ (RingHom.id ℂ) hf P
 
 /-! ### Enlarging the period -/
 

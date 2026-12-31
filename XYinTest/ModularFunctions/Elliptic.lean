@@ -13,7 +13,34 @@ import XYin.ForMathlib.NumberTheory.ModularForms.EllipticPoints
 
 open ModularForm
 open UpperHalfPlane ModularGroup
-open scoped MatrixGroups
+open scoped MatrixGroups Topology
+
+-- Pointwise invariance suffices, even for a denominator of order other than four or six.
+example {f : ℍ → ℂ} {γ : GL (Fin 2) ℝ} {z : ℍ} (hγ : γ.det = 1)
+    (hz : γ • z = z) (hr : IsPrimitiveRoot (denom γ z) 5) (hf : (f ∣[(2 : ℤ)] γ) z = f z) :
+    f z = 0 :=
+  apply_eq_zero_of_isPrimitiveRoot_denom hγ hz hr hf (by decide)
+
+-- At a simple pole the determinant contributes an inverse, independently of the value at z.
+open Filter in
+example {f : ℍ → ℂ} {k : ℤ} {γ : GL (Fin 2) ℝ} {z : ℍ} {c : ℂ}
+    (hc : c ≠ 0) (hp : 0 < γ.val.det) (hz : γ • z = z)
+    (hf : ∀ᶠ w in 𝓝[≠] z, f (γ • w) = c * denom γ w ^ k * f w)
+    (hm : MeromorphicAt (f ∘ ofComplex) (z : ℂ))
+    (ho : meromorphicOrderAt (f ∘ ofComplex) (z : ℂ) = ((-1 : ℤ) : WithTop ℤ)) :
+    c * denom γ z ^ (k - 2) = (γ.val.det : ℂ)⁻¹ := by
+  have h := factor_zpow_order_of_eventually_transform hc hp hf hz hm (by rw [ho]; simp)
+  rw [ho, WithTop.untop₀_coe, show k + 2 * (-1 : ℤ) = k - 2 by lia, zpow_neg_one] at h
+  exact h
+
+-- An infinite-order denominator gives an equality without any finite root certificate.
+open Filter in
+example {f : ℍ → ℂ} {k : ℤ} {γ : GL (Fin 2) ℝ} {z : ℍ} (hγ : γ.det = 1)
+    (hz : γ • z = z) (hr : orderOf (denom γ z) = 0) (hf : (f ∣[k] γ) =ᶠ[𝓝[≠] z] f)
+    (hm : MeromorphicAt (f ∘ ofComplex) (z : ℂ))
+    (ho : meromorphicOrderAt (f ∘ ofComplex) (z : ℂ) ≠ ⊤) :
+    k + 2 * (meromorphicOrderAt (f ∘ ofComplex) (z : ℂ)).untop₀ = 0 := by
+  simpa [hr] using orderOf_denom_dvd_weight_add_two_mul_order hγ hz hf hm ho
 
 example {f : ℍ → ℂ} {k : ℤ} (hf : f ∣[k] S = f)
     (hm : MeromorphicAt (f ∘ ofComplex) (UpperHalfPlane.I : ℂ))

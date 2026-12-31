@@ -6,6 +6,7 @@ Authors: Xiangmiao Yin
 module
 
 import Mathlib.Data.ZMod.Basic
+import Mathlib.RingTheory.Localization.FractionRing
 import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients
 import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 
@@ -26,6 +27,40 @@ example {α : Type*} (G : ℂ → α) (f : ℍ → α) (l : Filter α) (Y : ℝ)
 example {R K : Type*} [Semigroup R] [GroupWithZero K] (φ : R →ₙ* K) (d x : R) :
     (φ d)⁻¹ * φ (d * x) ∈ Set.range φ :=
   inv_mul_mem_range_of_dvd (φ := φ) ⟨x, rfl⟩
+
+-- The numerator in 2/2 supplies the missing factor of two in the constant coefficient.
+example :
+    let g := (1 : MvPowerSeries Unit ℤ)
+    let c : nonZeroDivisors ℤ := ⟨2, mem_nonZeroDivisors_of_ne_zero (by norm_num)⟩
+    (¬ ∀ n, (c : ℤ) ∣ g.coeff n) ∧
+      IsLocalization.mk' ℚ (2 : ℤ) c • MvPowerSeries.map (algebraMap ℤ ℚ) g ∈
+        Set.range (MvPowerSeries.map (algebraMap ℤ ℚ)) := by
+  intro g c
+  constructor
+  · intro h
+    have h₀ : (2 : ℤ) ∣ 1 := by simpa [g, c] using h 0
+    norm_num at h₀
+  · exact MvPowerSeries.mk'_smul_mem_range_map_of_dvd_mul 2 c fun _ ↦ dvd_mul_right _ _
+
+-- Inverting the idempotent (1, 0) kills the second coordinate. Here even the product
+-- divisibility test fails, but a second multiplication by the idempotent suffices.
+example :
+    let g := (1 : MvPowerSeries Unit (ℤ × ℤ))
+    let M := Submonoid.powers ((1, 0) : ℤ × ℤ)
+    let c : M := ⟨(1, 0), Submonoid.mem_powers _⟩
+    let φ := algebraMap (ℤ × ℤ) (Localization M)
+    (¬ ∀ n, (c : ℤ × ℤ) ∣ g.coeff n) ∧
+      IsLocalization.mk' (Localization M) 1 c • MvPowerSeries.map φ g ∈
+        Set.range (MvPowerSeries.map φ) := by
+  intro g M c φ
+  constructor
+  · intro h
+    obtain ⟨q, hq⟩ := h 0
+    simpa [g, c] using congrArg Prod.snd hq
+  · apply (MvPowerSeries.mk'_smul_mem_range_map_iff 1 c g).mpr
+    intro n
+    refine ⟨g.coeff n, c, ?_⟩
+    rw [one_mul, ← mul_assoc, show (c : ℤ × ℤ) * c = c by simp [c]]
 
 -- Every series modulo two lifts, although reduction modulo two is not injective.
 example : Function.Surjective (PowerSeries.map (Int.castRingHom (ZMod 2))) :=

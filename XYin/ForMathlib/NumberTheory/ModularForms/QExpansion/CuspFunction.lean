@@ -7,6 +7,7 @@ module
 
 public import Mathlib.NumberTheory.ModularForms.QExpansion
 public import Mathlib.RingTheory.PowerSeries.Inverse
+public import XYin.ForMathlib.Algebra.Group.Hom
 public import XYin.ForMathlib.Analysis.Complex.Periodic
 public import XYin.ForMathlib.Analysis.Meromorphic.Basic
 
@@ -292,12 +293,34 @@ theorem qExpansion_mul_inv (hf : AnalyticAt ℂ (cuspFunction h f) 0) (hn : cusp
     qExpansion h f * qExpansion h f⁻¹ = 1 :=
   qExpansion_mul_eq_one_of_eventuallyEq_inv hf hn (cuspFunction_comp_eventuallyEq h (·⁻¹) f)
 
+/-- Inversion commutes with q-expansion if both cusp functions are analytic.
+This includes the identically zero germ. -/
+theorem qExpansion_inv_of_analyticAt_inv
+    (hf : AnalyticAt ℂ (cuspFunction h f) 0)
+    (hi : AnalyticAt ℂ (cuspFunction h f⁻¹) 0) :
+    qExpansion h f⁻¹ = (qExpansion h f)⁻¹ := by
+  have aux {g : ℍ → ℂ} (hg : AnalyticAt ℂ (cuspFunction h g) 0)
+      (hg' : AnalyticAt ℂ (cuspFunction h g⁻¹) 0) :
+      qExpansion h g * qExpansion h g⁻¹ * qExpansion h g = qExpansion h g := by
+    have hgg : AnalyticAt ℂ (cuspFunction h (g * g⁻¹)) 0 := by
+      rw [cuspFunction_mul hg.continuousAt hg'.continuousAt]
+      exact hg.mul hg'
+    rw [← qExpansion_mul hg hg', ← qExpansion_mul hgg hg]
+    congr 1
+    ext z
+    simp [mul_inv_mul_cancel]
+  rcases eq_zero_or_mul_eq_one_of_mul_mul_eq_self (aux hf hi)
+      (by simpa only [inv_inv] using aux hi (by simpa only [inv_inv] using hf)) with ⟨ha, hb⟩ | hm
+  · rw [hb, ha]
+    exact (PowerSeries.inv_eq_zero.mpr (map_zero _)).symm
+  have hc := congrArg (PowerSeries.constantCoeff (R := ℂ)) hm
+  rw [map_mul, map_one] at hc
+  exact (PowerSeries.eq_inv_iff_mul_eq_one (right_ne_zero_of_mul_eq_one hc)).mpr hm
+
 /-- For an analytic cusp germ with nonzero value, inversion commutes with q-expansion. -/
 theorem qExpansion_inv (hf : AnalyticAt ℂ (cuspFunction h f) 0) (hn : cuspFunction h f 0 ≠ 0) :
-    qExpansion h f⁻¹ = (qExpansion h f)⁻¹ := by
-  have hc : PowerSeries.constantCoeff (qExpansion h f) ≠ 0 := by
-    simpa [← PowerSeries.coeff_zero_eq_constantCoeff_apply, qExpansion_coeff] using hn
-  rw [PowerSeries.eq_inv_iff_mul_eq_one hc, mul_comm, qExpansion_mul_inv hf hn]
+    qExpansion h f⁻¹ = (qExpansion h f)⁻¹ :=
+  qExpansion_inv_of_analyticAt_inv hf (analyticAt_cuspFunction_inv hf hn)
 
 end UpperHalfPlane
 

@@ -6,14 +6,34 @@ Authors: Xiangmiao Yin
 module
 
 public import Mathlib.Algebra.Divisibility.Hom
-public import Mathlib.Algebra.GroupWithZero.Basic
+public import Mathlib.Algebra.GroupWithZero.Units.Basic
 public import Mathlib.Data.Set.Image
 
 /-!
-# Integer powers and the range of multiplicative maps
+# Inverses, integer powers and the range of multiplicative maps
 -/
 
 public section
+
+/-- In a left-cancellative monoid with zero, mutual generalised inverses
+either both vanish or multiply to one. -/
+theorem eq_zero_or_mul_eq_one_of_mul_mul_eq_self {M : Type*} [MonoidWithZero M]
+    [IsLeftCancelMulZero M] {x y : M} (hxy : x * y * x = x) (hyx : y * x * y = y) :
+    (x = 0 ∧ y = 0) ∨ y * x = 1 := by
+  by_cases hx : x = 0
+  · exact .inl ⟨hx, by simpa only [hx, mul_zero, zero_mul] using hyx.symm⟩
+  · exact .inr ((mul_eq_left₀ hx).mp (by rwa [← mul_assoc]))
+
+/-- A multiplicative map into a group with zero sends mutual generalised inverses
+to inverses, even when the source has no inverse operation. -/
+theorem map_eq_inv_of_mul_mul_eq_self {A G F : Type*} [Mul A] [GroupWithZero G]
+    [FunLike F A G] [MulHomClass F A G] (φ : F) {x y : A}
+    (hxy : x * y * x = x) (hyx : y * x * y = y) : φ y = (φ x)⁻¹ := by
+  rcases eq_zero_or_mul_eq_one_of_mul_mul_eq_self (x := φ x) (y := φ y)
+      (by simpa only [map_mul] using congrArg φ hxy)
+      (by simpa only [map_mul] using congrArg φ hyx) with ⟨hx, hy⟩ | h
+  · rw [hy, hx, inv_zero]
+  · exact (mul_eq_one_iff_eq_inv₀ (right_ne_zero_of_mul_eq_one h)).mp h
 
 /-- A function preserves all integer powers of a fixed element if it preserves its natural
 powers and the inverses of its positive powers. -/

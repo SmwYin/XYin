@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T16:48:47.076784+00:00",
+  "generatedAt": "2026-12-31T17:01:46.181907+00:00",
   "repoRoot": "/Users/dfa25dxu/Projects/Lean/XYin",
   "git": {
     "branch": "PhD_Experiment",
-    "head": "9a97ec7daaf8e09b4941ae40c6e7f997f7fadea9",
+    "head": "53109a68c1fe9f2afa7c3c996d79fa857bfa5f20",
     "dirty": true
   },
   "toolchain": "leanprover/lean4:v4.35.0",
@@ -14,7 +14,7 @@
       "module": "XYin.ForMathlib.Algebra.Group.Hom",
       "imports": [
         "Mathlib.Algebra.Divisibility.Hom",
-        "Mathlib.Algebra.GroupWithZero.Basic",
+        "Mathlib.Algebra.GroupWithZero.Units.Basic",
         "Mathlib.Data.Set.Image"
       ],
       "importEntries": [
@@ -23,7 +23,7 @@
           "line": 8
         },
         {
-          "module": "Mathlib.Algebra.GroupWithZero.Basic",
+          "module": "Mathlib.Algebra.GroupWithZero.Units.Basic",
           "line": 9
         },
         {
@@ -31,8 +31,8 @@
           "line": 10
         }
       ],
-      "lines": 44,
-      "sha256": "5fe6f357ede0221e87ff31eefed02d7329e1f62cbf82379f035a2338fc21088a"
+      "lines": 64,
+      "sha256": "592550e24cd5a8cbd3c2c655e9654eea8bc2490a5228412a2aabf57ef69cc4cd"
     },
     {
       "path": "XYin/ForMathlib/Algebra/Module/ZLattice/Summable.lean",
@@ -802,6 +802,7 @@
         "Mathlib.Analysis.Meromorphic.TrailingCoefficient",
         "Mathlib.NumberTheory.Modular",
         "Mathlib.NumberTheory.ModularForms.SlashActions",
+        "Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots",
         "Mathlib.RingTheory.Polynomial.Cyclotomic.Expand",
         "Mathlib.RingTheory.RootsOfUnity.Complex",
         "Mathlib.Tactic.LinearCombination"
@@ -824,20 +825,24 @@
           "line": 11
         },
         {
-          "module": "Mathlib.RingTheory.Polynomial.Cyclotomic.Expand",
+          "module": "Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots",
           "line": 12
         },
         {
-          "module": "Mathlib.RingTheory.RootsOfUnity.Complex",
+          "module": "Mathlib.RingTheory.Polynomial.Cyclotomic.Expand",
           "line": 13
         },
         {
-          "module": "Mathlib.Tactic.LinearCombination",
+          "module": "Mathlib.RingTheory.RootsOfUnity.Complex",
           "line": 14
+        },
+        {
+          "module": "Mathlib.Tactic.LinearCombination",
+          "line": 15
         }
       ],
-      "lines": 126,
-      "sha256": "c2571c5dcf4e276d4db413565ed41ca4337f18e9c5070c17b2c81668d2181fb5"
+      "lines": 181,
+      "sha256": "94100ef9f120757d99dd7f7458987a1ea67bc81bfe55d80a49dace0d220ad98a"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Algebra.lean",
@@ -935,6 +940,7 @@
       "imports": [
         "Mathlib.NumberTheory.ModularForms.QExpansion",
         "Mathlib.RingTheory.PowerSeries.Inverse",
+        "XYin.ForMathlib.Algebra.Group.Hom",
         "XYin.ForMathlib.Analysis.Complex.Periodic",
         "XYin.ForMathlib.Analysis.Meromorphic.Basic"
       ],
@@ -948,16 +954,20 @@
           "line": 9
         },
         {
-          "module": "XYin.ForMathlib.Analysis.Complex.Periodic",
+          "module": "XYin.ForMathlib.Algebra.Group.Hom",
           "line": 10
         },
         {
-          "module": "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+          "module": "XYin.ForMathlib.Analysis.Complex.Periodic",
           "line": 11
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+          "line": 12
         }
       ],
-      "lines": 403,
-      "sha256": "41a42a7017845e24631e70189859002eb8b9512ddaec291ee52ebd26fddf7c53"
+      "lines": 426,
+      "sha256": "e51b489ac946d01b03b5a8e1d0607aaf23f8844f7c48f5cbf7e74648e3ddfb7d"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspRepresentatives.lean",
@@ -1471,8 +1481,8 @@
           "line": 11
         }
       ],
-      "lines": 493,
-      "sha256": "ffe1b99310daf30e36c02bac4c50f17a73f4a46b084967a2451324a11c998744"
+      "lines": 506,
+      "sha256": "019fe33854aa48e8e45682a04ea60938d3ccb7321d41cca04b8beda77d1393dc"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Basic.lean",
@@ -1511,15 +1521,16 @@
           "line": 14
         }
       ],
-      "lines": 575,
-      "sha256": "3fc45a120efe3197eaf10c6adbf346a61620af9a1e9d01a7e4b54c235350c4f0"
+      "lines": 583,
+      "sha256": "cc46dd2c63909b965fa94eeff86abd94f9314f3f0a5f1c9ce4d8dfc9eadbedac"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean",
       "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence",
       "imports": [
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
-        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra"
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra",
+        "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Module"
       ],
       "importEntries": [
         {
@@ -1529,10 +1540,14 @@
         {
           "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra",
           "line": 9
+        },
+        {
+          "module": "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Module",
+          "line": 10
         }
       ],
-      "lines": 185,
-      "sha256": "8160a1666726db8f0d1d1eb9917522044df78bb6e6f926452542c3266008318c"
+      "lines": 177,
+      "sha256": "e9f42ccceb24850e754ad2e2c1fe00fb0f8932606662de20546a4d8298e9e160"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/NormalFormSlash.lean",
@@ -1601,8 +1616,8 @@
           "line": 12
         }
       ],
-      "lines": 82,
-      "sha256": "b0c18f83d2157d155e8ac837b6d47f1178641553856c75c59d40166ce216af19"
+      "lines": 111,
+      "sha256": "b18df58467cd54326820607d28d9ac42a4097f1c5b856a85158a2cc7e1d800c7"
     },
     {
       "path": "XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean",
@@ -1618,6 +1633,21 @@
       ],
       "lines": 157,
       "sha256": "06be806ded18d26ff2f9f864f03c6a595f92213a0f53a1bc161c786c44e42d84"
+    },
+    {
+      "path": "XYin/ForMathlib/Topology/Algebra/InfiniteSum/Module.lean",
+      "module": "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Module",
+      "imports": [
+        "Mathlib.Topology.Algebra.InfiniteSum.Module"
+      ],
+      "importEntries": [
+        {
+          "module": "Mathlib.Topology.Algebra.InfiniteSum.Module",
+          "line": 8
+        }
+      ],
+      "lines": 46,
+      "sha256": "074f57bf72ea9dd90581f0732245fcf42327285c02aefc48bda6961490bfea0d"
     },
     {
       "path": "XYin/ForMathlib/Topology/Algebra/InfiniteSum/Scaling.lean",
@@ -14199,6 +14229,7 @@
       "module": "XYinTest.ModularForms.QExpansion",
       "imports": [
         "Mathlib.Data.ZMod.Basic",
+        "Mathlib.RingTheory.Localization.FractionRing",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients",
         "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction"
       ],
@@ -14208,16 +14239,20 @@
           "line": 8
         },
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients",
+          "module": "Mathlib.RingTheory.Localization.FractionRing",
           "line": 9
         },
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
+          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients",
           "line": 10
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
+          "line": 11
         }
       ],
-      "lines": 70,
-      "sha256": "63eb1bc96051f7949c964953b71e76dfa17043f7d37c1ce31c7f953c57f2b04d"
+      "lines": 105,
+      "sha256": "f56c821f860a157aeb968f2379b8eb57c908c0b5be50b9069a3311a80e54fb58"
     },
     {
       "path": "XYinTest/ModularFunctions/Arithmetic.lean",
@@ -14326,8 +14361,8 @@
           "line": 10
         }
       ],
-      "lines": 111,
-      "sha256": "f39be6b4a30b3b3552aaa9c476f386199e50c6cc02d3f19f1f2302de1d73bbef"
+      "lines": 138,
+      "sha256": "4ffbd77548e0583c628acb66893e01f964153dbeea2860f025d413e1233d13d6"
     },
     {
       "path": "XYinTest/ModularFunctions/ExponentialGrowth.lean",
@@ -14371,8 +14406,8 @@
           "line": 8
         }
       ],
-      "lines": 107,
-      "sha256": "10dfaa23b8a05cc2f57010e825671820a19be27e453935cdbc73a9741d90f8d7"
+      "lines": 153,
+      "sha256": "8bce3df3a02d4e2fcf40d2d54d29e4dbc89c9e26352043e78c431fcea4b659a8"
     },
     {
       "path": "XYinTest/ModularFunctions/SlashInvariant.lean",
@@ -15006,13 +15041,13 @@
       "label": "ForMathlib · stages 1–5",
       "sourcePath": "progress/forMathlib-review.tsv",
       "counts": {
-        "Current declarations": 430,
-        "Retired names": 68,
+        "Current declarations": 443,
+        "Retired names": 69,
         "Original assessments": 323,
         "Follow-up assessments": 82,
         "Retired after follow-up": 10,
         "Kept after follow-up": 3,
-        "Generalised after follow-up": 43,
+        "Generalised after follow-up": 54,
         "Reused after follow-up": 2
       }
     },
@@ -15030,7 +15065,7 @@
     "The Cox board header contains an old summary. This dashboard recalculates individual ticket statuses; task completion is separate from current build evidence."
   ],
   "forMathlibImportCheck": {
-    "checkedFiles": 69,
+    "checkedFiles": 70,
     "violations": []
   },
   "importResolution": {

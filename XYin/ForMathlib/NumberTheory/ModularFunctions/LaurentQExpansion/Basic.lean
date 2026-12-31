@@ -482,16 +482,22 @@ lemma meromorphicAt_cuspFunction_of_poleOrder_ne_zero {h : ℝ} {f : ℍ → ℂ
   rw [meromorphicOrderAt_cuspFunction_eq_neg_poleOrder h0]
   simpa using h0
 
-private lemma coeff_of_order {h : ℝ} {g : ℍ → ℂ} {F : ℂ → ℂ} {n : ℤ}
+/-- The constant coefficient of a q-expansion recovers the leading coefficient of `F`
+if the cusp function differs from `q ^ (-n) * F q` by a term tending to zero. -/
+theorem qExpansion_coeff_zero_of_order_of_tendsto_sub {g : ℍ → ℂ} {F : ℂ → ℂ} {n : ℤ}
     (hm : MeromorphicAt F 0) (ho : meromorphicOrderAt F 0 = n)
-    (he : cuspFunction h g =ᶠ[𝓝[≠] 0] fun q ↦ q ^ (-n) * F q) :
-    (qExpansion h g).coeff 0 = meromorphicTrailingCoeffAt F 0 := by
+    (he : Tendsto (fun q ↦ cuspFunction h g q - q ^ (-n) * F q) (𝓝[≠] 0) (𝓝 0)) :
+    (qExpansion h g).coeff 0 = meromorphicTrailingCoeffAt F 0 ∧
+      (qExpansion h g).coeff 0 ≠ 0 := by
   have ht : Tendsto (fun q ↦ q ^ (-n) * F q) (𝓝[≠] 0) (𝓝 (meromorphicTrailingCoeffAt F 0)) := by
     simpa [ho, Pi.smul_def, smul_eq_mul] using! hm.tendsto_nhds_meromorphicTrailingCoeffAt
-  have eq : cuspFunction h g 0 = meromorphicTrailingCoeffAt F 0 := by
-    rw [cuspFunction, Periodic.cuspFunction_zero_eq_limUnder_nhds_ne]
-    exact (ht.congr' he.symm).limUnder_eq
-  simpa [qExpansion_coeff] using eq
+  have hg : Tendsto (cuspFunction h g) (𝓝[≠] 0) (𝓝 (meromorphicTrailingCoeffAt F 0)) := by
+    simpa only [sub_add_cancel, zero_add] using he.add ht
+  have heq : cuspFunction h g 0 = meromorphicTrailingCoeffAt F 0 :=
+    (Periodic.cuspFunction_zero_eq_limUnder_nhds_ne h (g ∘ ofComplex)).trans hg.limUnder_eq
+  have hc : (qExpansion h g).coeff 0 = meromorphicTrailingCoeffAt F 0 := by
+    simpa [qExpansion_coeff] using heq
+  exact ⟨hc, hc ▸ hm.meromorphicTrailingCoeffAt_ne_zero (by simp [ho])⟩
 
 /-- Read the leading coefficient by cancelling the signed order, even at a zero. -/
 theorem qExpansion_coeff_zero_of_order {f g : ℍ → ℂ} (hh : 0 < h) {n : ℤ}
@@ -500,19 +506,21 @@ theorem qExpansion_coeff_zero_of_order {f g : ℍ → ℂ} (hh : 0 < h) {n : ℤ
     (he : g =ᶠ[atImInfty] fun τ ↦ (𝕢 h τ) ^ (-n) * f τ) :
     (qExpansion h g).coeff 0 = meromorphicTrailingCoeffAt (cuspFunction h f) 0 ∧
       (qExpansion h g).coeff 0 ≠ 0 := by
-  have e := coeff_of_order (h := h) (g := g) hf hn
-    (cuspFunction_eventuallyEq_of_qParam hh (g := f) (Φ := fun q z ↦ q ^ (-n) * z) he)
-  exact ⟨e, e ▸ hf.meromorphicTrailingCoeffAt_ne_zero (by simp [hn])⟩
+  apply qExpansion_coeff_zero_of_order_of_tendsto_sub hf hn
+  apply tendsto_const_nhds.congr'
+  exact (cuspFunction_eventuallyEq_of_qParam hh (g := f) (Φ := fun q z ↦ q ^ (-n) * z) he).mono
+    fun _ hq ↦ (sub_eq_zero.mpr hq).symm
 
 /-- At a genuine pole, the leading coefficient of the Laurent q-expansion does not vanish. -/
 lemma toQExpansion_coeff_zero_ne {h : ℝ} {f : ℍ → ℂ} (h0 : poleOrder h f ≠ 0) :
     (toQExpansion h f).coeff 0 ≠ 0 := by
   have hm := meromorphicAt_cuspFunction_of_poleOrder_ne_zero h0
   have ho := meromorphicOrderAt_cuspFunction_eq_neg_poleOrder h0
-  have he := coeff_of_order (h := h) (g := poleRemoved h f) (n := -(poleOrder h f : ℤ)) hm
-    (by simpa using ho) (by simpa using cuspFunction_poleRemoved_eventuallyEq h f)
-  rw [toQExpansion, he]
-  exact hm.meromorphicTrailingCoeffAt_ne_zero (by simp [ho])
+  refine (qExpansion_coeff_zero_of_order_of_tendsto_sub (h := h) (g := poleRemoved h f)
+    (n := -(poleOrder h f : ℤ)) hm (by simpa using ho) ?_).2
+  apply tendsto_const_nhds.congr'
+  filter_upwards [cuspFunction_poleRemoved_eventuallyEq h f] with q hq
+  simp [hq]
 
 /-- At a genuine pole, `toQExpansion h f` is nonzero. -/
 lemma toQExpansion_ne_zero {h : ℝ} {f : ℍ → ℂ} (h0 : poleOrder h f ≠ 0) :

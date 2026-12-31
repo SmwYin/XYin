@@ -379,7 +379,7 @@
       "id": "fm-hom",
       "projectId": "fm-algebra",
       "label": "Multiplicative maps",
-      "description": "Preservation of integer powers at a single element and divisibility criteria for membership in the range of a multiplicative map.",
+      "description": "Multiplicative maps into groups with zero preserve pairs of generalised inverses. Further criteria cover integer powers of a fixed element and divisibility in the range.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -433,12 +433,13 @@
     {
       "id": "fm-sum-scaling",
       "projectId": "fm-topology",
-      "label": "Scaling infinite sums",
-      "description": "A change of variables for scalar multiples gives integer power sums over sets, translated sums and inverse powers on submodules.",
+      "label": "Scaling sums and shifting exponents",
+      "description": "A change of variables for scalar multiples gives integer power sums over sets, translated sums and inverse powers on submodules. For a group action continuous in the summand, shifting integer weights transfers a fixed group element to the sum for any summation filter.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
-        "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Scaling"
+        "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Scaling",
+        "XYin.ForMathlib.Topology.Algebra.InfiniteSum.Module"
       ],
       "kind": "library",
       "targetId": null
@@ -447,7 +448,7 @@
       "id": "fm-qexp",
       "projectId": "fm-number-theory-qexp",
       "label": "Shared q-expansions",
-      "description": "The q-parameter of positive width maps the filter at infinity onto the punctured neighbourhood of zero. Limits agree whenever a function factors through the parameter near infinity. The library also treats inversion, quotients and changes of cusp.",
+      "description": "The q-parameter of positive width maps the filter at infinity onto the punctured neighbourhood of zero. Limits agree whenever a function factors through the parameter near infinity. Inversion commutes with q-expansion when both cusp germs are analytic, including the zero germ. The library also treats quotients and changes of cusp.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -464,7 +465,7 @@
       "id": "fm-laurent",
       "projectId": "fm-number-theory-laurent",
       "label": "Shared Laurent q-expansions",
-      "description": "Laurent expansion preserves inversion, division and integral powers even for a zero germ. Shifting a Hahn series only requires a nonunital, nonassociative semiring. The power series specialisation gives the coefficient and recovery formulas for q-expansions.",
+      "description": "Laurent expansion preserves inverses, quotients and integral powers, including for the zero germ. Polynomial coefficients may themselves be meromorphic at the cusp. An error tending to zero after removing the order leaves the leading coefficient unchanged. Signed shifts of Hahn series give the coefficient and recovery formulas.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -500,7 +501,7 @@
       "id": "fm-j",
       "projectId": "fm-number-theory-j",
       "label": "Shared j-function",
-      "description": "The integral Laurent series of j specialises to the analytic expansion. A change of width reindexes the same series in Cox. A single slash identity controls values and signed orders at elliptic points. Lattice normalisation gives the homothety and j-value for the same period ratio.",
+      "description": "The integral Laurent series of j specialises to the analytic expansion. A change of width reindexes the same series in Cox. A pointwise slash identity controls vanishing at fixed points. A transformation law on a punctured neighbourhood controls signed orders, including at poles. Lattice normalisation gives the homothety and j-value for the same period ratio.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -533,7 +534,7 @@
       "id": "fm-coeffs",
       "projectId": "fm-ring-theory-coeffs",
       "label": "Power series and HasCoeffsIn",
-      "description": "Coefficientwise divisibility controls scalar multiplication after a change of semiring, including localisation. For level-one Eisenstein series of weight at least three, a lift of the linear coefficient gives a lift in every degree. An injective map determines each lift uniquely.",
+      "description": "A coefficientwise criterion detects lifts after localisation even when the map has a kernel. It suffices for the denominator to divide each coefficient times the numerator. For level-one Eisenstein series of weight at least three, a lift of the linear coefficient gives a lift in every degree. An injective map determines each lift uniquely.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -998,7 +999,7 @@
     },
     {
       "id": "fm-sum-scaling",
-      "pattern": "XYin/ForMathlib/Topology/Algebra/InfiniteSum/Scaling.lean",
+      "pattern": "XYin/ForMathlib/Topology/Algebra/InfiniteSum/**/*.lean",
       "projectId": "fm-topology",
       "approachId": "fm-sum-scaling"
     },
@@ -1643,10 +1644,11 @@
         "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Algebra.lean",
         "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean",
         "XYin/ForMathlib/RingTheory/LaurentSeries.lean",
-        "XYin/ForMathlib/Analysis/Complex/LaurentCoeff.lean"
+        "XYin/ForMathlib/Analysis/Complex/LaurentCoeff.lean",
+        "XYin/ForMathlib/Topology/Algebra/InfiniteSum/Module.lean"
       ],
       "stage": "complete",
-      "notes": "The cusp expansion homomorphism supports integral descent. Signed shifts, coefficient recovery and the Banach-valued contour formula also apply independently of modular functions.",
+      "notes": "The cusp expansion homomorphism supports integral descent. Signed shifts, coefficient recovery and the Banach-valued contour formula also apply independently of modular functions. The convergence proof uses the general shift of integer weights under a group action.",
       "consumerProjectIds": [
         "foundation-j",
         "cox-11bc"
@@ -1832,7 +1834,7 @@
         "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/Properties.lean"
       ],
       "stage": "complete",
-      "notes": "Cox reindexes integralJ after changing the coefficient ring. The single-matrix slash identities control values and signed orders at elliptic points. The numerical limits at the cusp use the verified coefficients in PhD.",
+      "notes": "Cox reindexes integralJ after changing the coefficient ring. The vanishing and order constraints at i and ρ follow from local fixed-point theorems. The numerical limits at the cusp use the verified coefficients in PhD.",
       "consumerProjectIds": [
         "foundation-j",
         "cox-11bc"

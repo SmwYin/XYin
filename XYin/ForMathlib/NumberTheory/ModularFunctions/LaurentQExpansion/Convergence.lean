@@ -7,6 +7,7 @@ module
 
 public import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 public import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra
+public import XYin.ForMathlib.Topology.Algebra.InfiniteSum.Module
 
 /-!
 # Convergence and uniqueness of Laurent q-expansions
@@ -31,15 +32,6 @@ lemma hasSum_int_iff_natCast_sub_of_eq_zero {α : Type*} [AddCommMonoid α] [Top
   refine (sub_left_injective.comp Int.ofNat_injective).hasSum_iff fun j hj ↦ ha j ?_
   by_contra! h
   exact hj ⟨(j + N).toNat, by lia⟩
-
-/-- Dividing a convergent power series by a nonzero monomial shifts all its exponents.
-The factorisation of the sum is needed only at the evaluation point. -/
-lemma HasSum.mul_zpow_sub {𝕜 : Type*} [NormedField 𝕜] {a : ℕ → 𝕜} {q s b : 𝕜}
-    (hs : HasSum (fun n ↦ a n * q ^ n) s) (hq : q ≠ 0) (k : ℤ) (hb : s = q ^ k * b) :
-    HasSum (fun n ↦ a n * q ^ ((n : ℤ) - k)) b := by
-  have hd := hs.div_const (q ^ k)
-  rw [hb, mul_div_cancel_left₀ _ (zpow_ne_zero _ hq)] at hd
-  exact hd.congr_fun fun n ↦ by rw [zpow_sub₀ hq, zpow_natCast, mul_div_assoc]
 
 /-- Multiplication by a nonnegative power of the q-parameter preserves periodicity. -/
 lemma periodic_comp_ofComplex_qpow_mul {h : ℝ} {f : ℍ → ℂ}

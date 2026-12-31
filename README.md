@@ -32,28 +32,34 @@ modular forms repository. The current focus is **Cox Theorem 11.1**.
   `ModularFunction.div_apply_of_ne_zero` evaluates the quotient of normal representatives
   whenever the denominator has nonzero value.
 - [CuspFunction](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspFunction.lean)
-  covers local changes of q-parameter, limits at the cusp and inversion at nonzero cusp values.
+  covers local changes of q-parameter and limits at the cusp. Inversion commutes with
+  q-expansion when both cusp functions are analytic, including for the zero germ.
   For positive width, `UpperHalfPlane.map_qParam_atImInfty` identifies the image of the
   filter at infinity with the punctured neighbourhood filter of zero.
   Its `UpperHalfPlane.cuspMeromorphicSubalgebra h` is the domain of the
   [Laurent expansion homomorphism](XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Algebra.lean)
   `UpperHalfPlane.laurentqExpansionAlgHom h`. Laurent expansion also preserves reciprocals,
-  quotients and integral powers, including for the zero germ.
+  quotients and integral powers. Polynomial evaluation allows coefficients that are
+  themselves meromorphic at the cusp. The convergence proof uses a general
+  [shift of integer weights](XYin/ForMathlib/Topology/Algebra/InfiniteSum/Module.lean)
+  for group actions.
   [Integral descent](XYin/PhD/Cox/ModularPolynomial/IntegralDescent.lean) uses this map to
   compare coefficients of the analytic and formal Cox products in every degree.
 - [The integral Laurent series of j](XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/QExpansion.lean)
   is `integralJ`. [Cox matrices](XYin/PhD/Cox/CoxMatrices/LaurentExpansion.lean)
   change its coefficient ring and reindex its exponents to obtain the expansion at width `m`.
-  [Elliptic points](XYin/ForMathlib/NumberTheory/ModularForms/EllipticPoints.lean) treats
-  vanishing and signed orders under a single slash transformation.
+  At [elliptic points](XYin/ForMathlib/NumberTheory/ModularForms/EllipticPoints.lean),
+  vanishing follows from a pointwise slash identity. Signed orders depend only on the
+  transformation law in a punctured neighbourhood.
 - [Coefficients](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Coefficients.lean)
   provides the linear q-expansion map and coefficient submodules. For power series alone,
   import [HasCoeffsIn](XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean).
   The predicate `PowerSeries.HasCoeffsIn R A f` supports operations such as `hf.mul hg`.
   Integer lifts exist over any target ring when the coefficients are integer images.
   The [lemmas on multiplicative maps](XYin/ForMathlib/Algebra/Group/Hom.lean)
-  give divisibility criteria for coefficient lifts and an integer power criterion
-  for Laurent expansions.
+  give criteria for preserving inverses and integer powers. The
+  [localisation criterion](XYin/ForMathlib/RingTheory/PowerSeries/Basic.lean)
+  detects coefficient lifts even for a non-injective localisation map.
 - The [Dashboard](progress/index.html) shows the import graph, alternative implementations
   and historical records. See the [Dashboard guide](progress/README.md) to refresh it.
   The [declaration ledger](progress/forMathlib-review.tsv) tracks the decisions and
