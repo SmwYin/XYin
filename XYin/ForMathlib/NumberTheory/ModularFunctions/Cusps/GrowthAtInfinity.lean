@@ -195,9 +195,9 @@ private lemma meromorphicAt_zero_of_bounded_pow {g : ℂ → ℂ} (n : ℕ)
 private lemma bounded_pow_cuspFunction {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ} (n : ℕ)
     (hb : IsBoundedAtImInfty (fun τ ↦ Periodic.qParam h τ ^ n * f τ)) :
     BoundedAtFilter (𝓝[≠] 0) (fun q ↦ q ^ n * cuspFunction h f q) := by
-  refine (hb.comp_tendsto (tendsto_comap_im_ofComplex.comp
-    (Periodic.invQParam_tendsto hh))).congr' ?_ (by simp)
-  exact (cuspFunction_eventuallyEq_comp h _).symm.trans (cuspFunction_qpow_mul_eventuallyEq hh f n)
+  obtain ⟨C, hC⟩ := isBigO_iff.mp hb
+  exact isBigO_iff.mpr ⟨C, eventually_cuspFunction_of_qParam hh (f := f) (g := f)
+    (P := fun q a _ ↦ ‖q ^ n * a‖ ≤ C * ‖(1 : ℝ)‖) hC⟩
 
 /-- Meromorphy of the cusp function gives a period-independent exponential growth bound. -/
 theorem isOfExponentialGrowth_of_meromorphicAt_cuspFunction {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}

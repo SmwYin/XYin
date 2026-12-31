@@ -36,12 +36,6 @@ private lemma apply_smul_of_slash_eq (hγ : γ.det = 1) (hf : f ∣[k] γ = f) (
   simpa [slash_def, σ, mul_inv_eq_iff_eq_mul₀ (zpow_ne_zero _ (denom_ne_zero _ _)), hγ]
     using congrFun hf w
 
-/-- A nontrivial automorphy factor at a fixed point forces vanishing there. -/
-lemma apply_eq_zero_of_smul_eq_of_denom_zpow_ne_one (hγ : γ.det = 1) (hf : f ∣[k] γ = f)
-    (hz : γ • z = z) (hd : denom γ z ^ k ≠ 1) : f z = 0 := by
-  apply eq_zero_of_mul_eq_self_left hd
-  rw [← apply_smul_of_slash_eq hγ hf, hz]
-
 open Polynomial in
 private lemma isPrimitiveRoot_denom_ST : IsPrimitiveRoot (denom (S * T : SL(2, ℤ)) ρ) 6 := by
   have hden : denom (S * T : SL(2, ℤ)) (ρ : ℂ) = (ρ : ℂ) + 1 := by
@@ -54,18 +48,18 @@ private lemma isPrimitiveRoot_denom_ST : IsPrimitiveRoot (denom (S * T : SL(2, �
 /-- Invariance under `S` forces vanishing at `i` when the weight is not divisible by four. -/
 lemma apply_I_eq_zero_of_slash_S (hf : f ∣[k] S = f) (hk : ¬ 4 ∣ k) :
     f UpperHalfPlane.I = 0 := by
-  apply apply_eq_zero_of_smul_eq_of_denom_zpow_ne_one (γ := (S : SL(2, ℤ))) (by simp)
-    hf (stabilizer_I.mpr (by simp))
-  rw [denom_S, coe_I, ne_eq, Complex.isPrimitiveRoot_I.zpow_eq_one_iff_dvd]
-  exact hk
+  apply eq_zero_of_mul_eq_self_right (b := (denom (S : SL(2, ℤ)) UpperHalfPlane.I ^ k)⁻¹)
+  · rwa [ne_eq, inv_eq_one, denom_S, coe_I, Complex.isPrimitiveRoot_I.zpow_eq_one_iff_dvd]
+  · have hs : (S : SL(2, ℤ)) • UpperHalfPlane.I = UpperHalfPlane.I := stabilizer_I.mpr (by simp)
+    simpa [SL_slash_apply, hs] using congrFun hf UpperHalfPlane.I
 
 /-- Invariance under `ST` forces vanishing at `ρ` when the weight is not divisible by six. -/
 lemma apply_rho_eq_zero_of_slash_ST (hf : f ∣[k] (S * T : SL(2, ℤ)) = f) (hk : ¬ 6 ∣ k) :
     f ρ = 0 := by
-  apply apply_eq_zero_of_smul_eq_of_denom_zpow_ne_one (γ := (S * T : SL(2, ℤ))) (by simp)
-    hf (stabilizer_ρ.mpr (by simp))
-  rw [ne_eq, isPrimitiveRoot_denom_ST.zpow_eq_one_iff_dvd]
-  exact hk
+  apply eq_zero_of_mul_eq_self_right (b := (denom (S * T : SL(2, ℤ)) ρ ^ k)⁻¹)
+  · rwa [ne_eq, inv_eq_one, isPrimitiveRoot_denom_ST.zpow_eq_one_iff_dvd]
+  · have hs : (S * T : SL(2, ℤ)) • ρ = ρ := stabilizer_ρ.mpr (by simp)
+    simpa [SL_slash_apply, hs] using congrFun hf ρ
 
 private lemma deriv_zpow_order_of_comp_eq_mul {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {g F u : 𝕜 → 𝕜} {x : 𝕜} (hg : AnalyticAt 𝕜 g x) (hn : deriv g x ≠ 0) (hx : g x = x)

@@ -41,12 +41,12 @@ noncomputable section
 
 /-- The q-expansion of the normalized weight-four Eisenstein series has integral coefficients. -/
 lemma E₄_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 E₄) :=
-  (E_qExpansion_mem_range_map_iff (show 3 ≤ 4 by decide) ⟨2, rfl⟩ (algebraMap ℤ ℂ)).mpr
+  (E_qExpansion_mem_range_map_iff (show 3 ≤ 4 by decide) (algebraMap ℤ ℂ)).mpr
     ⟨240, by simp [E₄_qExpansion_coeff_one]⟩
 
 /-- The q-expansion of the normalized weight-six Eisenstein series has integral coefficients. -/
 lemma E₆_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 E₆) :=
-  (E_qExpansion_mem_range_map_iff (show 3 ≤ 6 by decide) ⟨3, rfl⟩ (algebraMap ℤ ℂ)).mpr
+  (E_qExpansion_mem_range_map_iff (show 3 ≤ 6 by decide) (algebraMap ℤ ℂ)).mpr
     ⟨-504, by simp [E₆_qExpansion_coeff_one]⟩
 
 /-- The integral q-expansion of the normalized weight-four Eisenstein series. -/

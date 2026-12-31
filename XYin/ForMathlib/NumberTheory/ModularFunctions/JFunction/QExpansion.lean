@@ -86,9 +86,30 @@ lemma deltaOverQ_cuspFunction_analyticAt : AnalyticAt ℂ (cuspFunction 1 deltaO
   analyticAt_cuspFunction_zero one_pos deltaOverQ_periodic_aux deltaOverQ_mdifferentiable_aux
     (deltaOverQ_tendsto_atImInfty.isBigO_one ℝ)
 
+/-- The limit of `Δ / q` gives the same cusp value for every positive width. -/
+lemma deltaOverQ_cuspFunction_zero_of_pos {h : ℝ} (hh : 0 < h) :
+    cuspFunction h deltaOverQ 0 = 1 :=
+  cuspFunction_apply_zero_of_tendsto hh deltaOverQ_tendsto_atImInfty
+
 /-- The unit `Δ / q` has value one at the cusp. -/
 @[simp] lemma deltaOverQ_cuspFunction_zero : cuspFunction 1 deltaOverQ 0 = 1 :=
-  cuspFunction_apply_zero_of_tendsto one_pos deltaOverQ_tendsto_atImInfty
+  deltaOverQ_cuspFunction_zero_of_pos one_pos
+
+/-- Composing `Δ / q` with a function analytic at one gives an analytic cusp germ. -/
+lemma comp_deltaOverQ_cuspFunction_analyticAt {φ : ℂ → ℂ} (hφ : AnalyticAt ℂ φ 1) :
+    AnalyticAt ℂ (cuspFunction 1 (φ ∘ deltaOverQ)) 0 := by
+  have h : AnalyticAt ℂ φ (cuspFunction 1 deltaOverQ 0) := by simpa using hφ
+  exact analyticAt_cuspFunction_comp (h.comp deltaOverQ_cuspFunction_analyticAt)
+
+/-- Every integer power of `Δ / q` is analytic at the cusp. -/
+lemma zpow_deltaOverQ_cuspFunction_analyticAt (n : ℤ) :
+    AnalyticAt ℂ (cuspFunction 1 (deltaOverQ ^ n)) 0 :=
+  comp_deltaOverQ_cuspFunction_analyticAt (φ := fun z ↦ z ^ n)
+    (AnalyticAt.zpow (n := n) analyticAt_id one_ne_zero)
+
+/-- The reciprocal of `Δ / q` is analytic at the cusp. -/
+lemma inv_deltaOverQ_cuspFunction_analyticAt : AnalyticAt ℂ (cuspFunction 1 deltaOverQ⁻¹) 0 := by
+  simpa only [zpow_neg_one] using zpow_deltaOverQ_cuspFunction_analyticAt (-1)
 
 /-- The q-expansion of `Δ` is `X` times the q-expansion of `deltaOverQ = Δ / q`. -/
 lemma qExpansion_discriminant_eq_X_mul :
@@ -134,15 +155,15 @@ private lemma integralDeltaOverQ_isUnit_aux : IsUnit integralDeltaOverQ := by
 /-- The holomorphic regularization of `j` obtained by multiplying it by the q-parameter. -/
 def qj : ℍ → ℂ := fun z ↦ 𝕢 1 z * j z
 
-/-- The factorization `qj = E₄ ^ 3 * (q / Δ)` of the regularized modular invariant. -/
-lemma E₄_pow_three_mul_inv_deltaOverQ_eq_qj : E₄ ^ 3 * deltaOverQ⁻¹ = qj := by
+/-- Multiplying by the reciprocal of `Δ / q` cancels the leading q in the denominator. -/
+lemma mul_inv_deltaOverQ (f : ℍ → ℂ) :
+    f * deltaOverQ⁻¹ = fun z : ℍ ↦ 𝕢 1 z * (f z / discriminant z) := by
   funext z
-  simp [deltaOverQ_eq_qParam_inv_mul_discriminant, qj, j, div_eq_mul_inv,
-    mul_comm, mul_left_comm, mul_assoc]
+  simp [deltaOverQ_eq_qParam_inv_mul_discriminant, div_eq_mul_inv, mul_comm, mul_assoc]
 
-/-- The reciprocal of `Δ / q` is analytic at the cusp. -/
-lemma inv_deltaOverQ_cuspFunction_analyticAt : AnalyticAt ℂ (cuspFunction 1 deltaOverQ⁻¹) 0 :=
-  analyticAt_cuspFunction_inv deltaOverQ_cuspFunction_analyticAt (by simp)
+/-- The factorization `qj = E₄ ^ 3 * (q / Δ)` of the regularized modular invariant. -/
+lemma qj_eq_E₄_pow_three_mul_inv_deltaOverQ : qj = E₄ ^ 3 * deltaOverQ⁻¹ :=
+  (mul_inv_deltaOverQ ((E₄ : ℍ → ℂ) ^ 3)).symm
 
 /-- The cusp function of `E₄ ^ n` is analytic at `q = 0`. -/
 lemma E₄_pow_cuspFunction_analyticAt (n : ℕ) : AnalyticAt ℂ (cuspFunction 1 (E₄ ^ n)) 0 := by
@@ -159,7 +180,7 @@ private lemma inv_deltaOverQ_isIntegralPowerSeries_aux :
 
 /-- The q-expansion of the regularized modular invariant `qj` has integral coefficients. -/
 theorem qj_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 qj) := by
-  rw [← E₄_pow_three_mul_inv_deltaOverQ_eq_qj,
+  rw [qj_eq_E₄_pow_three_mul_inv_deltaOverQ,
     qExpansion_mul (E₄_pow_cuspFunction_analyticAt 3) inv_deltaOverQ_cuspFunction_analyticAt,
     ← ModularForm.coe_pow, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
   exact PowerSeries.HasCoeffsIn.mul (PowerSeries.HasCoeffsIn.pow E₄_isIntegralPowerSeries 3)
@@ -188,7 +209,7 @@ lemma qj_differentiableAt_of_im_pos : ∀ z : ℂ, 0 < Complex.im z →
 
 /-- Multiplying `j` by the q-parameter removes its simple pole and gives limit one. -/
 lemma qj_tendsto_atImInfty : Tendsto qj atImInfty (𝓝 (1 : ℂ)) := by
-  rw [← E₄_pow_three_mul_inv_deltaOverQ_eq_qj]
+  rw [qj_eq_E₄_pow_three_mul_inv_deltaOverQ]
   simpa using!
     ((EisensteinSeries.tendsto_E_atImInfty (k := 4)).pow 3).mul
       (deltaOverQ_tendsto_atImInfty.inv₀ one_ne_zero)
@@ -260,10 +281,12 @@ theorem integralJ_coeff (n : ℤ) :
 
 /-- Extending scalars recovers the entire analytic Laurent expansion at width one. -/
 theorem map_integralJ : integralJ.map (Int.castRingHom ℂ) = laurentqExpansion 1 j := by
-  ext n
-  simp only [HahnSeries.map_coeff, integralJ_coeff, laurentqExpansion.coeff_of_qExpansion,
-    j_poleOrder, j_toQExpansion, Nat.cast_one, Int.coe_castRingHom, Int.cast_ite,
-    Int.cast_zero, qjCoeffs_cast]
+  have hp : PowerSeries.map (Int.castRingHom ℂ) (toIntegralPowerSeries qj_isIntegralPowerSeries) =
+      toQExpansion 1 j := by
+    rw [j_toQExpansion]
+    exact map_toIntegralPowerSeries qj_isIntegralPowerSeries
+  simpa only [integralJ, j_poleOrder, Nat.cast_one] using
+    laurentqExpansion.map_of_toQExpansion (Int.castRingHom ℂ) hp
 
 /-- The Laurent q-expansion of `j` has no coefficients below degree `-1`. -/
 theorem j_laurentQExpansion_coeff_eq_zero_of_lt_neg_one {n : ℤ} (hn : n < -1) :
@@ -292,15 +315,15 @@ theorem j_laurentQExpansion_coeff (n : ℤ) : (laurentqExpansion 1 j).coeff n =
   rfl
 
 /-- Every Laurent coefficient at positive integral width belongs to any subring of ℂ. -/
-theorem j_laurentQExpansion_coeff_mem_of_width {m : ℕ} (hm : m ≠ 0) (S : Subring ℂ) (n : ℤ) :
+theorem j_laurentQExpansion_coeff_mem_of_width {m : ℕ} (hm : m ≠ 0)
+    {A : Type*} [SetLike A ℂ] [SubringClass A ℂ] (S : A) (n : ℤ) :
     (laurentqExpansion m j).coeff n ∈ S := by
-  rw [← mul_one (m : ℝ)]
-  rcases em ((m : ℤ) ∣ n) with ⟨k, rfl⟩ | hn
-  · rw [laurentqExpansion_nat_mul_coeff hm j_cuspFunction_meromorphicAt j_periodic,
-      j_laurentQExpansion_coeff]
+  have base (k : ℤ) : (laurentqExpansion 1 j).coeff k ∈ S := by
+    rw [j_laurentQExpansion_coeff]
     exact intCast_mem S _
-  · rw [laurentqExpansion_nat_mul_coeff_of_not_dvd hm j_cuspFunction_meromorphicAt j_periodic hn]
-    exact S.zero_mem
+  simpa only [mul_one] using
+    (laurentqExpansion_nat_mul_coeff_iff hm j_cuspFunction_meromorphicAt j_periodic
+      (P := (· ∈ S)) (zero_mem S)).mpr base n
 
 /-- Every Laurent q-expansion coefficient of the modular invariant `j` is an integer. -/
 theorem j_laurentQExpansion_isIntegral {n : ℤ} : ∃ m : ℤ, (laurentqExpansion 1 j).coeff n = m :=

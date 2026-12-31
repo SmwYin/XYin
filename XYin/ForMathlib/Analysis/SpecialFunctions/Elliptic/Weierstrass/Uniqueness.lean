@@ -55,8 +55,8 @@ theorem hasDerivAt_derivWeierstrassP (x : ℂ) (hx : x ∉ L.lattice) :
   -- Cancel ℘' near x and use continuity to allow ℘'(x) = 0.
   have hne : ∀ᶠ z in 𝓝[≠] x, ℘'[L] z ≠ 0 := by
     rw [← L.deriv_weierstrassP]
-    apply L.meromorphic_weierstrassP.meromorphicOn.eventually_deriv_ne_zero_of_order
-      (U := Set.univ) (x := 0) (n := -2)
+    apply MeromorphicOn.eventually_deriv_ne_zero_of_order (U := Set.univ) (x := 0) (n := -2)
+    · exact L.meromorphic_weierstrassP.meromorphicOn.deriv
     · simp [connectedComponentIn_univ, PreconnectedSpace.connectedComponent_eq_univ]
     · norm_num
     · simpa using L.order_weierstrassP 0 (zero_mem _)
@@ -151,17 +151,6 @@ lemma weierstrassP_eventuallyEq_nhdsNE {L₁ L₂ : PeriodPair}
       (by simp [connectedComponentIn_univ, PreconnectedSpace.connectedComponent_eq_univ])
       (hev.filter_mono nhdsWithin_le_nhds).frequently
 
-/-- The poles of the Weierstrass function are precisely the lattice points. -/
-theorem meromorphicOrderAt_weierstrassP_neg_iff (x : ℂ) :
-    meromorphicOrderAt ℘[L] x < 0 ↔ x ∈ L.lattice := by
-  constructor
-  · intro h
-    by_contra hx
-    exact h.not_ge (L.analyticOnNhd_weierstrassP x hx).meromorphicOrderAt_nonneg
-  · intro h
-    rw [L.order_weierstrassP x h]
-    decide
-
 /-! ### The uniqueness theorem -/
 
 /-- **Uniqueness theorem for complex lattices**: a period lattice is determined by
@@ -171,7 +160,13 @@ theorem lattice_eq_of_g₂_eq_of_g₃_eq {L₁ L₂ : PeriodPair} (hg₂ : L₁.
   have h := weierstrassP_eventuallyEq_nhdsNE
     (weierstrassP_eventuallyEq (iteratedDeriv_eq_of_invariants hg₂ hg₃))
   ext z
-  rw [← L₁.meromorphicOrderAt_weierstrassP_neg_iff, ← L₂.meromorphicOrderAt_weierstrassP_neg_iff,
-    meromorphicOrderAt_congr (h z)]
+  have pole (L : PeriodPair) : meromorphicOrderAt ℘[L] z < 0 ↔ z ∈ L.lattice := by
+    constructor
+    · contrapose!
+      exact fun hz ↦ (L.analyticOnNhd_weierstrassP z hz).meromorphicOrderAt_nonneg
+    · intro hz
+      rw [L.order_weierstrassP z hz]
+      decide
+  rw [← pole L₁, ← pole L₂, meromorphicOrderAt_congr (h z)]
 
 end PeriodPair

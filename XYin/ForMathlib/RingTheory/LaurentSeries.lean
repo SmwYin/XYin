@@ -15,6 +15,22 @@ open HahnSeries LaurentSeries
 
 public section
 
+/-- Extending the exponents by an order embedding preserves any coefficient property
+that holds for zero, the coefficient outside the range of the embedding. -/
+theorem HahnSeries.forall_coeff_embDomain_iff {Γ Δ R : Type*} [PartialOrder Γ] [PartialOrder Δ]
+    [Zero R] (e : Γ ↪o Δ) (x : HahnSeries Γ R) {P : R → Prop} (h0 : P 0) :
+    (∀ d, P ((embDomain e x).coeff d)) ↔ ∀ i, P (x.coeff i) := by
+  constructor
+  · intro h i
+    simpa only [embDomain_coeff] using h (e i)
+  · intro h d
+    by_cases hd : d ∈ Set.range e
+    · obtain ⟨i, rfl⟩ := hd
+      rw [embDomain_coeff]
+      exact h i
+    · rw [embDomain_of_notMem_range hd]
+      exact h0
+
 /-- Multiplying a power series by a Laurent monomial shifts its coefficients by any
 integer exponent `a`, with zero coefficients below `a`. -/
 theorem HahnSeries.coeff_single_mul_powerSeries {R : Type*} [Semiring R]
@@ -25,6 +41,15 @@ theorem HahnSeries.coeff_single_mul_powerSeries {R : Type*} [Semiring R]
   split
   · rfl
   · rw [show (n - a).natAbs = (n - a).toNat by omega]
+
+/-- Mapping coefficients commutes with multiplying a power series by a Laurent monomial. -/
+theorem HahnSeries.map_single_mul_powerSeries {R S : Type*} [Semiring R] [Semiring S]
+    (φ : R →+* S) (P : PowerSeries R) (r : R) (a : ℤ) :
+    (single a r * (P : LaurentSeries R)).map φ =
+      single a (φ r) * (PowerSeries.map φ P : LaurentSeries S) := by
+  ext n
+  simp only [map_coeff, coeff_single_mul_powerSeries, PowerSeries.coeff_map]
+  split <;> simp
 
 variable {R : Type*} [Semiring R] {p : ℕ} {P : PowerSeries R} {L : LaurentSeries R}
 

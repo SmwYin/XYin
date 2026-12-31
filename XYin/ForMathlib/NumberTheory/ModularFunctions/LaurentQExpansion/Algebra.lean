@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Expand
 
+public import XYin.ForMathlib.Algebra.Group.Hom
 public import XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic
 
 /-!
@@ -189,12 +190,6 @@ lemma laurentqExpansion_mul {h : ℝ} {f g : ℍ → ℂ}
 @[simp] lemma laurentqExpansion_one (h : ℝ) : laurentqExpansion h (1 : ℍ → ℂ) = 1 := by
   rw [Pi.one_def, laurentqExpansion_const, map_one]
 
-/-- The inclusion of constants agrees with the algebra structure via power series. -/
-lemma LaurentSeries.C_eq_algebraMap {R : Type*} [CommRing R] :
-    (HahnSeries.C : R →+* LaurentSeries R) = algebraMap R (LaurentSeries R) := by
-  ext a : 1
-  rw [HahnSeries.algebraMap_apply', ← PowerSeries.C_eq_algebraMap, HahnSeries.ofPowerSeries_C]
-
 namespace UpperHalfPlane
 
 /-- Laurent expansion of functions meromorphic at the width-`h` cusp, as a complex algebra map. -/
@@ -206,7 +201,7 @@ def laurentqExpansionAlgHom (h : ℝ) : cuspMeromorphicSubalgebra h →ₐ[ℂ] 
   map_one' := laurentqExpansion_one h
   commutes' a := by
     change laurentqExpansion h (fun _ : ℍ ↦ a) = _
-    rw [laurentqExpansion_const, LaurentSeries.C_eq_algebraMap]
+    rw [laurentqExpansion_const, ← LaurentSeries.algebraMap_apply ℂ]
 
 @[simp] lemma laurentqExpansionAlgHom_apply {h : ℝ} (f : cuspMeromorphicSubalgebra h) :
     laurentqExpansionAlgHom h f = laurentqExpansion h f := rfl
@@ -280,22 +275,42 @@ lemma laurentqExpansion_div {h : ℝ} {f g : ℍ → ℂ}
 /-- Laurent expansion respects pointwise integral powers. -/
 lemma laurentqExpansion_zpow {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (k : ℤ) :
-    laurentqExpansion h (fun τ ↦ f τ ^ k) = laurentqExpansion h f ^ k := by
-  obtain ⟨n, rfl | rfl⟩ := k.eq_nat_or_neg
-  · simpa only [zpow_natCast] using laurentqExpansion_pow hf n
-  · simp only [zpow_neg, zpow_natCast]
-    rw [← laurentqExpansion_pow hf, ← laurentqExpansion_inv (meromorphicAt_cuspFunction_pow hf n)]
-    rfl
+    laurentqExpansion h (fun τ ↦ f τ ^ k) = laurentqExpansion h f ^ k :=
+  map_zpow_of_map_pow_inv (laurentqExpansion h) f (laurentqExpansion_pow hf)
+    (fun n ↦ laurentqExpansion_inv (meromorphicAt_cuspFunction_pow hf (n + 1))) k
+
+/-- If the expansion of `u` is a single monomial of degree `d` with coefficient one,
+multiplying by its `k`-th power shifts an expansion by `d * k`. -/
+theorem laurentqExpansion_zpow_mul_of_eq_single {h : ℝ} {u f : ℍ → ℂ} {d : ℤ}
+    (hu : MeromorphicAt (cuspFunction h u) 0)
+    (he : laurentqExpansion h u = HahnSeries.single d 1)
+    (hf : MeromorphicAt (cuspFunction h f) 0) (k : ℤ) :
+    laurentqExpansion h (fun τ ↦ u τ ^ k * f τ) =
+      HahnSeries.single (d * k) 1 * laurentqExpansion h f := by
+  have hk : MeromorphicAt (cuspFunction h (fun τ ↦ u τ ^ k)) 0 :=
+    (hu.zpow k).congr (cuspFunction_comp_eventuallyEq h (· ^ k) u).symm
+  rw [laurentqExpansion_mul hk hf, laurentqExpansion_zpow hu, he, RatFunc.single_zpow d,
+    RatFunc.single_zpow (d * k), zpow_mul]
+
+/-- The coefficient at `n` after multiplication by a monomial power comes from `n - d * k`. -/
+theorem laurentqExpansion_zpow_mul_coeff_of_eq_single {h : ℝ} {u f : ℍ → ℂ} {d : ℤ}
+    (hu : MeromorphicAt (cuspFunction h u) 0)
+    (he : laurentqExpansion h u = HahnSeries.single d 1)
+    (hf : MeromorphicAt (cuspFunction h f) 0) (k n : ℤ) :
+    (laurentqExpansion h (fun τ ↦ u τ ^ k * f τ)).coeff n =
+      (laurentqExpansion h f).coeff (n - d * k) := by
+  rw [laurentqExpansion_zpow_mul_of_eq_single hu he hf, HahnSeries.coeff_single_mul, one_mul]
 
 /-- Every integral power of the local parameter expands to a single monomial. -/
 lemma laurentqExpansion_qParam_zpow {h : ℝ} (hh : 0 < h) (k : ℤ) :
     laurentqExpansion h (fun τ ↦ 𝕢 h τ ^ k) = HahnSeries.single k 1 := by
-  obtain ⟨n, rfl | rfl⟩ := k.eq_nat_or_neg
-  · simpa only [zpow_natCast] using laurentqExpansion_qParam_pow hh n
-  · simp only [zpow_neg, zpow_natCast]
-    have ha := (analyticAt_cuspFunction_qParam_pow (h := h) n).meromorphicAt
-    exact (laurentqExpansion_inv ha).trans (by
-      rw [laurentqExpansion_qParam_pow hh, HahnSeries.inv_single, inv_one])
+  have hu : MeromorphicAt (cuspFunction h (fun τ : ℍ ↦ 𝕢 h τ)) 0 := by
+    simpa only [pow_one] using (analyticAt_cuspFunction_qParam_pow (h := h) 1).meromorphicAt
+  have he : laurentqExpansion h (fun τ : ℍ ↦ 𝕢 h τ) = HahnSeries.single 1 1 := by
+    simpa only [pow_one, Nat.cast_one] using laurentqExpansion_qParam_pow hh 1
+  have ho : MeromorphicAt (cuspFunction h (1 : ℍ → ℂ)) 0 := meromorphicAt_cuspFunction_const h 1
+  simpa only [Pi.one_apply, one_mul, mul_one, laurentqExpansion_one] using
+    laurentqExpansion_zpow_mul_of_eq_single hu he ho k
 
 /-- Laurent q-expansion commutes with a finite pointwise sum. -/
 lemma laurentqExpansion_finset_sum {h : ℝ} {I : Type*} (s : Finset I) {f : I → ℍ → ℂ}
@@ -333,7 +348,9 @@ theorem laurentqExpansion_polynomial_eval {h : ℝ} {f : ℍ → ℂ}
   have H := (Polynomial.aeval_algHom_apply (laurentqExpansionAlgHom h) F P).symm
   rw [laurentqExpansionAlgHom_apply, Polynomial.aeval_subalgebra_coe,
     Polynomial.aeval_pi_apply] at H
-  rw [LaurentSeries.C_eq_algebraMap]
+  have hc : (HahnSeries.C : ℂ →+* LaurentSeries ℂ) = algebraMap ℂ (LaurentSeries ℂ) :=
+    RingHom.ext fun r ↦ (LaurentSeries.algebraMap_apply ℂ r).symm
+  rw [hc]
   exact H
 
 /-- Laurent expansion commutes with evaluation after mapping coefficients to the complex numbers. -/
@@ -448,6 +465,16 @@ theorem laurentqExpansion_nat_mul {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ �
     HahnSeries.embDomain_mul _ (fun _ _ ↦ by simp [mul_add]), HahnSeries.embDomain_single,
     ← HahnSeries.ofPowerSeries_expand, ← toQExpansion_nat_mul hm hmero hfper,
     poleOrder_nat_mul (m := m) hfper, natMulOrderEmbedding_apply, Nat.cast_mul, mul_neg]
+
+/-- A property satisfied by zero holds for every Laurent coefficient exactly when it
+holds for every coefficient after enlarging the period by a positive integer. -/
+theorem laurentqExpansion_nat_mul_coeff_iff {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ → ℂ}
+    (hmero : MeromorphicAt (cuspFunction h f) 0)
+    (hfper : Periodic (f ∘ UpperHalfPlane.ofComplex) h) {P : ℂ → Prop} (h0 : P 0) :
+    (∀ n, P ((laurentqExpansion ((m : ℝ) * h) f).coeff n)) ↔
+      ∀ n, P ((laurentqExpansion h f).coeff n) := by
+  rw [laurentqExpansion_nat_mul hm hmero hfper]
+  exact HahnSeries.forall_coeff_embDomain_iff _ _ h0
 
 /-- The coefficient at `m * k` for period `m * h` is the coefficient at `k` for period `h`. -/
 lemma laurentqExpansion_nat_mul_coeff {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ → ℂ}

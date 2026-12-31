@@ -31,6 +31,41 @@ section Uniqueness
 
 variable [CharZero 𝕜]
 
+/-- Agreement on every diagonal derivative determines the germ within a set. Both
+analyticity and uniqueness of differentials are local, and the centre can be an endpoint
+outside the set. -/
+theorem ContDiffWithinAt.eventuallyEq_of_iteratedFDerivWithin_diag {s : Set E} {x : E} {f g : E → F}
+    (hf : ContDiffWithinAt 𝕜 ω f s x) (hg : ContDiffWithinAt 𝕜 ω g s x)
+    (hs : ∀ᶠ y in 𝓝[insert x s] x, UniqueDiffWithinAt 𝕜 (insert x s) y)
+    (h : ∀ (n : ℕ) (v : E),
+      iteratedFDerivWithin 𝕜 n f s x (fun _ ↦ v) = iteratedFDerivWithin 𝕜 n g s x (fun _ ↦ v)) :
+    f =ᶠ[𝓝[s] x] g := by
+  obtain ⟨u, hu, hfu⟩ := hf.analyticOn
+  obtain ⟨v, hv, hgv⟩ := hg.analyticOn
+  obtain ⟨t, ho, hx, hS⟩ := mem_nhdsWithin.mp (inter_mem (inter_mem hu hv) hs)
+  rw [inter_comm] at hS
+  let S := insert x s ∩ t
+  have hf' : AnalyticOn 𝕜 f S := hfu.mono fun _ hy ↦ (hS hy).1.1
+  have hg' : AnalyticOn 𝕜 g S := hgv.mono fun _ hy ↦ (hS hy).1.2
+  have hs' : UniqueDiffOn 𝕜 S := fun _ hy ↦ (hS hy).2.inter (ho.mem_nhds hy.2)
+  have hx' : x ∈ S := ⟨mem_insert x s, hx⟩
+  obtain ⟨p, r, hp⟩ := hf' x hx'
+  obtain ⟨q, r', hq⟩ := hg' x hx'
+  have hdiag (n : ℕ) (v : E) :
+      iteratedFDerivWithin 𝕜 n f S x (fun _ ↦ v) = iteratedFDerivWithin 𝕜 n g S x (fun _ ↦ v) := by
+    simpa only [S, iteratedFDerivWithin_inter_open ho hx, iteratedFDerivWithin_insert] using h n v
+  have hmem : S ∈ 𝓝[s] x :=
+    nhdsWithin_mono x (subset_insert x s) (inter_mem_nhdsWithin _ (ho.mem_nhds hx))
+  filter_upwards [hmem, mem_nhdsWithin_of_mem_nhds (Metric.eball_mem_nhds x hp.r_pos),
+    mem_nhdsWithin_of_mem_nhds (Metric.eball_mem_nhds x hq.r_pos)] with y hy hyr hyt
+  apply (hp.hasSum_sub (y := y) ⟨mem_insert_of_mem _ hy, hyr⟩).unique
+  convert hq.hasSum_sub (y := y) ⟨mem_insert_of_mem _ hy, hyt⟩ using 1
+  funext n
+  apply smul_right_injective F (Nat.cast_ne_zero.mpr n.factorial_ne_zero : (n.factorial : 𝕜) ≠ 0)
+  simpa only [Nat.cast_smul_eq_nsmul, hp.iteratedFDerivWithin_eq_sum hf' hs' hx',
+    hq.iteratedFDerivWithin_eq_sum hg' hs' hx', Finset.sum_const, Finset.card_univ,
+    Fintype.card_perm, Fintype.card_fin] using hdiag n (y - x)
+
 /-- Within a set with unique differentials, agreeing on the diagonal of each iterated
 derivative at a point is enough to identify two analytic germs. -/
 theorem AnalyticOn.eventuallyEq_of_iteratedFDerivWithin_diag {s : Set E} {x : E} {f g : E → F}
@@ -38,18 +73,36 @@ theorem AnalyticOn.eventuallyEq_of_iteratedFDerivWithin_diag {s : Set E} {x : E}
     (h : ∀ (n : ℕ) (v : E),
       iteratedFDerivWithin 𝕜 n f s x (fun _ ↦ v) = iteratedFDerivWithin 𝕜 n g s x (fun _ ↦ v)) :
     f =ᶠ[𝓝[s] x] g := by
-  obtain ⟨p, r, hp⟩ := hf x hx
-  obtain ⟨q, t, hq⟩ := hg x hx
-  filter_upwards [self_mem_nhdsWithin,
-    mem_nhdsWithin_of_mem_nhds (Metric.eball_mem_nhds x hp.r_pos),
-    mem_nhdsWithin_of_mem_nhds (Metric.eball_mem_nhds x hq.r_pos)] with y hy hyr hyt
-  apply (hp.hasSum_sub (y := y) ⟨mem_insert_of_mem _ hy, hyr⟩).unique
-  convert hq.hasSum_sub (y := y) ⟨mem_insert_of_mem _ hy, hyt⟩ using 1
-  funext n
-  apply smul_right_injective F (Nat.cast_ne_zero.mpr n.factorial_ne_zero : (n.factorial : 𝕜) ≠ 0)
-  simpa only [Nat.cast_smul_eq_nsmul, hp.iteratedFDerivWithin_eq_sum hf hs hx,
-    hq.iteratedFDerivWithin_eq_sum hg hs hx, Finset.sum_const, Finset.card_univ,
-    Fintype.card_perm, Fintype.card_fin] using h n (y - x)
+  refine (hf.contDiffOn hs x hx).eventuallyEq_of_iteratedFDerivWithin_diag
+    (hg.contDiffOn hs x hx) ?_ h
+  rw [insert_eq_of_mem hx]
+  exact eventually_mem_nhdsWithin.mono fun _ hy ↦ hs _ hy
+
+/-- An analytic germ with all diagonal derivatives zero vanishes near its centre. -/
+theorem ContDiffAt.eventuallyEq_zero_of_iteratedFDeriv_diag {x : E} {f : E → F}
+    (hf : ContDiffAt 𝕜 ω f x)
+    (h : ∀ (n : ℕ) (v : E), iteratedFDeriv 𝕜 n f x (fun _ ↦ v) = 0) : f =ᶠ[𝓝 x] 0 := by
+  rw [← nhdsWithin_univ]
+  refine hf.contDiffWithinAt.eventuallyEq_of_iteratedFDerivWithin_diag
+    contDiffWithinAt_const ?_ ?_
+  · rw [insert_eq_of_mem (mem_univ x)]
+    exact eventually_mem_nhdsWithin.mono fun _ hy ↦ uniqueDiffOn_univ _ hy
+  · intro n v
+    simp [iteratedFDerivWithin_univ, h]
+
+/-- The difference of the two functions may be analytic even when the individual
+functions are only smooth. In that case agreement of all diagonal derivatives suffices. -/
+theorem ContDiffAt.eventuallyEq_of_iteratedFDeriv_diag_of_sub {x : E} {f g : E → F}
+    (hf : ContDiffAt 𝕜 ∞ f x) (hd : ContDiffAt 𝕜 ω (f - g) x)
+    (h : ∀ (n : ℕ) (v : E),
+      iteratedFDeriv 𝕜 n f x (fun _ ↦ v) = iteratedFDeriv 𝕜 n g x (fun _ ↦ v)) :
+    f =ᶠ[𝓝 x] g := by
+  have hg : ContDiffAt 𝕜 ∞ g x := by
+    simpa only [Pi.sub_apply, sub_sub_cancel] using hf.sub (hd.of_le le_top)
+  apply eventuallyEq_iff_sub.mpr
+  refine hd.eventuallyEq_zero_of_iteratedFDeriv_diag fun n v ↦ ?_
+  rw [iteratedFDeriv_sub_apply (hf.of_le (by simp)) (hg.of_le (by simp))]
+  simp only [sub_apply, h n v, sub_self]
 
 /-- Two locally analytic functions coincide near a point if all their iterated derivatives
 agree there on the diagonal. The target need not be complete. -/
@@ -57,14 +110,8 @@ theorem ContDiffAt.eventuallyEq_of_iteratedFDeriv_diag {x : E} {f g : E → F}
     (hf : ContDiffAt 𝕜 ω f x) (hg : ContDiffAt 𝕜 ω g x)
     (h : ∀ (n : ℕ) (v : E),
       iteratedFDeriv 𝕜 n f x (fun _ ↦ v) = iteratedFDeriv 𝕜 n g x (fun _ ↦ v)) :
-    f =ᶠ[𝓝 x] g := by
-  obtain ⟨s, hfg, hs, hx⟩ := mem_nhds_iff.mp ((hf.eventually (by simp)).and
-    (hg.eventually (by simp)))
-  have hf' : AnalyticOn 𝕜 f s := fun _ hy ↦ (hfg hy).1.analyticAt.analyticWithinAt
-  have hg' : AnalyticOn 𝕜 g s := fun _ hy ↦ (hfg hy).2.analyticAt.analyticWithinAt
-  rw [← nhdsWithin_eq_nhds.mpr (hs.mem_nhds hx)]
-  refine hf'.eventuallyEq_of_iteratedFDerivWithin_diag hg' hs.uniqueDiffOn hx fun n v ↦ ?_
-  rw [iteratedFDerivWithin_of_isOpen n hs hx, iteratedFDerivWithin_of_isOpen n hs hx, h]
+    f =ᶠ[𝓝 x] g :=
+  (hf.of_le le_top).eventuallyEq_of_iteratedFDeriv_diag_of_sub (hf.sub hg) h
 
 /-- Two functions analytic at `x` whose iterated derivatives at `x` all agree coincide on a
 neighborhood of `x`. -/
@@ -80,15 +127,20 @@ end Uniqueness
 /-- In the Leibniz rule for `(z - x)^m • g z` at `x` within `s`, only the term differentiating
 the centred power exactly `m` times can contribute. -/
 theorem iteratedDerivWithin_sub_pow_smul {s : Set 𝕜} {x : 𝕜} {n m : ℕ} {g : 𝕜 → E}
-    (hx : x ∈ s) (hs : UniqueDiffOn 𝕜 s) (hg : ContDiffWithinAt 𝕜 n g s x) :
+    (hs : UniqueDiffOn 𝕜 (insert x s)) (hg : ContDiffWithinAt 𝕜 n g s x) :
     iteratedDerivWithin n (fun z ↦ (z - x) ^ m • g z) s x =
       (n.descFactorial m : 𝕜) • iteratedDerivWithin (n - m) g s x := by
-  have hp (i : ℕ) : iteratedDerivWithin i (fun z ↦ (z - x) ^ m) s x =
+  suffices iteratedDerivWithin n (fun z ↦ (z - x) ^ m • g z) (insert x s) x =
+      (n.descFactorial m : 𝕜) • iteratedDerivWithin (n - m) g (insert x s) x by
+    simpa only [iteratedDerivWithin, iteratedFDerivWithin_insert] using this
+  have hx := mem_insert x s
+  have hp (i : ℕ) : iteratedDerivWithin i (fun z ↦ (z - x) ^ m) (insert x s) x =
       ((if i = m then m.factorial else 0 : ℕ) : 𝕜) := by
     rw [iteratedDerivWithin_eq_iteratedDeriv hs (by fun_prop) hx,
       iteratedDeriv_comp_sub_const i (· ^ m) x]
     simp only [sub_self, iteratedDeriv_fun_pow_zero]
-  refine (iteratedDerivWithin_smul (f := fun z ↦ (z - x) ^ m) hx hs (by fun_prop) hg).trans ?_
+  refine (iteratedDerivWithin_smul (f := fun z ↦ (z - x) ^ m) hx hs (by fun_prop)
+    hg.insert).trans ?_
   rw [Finset.sum_eq_single m]
   · rw [hp, ite_eq_left rfl, ← Nat.cast_smul_eq_nsmul 𝕜, ← mul_smul, ← Nat.cast_mul,
       mul_comm (n.choose m), Nat.descFactorial_eq_factorial_mul_choose]
@@ -105,4 +157,5 @@ theorem iteratedDeriv_sub_pow_smul {x : 𝕜} {n m : ℕ} {g : 𝕜 → E}
     iteratedDeriv n (fun z ↦ (z - x) ^ m • g z) x =
       (n.descFactorial m : 𝕜) • iteratedDeriv (n - m) g x := by
   simpa only [iteratedDerivWithin_univ] using
-    iteratedDerivWithin_sub_pow_smul (m := m) (Set.mem_univ x) uniqueDiffOn_univ hg.contDiffWithinAt
+    iteratedDerivWithin_sub_pow_smul (s := univ) (m := m)
+      (by rw [insert_eq_of_mem (mem_univ x)]; exact uniqueDiffOn_univ) hg.contDiffWithinAt

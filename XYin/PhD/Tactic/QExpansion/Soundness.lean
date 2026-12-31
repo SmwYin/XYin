@@ -291,7 +291,7 @@ theorem qjQExpansion_link :
     mapAlgHom (Algebra.ofId ℤ ℂ) qjQExpansion = qExpansion 1 qj := by
   rw [qjQExpansion, qj_series_eq, map_mul, map_pow, E₄_int_link, inv_deltaOverQ_qexpansion_link,
     ← E₄_pow_three_qExpansion, ← qExpansion_mul (E₄_pow_cuspFunction_analyticAt 3)
-      inv_deltaOverQ_cuspFunction_analyticAt, E₄_pow_three_mul_inv_deltaOverQ_eq_qj]
+      inv_deltaOverQ_cuspFunction_analyticAt, ← qj_eq_E₄_pow_three_mul_inv_deltaOverQ]
 
 /-- Coefficientwise form of `qjQExpansion_link`. -/
 theorem qj_qxp_coeff_link (n : ℕ) :

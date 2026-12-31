@@ -28,28 +28,33 @@ open Filter Topology
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {f : 𝕜 → 𝕜}
 
-/-- Remove the principal part of a solution of `u'' = 6u² - c` at a double pole. -/
-theorem sq_mul_deriv_deriv_of_quadratic_ode {c : 𝕜 → 𝕜} (h0 : f 0 = 0)
-    (hf : ∀ᶠ z in 𝓝[≠] (0 : 𝕜), DifferentiableAt 𝕜 f z)
-    (h : ∀ᶠ z in 𝓝[≠] (0 : 𝕜), HasDerivAt (deriv (fun w ↦ f w + 1 / w ^ 2))
-      (6 * (f z + 1 / z ^ 2) ^ 2 - c z) z) :
-    (fun z ↦ z ^ 2 * deriv (deriv f) z) =ᶠ[𝓝 (0 : 𝕜)]
-      fun z ↦ 6 * (z ^ 2 * (f z * f z)) + 12 * f z - c z * z ^ 2 := by
+/-- Remove the principal part at an arbitrary double pole `a`. The condition `12 * f a = 0`
+is exactly the equation at the centre after clearing denominators. -/
+theorem sq_mul_deriv_deriv_of_quadratic_ode_at {c : 𝕜 → 𝕜} {a : 𝕜} (h0 : 12 * f a = 0)
+    (hf : ∀ᶠ z in 𝓝[≠] a, DifferentiableAt 𝕜 f z)
+    (h : ∀ᶠ z in 𝓝[≠] a, HasDerivAt (deriv (fun w ↦ f w + 1 / (w - a) ^ 2))
+      (6 * (f z + 1 / (z - a) ^ 2) ^ 2 - c z) z) :
+    (fun z ↦ (z - a) ^ 2 * deriv (deriv f) z) =ᶠ[𝓝 a]
+      fun z ↦ 6 * ((z - a) ^ 2 * (f z * f z)) + 12 * f z - c z * (z - a) ^ 2 := by
   refine eventuallyEq_nhds_of_eventuallyEq_nhdsNE ?_ (by simp [h0])
   filter_upwards [self_mem_nhdsWithin, h,
     (eventually_nhdsWithin_iff.mp hf).eventually_nhds.filter_mono nhdsWithin_le_nhds]
-    with z (hz : z ≠ 0) hd he
-  have hd' : HasDerivAt (fun w ↦ deriv f w - 2 / w ^ 3)
-      (6 * (f z + 1 / z ^ 2) ^ 2 - c z) z := by
+    with z (hz : z ≠ a) hd he
+  have hd' : HasDerivAt (fun w ↦ deriv f w - 2 / (w - a) ^ 3)
+      (6 * (f z + 1 / (z - a) ^ 2) ^ 2 - c z) z := by
     refine hd.congr_of_eventuallyEq ?_
     filter_upwards [eventually_ne_nhds hz, he] with w hw hdw
-    have hp : HasDerivAt (fun t : 𝕜 ↦ 1 / t ^ 2) (-2 / w ^ 3) w := by
-      convert (hasDerivAt_const w (1 : 𝕜)).div (hasDerivAt_pow 2 w) (pow_ne_zero 2 hw) using 1
+    have hp : HasDerivAt (fun t : 𝕜 ↦ 1 / (t - a) ^ 2) (-2 / (w - a) ^ 3) w := by
+      have hw' := sub_ne_zero.mpr hw
+      convert (hasDerivAt_const w (1 : 𝕜)).div
+        (((hasDerivAt_id' w).sub_const a).fun_pow 2) (pow_ne_zero 2 hw') using 1
       norm_num
       field_simp
     rw [((hdw hw).hasDerivAt.fun_add hp).deriv, neg_div, sub_eq_add_neg]
-  have hp : HasDerivAt (fun w : 𝕜 ↦ 2 / w ^ 3) (-6 / z ^ 4) z := by
-    convert (hasDerivAt_const z (2 : 𝕜)).div (hasDerivAt_pow 3 z) (pow_ne_zero 3 hz) using 1
+  have hz' := sub_ne_zero.mpr hz
+  have hp : HasDerivAt (fun w : 𝕜 ↦ 2 / (w - a) ^ 3) (-6 / (z - a) ^ 4) z := by
+    convert (hasDerivAt_const z (2 : 𝕜)).div
+      (((hasDerivAt_id' z).sub_const a).fun_pow 3) (pow_ne_zero 3 hz') using 1
     norm_num
     field_simp
     ring
@@ -58,6 +63,16 @@ theorem sq_mul_deriv_deriv_of_quadratic_ode {c : 𝕜 → 𝕜} (h0 : f 0 = 0)
   rw [eq]
   field_simp
   ring
+
+/-- Remove the principal part of a solution of `u'' = 6u² - c` at a double pole. -/
+theorem sq_mul_deriv_deriv_of_quadratic_ode {c : 𝕜 → 𝕜} (h0 : f 0 = 0)
+    (hf : ∀ᶠ z in 𝓝[≠] (0 : 𝕜), DifferentiableAt 𝕜 f z)
+    (h : ∀ᶠ z in 𝓝[≠] (0 : 𝕜), HasDerivAt (deriv (fun w ↦ f w + 1 / w ^ 2))
+      (6 * (f z + 1 / z ^ 2) ^ 2 - c z) z) :
+    (fun z ↦ z ^ 2 * deriv (deriv f) z) =ᶠ[𝓝 (0 : 𝕜)]
+      fun z ↦ 6 * (z ^ 2 * (f z * f z)) + 12 * f z - c z * z ^ 2 := by
+  simpa only [sub_zero] using sq_mul_deriv_deriv_of_quadratic_ode_at
+    (a := 0) (f := f) (c := c) (by simp [h0]) hf (by simpa only [sub_zero] using h)
 
 /-- The coefficient recurrence for the regular part when the forcing term is affine.
 The constant term contributes only in degree two and the linear term only in degree three. -/

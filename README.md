@@ -40,6 +40,9 @@ modular forms repository. The current focus is **Cox Theorem 11.1**.
   import [HasCoeffsIn](XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean).
   The predicate `PowerSeries.HasCoeffsIn R A f` supports operations such as `hf.mul hg`.
   Integer lifts exist over any target ring when the coefficients are integer images.
+  The [lemmas on multiplicative maps](XYin/ForMathlib/Algebra/Group/Hom.lean)
+  give divisibility criteria for coefficient lifts and an integer power criterion
+  for Laurent expansions.
 - The [Dashboard](progress/index.html) shows the import graph, alternative implementations
   and historical records. See the [Dashboard guide](progress/README.md) to refresh it.
   The [declaration ledger](progress/forMathlib-review.tsv) tracks the decisions and

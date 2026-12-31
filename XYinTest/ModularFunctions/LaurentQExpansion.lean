@@ -60,6 +60,21 @@ example : laurentqExpansion 1 (fun τ ↦ Function.Periodic.qParam 1 τ ^ (-3 : 
     HahnSeries.single (-3) 1 :=
   laurentqExpansion_qParam_zpow one_pos _
 
+-- An inverse cube of a degree-two monomial shifts the source index up by six.
+example {h : ℝ} {u f : ℍ → ℂ} (hu : MeromorphicAt (cuspFunction h u) 0)
+    (he : laurentqExpansion h u = HahnSeries.single 2 1)
+    (hf : MeromorphicAt (cuspFunction h f) 0) (n : ℤ) :
+    (laurentqExpansion h (fun τ ↦ u τ ^ (-3 : ℤ) * f τ)).coeff n =
+      (laurentqExpansion h f).coeff (n + 6) := by
+  rw [laurentqExpansion_zpow_mul_coeff_of_eq_single hu he hf]
+  norm_num
+
+example {h : ℝ} (hh : 0 < h) : cuspFunction h deltaOverQ 0 = 1 :=
+  deltaOverQ_cuspFunction_zero_of_pos hh
+
+example : AnalyticAt ℂ (cuspFunction 1 (deltaOverQ ^ (-2 : ℤ))) 0 :=
+  zpow_deltaOverQ_cuspFunction_analyticAt _
+
 -- A zero of positive order contributes a power of X in the recovered power series.
 example {R : Type*} [Semiring R] (P : PowerSeries R) :
     P = PowerSeries.X ^ (P : LaurentSeries R).order.toNat *
@@ -69,5 +84,11 @@ example {R : Type*} [Semiring R] (P : PowerSeries R) :
 
 -- The integral lift exists even over the semiring of natural numbers for E₄.
 example : qExpansion 1 ModularForm.E₄ ∈ Set.range (PowerSeries.map (Nat.castRingHom ℂ)) :=
-  (EisensteinSeries.E_qExpansion_mem_range_map_iff (show 3 ≤ 4 by decide) ⟨2, rfl⟩
+  (EisensteinSeries.E_qExpansion_mem_range_map_iff (show 3 ≤ 4 by decide)
     (Nat.castRingHom ℂ)).mpr ⟨240, by simp [ModularForm.E₄_qExpansion_coeff_one]⟩
+
+-- The criterion also covers odd weights.
+example {R : Type*} [Semiring R] (φ : R →+* ℂ) :
+    qExpansion 1 (ModularForm.E (show 3 ≤ 3 from le_rfl)) ∈ Set.range (PowerSeries.map φ) ↔
+      (qExpansion 1 (ModularForm.E (show 3 ≤ 3 from le_rfl))).coeff 1 ∈ Set.range φ :=
+  EisensteinSeries.E_qExpansion_mem_range_map_iff le_rfl φ

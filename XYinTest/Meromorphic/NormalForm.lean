@@ -7,6 +7,7 @@ module
 
 public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Normalization
 public import XYin.ForMathlib.Geometry.Manifold.Meromorphic.Arithmetic
+import Mathlib.Analysis.Meromorphic.IsolatedZeros
 
 /-! # Normalisation and the limitations of pointwise operations -/
 
@@ -54,7 +55,8 @@ example {f : ℝ → ℝ} (hf : MeromorphicNFAt f 0) {C : ℝ}
 -- Agreement arbitrarily close to the centre determines the vector value at the centre.
 example {f g : 𝕜 → E} (hf : MeromorphicNFAt f 0) (hg : MeromorphicNFAt g 0)
     (he : ∃ᶠ z in 𝓝[≠] (0 : 𝕜), f z = g z) : f 0 = g 0 :=
-  ((hf.frequently_eq_iff_eventuallyEq hg).mp he).eq_of_nhds
+  ((hf.eventuallyEq_nhdsNE_iff_eventuallyEq_nhds hg).mp
+    ((hf.meromorphicAt.frequently_eq_iff_eventuallyEq hg.meromorphicAt).mp he)).eq_of_nhds
 
 example (f : M → E) (hf : MMeromorphic 𝕜 f) :
     ∃! g : M → E, MMeromorphicNF 𝕜 g ∧ f =ᶠ[codiscrete M] g :=

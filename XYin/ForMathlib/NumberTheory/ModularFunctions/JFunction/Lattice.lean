@@ -88,12 +88,12 @@ end ZLattice
 
 namespace PeriodPair
 
-/-- Any action by real-linear automorphisms acts on period pairs through both coordinates. -/
-abbrev mulActionOfDistribMulAction (G : Type*) [Group G] [DistribMulAction G ℂ]
-    [SMulCommClass G ℝ ℂ] : MulAction G PeriodPair :=
+/-- A monoid acting by injective real-linear maps acts on both coordinates of a period pair. -/
+abbrev mulActionOfDistribMulAction (G : Type*) [Monoid G] [DistribMulAction G ℂ]
+    [SMulCommClass G ℝ ℂ] [IsLeftCancelSMul G ℂ] : MulAction G PeriodPair :=
   letI : SMul G PeriodPair := ⟨fun a L ↦ ⟨a • L.ω₁, a • L.ω₂, by
-    let e := DistribMulAction.toLinearEquiv ℝ ℂ a
-    convert L.indep.map' e.toLinearMap (LinearMap.ker_eq_bot.mpr e.injective) using 1
+    let e := DistribMulAction.toModuleEnd ℝ ℂ a
+    convert L.indep.map' e (LinearMap.ker_eq_bot.mpr (IsSMulRegular.all a)) using 1
     ext i
     fin_cases i <;> rfl⟩⟩
   Function.Injective.mulAction (fun L : PeriodPair ↦ (L.ω₁, L.ω₂))
@@ -155,13 +155,9 @@ def smulLatticeEquiv (a : ℂˣ) (L : PeriodPair) : L.lattice ≃ₗ[ℤ] (a •
   rw [smulLatticeEquiv, LinearEquiv.ofSubmodules_symm_apply]
   simpa using Units.symm_mulLeftLinearEquiv_apply ℤ a (x : ℂ)
 
-/-- Scaling the period pair scales its lattice as an unbased subgroup. -/
-theorem smul_lattice (a : ℂˣ) (L : PeriodPair) : a • L.lattice = (a • L).lattice :=
-  map_lattice_mulLeftLinearEquiv a L
-
 /-- Eisenstein sums have weight `n` under scaling. -/
 theorem G_smul (L : PeriodPair) (a : ℂˣ) (n : ℕ) : (a • L).G n = ((a : ℂ) ^ n)⁻¹ * L.G n :=
-  ZLattice.G_smul a (smul_lattice a L) n
+  ZLattice.G_smul a (map_lattice_mulLeftLinearEquiv a L) n
 
 /-- Weight four scaling allows an arbitrary basis of the target lattice. -/
 theorem g₂_eq_of_smul_lattice_eq {L M : PeriodPair} (a : ℂˣ) (h : a • L.lattice = M.lattice) :
@@ -175,41 +171,39 @@ theorem g₃_eq_of_smul_lattice_eq {L M : PeriodPair} (a : ℂˣ) (h : a • L.l
 
 /-- The invariant `g₂` has weight four under scaling. -/
 theorem g₂_smul (L : PeriodPair) (a : ℂˣ) : (a • L).g₂ = ((a : ℂ) ^ 4)⁻¹ * L.g₂ :=
-  g₂_eq_of_smul_lattice_eq a (smul_lattice a L)
+  g₂_eq_of_smul_lattice_eq a (map_lattice_mulLeftLinearEquiv a L)
 
 /-- The invariant `g₃` has weight six under scaling. -/
 theorem g₃_smul (L : PeriodPair) (a : ℂˣ) : (a • L).g₃ = ((a : ℂ) ^ 6)⁻¹ * L.g₃ :=
-  g₃_eq_of_smul_lattice_eq a (smul_lattice a L)
+  g₃_eq_of_smul_lattice_eq a (map_lattice_mulLeftLinearEquiv a L)
 
 /-- The lattice discriminant has weight twelve under scaling. -/
 theorem discriminant_smul (L : PeriodPair) (a : ℂˣ) :
     (a • L).discriminant = ((a : ℂ) ^ 12)⁻¹ * L.discriminant :=
-  ZLattice.discriminant_smul a (smul_lattice a L)
+  ZLattice.discriminant_smul a (map_lattice_mulLeftLinearEquiv a L)
 
 /-- Cox Theorem 10.9, easy direction. -/
 theorem j_eq_of_homothetic {L M : PeriodPair} (h : L.Homothetic M) : L.j = M.j := by
   obtain ⟨a, ha⟩ := h
-  exact (ZLattice.j_smul a ((smul_lattice a L).trans ha)).symm
+  exact (ZLattice.j_smul a ((map_lattice_mulLeftLinearEquiv a L).trans ha)).symm
 
 /-- The lattice `j`-invariant is homothety-invariant. -/
 theorem j_smul (L : PeriodPair) (a : ℂˣ) : (a • L).j = L.j :=
-  ZLattice.j_smul a (smul_lattice a L)
+  ZLattice.j_smul a (map_lattice_mulLeftLinearEquiv a L)
 
 /-- The lattice `j`-invariant is independent of the chosen ordered period basis. -/
 theorem j_congr {L M : PeriodPair} (h : L.lattice = M.lattice) : L.j = M.j :=
   congrArg ZLattice.j h
 
-/-- The normalised periods `[1, z]` for any nonreal number `z`. -/
-abbrev ofImNeZero (z : ℂ) (hz : z.im ≠ 0) : PeriodPair where
-  ω₁ := 1
-  ω₂ := z
-  indep := (LinearIndependent.pair_iff' one_ne_zero).mpr fun a h ↦
-    hz (congrArg Complex.im (h.symm.trans (Algebra.algebraMap_eq_smul_one (A := ℂ) a).symm))
-
 end PeriodPair
 
 /-- The normalized period pair `[1, τ]`. -/
-def UpperHalfPlane.periodPair (τ : ℍ) : PeriodPair := .ofImNeZero τ τ.im_ne_zero
+def UpperHalfPlane.periodPair (τ : ℍ) : PeriodPair where
+  ω₁ := 1
+  ω₂ := τ
+  indep := (LinearIndependent.pair_iff' one_ne_zero).mpr fun a h ↦
+    τ.im_ne_zero <| congrArg Complex.im
+      (h.symm.trans (Algebra.algebraMap_eq_smul_one (A := ℂ) a).symm)
 
 /-- The lattice sum for an arbitrary first period in terms of the normalised Eisenstein series. -/
 theorem PeriodPair.G_eq_E_of_period_ratio (L : PeriodPair) (τ : ℍ)
@@ -326,11 +320,19 @@ theorem IsZLattice.exists_smul_eq_span_one (M : Submodule ℤ ℂ)
     simp [Set.smul_set_insert, Set.smul_set_singleton, smul_eq_mul, inv_mul_cancel₀ h₀,
       inv_mul_eq_div]
 
-/-- Every complex period lattice is homothetic to `[1,τ]` for some `τ ∈ ℍ`. -/
-theorem exists_homothetic_periodPair (L : PeriodPair) :
-    ∃ τ : ℍ, L.Homothetic (UpperHalfPlane.periodPair τ) := by
-  obtain ⟨τ, a, ha⟩ := IsZLattice.exists_smul_eq_span_one L.lattice
-  exact ⟨τ, a, (PeriodPair.smul_lattice a L).symm.trans ha⟩
+/-- A single parameter normalises a full lattice and realises its analytic j-invariant. -/
+theorem ZLattice.exists_smul_eq_span_one_and_j_eq (A : Submodule ℤ ℂ)
+    [DiscreteTopology A] [IsZLattice ℝ A] :
+    ∃ τ : ℍ, ∃ a : ℂˣ,
+      a • A = Submodule.span ℤ {1, (τ : ℂ)} ∧ ZLattice.j A = _root_.j τ := by
+  obtain ⟨τ, a, ha⟩ := IsZLattice.exists_smul_eq_span_one A
+  exact ⟨τ, a, ha, (ZLattice.j_smul a ha).symm.trans (j_eq_periodPair_j τ).symm⟩
+
+/-- The normalised period pair is homothetic to the original pair and has the same j-value. -/
+theorem exists_homothetic_periodPair_and_j_eq (L : PeriodPair) :
+    ∃ τ : ℍ, L.Homothetic τ.periodPair ∧ L.j = j τ := by
+  obtain ⟨τ, a, ha, hj⟩ := ZLattice.exists_smul_eq_span_one_and_j_eq L.lattice
+  exact ⟨τ, ⟨a, (PeriodPair.map_lattice_mulLeftLinearEquiv a L).symm.trans ha⟩, hj⟩
 
 /-- Every full complex lattice has nonzero discriminant. -/
 theorem ZLattice.discriminant_ne_zero (A : Submodule ℤ ℂ) [DiscreteTopology A] [IsZLattice ℝ A] :
@@ -346,8 +348,8 @@ theorem ZLattice.discriminant_ne_zero (A : Submodule ℤ ℂ) [DiscreteTopology 
 /-- The invariant of a full complex lattice is an analytic modular invariant. -/
 theorem ZLattice.exists_j_eq (A : Submodule ℤ ℂ) [DiscreteTopology A] [IsZLattice ℝ A] :
     ∃ τ : ℍ, ZLattice.j A = _root_.j τ := by
-  obtain ⟨τ, a, ha⟩ := IsZLattice.exists_smul_eq_span_one A
-  exact ⟨τ, (ZLattice.j_smul a ha).symm.trans (j_eq_periodPair_j τ).symm⟩
+  obtain ⟨τ, _, _, hj⟩ := ZLattice.exists_smul_eq_span_one_and_j_eq A
+  exact ⟨τ, hj⟩
 
 /-- Cox Proposition 10.7: the discriminant of a complex lattice never vanishes. -/
 theorem PeriodPair.discriminant_ne_zero (L : PeriodPair) : L.discriminant ≠ 0 :=

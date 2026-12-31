@@ -5,7 +5,6 @@ Authors: Xiangmiao Yin
 -/
 module
 
-public import XYin.ForMathlib.Analysis.Complex.Periodic
 public import XYin.ForMathlib.Analysis.Meromorphic.Deriv
 public import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 

@@ -24,6 +24,13 @@
   ],
   "projects": [
     {
+      "id": "fm-algebra",
+      "categoryId": "formathlib",
+      "parentId": null,
+      "label": "Algebra",
+      "description": "Multiplicative maps, integer powers and divisibility in semigroups."
+    },
+    {
       "id": "fm-analysis",
       "categoryId": "formathlib",
       "parentId": null,
@@ -362,6 +369,19 @@
   ],
   "approaches": [
     {
+      "id": "fm-hom",
+      "projectId": "fm-algebra",
+      "label": "Multiplicative maps",
+      "description": "Preservation of integer powers at a single element and divisibility criteria for membership in the range of a multiplicative map.",
+      "environmentId": "xyin",
+      "role": "shared",
+      "entryModules": [
+        "XYin.ForMathlib.Algebra.Group.Hom"
+      ],
+      "kind": "library",
+      "targetId": null
+    },
+    {
       "id": "fm-qexp",
       "projectId": "fm-number-theory-qexp",
       "label": "Shared q-expansions",
@@ -382,7 +402,7 @@
       "id": "fm-laurent",
       "projectId": "fm-number-theory-laurent",
       "label": "Shared Laurent q-expansions",
-      "description": "Laurent expansion preserves inversion, division and integral powers even for a zero germ. Signed orders recover the leading coefficient. One sufficiently small circle computes all the coefficients of a regularised germ.",
+      "description": "Laurent expansion preserves inversion, division and integral powers even for a zero germ. Monomials shift coefficient indices. A lift of the regular part gives a lift of the full series. One sufficiently small circle computes every coefficient of a regularised germ.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -418,7 +438,7 @@
       "id": "fm-j",
       "projectId": "fm-number-theory-j",
       "label": "Shared j-function",
-      "description": "The integral Laurent series of j specialises to the analytic expansion. A change of width reindexes the same series in Cox. A single slash identity controls values and signed orders at elliptic points. Lattice sums give the scaling and period-ratio formulas.",
+      "description": "The integral Laurent series of j specialises to the analytic expansion. A change of width reindexes the same series in Cox. A single slash identity controls values and signed orders at elliptic points. Lattice normalisation gives the homothety and j-value for the same period ratio.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -451,7 +471,7 @@
       "id": "fm-coeffs",
       "projectId": "fm-ring-theory-coeffs",
       "label": "Power series and HasCoeffsIn",
-      "description": "Coefficientwise divisibility controls scalar multiplication after a change of semiring, including localisation. The Eisenstein series criterion uses the linear coefficient to lift the entire expansion.",
+      "description": "Coefficientwise divisibility controls scalar multiplication after a change of semiring, including localisation. For level-one Eisenstein series of any weight at least three, lifting the linear coefficient suffices to lift the entire expansion.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -853,6 +873,12 @@
       "pattern": "XYinTest.lean",
       "projectId": "others-support",
       "approachId": null
+    },
+    {
+      "id": "fm-algebra",
+      "pattern": "XYin/ForMathlib/Algebra/**/*.lean",
+      "projectId": "fm-algebra",
+      "approachId": "fm-hom"
     },
     {
       "id": "fm-analysis",
@@ -1698,6 +1724,7 @@
     }
   ],
   "discoveredForMathlibDirectories": [
+    "Algebra",
     "Analysis",
     "Geometry",
     "LinearAlgebra",

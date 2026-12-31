@@ -217,13 +217,11 @@ theorem theorem_11_23 (m : ℕ+) (u v : ℂ) :
     exact ⟨UpperHalfPlane.periodPair τ, S, hS,
       hτ.symm.trans (j_eq_periodPair_j τ)⟩
   · rintro ⟨L, S, rfl, rfl⟩
-    obtain ⟨τ, a, ha⟩ := exists_homothetic_periodPair L
+    obtain ⟨τ, ⟨a, ha⟩, hLj⟩ := exists_homothetic_periodPair_and_j_eq L
     let T : PeriodPair.CyclicSublattice (UpperHalfPlane.periodPair τ) m :=
       (S.scale a).ofLatticeEq ha
     have hTj : T.j = S.j :=
       ((S.scale a).j_ofLatticeEq ha).trans (S.j_scale a)
-    have hLj : L.j = j τ :=
-      (PeriodPair.j_eq_of_homothetic ⟨a, ha⟩).trans (j_eq_periodPair_j τ).symm
     rw [hLj]
     exact (modularPolynomialC_zero_iff_normalizedCyclicSublattice m τ S.j).mpr
       ⟨T, hTj.symm⟩

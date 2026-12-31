@@ -396,6 +396,15 @@ lemma analyticAt_cuspFunction_iff_poleOrder_eq_zero {h : ℝ} {f : ℍ → ℂ}
 
 /-! ### Coefficients of the Laurent q-expansion -/
 
+/-- A lift of the regular part gives a lift of the entire Laurent expansion after shifting
+by the negative pole order. -/
+theorem laurentqExpansion.map_of_toQExpansion {R : Type*} [Semiring R] (φ : R →+* ℂ)
+    {P : PowerSeries R} {h : ℝ} {f : ℍ → ℂ} (hp : PowerSeries.map φ P = toQExpansion h f) :
+    (HahnSeries.single (-(poleOrder h f : ℤ)) 1 * (P : LaurentSeries R)).map φ =
+      laurentqExpansion h f := by
+  rw [HahnSeries.map_single_mul_powerSeries, map_one, hp]
+  rfl
+
 /-- Every Laurent coefficient, as an `if`: zero below `-poleOrder h f`, a coefficient of
 `toQExpansion h f` from there on. -/
 lemma laurentqExpansion.coeff_of_qExpansion (h : ℝ) (f : ℍ → ℂ) (n : ℤ) :

@@ -10,6 +10,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
+from check_review import check as check_review
 from generate import collect_snapshot, discover_formathlib_projects, generate, parse_import_entries, parse_imports, validate_config
 from server import ConfigConflict, Dashboard, handler_for
 
@@ -320,6 +321,16 @@ class DiscoveryTests(unittest.TestCase):
             self.assertNotIn("Topology", dashboard.state["config"]["discoveredForMathlibDirectories"])
 
 
+class ReviewLedgerTests(unittest.TestCase):
+    def test_flag_replacement_that_has_itself_been_retired(self):
+        retired = {"当前文件": "", "原文件": "A.lean", "处理状态": "合并"}
+        rows = [dict(retired, 编号="152", 评估时名称="A", 当前名称或替代接口="B"),
+                dict(retired, 编号="N005", 评估时名称="B", 当前名称或替代接口="Mathlib.C")]
+        self.assertEqual(check_review(rows, []), ["152 points to retired name B"])
+        rows[0]["当前名称或替代接口"] = "Mathlib.C"
+        self.assertEqual(check_review(rows, []), [])
+
+
 class SnapshotTests(unittest.TestCase):
     def test_declaration_board_keeps_old_assessments_separate(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -334,6 +345,32 @@ class SnapshotTests(unittest.TestCase):
             self.assertEqual(board["counts"], {"Current declarations": 3,
                                                 "Retired names": 1,
                                                 "Original assessments": 2})
+
+    def test_declaration_board_counts_completed_followups_and_decisions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture(root)
+            ledger = root / "progress/forMathlib-review.tsv"
+            ledger.write_text(
+                "当前文件\t原评估\t补评进度\t补评结论\t处理状态\n"
+                "A.lean\tYES-add-as-is\t\t\t保留\n"
+                "B.lean\t未独立评估\t已独立评估\tNO-composable-from-mathlib\t保留\n"
+                "\t未独立评估\t已独立评估\tNO-mathlib-has-it\t删除\n"
+                "C.lean\t未独立评估\t已独立评估\tYES-but-generalise-first\t新增\n"
+                "D.lean\t未独立评估\t评估中\t\t推广\n"
+                "E.lean\t未独立评估\t已独立评估\tYES-but-generalise-first\t推广\n"
+                "F.lean\t未独立评估\t已独立评估\tYES-but-generalise-first\t复用\n",
+                encoding="utf-8")
+            board = next(b for b in collect_snapshot(root)["boards"]
+                         if b["id"] == "formathlib-review")
+            self.assertEqual(board["counts"], {"Current declarations": 6,
+                                                "Retired names": 1,
+                                                "Original assessments": 1,
+                                                "Follow-up assessments": 5,
+                                                "Retired after follow-up": 1,
+                                                "Kept after follow-up": 1,
+                                                "Generalised after follow-up": 1,
+                                                "Reused after follow-up": 1})
 
     def test_cox_board_follows_moved_modules_only_when_they_exist(self):
         with tempfile.TemporaryDirectory() as directory:

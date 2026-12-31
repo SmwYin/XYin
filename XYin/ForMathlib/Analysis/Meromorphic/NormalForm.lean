@@ -34,14 +34,6 @@ theorem MeromorphicNFAt.neg (hf : MeromorphicNFAt f x) : MeromorphicNFAt (-f) x 
 theorem MeromorphicNFOn.neg (hf : MeromorphicNFOn f U) : MeromorphicNFOn (-f) U :=
   fun _ hz ↦ (hf hz).neg
 
-/-- If two normal representatives agree arbitrarily close to `x` away from `x`, then
-they agree on a whole neighborhood, including the value at `x`. -/
-theorem MeromorphicNFAt.frequently_eq_iff_eventuallyEq {g : 𝕜 → E}
-    (hf : MeromorphicNFAt f x) (hg : MeromorphicNFAt g x) :
-    (∃ᶠ z in 𝓝[≠] x, f z = g z) ↔ f =ᶠ[𝓝 x] g :=
-  (hf.meromorphicAt.frequently_eq_iff_eventuallyEq hg.meromorphicAt).trans
-    (hf.eventuallyEq_nhdsNE_iff_eventuallyEq_nhds hg)
-
 /-- On a set without isolated points, codiscrete agreement of normal representatives
 implies pointwise agreement. -/
 theorem MeromorphicNFOn.eqOn_of_eventuallyEq_codiscreteWithin {g : 𝕜 → E}
@@ -50,7 +42,8 @@ theorem MeromorphicNFOn.eqOn_of_eventuallyEq_codiscreteWithin {g : 𝕜 → E}
   intro x hx
   have := accPt_principal_iff_nhdsWithin.mp (hU x hx)
   apply EventuallyEq.eq_of_nhds
-  apply ((hf hx).frequently_eq_iff_eventuallyEq (hg hx)).mp
+  apply ((hf hx).eventuallyEq_nhdsNE_iff_eventuallyEq_nhds (hg hx)).mp
+  apply ((hf hx).meromorphicAt.frequently_eq_iff_eventuallyEq (hg hx).meromorphicAt).mp
   exact (he.filter_mono (nhdsWithin_le_codiscreteWithin hx)).frequently.filter_mono
     (nhdsWithin_mono x (sdiff_subset_compl U {x}))
 

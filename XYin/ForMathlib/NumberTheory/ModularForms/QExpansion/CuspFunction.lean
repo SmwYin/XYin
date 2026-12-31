@@ -7,6 +7,7 @@ module
 
 public import Mathlib.NumberTheory.ModularForms.QExpansion
 public import Mathlib.RingTheory.PowerSeries.Inverse
+public import XYin.ForMathlib.Analysis.Complex.Periodic
 public import XYin.ForMathlib.Analysis.Meromorphic.Basic
 
 /-!
@@ -51,8 +52,7 @@ lemma cuspFunction_eventuallyEq_comp (h : ℝ) (f : ℍ → ℂ) :
 /-- A limit at infinity gives a punctured limit for the cusp function, even without periodicity. -/
 theorem UpperHalfPlane.tendsto_cuspFunction {h : ℝ} {f : ℍ → ℂ} {l : Filter ℂ} (hh : 0 < h)
     (hf : Tendsto f atImInfty l) : Tendsto (cuspFunction h f) (𝓝[≠] 0) l :=
-  (hf.comp (tendsto_comap_im_ofComplex.comp (Periodic.invQParam_tendsto hh))).congr'
-    (cuspFunction_eventuallyEq_comp h f).symm
+  Periodic.tendsto_cuspFunction hh (hf.comp tendsto_comap_im_ofComplex)
 
 /-- For a periodic function, limits at infinity and punctured limits at the cusp are equivalent.
 The target filter can describe either a finite limit or escape to infinity. -/
@@ -77,6 +77,16 @@ lemma cuspFunction_apply_zero_of_tendsto {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ
 
 /-! ### Extending punctured germs across zero -/
 
+/-- If both functions are assigned their punctured `limUnder` value at `x`, agreement
+away from `x` extends across `x`, even when there is no limit. -/
+theorem Filter.EventuallyEq.nhds_of_both_eq_limUnder {X Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y] {x : X}
+    {F G : X → Y} (he : F =ᶠ[𝓝[≠] x] G)
+    (hF : F x = @limUnder _ _ _ ⟨F x⟩ (𝓝[≠] x) F)
+    (hG : G x = @limUnder _ _ _ ⟨G x⟩ (𝓝[≠] x) G) : F =ᶠ[𝓝 x] G :=
+  eventuallyEq_nhds_of_eventuallyEq_nhdsNE he <| hF.trans
+    ((congrArg (@Filter.lim Y _ ⟨F x⟩) (map_congr he)).trans hG.symm)
+
 /-- At a non-isolated point, a function assigned its punctured limit agrees locally with
 any continuous extension of its punctured germ. -/
 theorem Filter.EventuallyEq.nhds_of_eq_limUnder {X Y : Type*}
@@ -84,8 +94,7 @@ theorem Filter.EventuallyEq.nhds_of_eq_limUnder {X Y : Type*}
     {x : X} [(𝓝[≠] x).NeBot] {F G : X → Y}
     (he : F =ᶠ[𝓝[≠] x] G) (hF : F x = @limUnder _ _ _ ⟨F x⟩ (𝓝[≠] x) F)
     (hG : ContinuousAt G x) : F =ᶠ[𝓝 x] G :=
-  eventuallyEq_nhds_of_eventuallyEq_nhdsNE he <| hF.trans
-    ((hG.tendsto.mono_left nhdsWithin_le_nhds).congr' he.symm).limUnder_eq
+  he.nhds_of_both_eq_limUnder hF (hG.continuousWithinAt.tendsto.limUnder_eq.symm)
 
 /-- A continuous extension of the punctured cusp function agrees with it near zero. -/
 lemma cuspFunction_eventuallyEq_of_continuousAt {h : ℝ} {f : ℍ → ℂ} {G : ℂ → ℂ}
@@ -120,37 +129,44 @@ section ChangeParameter
 
 variable {h k : ℝ} {f : ℍ → ℂ} {T : ℍ → ℍ} {φ : ℂ → ℂ}
 
-/-- The inverse coordinate lies in the upper half-plane on the punctured unit disc. -/
-lemma qParam_ofComplex_invQParam (hh : 0 < h) {q : ℂ} (hq : q ≠ 0) (hq' : ‖q‖ < 1) :
-    𝕢 h (ofComplex (Periodic.invQParam h q)) = q := by
-  rw [ofComplex_apply_of_im_pos (Periodic.im_invQParam_pos_of_norm_lt_one hh hq' hq)]
-  exact Periodic.qParam_right_inv hh.ne' hq
+/-- A relation among the q-parameter and two function values near infinity descends
+to the corresponding relation on the punctured neighborhood of zero. -/
+theorem eventually_cuspFunction_of_qParam (hh : 0 < h) {g : ℍ → ℂ} {P : ℂ → ℂ → ℂ → Prop}
+    (he : ∀ᶠ τ : ℍ in atImInfty, P (𝕢 h τ) (f τ) (g τ)) :
+    ∀ᶠ q in 𝓝[≠] 0, P q (cuspFunction h f q) (cuspFunction h g q) := by
+  have ht := tendsto_comap_im_ofComplex.comp (Periodic.invQParam_tendsto hh)
+  filter_upwards [ht.eventually he, eventually_ne_zero_and_norm_lt_one] with q hq ⟨hq0, hqn⟩
+  simpa only [comp_apply, cuspFunction_apply_of_ne_zero _ _ hq0,
+    ofComplex_apply_of_im_pos (Periodic.im_invQParam_pos_of_norm_lt_one hh hqn hq0),
+    Periodic.qParam_right_inv hh.ne' hq0] using hq
 
 /-- Near the cusp, a relation between `f`, the q-parameter and `g` need only hold for
 sufficiently large imaginary parts. No periodicity is required. -/
 theorem cuspFunction_eventuallyEq_of_qParam (hh : 0 < h) {g : ℍ → ℂ} {Φ : ℂ → ℂ → ℂ}
     (he : f =ᶠ[atImInfty] fun τ ↦ Φ (𝕢 h τ) (g τ)) :
-    cuspFunction h f =ᶠ[𝓝[≠] 0] fun q ↦ Φ q (cuspFunction h g q) := by
-  have ht := tendsto_comap_im_ofComplex.comp (Periodic.invQParam_tendsto hh)
-  filter_upwards [ht.eventually he, eventually_ne_zero_and_norm_lt_one] with q hq ⟨hq0, hqn⟩
-  simpa only [comp_apply, cuspFunction_apply_of_ne_zero _ _ hq0,
-    qParam_ofComplex_invQParam hh hq0 hqn] using hq
+    cuspFunction h f =ᶠ[𝓝[≠] 0] fun q ↦ Φ q (cuspFunction h g q) :=
+  eventually_cuspFunction_of_qParam hh (f := f) (g := g) (P := fun q a b ↦ a = Φ q b) he
+
+/-- A local factorisation through the q-parameter determines the punctured cusp germ. -/
+theorem cuspFunction_eventuallyEq_of_eventuallyEq_comp_qParam (hh : 0 < h) {G : ℂ → ℂ}
+    (he : ∀ᶠ τ in atImInfty, f τ = G (𝕢 h τ)) : cuspFunction h f =ᶠ[𝓝[≠] 0] G :=
+  eventually_cuspFunction_of_qParam hh (f := f) (g := f) (P := fun q a _ ↦ a = G q) he
 
 /-- A change of q-parameter gives a pointwise identity on the punctured unit disc. -/
 theorem cuspFunction_comp_eq_of_qParam (hh : 0 < h) (hk : k ≠ 0)
     (hf : Periodic (f ∘ ofComplex) k) (hT : ∀ τ : ℍ, 𝕢 k (T τ) = φ (𝕢 h τ))
     {q : ℂ} (hq : q ≠ 0) (hq' : ‖q‖ < 1) :
     cuspFunction h (f ∘ T) q = cuspFunction k f (φ q) := by
-  rw [cuspFunction_apply_of_ne_zero _ _ hq, comp_apply,
-    ← eq_cuspFunction _ hk hf, hT, qParam_ofComplex_invQParam hh hq hq']
+  rw [cuspFunction_apply_of_ne_zero _ _ hq, comp_apply, ← eq_cuspFunction _ hk hf, hT,
+    ofComplex_apply_of_im_pos (Periodic.im_invQParam_pos_of_norm_lt_one hh hq' hq),
+    Periodic.qParam_right_inv hh.ne' hq]
 
 /-- For punctured germs, the change of parameter need only hold near infinity. -/
 theorem cuspFunction_comp_eventuallyEq_of_eventually_qParam (hh : 0 < h) (hk : k ≠ 0)
     (hf : Periodic (f ∘ ofComplex) k) (hT : ∀ᶠ τ in atImInfty, 𝕢 k (T τ) = φ (𝕢 h τ)) :
-    cuspFunction h (f ∘ T) =ᶠ[𝓝[≠] 0] cuspFunction k f ∘ φ := by
-  apply cuspFunction_eventuallyEq_of_qParam hh (g := f) (Φ := fun q _ ↦ cuspFunction k f (φ q))
-  exact hT.mono fun τ hτ ↦ (eq_cuspFunction (T τ) hk hf).symm.trans
-    (congrArg (cuspFunction k f) hτ)
+    cuspFunction h (f ∘ T) =ᶠ[𝓝[≠] 0] cuspFunction k f ∘ φ :=
+  cuspFunction_eventuallyEq_of_eventuallyEq_comp_qParam hh (hT.mono fun τ hτ ↦
+    (eq_cuspFunction (T τ) hk hf).symm.trans (congrArg (cuspFunction k f) hτ))
 
 /-- The punctured germs of cusp functions transform by composition with `φ`. -/
 theorem cuspFunction_comp_eventuallyEq_of_qParam (hh : 0 < h) (hk : k ≠ 0)
@@ -218,23 +234,39 @@ namespace UpperHalfPlane
 
 variable {h : ℝ} {f : ℍ → ℂ}
 
+/-- Analyticity of a post-composition of the cusp function suffices for analyticity
+of the cusp function of the composite. -/
+theorem analyticAt_cuspFunction_comp {φ : ℂ → ℂ} (hc : AnalyticAt ℂ (φ ∘ cuspFunction h f) 0) :
+    AnalyticAt ℂ (cuspFunction h (φ ∘ f)) 0 :=
+  analyticAt_cuspFunction_of_eventuallyEq hc (cuspFunction_comp_eventuallyEq h φ f)
+
 /-- A nonzero analytic cusp germ has an analytic inverse at the cusp. -/
 theorem analyticAt_cuspFunction_inv (hf : AnalyticAt ℂ (cuspFunction h f) 0)
     (hn : cuspFunction h f 0 ≠ 0) : AnalyticAt ℂ (cuspFunction h f⁻¹) 0 :=
-  analyticAt_cuspFunction_of_eventuallyEq (hf.inv hn) (cuspFunction_comp_eventuallyEq h (·⁻¹) f)
+  analyticAt_cuspFunction_comp (φ := (·⁻¹)) (f := f) (hf.inv hn)
+
+/-- A punctured inverse of an analytic cusp germ with nonzero constant term gives an
+inverse of the q-expansion. -/
+theorem qExpansion_mul_eq_one_of_eventuallyEq_inv {g : ℍ → ℂ}
+    (hf : AnalyticAt ℂ (cuspFunction h f) 0) (hn : cuspFunction h f 0 ≠ 0)
+    (he : cuspFunction h g =ᶠ[𝓝[≠] (0 : ℂ)] (cuspFunction h f)⁻¹) :
+    qExpansion h f * qExpansion h g = 1 := by
+  have hg := analyticAt_cuspFunction_of_eventuallyEq (hf.inv hn) he
+  have hfg : cuspFunction h (f * g) =ᶠ[𝓝 (0 : ℂ)] fun _ ↦ 1 := by
+    refine cuspFunction_eventuallyEq_of_continuousAt ?_ continuousAt_const
+    refine (cuspFunction_comp₂_eventuallyEq h (· * ·) f g).trans ?_
+    filter_upwards [he, (hf.continuousAt.eventually_ne hn).filter_mono nhdsWithin_le_nhds]
+      with z hz hnz
+    rw [hz, Pi.inv_apply, mul_inv_cancel₀ hnz]
+  rw [← qExpansion_mul hf hg, ← qExpansion_one h]
+  ext n
+  rw [qExpansion_coeff, qExpansion_coeff, Pi.one_def, cuspFunction_const, hfg.iteratedDeriv_eq n]
 
 /-- The q-expansions of a function and its inverse multiply to one whenever the cusp
 function is analytic and nonzero at zero. Zeros away from the cusp are allowed. -/
 theorem qExpansion_mul_inv (hf : AnalyticAt ℂ (cuspFunction h f) 0) (hn : cuspFunction h f 0 ≠ 0) :
-    qExpansion h f * qExpansion h f⁻¹ = 1 := by
-  have he : cuspFunction h (f * f⁻¹) =ᶠ[𝓝 (0 : ℂ)] fun _ ↦ 1 := by
-    refine cuspFunction_eventuallyEq_of_continuousAt ?_ continuousAt_const
-    refine (cuspFunction_comp_eventuallyEq h (fun z ↦ z * z⁻¹) f).trans ?_
-    filter_upwards [(hf.continuousAt.eventually_ne hn).filter_mono nhdsWithin_le_nhds]
-      with z hz using mul_inv_cancel₀ hz
-  rw [← qExpansion_mul hf (analyticAt_cuspFunction_inv hf hn), ← qExpansion_one h]
-  ext n
-  rw [qExpansion_coeff, qExpansion_coeff, Pi.one_def, cuspFunction_const, he.iteratedDeriv_eq n]
+    qExpansion h f * qExpansion h f⁻¹ = 1 :=
+  qExpansion_mul_eq_one_of_eventuallyEq_inv hf hn (cuspFunction_comp_eventuallyEq h (·⁻¹) f)
 
 /-- For an analytic cusp germ with nonzero value, inversion commutes with q-expansion. -/
 theorem qExpansion_inv (hf : AnalyticAt ℂ (cuspFunction h f) 0) (hn : cuspFunction h f 0 ≠ 0) :
@@ -247,44 +279,29 @@ end UpperHalfPlane
 
 /-! ### Meromorphy at the cusp is closed under pointwise operations -/
 
-/-- Meromorphy is unaffected by the reassignment at zero in the definition of the cusp
-function. This holds at every point of the parameter plane. -/
-theorem UpperHalfPlane.meromorphicAt_cuspFunction_iff {h : ℝ} {f : ℍ → ℂ} {q : ℂ} :
-    MeromorphicAt (cuspFunction h f) q ↔ MeromorphicAt (f ∘ ofComplex ∘ Periodic.invQParam h) q :=
-  MeromorphicAt.update_iff
+/-- Functions whose width-`h` cusp function is meromorphic at the origin. -/
+@[expose] noncomputable def UpperHalfPlane.cuspMeromorphicSubalgebra (h : ℝ) :
+    Subalgebra ℂ (ℍ → ℂ) :=
+  ((MeromorphicAt.subalgebra ℂ (0 : ℂ)).comap
+    (AlgHom.pi fun q ↦ Pi.evalAlgHom ℂ (fun _ : ℍ ↦ ℂ) (ofComplex (Periodic.invQParam h q)))).copy
+    {f | MeromorphicAt (cuspFunction h f) 0} (Set.ext fun _ ↦ MeromorphicAt.update_iff)
 
 /-- Cusp meromorphicity is preserved by pointwise addition. -/
 lemma meromorphicAt_cuspFunction_add {h : ℝ} {f g : ℍ → ℂ} (hf : MeromorphicAt (cuspFunction h f) 0)
     (hg : MeromorphicAt (cuspFunction h g) 0) :
     MeromorphicAt (cuspFunction h (fun τ ↦ f τ + g τ)) 0 :=
-  meromorphicAt_cuspFunction_iff.mpr
-    ((meromorphicAt_cuspFunction_iff.mp hf).add (meromorphicAt_cuspFunction_iff.mp hg))
+  (cuspMeromorphicSubalgebra h).add_mem (x := f) (y := g) hf hg
 
 /-- Cusp meromorphicity is preserved by pointwise multiplication. -/
 lemma meromorphicAt_cuspFunction_mul {h : ℝ} {f g : ℍ → ℂ} (hf : MeromorphicAt (cuspFunction h f) 0)
     (hg : MeromorphicAt (cuspFunction h g) 0) :
     MeromorphicAt (cuspFunction h (fun τ ↦ f τ * g τ)) 0 :=
-  meromorphicAt_cuspFunction_iff.mpr
-    ((meromorphicAt_cuspFunction_iff.mp hf).mul (meromorphicAt_cuspFunction_iff.mp hg))
+  (cuspMeromorphicSubalgebra h).mul_mem (x := f) (y := g) hf hg
 
 /-- A constant function is meromorphic in every cusp parameter. -/
 lemma meromorphicAt_cuspFunction_const (h : ℝ) (a : ℂ) :
     MeromorphicAt (cuspFunction h (fun _ : ℍ ↦ a)) 0 :=
   (analyticAt_cuspFunction_const h a).meromorphicAt
-
-/-- Functions whose width-`h` cusp function is meromorphic at the origin. -/
-@[expose] noncomputable def UpperHalfPlane.cuspMeromorphicSubalgebra (h : ℝ) :
-    Subalgebra ℂ (ℍ → ℂ) where
-  carrier := {f | MeromorphicAt (cuspFunction h f) 0}
-  add_mem' := fun hf hg ↦ meromorphicAt_cuspFunction_add hf hg
-  mul_mem' := fun hf hg ↦ meromorphicAt_cuspFunction_mul hf hg
-  zero_mem' := meromorphicAt_cuspFunction_const h 0
-  one_mem' := meromorphicAt_cuspFunction_const h 1
-  algebraMap_mem' := meromorphicAt_cuspFunction_const h
-
-@[simp] lemma UpperHalfPlane.mem_cuspMeromorphicSubalgebra {h : ℝ} {f : ℍ → ℂ} :
-    f ∈ cuspMeromorphicSubalgebra h ↔ MeromorphicAt (cuspFunction h f) 0 :=
-  Iff.rfl
 
 /-- Cusp meromorphicity is preserved by pointwise negation. -/
 lemma meromorphicAt_cuspFunction_neg {h : ℝ} {f : ℍ → ℂ} (hf : MeromorphicAt (cuspFunction h f) 0) :
@@ -317,21 +334,23 @@ lemma meromorphicAt_cuspFunction_pow {h : ℝ} {f : ℍ → ℂ} (hf : Meromorph
 
 /-- Cusp meromorphicity is preserved by pointwise inversion. -/
 lemma meromorphicAt_cuspFunction_inv {h : ℝ} {f : ℍ → ℂ} (hf : MeromorphicAt (cuspFunction h f) 0) :
-    MeromorphicAt (cuspFunction h (fun τ ↦ (f τ)⁻¹)) 0 :=
-  meromorphicAt_cuspFunction_iff.mpr (meromorphicAt_cuspFunction_iff.mp hf).inv
+    MeromorphicAt (cuspFunction h (fun τ ↦ (f τ)⁻¹)) 0 := by
+  simp only [cuspFunction, Periodic.cuspFunction, MeromorphicAt.update_iff] at hf ⊢
+  exact hf.inv
 
 /-- Cusp meromorphicity is preserved by pointwise division. -/
 lemma meromorphicAt_cuspFunction_div {h : ℝ} {f g : ℍ → ℂ} (hf : MeromorphicAt (cuspFunction h f) 0)
     (hg : MeromorphicAt (cuspFunction h g) 0) :
-    MeromorphicAt (cuspFunction h (fun τ ↦ f τ / g τ)) 0 :=
-  meromorphicAt_cuspFunction_iff.mpr
-    ((meromorphicAt_cuspFunction_iff.mp hf).div (meromorphicAt_cuspFunction_iff.mp hg))
+    MeromorphicAt (cuspFunction h (fun τ ↦ f τ / g τ)) 0 := by
+  simp only [cuspFunction, Periodic.cuspFunction, MeromorphicAt.update_iff] at hf hg ⊢
+  exact hf.div hg
 
 /-- Cusp meromorphicity is preserved by evaluating a polynomial. -/
 lemma meromorphicAt_cuspFunction_polynomial_eval {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (P : Polynomial ℂ) :
-    MeromorphicAt (cuspFunction h (fun τ ↦ P.eval (f τ))) 0 :=
-  meromorphicAt_cuspFunction_iff.mpr ((meromorphicAt_cuspFunction_iff.mp hf).polynomial_eval P)
+    MeromorphicAt (cuspFunction h (fun τ ↦ P.eval (f τ))) 0 := by
+  simp only [cuspFunction, Periodic.cuspFunction, MeromorphicAt.update_iff] at hf ⊢
+  exact hf.polynomial_eval P
 
 /-- A finite pointwise sum of cusp-meromorphic functions is cusp-meromorphic. -/
 lemma meromorphicAt_cuspFunction_finset_sum {ι : Type*} {h : ℝ} {s : Finset ι} {f : ι → ℍ → ℂ}
@@ -351,7 +370,8 @@ lemma cuspFunction_qpow_mul_eq {h : ℝ} (hh : 0 < h) (f : ℍ → ℂ) {n : ℕ
     (hqnorm : ‖q‖ < 1) :
     cuspFunction h (fun τ ↦ (𝕢 h τ) ^ n * f τ) q = q ^ n * cuspFunction h f q := by
   rw [cuspFunction_apply_of_ne_zero h _ hq0, cuspFunction_apply_of_ne_zero h _ hq0,
-    qParam_ofComplex_invQParam hh hq0 hqnorm]
+    ofComplex_apply_of_im_pos (Periodic.im_invQParam_pos_of_norm_lt_one hh hqnorm hq0),
+    Periodic.qParam_right_inv hh.ne' hq0]
 
 /-- On a punctured neighborhood of `0`, the cusp function of `𝕢 h τ ^ n * f τ` is `q ^ n`
 times the cusp function of `f`. -/

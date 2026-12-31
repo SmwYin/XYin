@@ -98,6 +98,10 @@ def check(rows, entries):
         if name in expected:
             errors.append(f"{ident} repeats {name}")
         expected[name] = path
+    for row in rows:
+        target = row["当前名称或替代接口"]
+        if target and target in retired and target not in expected:
+            errors.append(f"{row['编号']} points to retired name {target}")
     found = {}
     sources = {}
     for name, path, line in entries:

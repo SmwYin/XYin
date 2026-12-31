@@ -20,15 +20,7 @@ open scoped Topology
 public section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-  {f g : ℂ → E} {c : ℂ} {R : ℝ}
-
-/-- Normalised Cauchy formula for a Taylor coefficient. -/
-theorem DiffContOnCl.inv_factorial_smul_iteratedDeriv_eq_circleIntegral
-    (hR : 0 < R) (hf : DiffContOnCl ℂ f (ball c R)) (n : ℕ) :
-    (n.factorial : ℂ)⁻¹ • iteratedDeriv n f c =
-      (2 * π * I)⁻¹ • ∮ z in C(c, R), (1 / (z - c) ^ (n + 1)) • f z := by
-  rw [hf.circleIntegral_one_div_sub_center_pow_smul hR n, div_eq_mul_inv,
-    mul_smul, inv_smul_smul₀ two_pi_I_ne_zero]
+  {f g : ℂ → E} {c : ℂ}
 
 /-- If multiplying by an integral power gives an analytic germ, its Taylor coefficients
 shifted by that power give the Laurent coefficients on every sufficiently small circle. -/
@@ -63,5 +55,6 @@ theorem AnalyticAt.eventually_laurentCoeff_eq_circleIntegral {m : ℤ}
   · have hk : ((n + m).toNat : ℤ) = n + m := Int.toNat_of_nonneg (by omega)
     rw [← hk, Int.toNat_natCast, ← Nat.cast_one (R := ℤ), ← Nat.cast_add]
     simp_rw [zpow_natCast]
-    exact (hd.diffContOnCl_ball Set.Subset.rfl).inv_factorial_smul_iteratedDeriv_eq_circleIntegral
-      hp _
+    rw [eq_inv_smul_iff₀ two_pi_I_ne_zero, ← mul_smul,
+      (hd.diffContOnCl_ball Set.Subset.rfl).circleIntegral_one_div_sub_center_pow_smul hp _]
+    rfl

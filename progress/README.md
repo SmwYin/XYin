@@ -8,6 +8,14 @@ A local, configuration-driven workspace for Lean source files and existing task 
 counts current declarations, retired names and historical assessments separately.
 One historical assessment can refer to a declaration that has since been removed.
 
+The `补评` columns record follow-up assessments against a specific revision. The
+Evidence view counts a follow-up once it has both a completed review and a verdict.
+It counts retired names, retained names, generalisations and reuse of existing
+results separately. Use `处理状态` and `说明` for the decision and clear `建议下一步`
+when the action is complete. Keep the original verdict even when a more general
+result now subsumes the proposed change.
+The `补评报告` paths refer to local run reports and are relative to the ledger.
+
 | ID | Meaning |
 | --- | --- |
 | 001–319 | Independent assessments of the original declarations at `0ed6363` |
@@ -20,6 +28,8 @@ A (Laurent expansions), B (coefficient lifts), C (j and elliptic points) or D (p
 lattices and Weierstrass functions). A blank batch records work outside these four
 groups. For a retired name, clear the current file and record its replacement.
 Give each new declaration its own row, with the full Lean name and current file.
+When a module enters the inventory, include its existing declarations as well.
+For example, N090 records the earlier no-limit lemma in `Analysis/Complex/Periodic`.
 A new or generalised theorem needs a separate assessment before submission.
 
 After updating the Lean files and the ledger, run `lake --wfail build XYin.ForMathlib`
@@ -27,6 +37,8 @@ and then `python3 -B progress/check_review.py` from the repository root. The che
 compares source declarations in the listed modules with Lean's compiled environment.
 It ignores local notation and generated proof terms. Refreshing the Dashboard only
 reads the ledger and does not invoke Lean.
+If a replacement is later retired, update earlier rows pointing to it. The checker
+flags exact references to retired names in the destination column.
 
 After building `XYin.PhD.Cox.Theorem11_1.Main`, use
 `python3 -B progress/check_review.py --refresh-cox` to update the `Cox 11.1` column.

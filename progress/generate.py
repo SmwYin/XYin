@@ -459,11 +459,19 @@ def _historical_records(root: Path, files: dict) -> tuple[list, list, list]:
                 rows = list(csv.DictReader(stream, delimiter="\t", strict=True))
             current = [r for r in rows if r["当前文件"]]
             assessed = sum(bool(r["原评估"]) and r["原评估"] != "未独立评估" for r in rows)
+            counts = {"Current declarations": len(current),
+                      "Retired names": len(rows) - len(current),
+                      "Original assessments": assessed}
+            followups = [r for r in rows if r.get("补评进度") == "已独立评估" and r.get("补评结论")]
+            if followups:
+                counts["Follow-up assessments"] = len(followups)
+                counts["Retired after follow-up"] = sum(not r["当前文件"] for r in followups)
+                for action, label in (("保留", "Kept"), ("推广", "Generalised"), ("复用", "Reused")):
+                    counts[f"{label} after follow-up"] = sum(
+                        r.get("处理状态") == action for r in followups if r["当前文件"]
+                    )
             boards.append({"id": "formathlib-review", "label": "ForMathlib · stages 1–5",
-                           "sourcePath": review_rel,
-                           "counts": {"Current declarations": len(current),
-                                      "Retired names": len(rows) - len(current),
-                                      "Original assessments": assessed}})
+                           "sourcePath": review_rel, "counts": counts})
         except (OSError, UnicodeError, csv.Error, KeyError) as exc:
             warnings.append(f"Could not read {review_rel} ({exc})")
     overview = root / "PROJECT_OVERVIEW.md"

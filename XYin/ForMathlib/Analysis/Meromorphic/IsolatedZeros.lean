@@ -38,16 +38,25 @@ theorem eventuallyEq_nhdsNE_of_frequently_eq (hm : MeromorphicOn (f - g) U)
   exact (hm' x hx).frequently_zero_iff_eventuallyEq_zero.mp
     (h.mono fun _ hz ↦ sub_eq_zero.mpr hz)
 
+/-- A meromorphic germ which is frequently nonzero near `x` has no zeros sufficiently
+close to any point of the same component, apart from the point itself. -/
+theorem eventually_ne_zero_of_frequently_ne_zero
+    (hf : MeromorphicOn f (connectedComponentIn U x)) (hy : y ∈ connectedComponentIn U x)
+    (h : ∃ᶠ z in 𝓝[≠] x, f z ≠ 0) : ∀ᶠ z in 𝓝[≠] y, f z ≠ 0 := by
+  have hx := mem_connectedComponentIn (connectedComponentIn_nonempty_iff.mp ⟨y, hy⟩)
+  apply (meromorphicOrderAt_ne_top_iff_eventually_ne_zero (hf y hy)).mp
+  apply hf.meromorphicOrderAt_ne_top_of_isPreconnected isPreconnected_connectedComponentIn hx hy
+  exact mt meromorphicOrderAt_eq_top_iff.mp (not_eventually.mpr h)
+
 /-- If the order at one point is finite and nonzero in the base field, the derivative is
 nonzero in a punctured neighbourhood of every point in the same connected component. -/
-theorem eventually_deriv_ne_zero_of_order [CompleteSpace E] (hf : MeromorphicOn f U)
+theorem eventually_deriv_ne_zero_of_order [CompleteSpace E]
+    (hd : MeromorphicOn (deriv f) (connectedComponentIn U x))
     (hy : y ∈ connectedComponentIn U x) {n : ℤ} (hn : (n : 𝕜) ≠ 0)
     (h : meromorphicOrderAt f x = ↑n) : ∀ᶠ z in 𝓝[≠] y, deriv f z ≠ 0 := by
-  have hx := mem_connectedComponentIn (connectedComponentIn_nonempty_iff.mp ⟨y, hy⟩)
-  have hd := hf.deriv.mono_set (connectedComponentIn_subset U x)
-  apply (meromorphicOrderAt_ne_top_iff_eventually_ne_zero (hd y hy)).mp
-  apply hd.meromorphicOrderAt_ne_top_of_isPreconnected isPreconnected_connectedComponentIn hx hy
-  rw [meromorphicOrderAt_deriv_eq_sub_one hn h]
+  apply hd.eventually_ne_zero_of_frequently_ne_zero hy
+  simp_rw [Ne, ← not_eventually, ← meromorphicOrderAt_eq_top_iff,
+    meromorphicOrderAt_deriv_eq_sub_one hn h]
   exact WithTop.coe_ne_top
 
 end MeromorphicOn

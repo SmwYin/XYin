@@ -12,6 +12,11 @@ import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.Coefficients
 
 open IntegralPowerSeries UpperHalfPlane
 
+-- The divisibility argument behind coefficient lifting needs no addition or unit in R.
+example {R K : Type*} [Semigroup R] [GroupWithZero K] (φ : R →ₙ* K) (d x : R) :
+    (φ d)⁻¹ * φ (d * x) ∈ Set.range φ :=
+  inv_mul_mem_range_of_dvd (φ := φ) ⟨x, rfl⟩
+
 -- Every series modulo two lifts, although reduction modulo two is not injective.
 example : Function.Surjective (PowerSeries.map (Int.castRingHom (ZMod 2))) :=
   fun f ↦ (PowerSeries.mem_range_map_iff_coeff _ f).mpr fun n ↦

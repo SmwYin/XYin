@@ -44,6 +44,10 @@ example (τ : ℍ) : τ.ellipticCurve.IsShortNF := inferInstance
 example (τ : ℍ) : τ.ellipticCurve.IsElliptic := inferInstance
 example (τ : ℍ) : τ.ellipticCurve.j = j τ := by simp
 
+-- A submonoid of the complex units need not contain inverses.
+example (S : Submonoid ℂˣ) : MulAction S PeriodPair :=
+  PeriodPair.mulActionOfDistribMulAction S
+
 open scoped Pointwise in
 example {L M : PeriodPair} (a : ℂˣ) (h : a • L.lattice = M.lattice) (x : ℂ) (n : ℕ) :
     M.sumInvPow (a * x) n = ((a : ℂ) ^ n)⁻¹ * L.sumInvPow x n :=

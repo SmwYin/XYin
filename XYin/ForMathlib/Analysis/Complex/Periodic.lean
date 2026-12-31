@@ -16,6 +16,12 @@ open scoped Topology
 
 namespace Function.Periodic
 
+/-- The inverse q-parameter carries any limit as the imaginary part tends to infinity
+to a punctured limit at zero. The function need not be periodic. -/
+theorem tendsto_cuspFunction {h : ℝ} {g : ℂ → ℂ} {l : Filter ℂ} (hh : 0 < h)
+    (hg : Tendsto g (comap Complex.im atTop) l) : Tendsto (cuspFunction h g) (𝓝[≠] 0) l :=
+  (hg.comp (invQParam_tendsto hh)).congr' (Function.update_eventuallyEq_nhdsNE _ _ _ _).symm
+
 /-- If the cusp function has no finite limit on the punctured neighborhood of zero,
 `limUnder` assigns it an arbitrary complex value at zero. -/
 lemma cuspFunction_zero_eq_choice_of_no_limit {h : ℝ} {g : ℂ → ℂ}

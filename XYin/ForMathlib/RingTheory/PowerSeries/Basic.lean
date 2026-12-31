@@ -7,6 +7,9 @@ module
 
 public import Mathlib.RingTheory.Localization.Defs
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import XYin.ForMathlib.Algebra.Group.Hom
+
+import Mathlib.Data.Set.Prod
 
 /-!
 # Coefficientwise criteria for formal power series
@@ -26,12 +29,9 @@ variable {σ R A : Type*} [Semiring R] [Semiring A]
 /-- A series is in the image of the induced map iff each coefficient is in the image of `φ`. -/
 lemma mem_range_map_iff_coeff (φ : R →+* A) (f : MvPowerSeries σ A) :
     f ∈ Set.range (map φ) ↔ ∀ n : σ →₀ ℕ, f.coeff n ∈ Set.range φ := by
-  constructor
-  · rintro ⟨g, rfl⟩ n
-    exact ⟨g.coeff n, rfl⟩
-  · intro h
-    choose g hg using h
-    exact ⟨g, funext hg⟩
+  change f ∈ Set.range (Pi.map fun _ : σ →₀ ℕ ↦ (φ : R → A)) ↔ _
+  rw [Set.range_piMap]
+  exact ⟨fun h n ↦ h n (Set.mem_univ n), fun h n _ ↦ h n⟩
 
 /-- A constant series divides a power series iff the constant divides each coefficient. -/
 lemma C_dvd_iff {c : R} {f : MvPowerSeries σ R} : C c ∣ f ↔ ∀ n : σ →₀ ℕ, c ∣ f.coeff n := by
@@ -46,11 +46,8 @@ lemma C_dvd_iff {c : R} {f : MvPowerSeries σ R} : C c ∣ f ↔ ∀ n : σ →�
 scaling by any `b` for which `b * φ c` is in the image of the coefficient map. -/
 lemma smul_mem_range_map_of_dvd {φ : R →+* A} {c : R} {g : MvPowerSeries σ R} {b : A}
     (hb : b * φ c ∈ Set.range φ) (hd : ∀ n, c ∣ g.coeff n) :
-    b • map φ g ∈ Set.range (map φ) := by
-  obtain ⟨a, ha⟩ := hb
-  obtain ⟨q, rfl⟩ := C_dvd_iff.mpr hd
-  refine ⟨C a * q, ?_⟩
-  rw [map_mul, map_C, ha, map_mul, mul_assoc, map_mul, map_C, smul_eq_C_mul]
+    b • map φ g ∈ Set.range (map φ) :=
+  (mem_range_map_iff_coeff φ _).mpr fun n ↦ mul_mem_range_of_dvd hb (hd n)
 
 /-- A fraction in a localisation can be applied to a mapped series when its denominator
 divides all coefficients of the source series. -/
@@ -64,11 +61,8 @@ lemma mk'_smul_mem_range_map_of_dvd {R S : Type*} [CommSemiring R] [CommSemiring
 range, including when the divisor maps to zero. -/
 lemma inv_smul_mem_range_map_of_dvd {K : Type*} [DivisionSemiring K] {φ : R →+* K}
     {c : R} {g : MvPowerSeries σ R} (hd : ∀ n, c ∣ g.coeff n) :
-    (φ c)⁻¹ • map φ g ∈ Set.range (map φ) := by
-  refine smul_mem_range_map_of_dvd ?_ hd
-  by_cases h : φ c = 0
-  · exact ⟨0, by rw [map_zero, h, mul_zero]⟩
-  exact ⟨1, by rw [map_one, inv_mul_cancel₀ h]⟩
+    (φ c)⁻¹ • map φ g ∈ Set.range (map φ) :=
+  (mem_range_map_iff_coeff φ _).mpr fun n ↦ inv_mul_mem_range_of_dvd (φ := φ) (hd n)
 
 end MvPowerSeries
 
