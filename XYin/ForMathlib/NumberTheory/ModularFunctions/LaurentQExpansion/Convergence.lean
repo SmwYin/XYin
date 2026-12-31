@@ -32,6 +32,15 @@ lemma hasSum_int_iff_natCast_sub_of_eq_zero {α : Type*} [AddCommMonoid α] [Top
   by_contra! h
   exact hj ⟨(j + N).toNat, by lia⟩
 
+/-- Dividing a convergent power series by a nonzero monomial shifts all its exponents.
+The factorisation of the sum is needed only at the evaluation point. -/
+lemma HasSum.mul_zpow_sub {𝕜 : Type*} [NormedField 𝕜] {a : ℕ → 𝕜} {q s b : 𝕜}
+    (hs : HasSum (fun n ↦ a n * q ^ n) s) (hq : q ≠ 0) (k : ℤ) (hb : s = q ^ k * b) :
+    HasSum (fun n ↦ a n * q ^ ((n : ℤ) - k)) b := by
+  have hd := hs.div_const (q ^ k)
+  rw [hb, mul_div_cancel_left₀ _ (zpow_ne_zero _ hq)] at hd
+  exact hd.congr_fun fun n ↦ by rw [zpow_sub₀ hq, zpow_natCast, mul_div_assoc]
+
 /-- Multiplication by a nonnegative power of the q-parameter preserves periodicity. -/
 lemma periodic_comp_ofComplex_qpow_mul {h : ℝ} {f : ℍ → ℂ}
     (hfper : Periodic (f ∘ ofComplex) h) (N : ℕ) :
@@ -68,12 +77,11 @@ lemma hasSum_laurentqExpansion_natCast_sub_of_norm_lt {h : ℝ} (hh : 0 < h) {f 
     (hfmero : MeromorphicAt (cuspFunction h f) 0) {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ ↦ (laurentqExpansion h f).coeff ((n : ℤ) - poleOrder h f) *
       q ^ ((n : ℤ) - poleOrder h f)) (cuspFunction h f q) := by
-  have hs := (hasSum_toQExpansion_of_norm_lt hh hfper hfhol hfmero hq).div_const
-    (q ^ poleOrder h f)
-  rw [cuspFunction_poleRemoved_eq h f hq0 hq, mul_div_cancel_left₀ _ (pow_ne_zero _ hq0)] at hs
-  refine hs.congr_fun fun n ↦ ?_
-  rw [zpow_sub₀ hq0, zpow_natCast, zpow_natCast, sub_eq_neg_add,
-    laurentqExpansion.coeff_neg_poleOrder_add, mul_div_assoc]
+  have hs := hasSum_toQExpansion_of_norm_lt hh hfper hfhol hfmero hq
+  refine (hs.mul_zpow_sub hq0 (poleOrder h f) (b := cuspFunction h f q) ?_).congr_fun ?_
+  · rw [zpow_natCast, cuspFunction_poleRemoved_eq h f hq0 hq]
+  · intro n
+    rw [sub_eq_neg_add, laurentqExpansion.coeff_neg_poleOrder_add]
 
 /-- The Laurent q-expansion converges on the punctured unit disc as a sum over all integers. -/
 lemma hasSum_laurentqExpansion_of_norm_lt {h : ℝ} (hh : 0 < h) {f : ℍ → ℂ}

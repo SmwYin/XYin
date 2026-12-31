@@ -70,29 +70,6 @@ lemma integralE6_coeff (n : ℕ) :
     integralE6.coeff n = if n = 0 then 1 else -504 * (sigma 5 n : ℤ) := by
   exact_mod_cast (coeff_toIntegralPowerSeries_cast _ n).trans (E₆_qExpansion_coeff_intCast n)
 
-/-- The constant coefficient of `integralE4` is `1`. -/
-lemma integralE4_coeff_zero : integralE4.coeff 0 = 1 := by
-  rw [integralE4_coeff, ite_eq_left rfl]
-
-/-- The constant coefficient of `integralE6` is `1`. -/
-lemma integralE6_coeff_zero : integralE6.coeff 0 = 1 := by
-  rw [integralE6_coeff, ite_eq_left rfl]
-
-/-- For positive `n`, the `n`-th coefficient of `integralE4` is `240 * σ₃ n`. -/
-lemma integralE4_coeff_of_pos (n : ℕ) (hn : 1 ≤ n) :
-    integralE4.coeff n = (240 : ℤ) * sigma 3 n := by
-  simp [integralE4_coeff, Nat.one_le_iff_ne_zero.1 hn]
-
-/-- For positive `n`, the `n`-th coefficient of `integralE6` is `-(504 * σ₅ n)`. -/
-lemma integralE6_coeff_of_pos (n : ℕ) (hn : 1 ≤ n) :
-    integralE6.coeff n = -((504 : ℤ) * sigma 5 n) := by
-  simp [integralE6_coeff, Nat.one_le_iff_ne_zero.1 hn]
-
-/-- The q-expansion of any natural power of `E₄` has integral coefficients. -/
-lemma E₄_pow_isIntegralPowerSeries (n : ℕ) : IsIntegralPowerSeries (qExpansion 1 (E₄ ^ n)) := by
-  rw [← ModularForm.coe_pow, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
-  exact PowerSeries.HasCoeffsIn.pow E₄_isIntegralPowerSeries n
-
 private lemma twelve_dvd_weighted_sigma_aux (n : ℕ) : 12 ∣ 5 * sigma 3 n + 7 * sigma 5 n := by
   have h (d : ℕ) : 12 ∣ 5 * d ^ 3 + 7 * d ^ 5 := by
     rw [← ZMod.natCast_eq_zero_iff]

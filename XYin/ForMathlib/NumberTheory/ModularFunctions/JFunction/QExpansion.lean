@@ -20,7 +20,7 @@ and identifies the pole and convergent Laurent q-expansion of `j` at infinity.
 
 ## Main definitions
 
-* `deltaOverQ`, `qOverDelta`: the unit `Δ / q = ∏ (1 - qⁿ)²⁴` and its inverse.
+* `deltaOverQ`, `deltaOverQ⁻¹`: the unit `Δ / q = ∏ (1 - qⁿ)²⁴` and its inverse.
 * `qj`: the regularized function obtained by multiplying `j` by the q-parameter.
 * `qjCoeffs`: the integral coefficients of the q-expansion of `qj`.
 
@@ -51,7 +51,7 @@ private lemma discriminant_vadd_one_aux (τ : ℍ) : discriminant ((1 : ℝ) +�
 
 /-- The discriminant divided by the q-parameter, expressed as its infinite product. -/
 def deltaOverQ : ℍ → ℂ :=
-  fun z ↦ ∏' (n : ℕ), (1 - cexp (2 * π * Complex.I * (n + 1) * z)) ^ 24
+  fun z ↦ ∏' n : ℕ, (1 - eta_q n z) ^ 24
 
 /-- The infinite product `deltaOverQ` is the discriminant divided by the q-parameter. -/
 lemma deltaOverQ_eq_qParam_inv_mul_discriminant :
@@ -78,12 +78,16 @@ private lemma deltaOverQ_mdifferentiable_aux : MDiff deltaOverQ := by
 
 /-- The product `Δ / q` tends to one at infinity. -/
 lemma deltaOverQ_tendsto_atImInfty : Tendsto deltaOverQ atImInfty (𝓝 (1 : ℂ)) := by
-  simpa only [eta_q_eq_cexp] using! tendsto_atImInfty_tprod_one_sub_eta_q_pow
+  exact tendsto_atImInfty_tprod_one_sub_eta_q_pow
 
 /-- The cusp function of `deltaOverQ` is analytic at `q = 0`. -/
 lemma deltaOverQ_cuspFunction_analyticAt : AnalyticAt ℂ (cuspFunction 1 deltaOverQ) 0 :=
   analyticAt_cuspFunction_zero one_pos deltaOverQ_periodic_aux deltaOverQ_mdifferentiable_aux
     (deltaOverQ_tendsto_atImInfty.isBigO_one ℝ)
+
+/-- The unit `Δ / q` has value one at the cusp. -/
+@[simp] lemma deltaOverQ_cuspFunction_zero : cuspFunction 1 deltaOverQ 0 = 1 :=
+  cuspFunction_apply_zero_of_tendsto one_pos deltaOverQ_tendsto_atImInfty
 
 /-- The q-expansion of `Δ` is `X` times the q-expansion of `deltaOverQ = Δ / q`. -/
 lemma qExpansion_discriminant_eq_X_mul :
@@ -126,60 +130,39 @@ private lemma integralDeltaOverQ_isUnit_aux : IsUnit integralDeltaOverQ := by
 
 /-! ### The regularization `qj = q · j` -/
 
-/-- The reciprocal of `deltaOverQ`, equivalently the q-parameter divided by `Δ`. -/
-def qOverDelta : ℍ → ℂ := fun z ↦ 1 / deltaOverQ z
-
 /-- The holomorphic regularization of `j` obtained by multiplying it by the q-parameter. -/
 def qj : ℍ → ℂ := fun z ↦ 𝕢 1 z * j z
 
-/-- `qj τ = q · j τ`, with `q = 𝕢 1 τ = exp (2πiτ)` the q-parameter. -/
-lemma qj_apply (τ : ℍ) : qj τ = 𝕢 1 τ * j τ := rfl
-
 /-- The factorization `qj = E₄ ^ 3 * (q / Δ)` of the regularized modular invariant. -/
-lemma E₄_pow_three_mul_qOverDelta_eq_qj : E₄ ^ 3 * qOverDelta = qj := by
+lemma E₄_pow_three_mul_inv_deltaOverQ_eq_qj : E₄ ^ 3 * deltaOverQ⁻¹ = qj := by
   funext z
-  simp [qOverDelta, deltaOverQ_eq_qParam_inv_mul_discriminant, qj, j, div_eq_mul_inv,
+  simp [deltaOverQ_eq_qParam_inv_mul_discriminant, qj, j, div_eq_mul_inv,
     mul_comm, mul_left_comm, mul_assoc]
 
-/-- The function `qOverDelta` tends to `1` at infinity. -/
-lemma qOverDelta_tendsto_atImInfty : Tendsto qOverDelta atImInfty (𝓝 (1 : ℂ)) := by
-  simpa only [div_one] using!
-    (tendsto_const_nhds (x := (1 : ℂ))).div deltaOverQ_tendsto_atImInfty one_ne_zero
-
-/-- The cusp function of `qOverDelta` is analytic at `q = 0`. -/
-lemma qOverDelta_cuspFunction_analyticAt : AnalyticAt ℂ (cuspFunction 1 qOverDelta) 0 :=
-  analyticAt_cuspFunction_zero one_pos (deltaOverQ_periodic_aux.comp fun z ↦ 1 / z)
-    (mdifferentiable_const.div deltaOverQ_mdifferentiable_aux deltaOverQ_ne_zero)
-    (qOverDelta_tendsto_atImInfty.isBigO_one ℝ)
+/-- The reciprocal of `Δ / q` is analytic at the cusp. -/
+lemma inv_deltaOverQ_cuspFunction_analyticAt : AnalyticAt ℂ (cuspFunction 1 deltaOverQ⁻¹) 0 :=
+  analyticAt_cuspFunction_inv deltaOverQ_cuspFunction_analyticAt (by simp)
 
 /-- The cusp function of `E₄ ^ n` is analytic at `q = 0`. -/
 lemma E₄_pow_cuspFunction_analyticAt (n : ℕ) : AnalyticAt ℂ (cuspFunction 1 (E₄ ^ n)) 0 := by
   simpa only [ModularForm.coe_pow] using
     ModularFormClass.analyticAt_cuspFunction_zero (E₄.pow n) one_pos one_mem_strictPeriods_SL
 
-/-- The q-expansions of `deltaOverQ` and `qOverDelta` are multiplicative inverses. -/
-lemma integralDeltaOverQ_mul_qExpansion_qOverDelta :
-    PowerSeries.map (algebraMap ℤ ℂ) integralDeltaOverQ * qExpansion 1 qOverDelta = 1 := by
-  rw [map_integralDeltaOverQ,
-    ← qExpansion_mul deltaOverQ_cuspFunction_analyticAt qOverDelta_cuspFunction_analyticAt]
-  have h : deltaOverQ * qOverDelta = 1 := by
-    ext z
-    simp [qOverDelta, deltaOverQ_ne_zero]
-  rw [h, qExpansion_one]
-
-private lemma qOverDelta_isIntegralPowerSeries_aux :
-    IsIntegralPowerSeries (qExpansion 1 qOverDelta) := by
+private lemma inv_deltaOverQ_isIntegralPowerSeries_aux :
+    IsIntegralPowerSeries (qExpansion 1 deltaOverQ⁻¹) := by
   obtain ⟨u, hu⟩ := integralDeltaOverQ_isUnit_aux.exists_left_inv
-  refine ⟨u, left_inv_eq_right_inv ?_ integralDeltaOverQ_mul_qExpansion_qOverDelta⟩
+  refine ⟨u, left_inv_eq_right_inv ?_ (qExpansion_mul_inv deltaOverQ_cuspFunction_analyticAt
+    (by simp))⟩
   change PowerSeries.map (algebraMap ℤ ℂ) u * _ = 1
-  rw [← map_mul, hu, map_one]
+  rw [← map_integralDeltaOverQ, ← map_mul, hu, map_one]
 
 /-- The q-expansion of the regularized modular invariant `qj` has integral coefficients. -/
 theorem qj_isIntegralPowerSeries : IsIntegralPowerSeries (qExpansion 1 qj) := by
-  rw [← E₄_pow_three_mul_qOverDelta_eq_qj,
-    qExpansion_mul (E₄_pow_cuspFunction_analyticAt 3) qOverDelta_cuspFunction_analyticAt]
-  exact PowerSeries.HasCoeffsIn.mul (E₄_pow_isIntegralPowerSeries 3)
-    qOverDelta_isIntegralPowerSeries_aux
+  rw [← E₄_pow_three_mul_inv_deltaOverQ_eq_qj,
+    qExpansion_mul (E₄_pow_cuspFunction_analyticAt 3) inv_deltaOverQ_cuspFunction_analyticAt,
+    ← ModularForm.coe_pow, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
+  exact PowerSeries.HasCoeffsIn.mul (PowerSeries.HasCoeffsIn.pow E₄_isIntegralPowerSeries 3)
+    inv_deltaOverQ_isIntegralPowerSeries_aux
 
 /-- The integral coefficients of the q-expansion of `qj`. -/
 def qjCoeffs : ℕ → ℤ := fun n ↦ (toIntegralPowerSeries qj_isIntegralPowerSeries).coeff n
@@ -204,9 +187,10 @@ lemma qj_differentiableAt_of_im_pos : ∀ z : ℂ, 0 < Complex.im z →
 
 /-- Multiplying `j` by the q-parameter removes its simple pole and gives limit one. -/
 lemma qj_tendsto_atImInfty : Tendsto qj atImInfty (𝓝 (1 : ℂ)) := by
-  rw [← E₄_pow_three_mul_qOverDelta_eq_qj]
+  rw [← E₄_pow_three_mul_inv_deltaOverQ_eq_qj]
   simpa using!
-    ((EisensteinSeries.tendsto_E_atImInfty (k := 4)).pow 3).mul qOverDelta_tendsto_atImInfty
+    ((EisensteinSeries.tendsto_E_atImInfty (k := 4)).pow 3).mul
+      (deltaOverQ_tendsto_atImInfty.inv₀ one_ne_zero)
 
 /-- The regularized modular invariant `qj` is bounded at infinity. -/
 lemma qj_isBoundedAtImInfty : IsBoundedAtImInfty qj :=
@@ -239,7 +223,11 @@ lemma qj_cuspFunction_analyticAt : AnalyticAt ℂ (cuspFunction 1 qj) 0 :=
 /-- The modular invariant `j` has a simple pole at infinity. -/
 lemma j_poleOrder : poleOrder 1 j = 1 :=
   poleOrder_eq_of_regularization one_pos (g := qj)
-    (funext fun τ ↦ by simp [qj_apply]) qj_cuspFunction_analyticAt (by simp)
+    (funext fun τ ↦ by simp [qj]) qj_cuspFunction_analyticAt (by simp)
+
+/-- The signed meromorphic order of `j` at the cusp is `-1`. -/
+lemma j_cuspFunction_order : meromorphicOrderAt (cuspFunction 1 j) 0 = (-1 : WithTop ℤ) := by
+  simpa using (poleOrder_eq_iff one_ne_zero).mp j_poleOrder
 
 /-- The cusp function of `j` is meromorphic at `q = 0`. -/
 lemma j_cuspFunction_meromorphicAt : MeromorphicAt (cuspFunction 1 j) (0 : ℂ) :=
@@ -251,7 +239,7 @@ lemma j_cuspFunction_not_analyticAt : ¬ AnalyticAt ℂ (cuspFunction 1 j) 0 :=
 
 /-- Removing the pole of `j` at infinity yields the regularized modular invariant `qj`. -/
 lemma j_poleRemoved : poleRemoved 1 j = qj :=
-  funext fun τ ↦ by simp [j_poleOrder, qj_apply]
+  funext fun τ ↦ by simp [j_poleOrder, qj]
 
 /-- The regularized q-expansion of `j` is the q-expansion of `qj`. -/
 lemma j_toQExpansion : toQExpansion 1 j = qExpansion 1 qj :=
@@ -285,6 +273,17 @@ theorem j_laurentQExpansion_coeff (n : ℤ) : (laurentqExpansion 1 j).coeff n =
   rw [laurentqExpansion.coeff_of_qExpansion, j_poleOrder, j_toQExpansion, Nat.cast_one,
     Int.cast_ite, Int.cast_zero, qjCoeffs_cast]
 
+/-- Every Laurent coefficient at positive integral width belongs to any subring of ℂ. -/
+theorem j_laurentQExpansion_coeff_mem_of_width {m : ℕ} (hm : m ≠ 0) (S : Subring ℂ) (n : ℤ) :
+    (laurentqExpansion m j).coeff n ∈ S := by
+  rw [← mul_one (m : ℝ)]
+  rcases em ((m : ℤ) ∣ n) with ⟨k, rfl⟩ | hn
+  · rw [laurentqExpansion_nat_mul_coeff hm j_cuspFunction_meromorphicAt j_periodic,
+      j_laurentQExpansion_coeff]
+    exact intCast_mem S _
+  · rw [laurentqExpansion_nat_mul_coeff_of_not_dvd hm j_cuspFunction_meromorphicAt j_periodic hn]
+    exact S.zero_mem
+
 /-- Every Laurent q-expansion coefficient of the modular invariant `j` is an integer. -/
 theorem j_laurentQExpansion_isIntegral {n : ℤ} : ∃ m : ℤ, (laurentqExpansion 1 j).coeff n = m :=
   ⟨_, j_laurentQExpansion_coeff n⟩
@@ -298,9 +297,9 @@ theorem hasSum_j_laurentQExpansion (τ : ℍ) :
 /-- The integral coefficients of the regularization give the convergent Laurent series of `j`. -/
 theorem hasSum_j_qjCoeffs (τ : ℍ) :
     HasSum (fun n : ℕ ↦ (qjCoeffs n : ℂ) * 𝕢 1 τ ^ ((n : ℤ) - 1)) (j τ) := by
-  simpa only [j_poleOrder, Nat.cast_one, j_laurentQExpansion_coeff_sub_one, qjCoeffs_cast] using
-    hasSum_laurentqExpansion_natCast_sub one_pos j_periodic j_mdifferentiable
-      j_cuspFunction_meromorphicAt τ
+  simp only [qjCoeffs_cast]
+  have hs : HasSum (fun n ↦ (qExpansion 1 qj).coeff n * 𝕢 1 τ ^ n) (qj τ) := hasSum_qExpansion_qj
+  exact hs.mul_zpow_sub (Periodic.qParam_ne_zero τ) 1 (by simp [qj])
 
 /-- A convergent Laurent series for `j` is its canonical Laurent q-expansion. -/
 theorem j_laurentQExpansion_eq_of_hasSum {L : LaurentSeries ℂ}

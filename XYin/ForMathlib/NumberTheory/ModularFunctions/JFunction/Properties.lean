@@ -102,10 +102,6 @@ lemma j_analyticAt (τ : ℍ) : AnalyticAt ℂ (j ∘ ofComplex) (τ : ℂ) :=
 lemma j_meromorphicOrderAt_nonneg (τ : ℍ) : 0 ≤ meromorphicOrderAt (j ∘ ofComplex) (τ : ℂ) :=
   (j_analyticAt τ).meromorphicOrderAt_nonneg
 
-/-- The signed meromorphic order of `j` at the cusp is `-1`. -/
-lemma j_cuspFunction_order : meromorphicOrderAt (cuspFunction 1 j) 0 = (-1 : WithTop ℤ) := by
-  simpa using (poleOrder_eq_iff one_ne_zero).mp j_poleOrder
-
 /-- The cusp function of `j` has negative order at zero. -/
 lemma j_cuspFunction_order_neg : meromorphicOrderAt (cuspFunction 1 j) 0 < 0 := by
   rw [j_cuspFunction_order]
@@ -118,9 +114,7 @@ lemma j_cuspFunction_tendsto_cobounded :
 
 /-- The modular invariant tends to infinity as the imaginary part tends to infinity. -/
 lemma j_tendsto_cobounded_atImInfty : Tendsto j atImInfty (Bornology.cobounded ℂ) :=
-  (j_cuspFunction_tendsto_cobounded.comp
-    ((Periodic.qParam_tendsto (h := 1) one_pos).comp tendsto_coe_atImInfty)).congr
-      fun τ ↦ UpperHalfPlane.eq_cuspFunction τ one_ne_zero j_periodic
+  (tendsto_cuspFunction_iff one_pos j_periodic).mp j_cuspFunction_tendsto_cobounded
 
 /-- The absolute value of `j` tends to infinity at the cusp. -/
 lemma tendsto_norm_j_atImInfty : Tendsto (fun τ : ℍ ↦ ‖j τ‖) atImInfty atTop :=

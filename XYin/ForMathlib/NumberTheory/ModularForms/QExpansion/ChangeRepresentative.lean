@@ -75,7 +75,7 @@ lemma cuspFunction_translate_eventuallyEq {f : ℍ → ℂ} {h : ℝ} (hh : 0 < 
   have he := cuspFunction_comp_eventuallyEq_of_qParam hh hh.ne' hfper
     (T := fun τ ↦ m +ᵥ τ) (φ := fun q ↦ Periodic.qParam h m * q)
     (fun τ ↦ by rw [coe_vadd, Periodic.qParam_add])
-  refine eventuallyEq_nhds_of_eventuallyEq_nhdsNE he (cuspFunction_apply_zero_eq he ?_)
+  refine cuspFunction_eventuallyEq_of_continuousAt he ?_
   exact (show ContinuousAt (cuspFunction h f) (Periodic.qParam h m * 0) by simpa using hf).comp
     (continuousAt_const.mul continuousAt_id)
 

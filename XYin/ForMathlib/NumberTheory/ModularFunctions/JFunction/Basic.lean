@@ -9,6 +9,8 @@ public import Mathlib.NumberTheory.ModularForms.Discriminant
 public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
 public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
 
+import XYin.ForMathlib.NumberTheory.ModularForms.SlashActions
+
 /-!
 # The modular j-function
 
@@ -36,10 +38,8 @@ lemma j_mdifferentiable : MDiff j :=
 /-- The modular invariant `j` is invariant under the weight-zero slash action of `SL₂(ℤ)`. -/
 lemma j_slash_invariant (γ : SL(2, ℤ)) : j ∣[(0 : ℤ)] γ = j := by
   have hγ : (γ : GL (Fin 2) ℝ) ∈ 𝒮ℒ := ⟨γ, rfl⟩
-  have hj : j = ⇑E₄ ^ 3 / ⇑CuspForm.discriminant := rfl
-  rw [hj, ← ModularForm.coe_pow, ← sub_self (12 : ℤ), div_slash_SL2, SL_slash, SL_slash]
-  exact congrArg₂ (· / ·) ((E₄.pow 3).slash_action_eq' γ hγ)
-    (CuspForm.discriminant.slash_action_eq' γ hγ)
+  rw [SL_slash, ← sub_self (12 : ℤ)]
+  exact div_slash_eq (Γ := 𝒮ℒ) (k := 12) (l := 12) (E₄.pow 3) CuspForm.discriminant hγ
 
 /-- The modular invariant `j` is unchanged by the action of `SL₂(ℤ)`. -/
 lemma j_modularGroup_smul (γ : SL(2, ℤ)) (z : ℍ) : j (γ • z) = j z := by

@@ -260,19 +260,12 @@ lemma qoverDelta_mul_eq_one :
   rw [h]
   exact PowerSeries.mul_invOfUnit _ 1 (by simp [deltaOverQCoeffInt_zero])
 
-/-- The array-computed series of `q/Δ` is the q-expansion of `qOverDelta`. -/
-lemma qOverDelta_qexpansion_link :
+/-- The array-computed series of `q/Δ` is the q-expansion of `deltaOverQ⁻¹`. -/
+lemma inv_deltaOverQ_qexpansion_link :
     mapAlgHom (Algebra.ofId ℤ ℂ) (PowerSeries.mk qoverDeltaCoeffInt) =
-      qExpansion 1 qOverDelta := by
-  have hAunit : IsUnit (qExpansion 1 deltaOverQ) := by
-    rw [← deltaOverQ_qexpansion_link, PowerSeries.isUnit_iff_constantCoeff,
-      ← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_mapAlgHom_ofId_int, coeff_mk,
-      deltaOverQCoeffInt_zero, Int.cast_one]
-    exact isUnit_one
-  apply hAunit.mul_left_cancel
-  rw [← deltaOverQ_qexpansion_link, ← map_mul, qoverDelta_mul_eq_one, map_one,
-    deltaOverQ_qexpansion_link, ← map_integralDeltaOverQ]
-  exact integralDeltaOverQ_mul_qExpansion_qOverDelta.symm
+      qExpansion 1 deltaOverQ⁻¹ := by
+  apply left_inv_eq_right_inv _ (qExpansion_mul_inv deltaOverQ_cuspFunction_analyticAt (by simp))
+  rw [mul_comm, ← deltaOverQ_qexpansion_link, ← map_mul, qoverDelta_mul_eq_one, map_one]
 
 /-! ### The regularized `j`-function -/
 
@@ -296,9 +289,9 @@ lemma qj_series_eq :
 coefficient `c(n - 1)` of `j`. -/
 theorem qjQExpansion_link :
     mapAlgHom (Algebra.ofId ℤ ℂ) qjQExpansion = qExpansion 1 qj := by
-  rw [qjQExpansion, qj_series_eq, map_mul, map_pow, E₄_int_link, qOverDelta_qexpansion_link,
+  rw [qjQExpansion, qj_series_eq, map_mul, map_pow, E₄_int_link, inv_deltaOverQ_qexpansion_link,
     ← E₄_pow_three_qExpansion, ← qExpansion_mul (E₄_pow_cuspFunction_analyticAt 3)
-      qOverDelta_cuspFunction_analyticAt, E₄_pow_three_mul_qOverDelta_eq_qj]
+      inv_deltaOverQ_cuspFunction_analyticAt, E₄_pow_three_mul_inv_deltaOverQ_eq_qj]
 
 /-- Coefficientwise form of `qjQExpansion_link`. -/
 theorem qj_qxp_coeff_link (n : ℕ) :

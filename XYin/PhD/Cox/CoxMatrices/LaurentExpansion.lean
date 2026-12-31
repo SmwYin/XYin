@@ -151,7 +151,7 @@ theorem jLaurentSeriesWidth_complex (m : ℕ+) :
   · rw [jLaurentSeriesWidth_coeff_mul, ← natMulOrderEmbedding_apply _ m.ne_zero,
       HahnSeries.embDomain_coeff, jIntCoeff_spec]
   · rw [jLaurentSeriesWidth_coeff_of_not_dvd _ _ hk,
-      HahnSeries.embDomain_notin_range fun ⟨q, hq⟩ ↦ hk ⟨q, hq.symm⟩]
+      HahnSeries.embDomain_of_notMem_range fun ⟨q, hq⟩ ↦ hk ⟨q, hq.symm⟩]
 
 /-- The integral width-`m` series recovers the analytic Laurent expansion over `ℂ`. -/
 theorem jLaurentSeriesWidth_map_complex (m : ℕ+) :
@@ -281,7 +281,7 @@ private theorem poleOrder_coxAction_aux (m : ℕ+) (σ : CoxMatrix m) :
   rw [meromorphicOrderAt_congr (cuspFunction_coxAction_eventuallyEq_aux m σ),
     meromorphicOrderAt_comp_const_mul_pow j_cuspFunction_meromorphicAt
       (coxPhase_ne_zero_aux m σ) (pow_ne_zero 2 σ.a_pos.ne'),
-    meromorphicOrderAt_cuspFunction_eq_neg_poleOrder (by simp [j_poleOrder]), j_poleOrder]
+    j_cuspFunction_order]
   change ((-((1 : ℕ) : ℤ) : ℤ) : WithTop ℤ) * (((σ.a ^ 2 : ℕ) : ℤ) : WithTop ℤ) = _
   norm_cast
   simp
@@ -290,7 +290,7 @@ private theorem poleRemoved_coxAction_aux (m : ℕ+) (σ : CoxMatrix m) :
     poleRemoved ((m : ℕ) : ℝ) (fun τ : ℍ ↦ j (σ.act τ)) =
       fun τ ↦ (coxPhaseAux m σ)⁻¹ * qj (σ.act τ) := by
   funext τ
-  rw [poleRemoved_apply, poleOrder_coxAction_aux, qj_apply, qParam_coxAction_aux]
+  rw [poleRemoved_apply, poleOrder_coxAction_aux, qj, qParam_coxAction_aux]
   field_simp [coxPhase_ne_zero_aux m σ]
 
 private theorem toQExpansion_coxAction_aux (m : ℕ+) (σ : CoxMatrix m) :

@@ -18,6 +18,8 @@ those obtained from the enlarged period `m * h`.
 
 ## Main results
 
+* `UpperHalfPlane.laurentqExpansionAlgHom` bundles expansion at width `h` as a complex
+  algebra homomorphism on `UpperHalfPlane.cuspMeromorphicSubalgebra h`.
 * `laurentqExpansion_add`, `laurentqExpansion_mul`: the Laurent q-expansion respects pointwise
   addition and multiplication of cusp-meromorphic functions; together with
   `laurentqExpansion_zero`, `_one`, `_const`, `_const_mul`, `_smul`, `_neg`, `_sub`, `_pow`,
@@ -59,8 +61,8 @@ lemma qExpansion_qParam_pow {h : ℝ} (hh : 0 < h) (n : ℕ) :
   have hEq : cuspFunction h (fun τ : ℍ ↦ (𝕢 h τ) ^ n) =ᶠ[𝓝[≠] 0] fun q : ℂ ↦ q ^ n := by
     simpa [cuspFunction_const] using cuspFunction_qpow_mul_eventuallyEq hh (fun _ ↦ (1 : ℂ)) n
   ext k
-  rw [qExpansion_coeff, (eventuallyEq_nhds_of_eventuallyEq_nhdsNE hEq (cuspFunction_apply_zero_eq
-    hEq (continuous_pow n).continuousAt)).iteratedDeriv_eq k, iteratedDeriv_fun_pow_zero]
+  have he := cuspFunction_eventuallyEq_of_continuousAt hEq (continuous_pow n).continuousAt
+  rw [qExpansion_coeff, he.iteratedDeriv_eq k, iteratedDeriv_fun_pow_zero]
   by_cases hk : k = n <;> simp [PowerSeries.coeff_X_pow, hk, Nat.factorial_ne_zero]
 
 /-- Multiplying by `𝕢 h τ ^ n` on functions is multiplying by `X ^ n` on q-expansions. -/
@@ -185,6 +187,30 @@ lemma laurentqExpansion_mul {h : ℝ} {f g : ℍ → ℂ}
 @[simp] lemma laurentqExpansion_one (h : ℝ) : laurentqExpansion h (1 : ℍ → ℂ) = 1 := by
   rw [Pi.one_def, laurentqExpansion_const, map_one]
 
+/-- The inclusion of constants agrees with the algebra structure via power series. -/
+lemma LaurentSeries.C_eq_algebraMap {R : Type*} [CommRing R] :
+    (HahnSeries.C : R →+* LaurentSeries R) = algebraMap R (LaurentSeries R) := by
+  ext a : 1
+  rw [HahnSeries.algebraMap_apply', ← PowerSeries.C_eq_algebraMap, HahnSeries.ofPowerSeries_C]
+
+namespace UpperHalfPlane
+
+/-- Laurent expansion of functions meromorphic at the width-`h` cusp, as a complex algebra map. -/
+def laurentqExpansionAlgHom (h : ℝ) : cuspMeromorphicSubalgebra h →ₐ[ℂ] LaurentSeries ℂ where
+  toFun f := laurentqExpansion h f
+  map_add' f g := laurentqExpansion_add f.property g.property
+  map_mul' f g := laurentqExpansion_mul f.property g.property
+  map_zero' := laurentqExpansion_zero h
+  map_one' := laurentqExpansion_one h
+  commutes' a := by
+    change laurentqExpansion h (fun _ : ℍ ↦ a) = _
+    rw [laurentqExpansion_const, LaurentSeries.C_eq_algebraMap]
+
+@[simp] lemma laurentqExpansionAlgHom_apply {h : ℝ} (f : cuspMeromorphicSubalgebra h) :
+    laurentqExpansionAlgHom h f = laurentqExpansion h f := rfl
+
+end UpperHalfPlane
+
 /-- Laurent q-expansion commutes with multiplication by a constant. -/
 lemma laurentqExpansion_const_mul {h : ℝ} (a : ℂ) {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) :
@@ -206,55 +232,48 @@ lemma laurentqExpansion_smul {R : Type*} [SMulZeroClass R ℂ] [IsScalarTower R 
 lemma laurentqExpansion_neg {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) :
     laurentqExpansion h (fun τ ↦ -f τ) = -laurentqExpansion h f := by
-  simpa using laurentqExpansion_const_mul (-1) hf
+  simpa only [laurentqExpansionAlgHom_apply, Subalgebra.coe_neg, Pi.neg_def] using
+    map_neg (laurentqExpansionAlgHom h) ⟨f, hf⟩
 
 /-- Laurent q-expansion respects pointwise subtraction. -/
 lemma laurentqExpansion_sub {h : ℝ} {f g : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (hg : MeromorphicAt (cuspFunction h g) 0) :
     laurentqExpansion h (fun τ ↦ f τ - g τ) = laurentqExpansion h f - laurentqExpansion h g := by
-  simpa only [sub_eq_add_neg, laurentqExpansion_neg hg] using
-    laurentqExpansion_add hf (meromorphicAt_cuspFunction_neg hg)
+  simpa only [laurentqExpansionAlgHom_apply, Subalgebra.coe_sub, Pi.sub_def] using
+    map_sub (laurentqExpansionAlgHom h) ⟨f, hf⟩ ⟨g, hg⟩
 
 /-- Laurent q-expansion respects pointwise powers. -/
 lemma laurentqExpansion_pow {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (n : ℕ) :
     laurentqExpansion h (fun τ ↦ f τ ^ n) = laurentqExpansion h f ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      simpa only [pow_succ, ih] using
-        laurentqExpansion_mul (meromorphicAt_cuspFunction_pow hf n) hf
-
-/- A map which is multiplicative on a multiplicatively closed predicate commutes with finite
-products of elements satisfying the predicate. -/
-/- A map which is additive on an additively closed predicate commutes with finite
-sums of elements satisfying the predicate. -/
-@[to_additive]
-private theorem map_finset_prod_of_mul {ι M N : Type*} [CommMonoid M] [CommMonoid N] {p : M → Prop}
-    {L : M → N} (hp_one : p 1) (hp_mul : ∀ a b, p a → p b → p (a * b)) (hL_one : L 1 = 1)
-    (hL_mul : ∀ a b, p a → p b → L (a * b) = L a * L b) (s : Finset ι) {f : ι → M}
-    (hf : ∀ i ∈ s, p (f i)) : L (∏ i ∈ s, f i) = ∏ i ∈ s, L (f i) := by
-  have h := Finset.prod_hom_rel (s := s.attach)
-    (r := fun a b ↦ p a ∧ L a = b) (f := fun i : s ↦ f i) (g := fun i : s ↦ L (f i))
-    ⟨hp_one, hL_one⟩ fun i b c hbc ↦
-      ⟨hp_mul _ _ (hf i i.property) hbc.1, by rw [hL_mul _ _ (hf i i.property) hbc.1, hbc.2]⟩
-  simpa only [Finset.prod_attach s f, Finset.prod_attach s (fun i ↦ L (f i))] using h.2
+  simpa only [laurentqExpansionAlgHom_apply, Subalgebra.coe_pow, Pi.pow_def] using
+    map_pow (laurentqExpansionAlgHom h) ⟨f, hf⟩ n
 
 /-- Laurent q-expansion commutes with a finite pointwise sum. -/
 lemma laurentqExpansion_finset_sum {h : ℝ} {I : Type*} (s : Finset I) {f : I → ℍ → ℂ}
     (hf : ∀ i ∈ s, MeromorphicAt (cuspFunction h (f i)) 0) :
-    laurentqExpansion h (∑ i ∈ s, f i) = ∑ i ∈ s, laurentqExpansion h (f i) :=
-  map_finset_sum_of_add (p := fun F ↦ MeromorphicAt (cuspFunction h F) 0)
-    (meromorphicAt_cuspFunction_const h 0) (fun _ _ ↦ meromorphicAt_cuspFunction_add)
-    (laurentqExpansion_zero h) (fun _ _ ↦ laurentqExpansion_add) s hf
+    laurentqExpansion h (∑ i ∈ s, f i) = ∑ i ∈ s, laurentqExpansion h (f i) := by
+  let F (i : s) : cuspMeromorphicSubalgebra h := ⟨f i, hf i i.property⟩
+  have H := map_sum (laurentqExpansionAlgHom h) F s.attach
+  have he := map_sum (cuspMeromorphicSubalgebra h).val F s.attach
+  change _ = ∑ i ∈ s.attach, f i at he
+  rw [Finset.sum_attach] at he
+  rw [← he]
+  simpa only [laurentqExpansionAlgHom_apply, F,
+    Finset.sum_attach s (fun i ↦ laurentqExpansion h (f i))] using! H
 
 /-- Laurent q-expansion commutes with a finite pointwise product. -/
 lemma laurentqExpansion_finset_prod {h : ℝ} {I : Type*} (s : Finset I) {f : I → ℍ → ℂ}
     (hf : ∀ i ∈ s, MeromorphicAt (cuspFunction h (f i)) 0) :
-    laurentqExpansion h (∏ i ∈ s, f i) = ∏ i ∈ s, laurentqExpansion h (f i) :=
-  map_finset_prod_of_mul (p := fun F ↦ MeromorphicAt (cuspFunction h F) 0)
-    (meromorphicAt_cuspFunction_const h 1) (fun _ _ ↦ meromorphicAt_cuspFunction_mul)
-    (laurentqExpansion_one h) (fun _ _ ↦ laurentqExpansion_mul) s hf
+    laurentqExpansion h (∏ i ∈ s, f i) = ∏ i ∈ s, laurentqExpansion h (f i) := by
+  let F (i : s) : cuspMeromorphicSubalgebra h := ⟨f i, hf i i.property⟩
+  have H := map_prod (laurentqExpansionAlgHom h) F s.attach
+  have he := map_prod (cuspMeromorphicSubalgebra h).val F s.attach
+  change _ = ∏ i ∈ s.attach, f i at he
+  rw [Finset.prod_attach] at he
+  rw [← he]
+  simpa only [laurentqExpansionAlgHom_apply, F,
+    Finset.prod_attach s (fun i ↦ laurentqExpansion h (f i))] using! H
 
 /-- Laurent q-expansion commutes with evaluating a polynomial: the Laurent q-expansion of
 `τ ↦ P.eval (f τ)` is `P` evaluated at the Laurent q-expansion of `f`. -/
@@ -262,15 +281,20 @@ theorem laurentqExpansion_polynomial_eval {h : ℝ} {f : ℍ → ℂ}
     (hf : MeromorphicAt (cuspFunction h f) 0) (P : Polynomial ℂ) :
     laurentqExpansion h (fun τ ↦ P.eval (f τ)) =
       P.eval₂ (HahnSeries.C : ℂ →+* LaurentSeries ℂ) (laurentqExpansion h f) := by
-  induction P using Polynomial.induction_on' with
-  | add P Q hP hQ =>
-      simpa only [Polynomial.eval_add, Polynomial.eval₂_add, hP, hQ] using
-        laurentqExpansion_add (meromorphicAt_cuspFunction_polynomial_eval hf P)
-          (meromorphicAt_cuspFunction_polynomial_eval hf Q)
-  | monomial n a =>
-      simpa only [Polynomial.eval_monomial, Polynomial.eval₂_monomial,
-        laurentqExpansion_pow hf] using
-        laurentqExpansion_const_mul a (meromorphicAt_cuspFunction_pow hf n)
+  let F : cuspMeromorphicSubalgebra h := ⟨f, hf⟩
+  have H := (Polynomial.aeval_algHom_apply (laurentqExpansionAlgHom h) F P).symm
+  rw [laurentqExpansionAlgHom_apply, Polynomial.aeval_subalgebra_coe,
+    Polynomial.aeval_pi_apply] at H
+  rw [LaurentSeries.C_eq_algebraMap]
+  exact H
+
+/-- Laurent expansion commutes with evaluation after mapping coefficients to the complex numbers. -/
+theorem laurentqExpansion_polynomial_eval₂ {R : Type*} [Semiring R] (σ : R →+* ℂ)
+    {h : ℝ} {f : ℍ → ℂ} (hf : MeromorphicAt (cuspFunction h f) 0) (P : Polynomial R) :
+    laurentqExpansion h (fun τ ↦ P.eval₂ σ (f τ)) =
+      P.eval₂ ((HahnSeries.C : ℂ →+* LaurentSeries ℂ).comp σ) (laurentqExpansion h f) := by
+  simpa only [Polynomial.eval_map, Polynomial.eval₂_map] using
+    laurentqExpansion_polynomial_eval hf (P.map σ)
 
 /-! ### Enlarging the period -/
 
@@ -338,8 +362,7 @@ lemma toQExpansion_nat_mul {h : ℝ} {m : ℕ} (hm : m ≠ 0) {f : ℍ → ℂ}
   have hGcomp : ContinuousAt ((cuspFunction h (poleRemoved h f)) ∘ fun q : ℂ ↦ q ^ m) 0 :=
     ContinuousAt.comp (by simpa [hm] using hGan.continuousAt) (continuous_pow m).continuousAt
   have he := cuspFunction_poleRemoved_nat_mul_eventuallyEq hm hfper
-  exact analyticTaylor_comp_pow hm hGan
-    (eventuallyEq_nhds_of_eventuallyEq_nhdsNE he (cuspFunction_apply_zero_eq he hGcomp))
+  exact analyticTaylor_comp_pow hm hGan (cuspFunction_eventuallyEq_of_continuousAt he hGcomp)
 
 /-- For `m ≠ 0`, multiplication by `m` as an order embedding of `ℤ`. Extending the domain of a
 Laurent series along it (`HahnSeries.embDomain`) substitutes `q ↦ q ^ m`. -/

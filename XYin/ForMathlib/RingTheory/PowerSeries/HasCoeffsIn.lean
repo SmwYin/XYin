@@ -80,14 +80,6 @@ lemma toHasCoeffsInPowerSeries_eq_of_map_eq (hinj : Function.Injective (algebraM
 
 variable {R A}
 
-/-- The zero series has all its coefficients in the image of `algebraMap R A`. -/
-lemma HasCoeffsIn.zero : HasCoeffsIn R A (0 : PowerSeries A) :=
-  (mapSubalgebra R A).zero_mem
-
-/-- The constant series `1` comes from `1` in the base ring. -/
-lemma HasCoeffsIn.one : HasCoeffsIn R A (1 : PowerSeries A) :=
-  (mapSubalgebra R A).one_mem
-
 /-- Power series with coefficients in the image of `algebraMap R A` are closed under addition. -/
 lemma HasCoeffsIn.add {x y : PowerSeries A} (hx : HasCoeffsIn R A x) (hy : HasCoeffsIn R A y) :
     HasCoeffsIn R A (x + y) :=
@@ -108,29 +100,6 @@ lemma HasCoeffsIn.smul (r : R) {x : PowerSeries A} (hx : HasCoeffsIn R A x) :
     HasCoeffsIn R A (r • x) :=
   (mapSubalgebra R A).smul_mem hx r
 
-/-- The image of a base scalar in `PowerSeries A` lies in the base-change subalgebra. -/
-lemma HasCoeffsIn.of_algebraMap (r : R) : HasCoeffsIn R A (algebraMap R (PowerSeries A) r) :=
-  (mapSubalgebra R A).algebraMap_mem r
-
-/-- The constant series `PowerSeries.C (algebraMap R A r)` comes from `PowerSeries.C r`. -/
-lemma HasCoeffsIn.C_algebraMap (r : R) : HasCoeffsIn R A (PowerSeries.C (algebraMap R A r)) :=
-  ⟨PowerSeries.C r, PowerSeries.map_C (algebraMap R A) r⟩
-
-/-- The formal variable `X` is the image of `X` under the coefficient map. -/
-lemma HasCoeffsIn.X : HasCoeffsIn R A (PowerSeries.X : PowerSeries A) :=
-  ⟨PowerSeries.X, PowerSeries.map_X (algebraMap R A)⟩
-
-/-- A finite sum lies in the base-change subalgebra if each summand indexed by `s` does. -/
-lemma HasCoeffsIn.finset_sum {ι : Type*} {s : Finset ι} {x : ι → PowerSeries A}
-    (hx : ∀ i ∈ s, HasCoeffsIn R A (x i)) : HasCoeffsIn R A (∑ i ∈ s, x i) :=
-  (mapSubalgebra R A).sum_mem hx
-
-/-- A finite product lies in the base-change subalgebra if each factor indexed by `s` does. -/
-lemma HasCoeffsIn.finset_prod {A : Type*} [CommSemiring A] [Algebra R A] {ι : Type*} {s : Finset ι}
-    {x : ι → PowerSeries A} (hx : ∀ i ∈ s, HasCoeffsIn R A (x i)) :
-    HasCoeffsIn R A (∏ i ∈ s, x i) :=
-  (mapSubalgebra R A).prod_mem hx
-
 end BaseChange
 
 /-- If `c` divides every coefficient of a lift `g`, scaling `f` by the inverse of the image of
@@ -140,7 +109,8 @@ lemma HasCoeffsIn.inv_smul_of_dvd {R K : Type*} [CommSemiring R] [DivisionSemiri
     (hg : PowerSeries.map (algebraMap R K) g = f) (hd : ∀ n : ℕ, c ∣ g.coeff n) :
     HasCoeffsIn R K ((algebraMap R K c)⁻¹ • f) := by
   by_cases hc : algebraMap R K c = 0
-  · simpa [hc] using HasCoeffsIn.zero (R := R) (A := K)
+  · rw [hc, inv_zero, zero_smul]
+    exact (mapSubalgebra R K).zero_mem
   subst f
   obtain ⟨q, rfl⟩ := PowerSeries.C_dvd_iff.mpr hd
   rw [map_mul, PowerSeries.map_C, ← PowerSeries.smul_eq_C_mul, inv_smul_smul₀ hc]

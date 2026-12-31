@@ -5,12 +5,12 @@ Authors: Xiangmiao Yin
 -/
 module
 
-public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
 
 /-!
-# Slash actions of translations and negated matrices
+# Slash actions of translations, negated matrices and quotients
 
-These identities hold for arbitrary complex-valued functions on the upper half-plane.
+The translation and negation identities hold for arbitrary functions on the upper half-plane.
 They are used for the generators of `Γ(2)` and for changes of cusp representative.
 -/
 
@@ -42,3 +42,20 @@ lemma SL_slash_neg_matrix (f : ℍ → ℂ) (k : ℤ) (γ : SL(2, ℤ)) :
   ring
 
 end ModularForm
+
+open ModularForm SlashInvariantFormClass in
+/-- The quotient of two slash-invariant functions transforms with the difference of their
+weights whenever all determinants have absolute value one. -/
+theorem SlashInvariantFormClass.div_slash_eq
+    {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.HasDetPlusMinusOne] {k l : ℤ}
+    {F G : Type*} [FunLike F ℍ ℂ] [FunLike G ℍ ℂ]
+    [SlashInvariantFormClass F Γ k] [SlashInvariantFormClass G Γ l]
+    (f : F) (g : G) {A} (hA : A ∈ Γ) :
+    (⇑f / ⇑g) ∣[k - l] A = ⇑f / ⇑g := by
+  calc
+    _ = (⇑f ∣[k] A) / (⇑g ∣[l] A) := by
+      ext z
+      simp [slash_apply, -Matrix.GeneralLinearGroup.val_det_apply,
+        Subgroup.HasDetPlusMinusOne.abs_det hA, zpow_sub₀ (denom_ne_zero A z)]
+      grind
+    _ = _ := congrArg₂ (· / ·) (slash_action_eq f A hA) (slash_action_eq g A hA)

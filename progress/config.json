@@ -365,7 +365,7 @@
       "id": "fm-qexp",
       "projectId": "fm-number-theory-qexp",
       "label": "Shared q-expansions",
-      "description": "Cusp limits and changes of q-parameter, slash actions, q-expansions at arbitrary cusps, linearity in a fixed weight and coefficient restrictions. Degenerate expansions cover poles and nonpositive widths.",
+      "description": "Limits at infinity and punctured cusp limits agree for periodic functions of positive width. This library covers local changes of parameter, inversion at a nonzero cusp value, quotients of slash-invariant forms and coefficient restrictions at arbitrary cusps.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -382,10 +382,12 @@
       "id": "fm-laurent",
       "projectId": "fm-number-theory-laurent",
       "label": "Shared Laurent q-expansions",
-      "description": "Laurent q-expansions, algebra and convergence for functions meromorphic at the cusp.",
+      "description": "Laurent expansion is a complex algebra homomorphism on functions meromorphic at the cusp. The library covers integer shifts, changes of width, convergence and uniqueness.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Basic",
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Algebra",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.LaurentQExpansion.Convergence"
       ],
       "kind": "library",
@@ -414,10 +416,11 @@
       "id": "fm-j",
       "projectId": "fm-number-theory-j",
       "label": "Shared j-function",
-      "description": "The lattice invariant is unchanged by scaling and change of basis. It agrees with the analytic j-function, which is bundled as a level-one modular function. This library also covers elliptic curves and expansions of Δ and Eisenstein series.",
+      "description": "The analytic j-function is a level-one modular function. Its cusp order at width one is −1 and its Laurent coefficients are integral at every positive integral width. The lattice invariant agrees with j and is invariant under scaling and change of basis.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Properties",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.Lattice",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.EllipticCurve",
@@ -457,7 +460,7 @@
       "id": "fm-mero-analysis",
       "projectId": "fm-analysis-meromorphic",
       "label": "One-variable meromorphy",
-      "description": "Polynomial evaluation with constant or meromorphically varying coefficients, normal forms, complex conjugation and iterated derivatives at poles. Normal representatives are unique on sets without isolated points and analytic under local norm bounds.",
+      "description": "Polynomial evaluation, complex conjugation and iterated derivatives at poles. Normal representatives agreeing arbitrarily close to a point agree throughout a neighbourhood. A norm bound along any nontrivial filter approaching the point off the centre excludes a pole.",
       "environmentId": "xyin",
       "role": "shared",
       "entryModules": [
@@ -538,7 +541,7 @@
       "id": "phd-laurent",
       "projectId": "foundation-laurent",
       "label": "ForMathlib reference",
-      "description": "The PhD project uses the shared Laurent q-expansion API.",
+      "description": "Cox applies the Laurent expansion homomorphism to the polynomial with roots j(σ · τ). Tests cover polynomial evaluation, inversion, signed shifts and integral widths.",
       "environmentId": "xyin",
       "role": "reference",
       "entryModules": [
@@ -674,12 +677,13 @@
       "id": "cox-core",
       "projectId": "cox-11bc",
       "label": "Existing Cox foundation chain",
-      "description": "The Cox product, modular polynomials and modular function fields. LatticeJ classifies lattices up to homothety using the shared scaling and basis invariance of j.",
+      "description": "The Cox product and the formal modular polynomial come from a common root polynomial via inclusion and Laurent expansion. The chapter also covers modular function fields and lattice classification up to homothety.",
       "environmentId": "xyin",
       "role": "active",
       "entryModules": [
         "XYin.PhD.Cox.Section11BC",
-        "XYin.PhD.Cox.LevelOneField"
+        "XYin.PhD.Cox.LevelOneField",
+        "XYin.PhD.Cox.ModularPolynomial.IntegralDescent"
       ],
       "kind": "implementation",
       "targetId": null
@@ -1199,6 +1203,12 @@
       "approachId": null
     },
     {
+      "id": "test-mf-laurent",
+      "pattern": "XYinTest/ModularFunctions/LaurentQExpansion.lean",
+      "projectId": "foundation-laurent",
+      "approachId": "phd-laurent"
+    },
+    {
       "id": "test-mf-CuspCoordinates",
       "pattern": "XYinTest/ModularFunctions/CuspCoordinates.lean",
       "projectId": "foundation-cusp-coordinates",
@@ -1430,7 +1440,7 @@
         "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Coefficients.lean"
       ],
       "stage": "complete",
-      "notes": "SlashActions supplies the translation formula for cusp representatives and Γ(2). CuspFunction collects the punctured-disc identities and change of q-parameter used by LevelJ and Cox matrices. Coefficients provides the linear map used by the Sturm bound and the submodule of forms with prescribed coefficients.",
+      "notes": "SlashActions supplies the quotient rule used by j and the translation formula used at cusp representatives. CuspFunction handles local changes of q-parameter and inversion. Coefficients provides the linear map used by the Sturm bound and the submodule of forms with prescribed coefficients.",
       "consumerProjectIds": [
         "foundation-modularforms",
         "foundation-j",
@@ -1474,7 +1484,7 @@
         "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean"
       ],
       "stage": "complete",
-      "notes": "Laurent expansions use the shared CuspFunction module for pointwise operations on punctured neighbourhoods, removal of powers of q and limits at infinity. Cox uses the same change of q-parameter results.",
+      "notes": "CuspFunction defines cuspMeromorphicSubalgebra. LaurentQExpansion.Algebra defines laurentqExpansionAlgHom. Cox applies Polynomial.coeff_map to compare the analytic and formal products for all degrees at once.",
       "consumerProjectIds": [
         "foundation-j",
         "cox-11bc"

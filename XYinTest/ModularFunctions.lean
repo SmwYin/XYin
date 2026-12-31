@@ -9,6 +9,7 @@ import XYinTest.ModularFunctions.CuspCoordinates
 import XYinTest.ModularFunctions.CuspGrowth
 import XYinTest.ModularFunctions.CuspGrowthCoordinates
 import XYinTest.ModularFunctions.ExponentialGrowth
+import XYinTest.ModularFunctions.LaurentQExpansion
 import XYinTest.ModularFunctions.SlashInvariant
 import XYinTest.ModularFunctions.SpecialValues
 

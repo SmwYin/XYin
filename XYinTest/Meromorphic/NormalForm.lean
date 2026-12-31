@@ -46,6 +46,16 @@ example {f : 𝕜 → E} (hf : MeromorphicNFAt f 0)
     (hb : ∀ᶠ z in 𝓝[≠] (0 : 𝕜), ‖f z‖ ≤ ‖z‖) : AnalyticAt 𝕜 f 0 :=
   hf.analyticAt_of_eventually_norm_le_continuousAt (g := norm) (by fun_prop) hb
 
+-- Boundedness from the right alone excludes a pole.
+example {f : ℝ → ℝ} (hf : MeromorphicNFAt f 0) {C : ℝ}
+    (hb : ∀ᶠ x in 𝓝[>] (0 : ℝ), ‖f x‖ ≤ C) : AnalyticAt ℝ f 0 :=
+  (hf.analyticAt_iff_isBoundedUnder_norm (nhdsGT_le_nhdsNE 0)).2 ⟨C, hb⟩
+
+-- Agreement arbitrarily close to the centre determines the vector value at the centre.
+example {f g : 𝕜 → E} (hf : MeromorphicNFAt f 0) (hg : MeromorphicNFAt g 0)
+    (he : ∃ᶠ z in 𝓝[≠] (0 : 𝕜), f z = g z) : f 0 = g 0 :=
+  ((hf.frequently_eq_iff_eventuallyEq hg).mp he).eq_of_nhds
+
 example (f : M → E) (hf : MMeromorphic 𝕜 f) :
     ∃! g : M → E, MMeromorphicNF 𝕜 g ∧ f =ᶠ[codiscrete M] g :=
   (mmeromorphic_iff_existsUnique_mmeromorphicNF 𝕜 f).mp hf

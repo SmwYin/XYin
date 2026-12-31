@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T16:46:49.956800+00:00",
+  "generatedAt": "2026-12-31T12:40:42.396415+00:00",
   "repoRoot": "/Users/dfa25dxu/Projects/Lean/XYin",
   "git": {
     "branch": "PhD_Experiment",
-    "head": "ab4ea514f00432f3d97997a4ba4ae6fccd932397",
+    "head": "0ed636344b94189d219ff85c19f9925daf7eb470",
     "dirty": true
   },
   "toolchain": "leanprover/lean4:v4.35.0",
@@ -216,8 +216,8 @@
           "line": 9
         }
       ],
-      "lines": 134,
-      "sha256": "fc4f0bb9d4ccbf2e6f8edf3b8baf212e2ea62e913db9d71b9be1b3eeda25242b"
+      "lines": 154,
+      "sha256": "307211e7f161de5b2ad1a0ccf6d4c7c121a8d5adec4c599d4a5263f525c0b26c"
     },
     {
       "path": "XYin/ForMathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass/Uniqueness.lean",
@@ -541,8 +541,8 @@
           "line": 11
         }
       ],
-      "lines": 199,
-      "sha256": "82ab46e357d92434623e97e350195ce30ba568ab3e049fc7d5dd741063bb0780"
+      "lines": 176,
+      "sha256": "d0c8e4442408d4388f4653456043e4bde5fbfa8a63bc2104a495542eb8c760ae"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularForms/EisensteinSeries/QExpansion.lean",
@@ -627,7 +627,7 @@
         }
       ],
       "lines": 206,
-      "sha256": "6b647dbd1ecdcfbe94729e1af9719813bf979614261614b213d50264cc6f0c35"
+      "sha256": "03097bd33f5ac78d3d4cce14a320b79f64314c27c466acb546741d48c2ec9d42"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Coefficients.lean",
@@ -654,6 +654,7 @@
       "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
       "imports": [
         "Mathlib.NumberTheory.ModularForms.QExpansion",
+        "Mathlib.RingTheory.PowerSeries.Inverse",
         "XYin.ForMathlib.Analysis.Meromorphic.Basic"
       ],
       "importEntries": [
@@ -662,12 +663,16 @@
           "line": 8
         },
         {
-          "module": "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+          "module": "Mathlib.RingTheory.PowerSeries.Inverse",
           "line": 9
+        },
+        {
+          "module": "XYin.ForMathlib.Analysis.Meromorphic.Basic",
+          "line": 10
         }
       ],
-      "lines": 276,
-      "sha256": "deaa3cd1f5cbe95c9f35614638a306b4ab88b519c37b34df2fa27640d2810053"
+      "lines": 360,
+      "sha256": "fdb78ed999114d5408a6805cf5e4eb9a4d741440a491b3ec984340c3d724867f"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspRepresentatives.lean",
@@ -758,16 +763,16 @@
       "path": "XYin/ForMathlib/NumberTheory/ModularForms/SlashActions.lean",
       "module": "XYin.ForMathlib.NumberTheory.ModularForms.SlashActions",
       "imports": [
-        "Mathlib.NumberTheory.ModularForms.SlashActions"
+        "Mathlib.NumberTheory.ModularForms.SlashInvariantForms"
       ],
       "importEntries": [
         {
-          "module": "Mathlib.NumberTheory.ModularForms.SlashActions",
+          "module": "Mathlib.NumberTheory.ModularForms.SlashInvariantForms",
           "line": 8
         }
       ],
-      "lines": 44,
-      "sha256": "92d630b9c09413c9e44badd51b04f40a03cdc5531fedc0e0494b0bdff54c3c50"
+      "lines": 61,
+      "sha256": "0fa5a221a593e4640c9e4c4df441762dff926f33dfdf6302686b04198d5f91a7"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/Algebra.lean",
@@ -1020,7 +1025,8 @@
       "imports": [
         "Mathlib.NumberTheory.ModularForms.Discriminant",
         "Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic",
-        "Mathlib.NumberTheory.ModularForms.LevelOne.Basic"
+        "Mathlib.NumberTheory.ModularForms.LevelOne.Basic",
+        "XYin.ForMathlib.NumberTheory.ModularForms.SlashActions"
       ],
       "importEntries": [
         {
@@ -1034,10 +1040,14 @@
         {
           "module": "Mathlib.NumberTheory.ModularForms.LevelOne.Basic",
           "line": 10
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularForms.SlashActions",
+          "line": 12
         }
       ],
       "lines": 53,
-      "sha256": "9426380b94250a056bb8d413ecdf901f9bfd4ba6c6df938d9fad5ec6b48475c8"
+      "sha256": "c37b61bbc0c36643ce5f684ff2960676c9871b01d1def2cffffe1a3e32917453"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/EllipticCurve.lean",
@@ -1121,8 +1131,8 @@
           "line": 8
         }
       ],
-      "lines": 127,
-      "sha256": "6e07d5ea1d07401c153740f072762cbd69baca21c4a893dc63d8db468122d873"
+      "lines": 121,
+      "sha256": "f4c63e463db4cce24a13ca42e655fe28824769d3572d47684440d4139874813c"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/JFunction/QExpansion.lean",
@@ -1156,8 +1166,8 @@
           "line": 13
         }
       ],
-      "lines": 318,
-      "sha256": "9312208cf6a2f0a554cb0f47add67f9b0b84ea63698dd714555e7f9c5497e483"
+      "lines": 317,
+      "sha256": "61f37ab8ff262ea67962ff725012e0608c8561a88299f15d03d0ad7321bd062a"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Algebra.lean",
@@ -1176,8 +1186,8 @@
           "line": 10
         }
       ],
-      "lines": 395,
-      "sha256": "6e333dd6869f48f48f4b33c9c9495a7b65de58008dd501b0694b625a9059c844"
+      "lines": 418,
+      "sha256": "feef9828c04314f5ae3d538ecac39ca7a5336258b78bc1edbf71025f4fa52e14"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Basic.lean",
@@ -1212,7 +1222,7 @@
         }
       ],
       "lines": 640,
-      "sha256": "033bc0c1a8ef07e5dc864d49de08f9817877db12e986d67752e3277f3d97e3d9"
+      "sha256": "04308b9be06c5909b34903e2d4e6e8ef167ffe69c2b774a3cde26a6894f315aa"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Convergence.lean",
@@ -1231,8 +1241,8 @@
           "line": 9
         }
       ],
-      "lines": 163,
-      "sha256": "db00f3e4b10aa4350bf2d9c89c53379688509b0ed6a21942a6e8adbac9f22365"
+      "lines": 171,
+      "sha256": "c3cda2ccfe3ce93b59cfe1c83b043f74d94d3d8baaf7896dae9b7b0cfe80ee3c"
     },
     {
       "path": "XYin/ForMathlib/NumberTheory/ModularFunctions/NormalFormSlash.lean",
@@ -1286,8 +1296,8 @@
           "line": 8
         }
       ],
-      "lines": 191,
-      "sha256": "3b7b190e9c1a1ab1eeafa9b8164f30a087fb5135b9994427467638e6c8274a3e"
+      "lines": 161,
+      "sha256": "299f5a48957cb1b9906295fa380db6fe0595f15db3536ebb88eb571ae7aa3050"
     },
     {
       "path": "XYin/ForMathlib.lean",
@@ -1522,7 +1532,7 @@
         }
       ],
       "lines": 445,
-      "sha256": "2e9b8e1586728ac0d445b3a84641fbd3e85e447059276fb5937aa6059b8fbbbb"
+      "sha256": "36ef92cadcf28a4f63722955cc681a5b9fdc63136c1ce687115e27da17cd8f0a"
     },
     {
       "path": "XYin/PhD/Cox/CoxMatrices.lean",
@@ -1960,6 +1970,7 @@
       "imports": [
         "Mathlib.Algebra.Polynomial.Lifts",
         "XYin.PhD.Cox.CoxMatrices.Basic",
+        "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
         "XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction"
       ],
       "importEntries": [
@@ -1972,12 +1983,16 @@
           "line": 7
         },
         {
-          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction",
+          "module": "XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction",
           "line": 8
+        },
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction",
+          "line": 9
         }
       ],
-      "lines": 119,
-      "sha256": "bbb71167d83c8f9e93725037c9c9eb9c84681379e41b7b3d60c270e9c6c64c95"
+      "lines": 105,
+      "sha256": "ec9f7fc02a1511d8d4fc780e771c2b755b4af444cffccef57b0a098e954cdb95"
     },
     {
       "path": "XYin/PhD/Cox/ModularPolynomial/Construction.lean",
@@ -2036,8 +2051,8 @@
           "line": 10
         }
       ],
-      "lines": 167,
-      "sha256": "ab14d694d1d9e0b37fc46411b489a920c288093f165676c936b3ab91805fb72d"
+      "lines": 136,
+      "sha256": "fd218bc196550a44b590d5d2845299fde3c39b5d0b6d89fa886dcd47f6f517bf"
     },
     {
       "path": "XYin/PhD/Cox/ModularPolynomial/Interpolation.lean",
@@ -13481,8 +13496,8 @@
           "line": 8
         }
       ],
-      "lines": 312,
-      "sha256": "1b4c15e8da74cc95e6f434ccecbe1af84e1bf62a92512a71e4fb7e3eddf50ba2"
+      "lines": 305,
+      "sha256": "996bd1e40b00507900f59fa35555a591e586e4c5f4be05eeb84477e5c541ad2d"
     },
     {
       "path": "XYin/PhD/Tactic.lean",
@@ -13721,8 +13736,8 @@
           "line": 9
         }
       ],
-      "lines": 106,
-      "sha256": "ef3653352187c0525556180855e1097c541b9a44773fd0c8161b768308706adb"
+      "lines": 116,
+      "sha256": "dcac6d7aac50ca46bdfe8d4c531ad71f03fc34ebb7bbe02ed67d2ed55ff8d356"
     },
     {
       "path": "XYinTest/Meromorphic/Polynomial.lean",
@@ -13965,6 +13980,21 @@
       "sha256": "d1b0d61402159490c9b0aad16da2284c18563bfc48ad1b037e8de0f3f768d755"
     },
     {
+      "path": "XYinTest/ModularFunctions/LaurentQExpansion.lean",
+      "module": "XYinTest.ModularFunctions.LaurentQExpansion",
+      "imports": [
+        "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion"
+      ],
+      "importEntries": [
+        {
+          "module": "XYin.ForMathlib.NumberTheory.ModularFunctions.JFunction.QExpansion",
+          "line": 8
+        }
+      ],
+      "lines": 47,
+      "sha256": "0627ee92e8707ea801351cc23eaf44f59af662d6405343de0226c49b0be4acd3"
+    },
+    {
       "path": "XYinTest/ModularFunctions/SlashInvariant.lean",
       "module": "XYinTest.ModularFunctions.SlashInvariant",
       "imports": [
@@ -14014,6 +14044,7 @@
         "XYinTest.ModularFunctions.CuspGrowth",
         "XYinTest.ModularFunctions.CuspGrowthCoordinates",
         "XYinTest.ModularFunctions.ExponentialGrowth",
+        "XYinTest.ModularFunctions.LaurentQExpansion",
         "XYinTest.ModularFunctions.SlashInvariant",
         "XYinTest.ModularFunctions.SpecialValues"
       ],
@@ -14043,16 +14074,20 @@
           "line": 11
         },
         {
-          "module": "XYinTest.ModularFunctions.SlashInvariant",
+          "module": "XYinTest.ModularFunctions.LaurentQExpansion",
           "line": 12
         },
         {
-          "module": "XYinTest.ModularFunctions.SpecialValues",
+          "module": "XYinTest.ModularFunctions.SlashInvariant",
           "line": 13
+        },
+        {
+          "module": "XYinTest.ModularFunctions.SpecialValues",
+          "line": 14
         }
       ],
-      "lines": 15,
-      "sha256": "dc13f9d4fe75509589731fe6abaf59d6cf286f322759c755bd4a1e62acec9cdb"
+      "lines": 16,
+      "sha256": "59f310cbc6ab284eb2edc3637783908c3daf58a22fcd30bea110b63ed70ac3a8"
     },
     {
       "path": "XYinTest/Tactic/QExpansion/Examples.lean",

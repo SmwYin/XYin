@@ -396,30 +396,39 @@ lemma analyticAt_cuspFunction_iff_poleOrder_eq_zero {h : ℝ} {f : ℍ → ℂ}
 
 /-! ### Coefficients of the Laurent q-expansion -/
 
-/-- The coefficient of `laurentqExpansion h f` at `n` is the coefficient of `toQExpansion h f`
-(as a Laurent series) at `n + poleOrder h f`. -/
-lemma laurentqExpansion.coeff_eq_HahnSeries_add (h : ℝ) (f : ℍ → ℂ) {n : ℤ} :
-    (laurentqExpansion h f).coeff n =
-      ((HahnSeries.ofPowerSeries ℤ ℂ) (toQExpansion h f)).coeff (n + poleOrder h f) := by
-  rw [laurentqExpansion, HahnSeries.coeff_single_mul, one_mul, sub_neg_eq_add]
+/-- Multiplying a power series by a Laurent monomial shifts its coefficients by any
+integer exponent `a`, with zero coefficients below `a`. -/
+theorem HahnSeries.coeff_single_mul_powerSeries {R : Type*} [Semiring R]
+    (P : PowerSeries R) (r : R) (a n : ℤ) :
+    (HahnSeries.single a r * (P : LaurentSeries R)).coeff n =
+      if n < a then 0 else r * P.coeff (n - a).toNat := by
+  simp only [HahnSeries.coeff_single_mul, PowerSeries.coeff_coe, sub_neg, mul_ite, mul_zero]
+  split
+  · rfl
+  · rw [show (n - a).natAbs = (n - a).toNat by omega]
+
+/-- Every Laurent coefficient, as an `if`: zero below `-poleOrder h f`, a coefficient of
+`toQExpansion h f` from there on. -/
+lemma laurentqExpansion.coeff_of_qExpansion (h : ℝ) (f : ℍ → ℂ) (n : ℤ) :
+    (laurentqExpansion h f).coeff n = if n < -(poleOrder h f : ℤ) then 0
+      else (toQExpansion h f).coeff (Int.toNat (n + poleOrder h f)) := by
+  rw [laurentqExpansion, HahnSeries.coeff_single_mul_powerSeries, sub_neg_eq_add, one_mul]
 
 /-- The Laurent q-expansion vanishes below `-poleOrder h f`. -/
 lemma laurentqExpansion.coeff_eq_zero_of_lt {h : ℝ} {f : ℍ → ℂ} {n : ℤ}
     (hn : n < -(poleOrder h f : ℤ)) : (laurentqExpansion h f).coeff n = 0 := by
-  rw [laurentqExpansion.coeff_eq_HahnSeries_add, PowerSeries.coeff_coe, ite_eq_left (by omega)]
+  rw [laurentqExpansion.coeff_of_qExpansion, ite_eq_left hn]
 
 /-- The coefficient at `-poleOrder h f + n` is the `n`-th coefficient of `toQExpansion h f`. -/
 @[simp] lemma laurentqExpansion.coeff_neg_poleOrder_add (h : ℝ) (f : ℍ → ℂ) (n : ℕ) :
     (laurentqExpansion h f).coeff (-(poleOrder h f : ℤ) + n) = (toQExpansion h f).coeff n := by
-  simp [laurentqExpansion.coeff_eq_HahnSeries_add, PowerSeries.coeff_coe]
+  simp [laurentqExpansion.coeff_of_qExpansion]
 
 /-- From `-poleOrder h f` on, the Laurent coefficients are those of `toQExpansion h f`. -/
 lemma laurentqExpansion.coeff_of_neg_poleOrder_le {h : ℝ} {f : ℍ → ℂ} {n : ℤ}
     (hn : -(poleOrder h f : ℤ) ≤ n) :
     (laurentqExpansion h f).coeff n = (toQExpansion h f).coeff (Int.toNat (n + poleOrder h f)) := by
-  rw [laurentqExpansion.coeff_eq_HahnSeries_add, PowerSeries.coeff_coe, ite_eq_right (by omega)]
-  congr 2
-  omega
+  rw [laurentqExpansion.coeff_of_qExpansion, ite_eq_right hn.not_gt]
 
 /-- `laurentqExpansion.coeff_eq_zero_of_lt` with the pole order given by an equation. -/
 lemma laurentqExpansion.coeff_eq_zero_of_lt' {h : ℝ} {f : ℍ → ℂ} {M : ℕ} {n : ℤ}
@@ -440,15 +449,6 @@ lemma laurentqExpansion.coeff_of_neg_poleOrder_le' {h : ℝ} {f : ℍ → ℂ} {
     (laurentqExpansion h f).coeff n = (toQExpansion h f).coeff (Int.toNat (n + M)) := by
   subst hM
   exact laurentqExpansion.coeff_of_neg_poleOrder_le hn
-
-/-- Every Laurent coefficient, as an `if`: zero below `-poleOrder h f`, a coefficient of
-`toQExpansion h f` from there on. -/
-lemma laurentqExpansion.coeff_of_qExpansion (h : ℝ) (f : ℍ → ℂ) (n : ℤ) :
-    (laurentqExpansion h f).coeff n = if n < -(poleOrder h f : ℤ) then 0
-      else (toQExpansion h f).coeff (Int.toNat (n + poleOrder h f)) := by
-  split_ifs with hlt
-  · exact laurentqExpansion.coeff_eq_zero_of_lt hlt
-  · exact laurentqExpansion.coeff_of_neg_poleOrder_le (le_of_not_gt hlt)
 
 /-- The Laurent coefficient at `-poleOrder h f` is the constant term of `toQExpansion h f`. -/
 @[simp] lemma laurentqExpansion.coeff_neg_poleOrder (h : ℝ) (f : ℍ → ℂ) :

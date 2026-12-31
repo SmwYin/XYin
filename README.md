@@ -23,8 +23,13 @@ modular forms repository. The current focus is **Cox Theorem 11.1**.
   `ModularFunction.div_apply_of_ne_zero` evaluates the quotient of normal representatives
   whenever the denominator has nonzero value.
 - [CuspFunction](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/CuspFunction.lean)
-  covers changes of q-parameter and operations near the cusp.
-  [Coefficients](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Coefficients.lean)
+  covers local changes of q-parameter, limits at the cusp and inversion at nonzero cusp values.
+  Its `UpperHalfPlane.cuspMeromorphicSubalgebra h` is the domain of the
+  [Laurent expansion homomorphism](XYin/ForMathlib/NumberTheory/ModularFunctions/LaurentQExpansion/Algebra.lean)
+  `UpperHalfPlane.laurentqExpansionAlgHom h`.
+  [Integral descent](XYin/PhD/Cox/ModularPolynomial/IntegralDescent.lean) uses this map to
+  compare coefficients of the analytic and formal Cox products in every degree.
+- [Coefficients](XYin/ForMathlib/NumberTheory/ModularForms/QExpansion/Coefficients.lean)
   provides the linear q-expansion map and coefficient submodules. For power series alone,
   import [HasCoeffsIn](XYin/ForMathlib/RingTheory/PowerSeries/HasCoeffsIn.lean).
   The predicate `PowerSeries.HasCoeffsIn R A f` supports operations such as `hf.mul hg`.

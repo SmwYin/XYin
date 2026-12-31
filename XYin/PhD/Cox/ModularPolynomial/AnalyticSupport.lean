@@ -5,6 +5,7 @@ Authors: Xiangmiao Yin
 -/
 import Mathlib.Algebra.Polynomial.Lifts
 import XYin.PhD.Cox.CoxMatrices.Basic
+import XYin.ForMathlib.NumberTheory.ModularForms.QExpansion.CuspFunction
 import XYin.ForMathlib.NumberTheory.ModularFunctions.FieldAction
 
 /-!
@@ -15,7 +16,7 @@ interpolation, and integral-descent arguments for Cox's modular polynomial.
 
 The coefficients of a product `∏ (X - C rᵢ)` lie in every subring containing the roots `rᵢ`
 (`Polynomial.coeff_prod_X_sub_C_mem`). Applied to the subring `holomorphicFunctions` and to the
-subring `cuspMeromorphicSubring h` of functions with a meromorphic width-`h` cusp expansion,
+subalgebra `cuspMeromorphicSubalgebra h` of functions with a meromorphic width-`h` cusp expansion,
 this gives holomorphy and cusp meromorphy of the coefficients of the Cox products
 (`coxNodal_coeff_mdifferentiable`, `coxNodal_coeff_cuspMeromorphicAt`).
 -/
@@ -52,21 +53,6 @@ theorem coeff_prod_X_sub_C_mem [CommRing R] (S : Subring R) {s : Finset ι} {r :
 end Polynomial
 
 namespace Cox
-
-/-- The subring of functions on the upper half-plane whose width-`h` cusp function is
-meromorphic at `0`. -/
-def cuspMeromorphicSubring (h : ℝ) : Subring (ℍ → ℂ) where
-  carrier := {f | MeromorphicAt (cuspFunction h f) 0}
-  mul_mem' := meromorphicAt_cuspFunction_mul
-  one_mem' := meromorphicAt_cuspFunction_const h 1
-  add_mem' := meromorphicAt_cuspFunction_add
-  zero_mem' := meromorphicAt_cuspFunction_const h 0
-  neg_mem' := meromorphicAt_cuspFunction_neg
-
-@[simp]
-theorem mem_cuspMeromorphicSubring {h : ℝ} {f : ℍ → ℂ} :
-    f ∈ cuspMeromorphicSubring h ↔ MeromorphicAt (cuspFunction h f) 0 :=
-  Iff.rfl
 
 /-- A right-coset translate of raw cusp data has a meromorphic width-`m` cusp expansion. -/
 theorem rightCosetTranslate_cuspMeromorphicAt (m : ℕ+) {f : ℍ → ℂ} (hf : CuspData m f)
@@ -106,7 +92,7 @@ expansions. -/
 theorem coxNodal_coeff_cuspMeromorphicAt (m : ℕ+) (s : Finset (CoxMatrix m)) (n : ℕ) :
     MeromorphicAt (cuspFunction ((m : ℕ) : ℝ)
       ((∏ σ ∈ s, (Polynomial.X - Polynomial.C (fun τ : ℍ ↦ j (σ.act τ)))).coeff n)) 0 :=
-  Polynomial.coeff_prod_X_sub_C_mem (cuspMeromorphicSubring _)
+  Polynomial.coeff_prod_X_sub_C_mem (cuspMeromorphicSubalgebra _).toSubring
     (fun σ _ ↦ coxRoot_cuspMeromorphicAt m σ) n
 
 /-- The coefficients of a product of Cox linear factors are holomorphic. -/

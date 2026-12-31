@@ -47,7 +47,9 @@ private lemma mem_lifts_of_eval₂_mem {P : Polynomial ℂ}
       rw [← Polynomial.self_sub_monomial_natDegree_leadingCoeff, Polynomial.eval₂_sub,
         Polynomial.eval₂_monomial, ← hk]
       have hj : laurentqExpansion 1 j ∈ integerCoeffLaurentSeries :=
-        fun n ↦ ⟨jIntCoeff n, (jIntCoeff_spec n).symm⟩
+        fun n ↦ by
+          simpa only [Nat.cast_one] using
+            j_laurentQExpansion_coeff_mem_of_width one_ne_zero (Int.castRingHom ℂ).range n
       exact sub_mem hP (mul_mem (by simp) (pow_mem hj _))
     · rw [h0]
       exact zero_mem _
@@ -61,61 +63,28 @@ theorem hasse_qExpansion_principle {P : Polynomial ℂ}
   mem_lifts_of_eval₂_mem <| by
     rwa [← laurentqExpansion_polynomial_eval j_cuspFunction_meromorphicAt P]
 
-private def coxNegativeRoot (m : ℕ+) (σ : CoxMatrix m) : ℍ → ℂ :=
-  -(fun τ ↦ j (σ.act τ))
-
-private def coxNegativeRootSeries (m : ℕ+) (σ : CoxMatrix m) : LaurentSeries ℂ :=
-  -transformedJSeries (zeta m) σ
-
-private theorem coxNegativeRoot_cuspMeromorphicAt_aux (m : ℕ+) (σ : CoxMatrix m) :
-    MeromorphicAt
-      (cuspFunction ((m : ℕ) : ℝ) (coxNegativeRoot m σ)) 0 :=
-  meromorphicAt_cuspFunction_neg (coxRoot_cuspMeromorphicAt m σ)
-
-private theorem coxNegativeRoot_laurentqExpansion_aux (m : ℕ+) (σ : CoxMatrix m) :
-    laurentqExpansion ((m : ℕ) : ℝ) (coxNegativeRoot m σ) =
-      coxNegativeRootSeries m σ := by
-  simpa [coxNegativeRoot, coxNegativeRootSeries] using!
-    (laurentqExpansion_neg (coxRoot_cuspMeromorphicAt m σ)).trans
-      (congrArg Neg.neg (laurentqExpansion_coxAction m σ))
-
 /-- The width-`m` Laurent expansion of a Cox-product coefficient is the corresponding
 coefficient of the formal product from equation (11.13). -/
 theorem coxPhiFunction_coeff_laurentqExpansion_widthM (m : ℕ+) (n : ℕ) :
     laurentqExpansion ((m : ℕ) : ℝ) ((coxPhiFunction m).coeff n) =
       (formalCoxPolynomial m (zeta m)).coeff n := by
   classical
-  by_cases hn : n ≤ Fintype.card (CoxMatrix m)
-  · have hfunction : (coxPhiFunction m).coeff n =
-        ∑ t ∈ (Finset.univ : Finset (CoxMatrix m)).powersetCard
-          (Fintype.card (CoxMatrix m) - n), ∏ σ ∈ t, coxNegativeRoot m σ := by
-      have hcoeff := Finset.prod_X_add_C_coeff
-        (R := ℍ → ℂ) (Finset.univ : Finset (CoxMatrix m)) (coxNegativeRoot m) hn
-      simpa [coxPhiFunction, coxNegativeRoot, sub_eq_add_neg, Polynomial.C_neg] using hcoeff
-    have hformal : (formalCoxPolynomial m (zeta m)).coeff n =
-        ∑ t ∈ (Finset.univ : Finset (CoxMatrix m)).powersetCard
-          (Fintype.card (CoxMatrix m) - n), ∏ σ ∈ t, coxNegativeRootSeries m σ := by
-      have hcoeff := Finset.prod_X_add_C_coeff
-        (R := LaurentSeries ℂ) (Finset.univ : Finset (CoxMatrix m))
-        (coxNegativeRootSeries m) hn
-      simpa [formalCoxPolynomial, coxNegativeRootSeries, sub_eq_add_neg,
-        Polynomial.C_neg] using hcoeff
-    rw [hfunction, hformal, laurentqExpansion_finset_sum]
-    · apply Finset.sum_congr rfl
-      intro t _
-      rw [laurentqExpansion_finset_prod]
-      · exact Finset.prod_congr rfl fun σ _ ↦ coxNegativeRoot_laurentqExpansion_aux m σ
-      · exact fun σ _ ↦ coxNegativeRoot_cuspMeromorphicAt_aux m σ
-    · exact fun t _ ↦ meromorphicAt_cuspFunction_finset_prod
-        fun σ _ ↦ coxNegativeRoot_cuspMeromorphicAt_aux m σ
-  · have hlt : Fintype.card (CoxMatrix m) < n := lt_of_not_ge hn
-    have hfunction : (coxPhiFunction m).coeff n = 0 := by
-      rw [Polynomial.coeff_eq_zero_of_natDegree_lt]
-      simpa [coxPhiFunction] using hlt
-    have hformal : (formalCoxPolynomial m (zeta m)).coeff n = 0 := by
-      rw [Polynomial.coeff_eq_zero_of_natDegree_lt]
-      simpa [formalCoxPolynomial] using hlt
-    rw [hfunction, hformal, laurentqExpansion_zero]
+  let h : ℝ := m
+  let r (σ : CoxMatrix m) : cuspMeromorphicSubalgebra h :=
+    ⟨fun τ ↦ j (σ.act τ), coxRoot_cuspMeromorphicAt m σ⟩
+  let P : Polynomial (cuspMeromorphicSubalgebra h) := ∏ σ, (Polynomial.X - Polynomial.C (r σ))
+  have ha : P.map (cuspMeromorphicSubalgebra h).val.toRingHom = coxPhiFunction m := by
+    simp only [P, Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
+    rfl
+  have hb : P.map (laurentqExpansionAlgHom h).toRingHom = formalCoxPolynomial m (zeta m) := by
+    simp only [P, Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C,
+      formalCoxPolynomial]
+    apply Finset.prod_congr rfl
+    intro σ _
+    congr 1
+    exact congrArg Polynomial.C (laurentqExpansion_coxAction m σ)
+  rw [← ha, ← hb, Polynomial.coeff_map, Polynomial.coeff_map]
+  rfl
 
 /-- Galois descent from (11.13): every Laurent coefficient of every elementary symmetric
 function in the Cox roots is an ordinary integer. -/
